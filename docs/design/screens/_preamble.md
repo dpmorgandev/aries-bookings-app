@@ -1,4 +1,4 @@
-# Screens wave preamble · member
+# Screens wave preamble · admin
 
 The same text opens every screen prompt in this wave (screens C2). Read it as the rules you draw to.
 
@@ -334,19 +334,50 @@ main session adds it. Every other name, number, time, date, percentage and email
 
 ## What the last look found
 
-The look at the signed kit (docs/trace/F1/gates.log, 19:00 and D3) found it matches dir-e. Carry these into the screens:
+The look at the signed kit (D3, re-signed after W1) found it matches dir-e. The member wave (W1) then took six review
+rounds; docs/design/reviews/screens-member.md is the last verdict. Carry all of this into the admin screens.
+
+From the kit:
 - The seat signature is the fit figure (`__fit`, `__people`, `__of`) and the seat boxes (`__boxes`, `__person`,
   `__seat`) inside each component that names a resource. Show it wherever a resource is named; never invent a
   `k-fit` or `k-seats` class.
-- In a `clash-panel`, the first free row's button is the one filled button (the kit does this in CSS). Do not add
-  a second primary action on the page.
 - `alternative-card` is a table row; it only appears inside `clash-panel`'s table.
 - The `app-shell` Assistant opener has `aria-expanded="false"` on member and admin pages; only W3 opens it.
-- The two shells use ids `main-member` and `main-admin` for the skip link; keep the one your role uses.
+- The admin shell uses id `main-admin` for the skip link.
 - `meter` low and high read "Least used" and "Most used"; they come from derived insights, not a threshold.
 - `confirm-dialog` is a `<dialog>` shown in place; on a screen draw it open (as the snippet does) over the page.
-- Gaps the kit left, not to be invented on a screen: `time-field` has no open listbox; `nudge` has no busy state.
+- Gaps the kit left, not to be invented on a screen: `time-field` has no open listbox; `nudge` has no busy state;
+  `skeleton` is bordered rows with no card box.
 - Dates dd/mm/yyyy with a short weekday where it helps; times 24-hour with an en dash; "Times are UK time" once.
+
+Layout (W1):
+- `<main>` carries `s-page` (max width, holds `s-measure`). A section heading inside a page is `s-section-title`,
+  one step below the page's h1.
+
+Buttons (W1, review rounds 5–6):
+- Exactly one filled (primary) button per state. Button variants are files: `button/default.html` plain,
+  `.v2` danger, `.v3` quiet, `.v4` primary; disabled and busy have matching variants. A busy control is the busy
+  snippet of the same variant as its ready control (a primary Save stays primary while busy).
+- Danger is never the only filled button: a destructive action is `danger` beside a plain or primary safe action.
+- Every button names its object: "Save resource", "Deactivate Lucy Evans", "Load users again". Never a bare
+  "Try again", "Save", "Submit" or "OK" on a button.
+
+States and errors (W1):
+- `loading` = the region's `skeleton` with `aria-busy="true"`; a spinner only inside a busy control.
+- A field error says what failed, then how to fix it. Where the API gives a detail, use it word for word.
+- A 422 lists every violation once. Do not repeat the same violation sentence in a second list on the page.
+- Every `aria-labelledby` and `aria-describedby` points at an id that exists on that page. If a snippet's id is
+  renamed, rename every reference to it (W1 book shipped four pages with a dangling `aria-labelledby`).
+
+Facts (W1):
+- No enum or code value in visible copy: "Video conference" not `VideoConference`; constraint kinds in words
+  ("Max duration", "Who may book"), never `MaxDuration`, `WhoMayBook`. `value` and `name` attributes may keep them.
+- The signed-in user in the shell matches who the page's data says is acting: admin pages are Priya Shah · Admin
+  unless a variant names another actor.
+- Recount every figure from seed.json; never copy a count from another page. The seed holds 838 bookings
+  (row 838 was added for W1): history pages read "of 838".
+- Never remove a `data-comp` or a region to get past the audit. If the audit and the catalogue disagree, say so in
+  `notes`.
 
 ## Self-check
 
@@ -360,16 +391,18 @@ Write only inside docs/design/screens/<your id>/.
 Signed at D3. Each lives at `docs/design/stylekit/components/<id>/<state>.html` (a state's spaces and brackets
 become `-`). Read every snippet you paste from its file and paste it byte for byte: audit-screens check 3 fails any
 component root whose tag or classes differ from its snippet, and any `k-*` class the component's snippets don't
-use. Links below are relative to this file (docs/design/screens/_preamble.md).
+use. A state with variants (`v2`, `v3` …, e.g. button plain, danger, quiet and primary; alternative rows with empty seats) has a file
+per variant, `<state>.v<n>.html`: paste the one whose look the page needs (check 3 accepts any of them). Links below
+are relative to this file (docs/design/screens/_preamble.md).
 
 | Component | States |
 |---|---|
 | `activity-entry` | [default](../stylekit/components/activity-entry/default.html) · [expanded](../stylekit/components/activity-entry/expanded.html) · [assistant](../stylekit/components/activity-entry/assistant.html) |
-| `alternative-card` | [default](../stylekit/components/alternative-card/default.html) · [busy](../stylekit/components/alternative-card/busy.html) · [booked](../stylekit/components/alternative-card/booked.html) · [gone](../stylekit/components/alternative-card/gone.html) |
+| `alternative-card` | [default](../stylekit/components/alternative-card/default.html) [v2](../stylekit/components/alternative-card/default.v2.html) [v3](../stylekit/components/alternative-card/default.v3.html) [v4](../stylekit/components/alternative-card/default.v4.html) [v5](../stylekit/components/alternative-card/default.v5.html) · [busy](../stylekit/components/alternative-card/busy.html) · [booked](../stylekit/components/alternative-card/booked.html) · [gone](../stylekit/components/alternative-card/gone.html) |
 | `assistant-panel` | [side (1440)](../stylekit/components/assistant-panel/side--1440-.html) · [sheet (390)](../stylekit/components/assistant-panel/sheet--390-.html) · [off](../stylekit/components/assistant-panel/off.html) |
-| `availability-strip` | [free](../stylekit/components/availability-strip/free.html) · [busy](../stylekit/components/availability-strip/busy.html) · [out-of-hours](../stylekit/components/availability-strip/out-of-hours.html) · [block](../stylekit/components/availability-strip/block.html) |
+| `availability-strip` | [free](../stylekit/components/availability-strip/free.html) [v2](../stylekit/components/availability-strip/free.v2.html) [v3](../stylekit/components/availability-strip/free.v3.html) · [busy](../stylekit/components/availability-strip/busy.html) · [out-of-hours](../stylekit/components/availability-strip/out-of-hours.html) · [block](../stylekit/components/availability-strip/block.html) |
 | `booking-card` | [upcoming](../stylekit/components/booking-card/upcoming.html) · [past](../stylekit/components/booking-card/past.html) · [cancelled](../stylekit/components/booking-card/cancelled.html) · [pending](../stylekit/components/booking-card/pending.html) · [released](../stylekit/components/booking-card/released.html) · [block](../stylekit/components/booking-card/block.html) |
-| `button` | [default](../stylekit/components/button/default.html) · [hover](../stylekit/components/button/hover.html) · [focus](../stylekit/components/button/focus.html) · [disabled](../stylekit/components/button/disabled.html) · [busy](../stylekit/components/button/busy.html) |
+| `button` | [default](../stylekit/components/button/default.html) [v2](../stylekit/components/button/default.v2.html) [v3](../stylekit/components/button/default.v3.html) [v4](../stylekit/components/button/default.v4.html) · [hover](../stylekit/components/button/hover.html) [v2](../stylekit/components/button/hover.v2.html) [v3](../stylekit/components/button/hover.v3.html) [v4](../stylekit/components/button/hover.v4.html) · [focus](../stylekit/components/button/focus.html) [v2](../stylekit/components/button/focus.v2.html) [v3](../stylekit/components/button/focus.v3.html) [v4](../stylekit/components/button/focus.v4.html) · [disabled](../stylekit/components/button/disabled.html) [v2](../stylekit/components/button/disabled.v2.html) [v3](../stylekit/components/button/disabled.v3.html) [v4](../stylekit/components/button/disabled.v4.html) · [busy](../stylekit/components/button/busy.html) [v2](../stylekit/components/button/busy.v2.html) [v3](../stylekit/components/button/busy.v3.html) |
 | `catering-addon` | [default](../stylekit/components/catering-addon/default.html) · [invalid](../stylekit/components/catering-addon/invalid.html) · [disabled](../stylekit/components/catering-addon/disabled.html) |
 | `chat-log` | [empty](../stylekit/components/chat-log/empty.html) · [some](../stylekit/components/chat-log/some.html) |
 | `chat-message` | [user](../stylekit/components/chat-message/user.html) · [assistant](../stylekit/components/chat-message/assistant.html) · [thinking](../stylekit/components/chat-message/thinking.html) · [misunderstood](../stylekit/components/chat-message/misunderstood.html) · [refused](../stylekit/components/chat-message/refused.html) |
@@ -378,7 +411,7 @@ use. Links below are relative to this file (docs/design/screens/_preamble.md).
 | `clash-panel` | [default](../stylekit/components/clash-panel/default.html) |
 | `confirm-dialog` | [plain](../stylekit/components/confirm-dialog/plain.html) · [reason-required](../stylekit/components/confirm-dialog/reason-required.html) · [busy](../stylekit/components/confirm-dialog/busy.html) |
 | `data-table` | [default](../stylekit/components/data-table/default.html) · [loading](../stylekit/components/data-table/loading.html) · [empty](../stylekit/components/data-table/empty.html) · [overflow](../stylekit/components/data-table/overflow.html) |
-| `date-field` | [default](../stylekit/components/date-field/default.html) · [focus](../stylekit/components/date-field/focus.html) · [invalid](../stylekit/components/date-field/invalid.html) · [disabled](../stylekit/components/date-field/disabled.html) · [open](../stylekit/components/date-field/open.html) |
+| `date-field` | [default](../stylekit/components/date-field/default.html) [v2](../stylekit/components/date-field/default.v2.html) · [focus](../stylekit/components/date-field/focus.html) · [invalid](../stylekit/components/date-field/invalid.html) [v2](../stylekit/components/date-field/invalid.v2.html) · [disabled](../stylekit/components/date-field/disabled.html) [v2](../stylekit/components/date-field/disabled.v2.html) · [open](../stylekit/components/date-field/open.html) |
 | `demo-picker` | [default](../stylekit/components/demo-picker/default.html) · [busy](../stylekit/components/demo-picker/busy.html) |
 | `empty-state` | [default](../stylekit/components/empty-state/default.html) |
 | `error-summary` | [one](../stylekit/components/error-summary/one.html) · [many](../stylekit/components/error-summary/many.html) |
