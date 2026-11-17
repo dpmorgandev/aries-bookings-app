@@ -42,9 +42,12 @@
 </div>
 <div class="k-form-with-aside" data-comp="form-with-aside · layout · default">
 <section data-region="booking-form" data-req="BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2" aria-label="Request" aria-busy="true">
-<div class="s-stack">
-<span class="k-spinner" role="status" data-comp="spinner · primitive · default"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></span>Loading</span>
-</div>
+<div class="k-skeleton" data-comp="skeleton · primitive · default">
+            <span class="k-skeleton__label">Loading</span>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+<div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+<div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span></div>
+          </div>
 </section>
 </div>
 </div>

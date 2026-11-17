@@ -20,3 +20,5 @@ rooms open
 6 rules apply
 5 rules apply · 2 fail
 5 rules apply · 4 fail
+6 rules apply · 1 fail
+Catering is for room bookings.
