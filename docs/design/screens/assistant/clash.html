@@ -27,7 +27,7 @@
             </div>
           </header>
           <main class="k-app-shell__main" id="main-member" tabindex="-1">
-            <div class="s-stack-loose">
+            <div class="s-stack-loose" data-under="find">
               <div class="s-stack-tight">
                 <header class="k-page-header">
                   <div class="k-page-header__row"><div class="k-page-header__heading"><h1 class="k-page-header__title">Find</h1></div></div>
@@ -143,15 +143,75 @@
           <ol class="k-chat-log__list">
             <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--user">
           <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>You</p>
-          <p class="k-chat-message__text">Book a room for 6 tomorrow 2–3pm with a screen</p>
+          <p class="k-chat-message__text">Book Thames tomorrow 2–3pm for 6 with a screen</p>
         </div></li>
-            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant k-chat-message--refused" data-comp="chat-message · pattern · refused">
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant">
           <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</p>
-          <p class="k-chat-message__note"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Refused by a rule <span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>BOOK-1</span></p>
-          <p class="k-chat-message__text">Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.</p>
+          <p class="k-chat-message__text">I'll book Thames, 24/11/2026, 14:00–15:00, for 6. Confirm?</p>
         </div></li>
           </ol>
         </div>
+<section class="k-clash-panel" data-comp="clash-panel · pattern · default" role="alert" aria-labelledby="bk-clash-title">
+          <div class="k-clash-panel__head">
+            <h2 class="k-clash-panel__title" id="bk-clash-title"><span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg class="lucide lucide-circle-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg></span>Resource already booked</h2>
+            <span class="k-clash-panel__rule">BOOK-1</span>
+          </div>
+          <p class="k-clash-panel__detail k-num">Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.</p>
+          <table class="k-clash-panel__table">
+            <caption class="k-clash-panel__caption k-num">Tue 24/11/2026 · what you asked for, then what is free</caption>
+            <thead>
+              <tr>
+                <th scope="col">Room</th>
+                <th scope="col">Time</th>
+                <th scope="col">People / seats</th>
+                <th scope="col">Status</th>
+                <th scope="col"><span class="k-clash-panel__hidden">Action</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5">Asked for</th></tr>
+              <tr class="k-clash-panel__clash">
+                <th scope="row" class="k-clash-panel__name">Thames</th>
+                <td class="k-clash-panel__time k-num">14:00–15:00</td>
+                <td class="k-clash-panel__fit-cell"><span class="k-clash-panel__boxes" aria-hidden="true"><span class="k-clash-panel__person"></span><span class="k-clash-panel__person"></span><span class="k-clash-panel__person"></span><span class="k-clash-panel__person"></span><span class="k-clash-panel__person"></span><span class="k-clash-panel__person"></span><span class="k-clash-panel__seat"></span><span class="k-clash-panel__seat"></span></span><span class="k-clash-panel__fit k-num"><span class="k-clash-panel__people">6</span><span class="k-clash-panel__of">/ 8</span></span></td>
+                <td><span class="k-clash-panel__status"><span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg class="lucide lucide-circle-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></svg></span>Booked</span></td>
+                <td></td>
+              </tr>
+            </tbody>
+            <tbody class="k-clash-panel__alternatives">
+              <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5"><span class="k-num">Free instead · 4</span></th></tr>
+              <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
+                <th scope="row" class="k-alternative-card__name">Thames</th>
+                <td class="k-alternative-card__time k-num">13:00–14:00</td>
+                <td class="k-alternative-card__fit-cell"><span class="k-alternative-card__boxes" aria-hidden="true"><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__seat"></span><span class="k-alternative-card__seat"></span></span><span class="k-alternative-card__fit k-num"><span class="k-alternative-card__people">6</span><span class="k-alternative-card__of">/ 8</span></span></td>
+                <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Free</span></td>
+                <td class="k-alternative-card__action"><button type="button" class="k-button k-alternative-card__book">Book Thames <span class="k-num">13:00–14:00</span></button></td>
+              </tr>
+              <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
+                <th scope="row" class="k-alternative-card__name">Thames</th>
+                <td class="k-alternative-card__time k-num">15:00–16:00</td>
+                <td class="k-alternative-card__fit-cell"><span class="k-alternative-card__boxes" aria-hidden="true"><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__seat"></span><span class="k-alternative-card__seat"></span></span><span class="k-alternative-card__fit k-num"><span class="k-alternative-card__people">6</span><span class="k-alternative-card__of">/ 8</span></span></td>
+                <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Free</span></td>
+                <td class="k-alternative-card__action"><button type="button" class="k-button k-alternative-card__book">Book Thames <span class="k-num">15:00–16:00</span></button></td>
+              </tr>
+              <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
+                <th scope="row" class="k-alternative-card__name">Thames</th>
+                <td class="k-alternative-card__time k-num">12:45–13:45</td>
+                <td class="k-alternative-card__fit-cell"><span class="k-alternative-card__boxes" aria-hidden="true"><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__seat"></span><span class="k-alternative-card__seat"></span></span><span class="k-alternative-card__fit k-num"><span class="k-alternative-card__people">6</span><span class="k-alternative-card__of">/ 8</span></span></td>
+                <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Free</span></td>
+                <td class="k-alternative-card__action"><button type="button" class="k-button k-alternative-card__book">Book Thames <span class="k-num">12:45–13:45</span></button></td>
+              </tr>
+              <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
+                <th scope="row" class="k-alternative-card__name">Kew</th>
+                <td class="k-alternative-card__time k-num">14:00–15:00</td>
+                <td class="k-alternative-card__fit-cell"><span class="k-alternative-card__boxes" aria-hidden="true"><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span><span class="k-alternative-card__person"></span></span><span class="k-alternative-card__fit k-num"><span class="k-alternative-card__people">6</span><span class="k-alternative-card__of">/ 6</span></span></td>
+                <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Free</span></td>
+                <td class="k-alternative-card__action"><button type="button" class="k-button k-alternative-card__book">Book Kew <span class="k-num">14:00–15:00</span></button></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="k-clash-panel__legend">People / seats: your 6 against each room’s seats. One box per seat; a filled box is one of your people, an empty box an empty seat.</p>
+        </section>
 </section>
 <section class="s-stack" data-region="proposal" data-req="AGENT-3 AGENT-4 AGENT-7">
 <article class="k-proposal-card k-proposal-card--refused" aria-labelledby="pc-refused-sum" data-comp="proposal-card · pattern · refused">
@@ -161,7 +221,7 @@
           </div>
           <p class="k-proposal-card__summary k-num" id="pc-refused-sum">Thames · 24/11/2026 14:00–15:00 · 6 people</p>
           <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 8</span><span class="k-proposal-card__unit">people / seats</span></span></p>
-          <p class="k-proposal-card__reason">Resource already booked. Nothing was booked. <span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>BOOK-1</span></p>
+          <p class="k-proposal-card__reason">Nothing was booked. Pick a free time in the table above. <span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>BOOK-1</span></p>
         </article>
 </section>
 </div>
