@@ -25,8 +25,8 @@ Seen: "The size of the target for pointer inputs is at least 24 by 24 CSS pixels
 ### PA-4 NN/g date input
 Source: https://www.nngroup.com/articles/date-input/
 Fetched: 2026-11-17
-Seen: The fetch tool returned a paraphrase, not verbatim text, except one quote. Pickers suit dates "close to the present time", about a year (the seed's wording "within less than a year" was not seen verbatim; search-only). "allow users to type the date even if other input methods are available." Grey out options that are "not available or are illogical pairs"; block impossible choices such as a date in the past or a return before the departure. Accept varied separators and leading zeros; label fields or spell out month names for international users; avoid split drop-downs for day, month and year.
-→ Date entry offers both typing and a calendar, greys out dates outside the horizon and window, and blocks past dates (UX-1, BOOK-2, CON-3, CON-4); the same date field serves the booking horizon.
+Seen: Re-fetched for round 1; quote marks below are only on words the page returned verbatim. "Calendar pickers should be used for events close to the present time — within less than a year." "We recommend that you allow users to type the date even if other input methods are available." "Do not require users to enter special characters to format dates." "Moreover, leftmost zeros should not affect the date." "Date-entry fields are culture dependent". Plain description, from the page: the same string such as 10/11/2016 can mean different dates by the reader's locale; pickers get tedious for distant dates. The article does not discuss format hints or input masks as such; it criticises a form that gave no format requirement before submit. Plain description, search-only (not seen on this fetch): greying out unavailable or illogical options, blocking a past date or a return before departure, accepting varied separators, labelling fields or spelling out month names for international users, avoiding split drop-downs for day, month and year.
+→ Date entry offers both typing and a calendar, accepts a date typed without special characters or leading zeros, and states the dd/mm/yyyy order because the same string reads differently by locale (UX-1, BOOK-2, CON-3, CON-4); greying out dates outside the horizon and blocking past dates is search-only here and is backed by no fetched page.
 
 ### PA-5 MDN role="log"
 Source: https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/log_role
@@ -138,6 +138,5 @@ Seen: "When users have the right level of control over the system, they're more 
 
 ### PA-23 Assistant conventions: citing sources and an undo control
 Source: NEEDS CLARIFICATION
-Fetched: 2026-11-17
 Seen: No fetched page stated a convention for citing sources in assistant replies or for an undo control after a confirmed assistant write. HAX G11 (PA-21) covers explanation; PAIR (PA-22) does not use the word "undo". Nothing else was fetched on these.
 → AUDIT-3's citations of entries and any undo of AGENT-7 changes have no research backing yet; the main session may commission a source, or proceed from the contracts alone (AUDIT-3, AUDIT-4, AGENT-7).

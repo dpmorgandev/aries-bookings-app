@@ -50,8 +50,8 @@ Seen: "Retiring blocks new bookings; existing future bookings are listed for the
 
 ### DT-10 Maintenance block
 Source: RES-5
-Seen: "A block is stored as a booking of kind `Block`... future bookings that clash are listed for the admin first, and creating the block cancels them in the same transaction with the block's reason." api-contract C8.3: "`cancelClashes: false` (default) with clashes: 409 BOOK-1 listing `clashingBookings[]`, nothing written. `true`: 201 `{block: Booking, clashingBookings: Booking[]}`".
-→ A `block` shows as a booking row with kind `Block` and a reason, no attendees (data-model C6 "ck `kind='Block'` ⇒ ... attendees null and reason not null"). The block form has a `preview` state (clashes listed, from the 409) then a confirm that sends `cancelClashes: true`. A 422 BOOK-2 covers a bad interval. In data-model C6 the check reads "for_user_id, attendees null": whether a block has a for-user is NEEDS CLARIFICATION.
+Seen: "A block is stored as a booking of kind `Block`... future bookings that clash are listed for the admin first, and creating the block cancels them in the same transaction with the block's reason." api-contract C8.3: "`cancelClashes: false` (default) with clashes: 409 BOOK-1 listing `clashingBookings[]`, nothing written. `true`: 201 `{block: Booking, clashingBookings: Booking[]}`". data-model C6: "`kind='Block'` ⇒ for_user_id, attendees null and reason not null".
+→ A `block` shows as a booking row with kind `Block` and a reason (RES-5, AUDIT-1); the Block check is quoted in full above from data-model C6. The block form has a `preview` state (clashes listed, from the 409) then a confirm that sends `cancelClashes: true` (RES-5, BOOK-1). A 422 BOOK-2 covers a bad interval.
 
 ### DT-11 Availability result
 Source: RES-3
@@ -71,12 +71,12 @@ Seen: kinds `MaxDuration` (minutes), `MinNotice` (minutes), `Horizon` (days), `A
 ### DT-14 Booking: fields
 Source: data-model C2
 Seen: "`Booking` | entity | Id, Kind, ResourceId, Start, End, BufferMinutes, OccupiedUntil, Status, ForUserId?, MadeByUserId, Attendees?, SeatsAtBooking?, Title?, Reason?, cancellation, decision and check-in fields, CateringOrders". Wire: "`Booking` = `{id, kind: Booking|Block, status: Active|Pending|Cancelled, resource: ResourceSummary, start, end, attendees, title, catering, bookedFor: {id, name}, bookedBy: {id, name}, cancelledAt, cancelledBy, cancelReason, createdAt}`" (api-contract C9, marked draft).
-→ A booking card can show resource, start, end, attendees, title, who it is for and who made it, and the cancellation record. `BufferMinutes` and `OccupiedUntil` exist but "The buffer ... is never shown as booked time" (data-model C4). The wire status list (`Active|Pending|Cancelled`) disagrees with the domain list (DT-15): NEEDS CLARIFICATION which the screens use.
+→ A booking card can show resource, start, end, attendees, title, who it is for and who made it, and the cancellation record (BOOK-4, BOOK-10). `BufferMinutes` and `OccupiedUntil` exist but "The buffer ... is never shown as booked time" (data-model C4; CON-7). The wire status list (`Active|Pending|Cancelled`) disagrees with the domain list, which also has `Confirmed`, `Rejected` and `Released` (DT-15; CON-9, BOOK-7): NEEDS CLARIFICATION which the screens use.
 
 ### DT-15 Booking statuses
 Source: data-model C2
 Seen: "`BookingStatus` | enum | `Pending` (CON-9), `Confirmed`, `Cancelled` (BOOK-4), `Rejected` (CON-9), `Released` (BOOK-7). **Active** = `Pending`, `Confirmed`".
-→ Five stored statuses. ui-research C7's `status-tag` names Confirmed, Pending, Cancelled, Released, Block, Retired, Deactivated and no Rejected, though `Rejected` is a stored status shown to the booker and admin after CON-9 (CON-9). Whether `Rejected` needs a tag and a `rejected` state is NEEDS CLARIFICATION. `Block` is a kind, not a status.
+→ Five stored statuses (CON-9, BOOK-4, BOOK-7). ui-research C7's `status-tag` names Confirmed, Pending, Cancelled, Released, Block, Retired, Deactivated and no Rejected, though `Rejected` is a stored status (CON-9). Where `Rejected` is shown, and to whom, is NEEDS CLARIFICATION: no cited source says. Whether `Rejected` needs a tag and a `rejected` state is also NEEDS CLARIFICATION. `Block` is a kind, not a status.
 
 ### DT-16 Pending
 Source: CON-9
@@ -96,7 +96,7 @@ Seen: "A room not checked in within 15 min of start is released." data-model C7:
 ### DT-19 Clash
 Source: BOOK-1
 Seen: "A clash returns **409** naming the conflicting slot." api-contract C2: `"ruleId": "BOOK-1", "conflict": { "start": "...", "end": "..." }, "alternatives": [...]`; detail "Room 3 is booked 14:00–15:00 on Thu 20 Nov (including a 0 min buffer). Pick another time or another room."
-→ The `clash` state shows the conflicting slot (start, end) and the detail text verbatim, with alternatives. A clash can come from two requests at once, caught by the database (data-model C4, `23P01` becomes 409) and also by an alternative taken meanwhile (FL-3). The 409 `conflict` carries times only; whether it names who holds the slot is NEEDS CLARIFICATION (it must not leak another user's booking, not stated).
+→ The `clash` state shows the conflicting slot (start, end) and the detail text verbatim, with alternatives (BOOK-1, BOOK-9). A clash can come from two requests at once, caught by the database (data-model C4, `23P01` becomes 409; BOOK-1) and also by an alternative taken meanwhile (FL-3, BOOK-9). The 409 `conflict` carries times only; whether it names who holds the slot is NEEDS CLARIFICATION (it must not leak another user's booking, not stated).
 
 ### DT-20 Alternatives
 Source: BOOK-9
@@ -146,7 +146,7 @@ Seen: "headcount, menu item, notes... its own notice rule (CON-2, e.g. 24 h befo
 ### DT-29 Right-size nudge
 Source: UTIL-4
 Seen: "When a booking leaves most seats empty (e.g. 2 people in 12 seats), the booking flow suggests a smaller free resource that fits; the user may ignore it." data-model C9: "when `attendees ÷ seats < 0.5`... the free resource of the same type with the fewest seats ≥ attendees and the features asked". api-contract C8.4: "`smallerAlternative: ResourceSummary | null`... `attendees ≤ 50%`".
-→ The `nudge` state shows the chosen resource, the attendees and seats, and one smaller resource, with accept and ignore. Data-model says "< 0.5", api-contract says "≤ 50%": NEEDS CLARIFICATION at exactly half. No smaller room means no nudge (null).
+→ The `nudge` state shows the chosen resource, the attendees and seats, and one smaller resource, with accept and ignore (UTIL-4). Data-model says "< 0.5", api-contract says "≤ 50%": NEEDS CLARIFICATION at exactly half (UTIL-4). No smaller room means no nudge (null; RES-3 search result).
 
 ### DT-30 Preview of a constraint change
 Source: CON-11
@@ -176,12 +176,12 @@ Seen: "Most and least used resources, peak hours." api-contract C8.7: "`{mostUse
 ### DT-35 Activity entry
 Source: AUDIT-1
 Seen: "**who**..., **when**..., **what** (action, entity, and the fields before → after), **why**..., and **how** (channel: UI, API, assistant, or system...)". api-contract C8.8: "`ActivityEntry` = `{id, at, actor: {id, name}, onBehalfOf: {id, name} | null, action, entityType, entityId, entityLabel, changes: [{field, before, after}], reason, channel, assistantPrompt}`".
-→ An entry row shows actor, time, action, entity label, channel and reason; the detail shows `changes` as field before → after, with `before` null on create (data-model C8). `reason` is null for most non-admin changes (AUDIT-1: required only for admin cancellations, blocks, retirements). `assistantPrompt` is present only on channel `Assistant` (AUDIT-4). Actor is null only for `System` in the table (data-model C8) while the wire shows `actor: {id, name}`: NEEDS CLARIFICATION how a System actor is sent. The password is never recorded.
+→ An entry row shows actor, time, action, entity label, channel and reason; the detail shows `changes` as field before → after, with `before` null on create (data-model C8). `reason` is null for most non-admin changes (AUDIT-1: required only for admin cancellations, blocks, retirements). `assistantPrompt` is present only on channel `Assistant` (AUDIT-4). Actor is null only for `System` in the table (data-model C8) while the wire shows `actor: {id, name}`: NEEDS CLARIFICATION how a System actor is sent (AUDIT-1, AUDIT-2). The password is never recorded.
 
 ### DT-36 Activity: filters, members own
 Source: AUDIT-2
 Seen: "filter by user, entity type, a specific resource or booking, action, channel and date range; newest first; paginated (API-4)... Members see only their own activity." data-model C8: "A Member's view filters `actor_user_id = me OR on_behalf_of_user_id = me`"; entity types "User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem"; channels "Ui|Api|Assistant|System".
-→ The `member-own` state is the same list without the user filter and with the member's own rows (including those made for them). Action values are `<entity>.<verb>` from a fixed list (data-model C8). A `userId` other than self is 403 for a member (api-contract C8.8). The wire query lists `entityId` but the filter by resource (data-model's `resource_id`) has no named query parameter: NEEDS CLARIFICATION.
+→ The `member-own` state is the same list without the user filter and with the member's own rows, including those made for them (AUDIT-2, BOOK-10). Action values are `<entity>.<verb>` from a fixed list (data-model C8; AUDIT-1). A `userId` other than self is 403 for a member (api-contract C8.8; USER-2). The wire query lists `entityId` but the filter by resource (data-model's `resource_id`) has no named query parameter: NEEDS CLARIFICATION (AUDIT-2).
 
 ### DT-37 Assistant status and no key
 Source: AGENT-6
@@ -231,7 +231,7 @@ Seen: "The UI shows a new state only after the server confirms it (a rule or BOO
 ### DT-46 Dates and times as data
 Source: UX-1
 Seen: "Dates show as dd/mm/yyyy and times as 24-hour (14:00), in Europe/London, everywhere... The API stays ISO-8601 UTC." api-contract C1: instants are "RFC 3339 with an explicit offset... `"2026-11-20T14:00:00Z"`"; filter dates are "`YYYY-MM-DD` office-local dates"; bookings are "half-open `[start, end)`"; the 409 example detail reads "Thu 20 Nov", not dd/mm/yyyy.
-→ Every instant shown is converted from UTC to London time (BST in summer, so a UTC value can differ by an hour), and a booking ending at 15:00 and one starting at 15:00 do not clash (BOOK-1). Server-written details (violation, clash, proposal summary, citation label) contain their own date wording such as "Thu 20 Nov 14:00–15:00", which UX-1's dd/mm/yyyy rule does not obviously cover: NEEDS CLARIFICATION whether details are shown verbatim (api-contract C2.4 says "the UI shows it verbatim").
+→ Every instant shown is converted from UTC to London time (so a UTC value can differ by an hour), and a booking ending at 15:00 and one starting at 15:00 do not clash (BOOK-1). Server-written details (violation, clash, proposal summary, citation label) contain their own date wording such as "Thu 20 Nov 14:00–15:00", which UX-1's dd/mm/yyyy rule does not obviously cover: NEEDS CLARIFICATION whether details are shown verbatim (api-contract C2.4 says "the UI shows it verbatim").
 
 ### DT-47 Pages and empty lists
 Source: API-4

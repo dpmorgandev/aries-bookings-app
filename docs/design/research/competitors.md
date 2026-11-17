@@ -1,8 +1,10 @@
 # Competitors (CP)
 
-Teardown of booking products, from pages fetched on 2026-11-17. Products covered: Skedda (CP-1, CP-2, CP-13),
+Teardown of booking products, from pages fetched on 2026-11-17. The product set is six: Skedda (CP-1, CP-2, CP-13),
 Robin (CP-3, CP-7), Microsoft Outlook Room Finder and Microsoft Places (CP-4, CP-10), Google Workspace (CP-5, CP-6),
-Envoy (CP-8, CP-9), a fleet and car-pool booker (CP-11, CP-12). Gaps the pages did not fill are named in CP-14.
+Envoy (CP-8, CP-9), and one fleet and car-pool booker, fleetster (CP-11). CP-12 (GPS Fleet) is out of the product set:
+it is kept as extra evidence on vehicle buffers and is not counted. Strengths and weaknesses per product are in CP-15.
+Gaps the pages did not fill are named in CP-14.
 
 ### CP-1 Skedda features: a typed set of rules
 Source: https://www.skedda.com/features
@@ -70,11 +72,11 @@ Fetched: 2026-11-17
 Seen: "Users with this permission will have the ability to create and modify bookings for any other user." "CarSharing solution with electronic key cabinet, driver license control and single sign-on integration with Microsoft Azure AD." Category booking: users see how many vehicles are free in their chosen categories for a time slot, then the system assigns one (page summary, not a verbatim quote). A Reports and Analysis feature covers bookings and fleet utilization.
 → Booking on behalf is a permission, which matches BOOK-10. A driver check at booking is the precedent for CON-6 (driver flag). Category booking assigns a vehicle; Aries books a named resource (RES-3).
 
-### CP-12 GPS Fleet booking module: a buffer after return
+### CP-12 GPS Fleet booking module: a buffer after return (out of the product set; extra evidence only)
 Source: https://swman.atlassian.net/wiki/spaces/GPSEN/pages/652312639/Booking+Module
 Fetched: 2026-11-17
 Seen: "Ignore loading time/buffer time after return": "If this field is checked, the returned vehicle can be booked once the booking is completed." "The driver and the booking location manager will receive a booking confirmation by email." Booking statistics under "Bookings >> Dashboard". The fetched text was partial; form fields, licence check and approval were not seen. A buffer in minutes and a licence check in this product appear only in a search result (search-only).
-→ Vehicle buffer is a per-resource setting that can be bypassed at return, the shape of CON-7. The booking form and approval were not seen (NEEDS CLARIFICATION for CON-6 and CON-9).
+→ Not counted as a product; fleetster (CP-11) is the one fleet booker. Vehicle buffer is a per-resource setting that can be bypassed at return, the shape of CON-7. The booking form and approval were not seen (NEEDS CLARIFICATION for CON-6 and CON-9).
 
 ### CP-13 Skedda front page: map, rules and analytics together
 Source: https://www.skedda.com/
@@ -85,5 +87,17 @@ Seen: "Live, interactive office map" showing what is "open, reserved, or restric
 ### CP-14 Gaps: booking-form fields and visual style
 Source: https://www.skedda.com/features, https://envoy.com/products/resource-booking, https://www.robinpowered.com/room-scheduling
 Fetched: 2026-11-17
-Seen: None of the fetched pages lists the fields of a booking form, shows its error states, or describes visual style in words. Product screenshots exist on some pages but were not seen. Booking-form fields: NEEDS CLARIFICATION. Visual style: NEEDS CLARIFICATION. Strengths and weaknesses are limited to what the entries above show.
+Seen: None of the fetched pages lists the fields of a booking form, shows its error states, or describes visual style in words. Product screenshots exist on some pages but were not seen. Booking-form fields: NEEDS CLARIFICATION. Visual style: NEEDS CLARIFICATION. Strengths and weaknesses (CP-15) are limited to what the entries above show.
 → BOOK-2, BOOK-3, CON-10 and UX-1 cannot cite a competitor form from this file; component evidence for forms must come from the other research files or a later fetch.
+
+### CP-15 Strengths and weaknesses per product (analysis of CP-1 to CP-13)
+Source: https://www.skedda.com/features, https://support.skedda.com/en/articles/1658938-the-activity-feed, https://www.skedda.com/, https://www.robinpowered.com/room-scheduling, https://support.microsoft.com/office/use-the-scheduling-assistant-and-room-finder-for-meetings-in-outlook-2e00ac07-cef1-47c8-9b99-77372434d3fa, https://support.microsoft.com/en-us/places/get-started-with-microsoft-places, https://knowledge.workspace.google.com/admin/calendar/autoreplace-declined-meeting-rooms, https://knowledge.workspace.google.com/admin/calendar/track-room-and-resource-use-in-google-calendar, https://envoy.com/products/resource-booking, https://envoy.com/product/rooms, https://www.fleetster.net/corporate-carsharing
+Fetched: 2026-11-17
+Seen: No new fact. This entry is analysis of what the cited entries show; each point names the entries it rests on.
+- Skedda. Strengths: a typed, named rule set (CP-1); map plus approvals, quotas, priority windows and check-in release together (CP-13); a filterable activity log with export (CP-2). Weaknesses: rules not shown to the booker before submit (CP-1); the log is bookings only and closed to ordinary users (CP-2); no assistant on the pages seen (CP-13).
+- Robin. Strengths: matching by resource and capacity, and removal of unused bookings (CP-3); an AI-assistant connector (CP-7). Weaknesses: no clash workflow described (CP-3); the connector's propose-before-write behaviour not seen, and it sits outside the app (CP-7).
+- Microsoft (Outlook Room Finder and Places). Strengths: filtering by building, type, capacity, floor and feature; tentative shown by hatching and outside-hours as its own state (CP-4); intelligent booking and shared-capacity workspaces with analytics (CP-10). Weaknesses: the shared-capacity model differs from single-booker resources and auto-release is unexplained (CP-10); the state cues seen are for attendee availability, not room clashes (CP-4).
+- Google Workspace. Strengths: replacement rules on same building, same equipment and reasonable size, with notification (CP-5); under- and over-use questions and CSV export (CP-6). Weaknesses: the replacement is booked without asking (CP-5); capacity is a filter and no seats-used figure was seen (CP-6).
+- Envoy. Strengths: desks, rooms and parking in one product, with auto-reopening of unused resources (CP-8); check-in, release and a door display (CP-9). Weaknesses: rule settings not enumerated, so nothing shows rules before submit (CP-8); indicators named by colour only on the page (CP-9); no assistant seen (CP-8, CP-9).
+- Fleetster (the fleet booker). Strengths: booking on behalf as a permission, driver licence control and a key cabinet (CP-11). Weaknesses: category booking assigns a vehicle rather than booking a named one (CP-11); the booking form and error states were not seen (CP-14).
+→ Common weaknesses across the set are rules not shown before submit (CON-10), a silent or undescribed clash path (BOOK-1, BOOK-9), colour-only state naming (A11Y-1) and no in-app assistant that proposes first (AGENT-1, AGENT-3). Common strengths are a typed rule set (CON-3 to CON-9), auto-release (BOOK-7), filters by kind, capacity and feature (RES-3) and utilisation questions (UTIL-1, UTIL-3).

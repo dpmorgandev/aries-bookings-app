@@ -1,17 +1,16 @@
 # Component inventory
 
-Screen by screen across Skedda, Robin, Outlook Room Finder / Microsoft Places, Google Workspace room booking, Envoy
-and two fleet or car-pool bookers (fleetster, EROAD BookIt). Each entry names the `CP` entries it compares. The seeds
-are CP-1 Skedda features, CP-2 Skedda activity feed, CP-3 Robin room scheduling, CP-4 Outlook Room Finder, CP-5 Google
-Calendar autoreplace declined rooms, CP-6 Google room insights. Where no CP entry covers a product yet, the product is
-named so the reviewer can map it. All pages were fetched on 2026-11-17.
+Screen by screen across Skedda (CP-1, CP-2, CP-13), Robin (CP-3, CP-7), Outlook Room Finder (CP-4), Microsoft Places
+(CP-10), Google Workspace room booking (CP-5, CP-6), Envoy (CP-8, CP-9) and fleetster as the car-pool booker (CP-11).
+Each entry names the `CP` entries it compares. GPS Fleet (CP-12) is not compared here. All pages were fetched on
+2026-11-17. Where a CI page and a CP entry used different URLs for one product, the entry says so.
 
 ## Availability grid or timeline
 
 ### CI-1 Skedda: five calendar views and a floor plan
 Source: https://www.skedda.com/features
 Fetched: 2026-11-17
-Seen: Compares CP-1. "Toggle between the unique Day, Month, List, Grid and Map calendar views." Availability is also shown on an interactive floor plan to "view availability and book directly from a live, intuitive, interactive map." The page does not describe a timeline view.
+Seen: Compares CP-1, CP-13. "Toggle between the unique Day, Month, List, Grid and Map calendar views." Availability is also shown on an interactive floor plan to "view availability and book directly from a live, intuitive, interactive map." The page does not describe a timeline view.
 → Skedda offers one availability data set in several views; RES-3 needs only one read-only free/busy view per resource and time (RES-3, UX-2).
 
 ### CI-2 Outlook Scheduling Assistant: one row per person or room, colour-coded blocks
@@ -29,19 +28,19 @@ Seen: Compares CP-4. "Room Finder opens in the scheduling page of your meeting i
 ### CI-4 Google Calendar: scheduling grid with rooms toggled on
 Source: https://support.google.com/calendar/answer/143753
 Fetched: 2026-11-17
-Seen: Compares CP-5, CP-6 (this page is not covered by them). "If a room you added has no visible schedule, open the scheduling grid, click Filter and view, and then choose 'Show rooms.'" Rooms are added with "Add rooms" or "Add room booking"; suggested rooms depend on who you invite, or you search for a different one. "Google Calendar checks for room conflicts up to 12 months in advance. Events scheduled further out aren't checked for conflicts." The page does not mention capacity or building filters.
+Seen: Compares CP-5, CP-6 (this page is a different page from either). "If a room you added has no visible schedule, open the scheduling grid, click Filter and view, and then choose 'Show rooms.'" Rooms are added with "Add rooms" or "Add room booking"; suggested rooms depend on who you invite, or you search for a different one. "Google Calendar checks for room conflicts up to 12 months in advance. Events scheduled further out aren't checked for conflicts." The page does not mention capacity or building filters.
 → The horizon is stated by the product itself as a boundary of conflict checking, which supports showing CON-3 as a visible limit rather than a silent failure (CON-3, RES-3, BOOK-3).
 
 ### CI-5 Envoy: per-room status indicators at the door and in the app
 Source: https://envoy.com/products/rooms
 Fetched: 2026-11-17
-Seen: Compares CP-1 (Skedda) and CP-3 (Robin); Envoy has no CP entry yet. "Easily find an available space with green, yellow, and red indicators at each room." Upcoming schedules show outside each room. The page offers "Hide meeting names to protect sensitive meetings." The booking form fields are not described.
-→ A three-level indicator per room is used as the at-a-glance availability signal; each level needs a word, not only a colour (RES-3, A11Y-1), and hiding who booked is a privacy control to weigh against what members may see of others' bookings (CON-6, AUDIT-2).
+Seen: Compares CP-9, CP-8 (CP-9 cites envoy.com/product/rooms, a slightly different URL). "Easily find an available space with green, yellow, and red indicators at each room." Upcoming schedules show outside each room. The page offers "Hide meeting names to protect sensitive meetings." The booking form fields are not described.
+→ A three-level indicator per room is used as the at-a-glance availability signal; each level needs a word, not only a colour (RES-3, A11Y-1). Hiding who booked is a privacy control; no requirement ID in the contracts read for this file names it (NEEDS CLARIFICATION).
 
 ### CI-6 fleetster: timeline calendar and category availability for vehicles
 Source: https://www.fleetster.net/fleet-software/pool-car-management
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (fleetster). The Booking Calendar is "A very useful way of visualising all your bookings with the aid of a timeline." A list view shows "when, where, and by whom vehicles were used, at a glance." Bookings can be imported into external calendars via ICS files. A second fleetster page (https://www.fleetster.net/corporate-carsharing, fetched the same day) says "Users can view the number of vehicles available within their desired categories for a specified time slot," with the system choosing the vehicle.
+Seen: Compares CP-11. The Booking Calendar is "A very useful way of visualising all your bookings with the aid of a timeline". A list view: "get to know when, where and by whom your vehicles were used". Bookings can be imported into a calendar using ICS files. The corporate-carsharing page (https://www.fleetster.net/corporate-carsharing, CP-11's source, re-fetched this round) shows the sentence "Users can view the number of vehicles available within their desired categories for a specified time slot." and, at the end of booking, "the system intelligently decides which vehicle the user will drive, optimizing fleet utilization." (the second is a partial sentence, quoted words exact).
 → Cars are shown on the same timeline model as rooms, and a category count of available vehicles is a second way to present availability when the booker does not care which car (RES-3, BOOK-8).
 
 ## Resource card
@@ -49,7 +48,7 @@ Seen: Fleet booker; no CP entry yet (fleetster). The Booking Calendar is "A very
 ### CI-7 Microsoft Places Finder: room card fields
 Source: https://learn.microsoft.com/en-us/deployoffice/places/enabling-places-finder
 Fetched: 2026-11-17
-Seen: Compares CP-4. A table lists the room details for Room Finder as "NameAvailabilityCapacityCityFeatures: Standard properties with iconsFeatures: Custom properties (no icons)" and for Places Finder as "NameAvailabilityCapacityBuilding – Floor – CityPictureFeatures: Standard properties with iconsFeatures: Custom properties with icons". Filters are "capacity, standard properties, and custom tags"; standard meeting-room properties: Video, Display, Audio, Microsoft Teams Room, Wheelchair accessible.
+Seen: Compares CP-4, CP-10. A table lists the room details for Room Finder as "NameAvailabilityCapacityCityFeatures: Standard properties with iconsFeatures: Custom properties (no icons)" and for Places Finder as "NameAvailabilityCapacityBuilding – Floor – CityPictureFeatures: Standard properties with iconsFeatures: Custom properties with icons". Filters are "capacity, standard properties, and custom tags"; standard meeting-room properties: Video, Display, Audio, Microsoft Teams Room, Wheelchair accessible.
 → A room card carries name, availability, capacity and a features list; Places adds a picture and location path, which are not data the requirements name, so RES-1 fields decide what a card can show (RES-1, RES-3).
 
 ### CI-8 Skedda: per-space photos and groups
@@ -58,11 +57,11 @@ Fetched: 2026-11-17
 Seen: Compares CP-1. Each space can have its own photo, "so people can pick a workspace visually" (page description). Spaces can be grouped by team or department, which the page calls "Neighborhoods."
 → Skedda's resource choice is image-led and grouped; grouping by type matches constraints set per resource or type, while images are not named in the requirements (RES-1, RES-3, CON-5).
 
-### CI-9 EROAD BookIt: admin-ordered vehicle list
-Source: https://www.eroad.com/en-au/products/eroad-bookit
+### CI-9 fleetster: vehicle choice by category, with booking for colleagues
+Source: https://www.fleetster.net/corporate-carsharing
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (EROAD BookIt). A screenshot caption refers to a "Make a booking screen with available vehicles." "You decide which car bookers see first," for example electric vehicles first or the least-used cars. Bookers can "book one for a colleague."
-→ The order of cards is a product decision the admin can steer, for example towards least-used; UTIL-3 and UTIL-4 insights could inform it, and book-on-behalf sits on the same screen as the choice (RES-3, UTIL-3, BOOK-10).
+Seen: Compares CP-11. The page offers the category count "Users can view the number of vehicles available within their desired categories for a specified time slot." Under the Booking for Colleagues feature: "Users with this permission will have the ability to create and modify bookings for any other user." The page does not show a vehicle card, its fields, or any ordering of vehicles (NEEDS CLARIFICATION).
+→ The choice is by category count, not by a card per car, and booking for another user is a permission; Aries names a resource (RES-3) and book-on-behalf (BOOK-10) needs the same kind of permission gate (RES-3, BOOK-10).
 
 ## Booking form
 
@@ -78,11 +77,11 @@ Fetched: 2026-11-17
 Seen: Compares CP-3. "Type in what type of room you're looking for" to get availability. Admins "Label spaces with equipment, capacity, amenities and furniture." Suggestions match rooms to "capacity, resources and technology."
 → The need (capacity, equipment) comes before the room choice in Robin's flow, which is the order RES-3 describes and the order an assistant request would follow (RES-3, AGENT-1).
 
-### CI-12 EROAD BookIt: limited custom fields and notices after booking
-Source: https://www.eroad.com/en-au/products/eroad-bookit
+### CI-12 fleetster: car booking form is not described; booking for a colleague and driver checks are
+Source: https://www.fleetster.net/corporate-carsharing
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (EROAD BookIt). The page does not list the form fields. Admins can add up to four custom fields. Each booking "comes with a calendar invite and an email"; bookers can change a booking or book for a colleague. The page does not mention an approval step.
-→ A car booking form is described only by what it adds (custom fields, booking for a colleague); how any product presents the driver flag, buffer and quota checks was not seen (NEEDS CLARIFICATION) (CON-6, CON-7, CON-8, BOOK-8, BOOK-10).
+Seen: Compares CP-11. The page does not list booking-form fields, and it mentions no custom fields and no email confirmation. It names "driver license control" in a Deutsche Post reference line ("CarSharing solution with electronic key cabinet, driver license control and single sign-on", truncated), and the Booking for Colleagues permission. Booking Authorization (per vehicle, a user who verifies and approves bookings before they start) is included in the PRO and ENTERPRISE packages.
+→ How any seen product presents the driver flag, buffer and quota checks on a car form was not seen (NEEDS CLARIFICATION); only that a driver check and an approver exist (CON-6, CON-7, CON-8, CON-9, BOOK-8, BOOK-10).
 
 ## Add-on picker
 
@@ -95,7 +94,7 @@ Seen: Compares CP-1. "Custom fields gather specific info and save it with bookin
 ### CI-14 Envoy: bookable resources and "resource available" alerts
 Source: https://envoy.com/products/rooms
 Fetched: 2026-11-17
-Seen: Compares CP-1, CP-3; Envoy has no CP entry yet. Bookable resources such as "displays, whiteboards, or projectors" appear in the FAQ. Smart notifications include "alerts when a resource becomes available." The page does not describe add-ons by name.
+Seen: Compares CP-8, CP-9. Bookable resources such as "displays, whiteboards, or projectors" appear in the FAQ. Smart notifications include "alerts when a resource becomes available." The page does not describe add-ons by name.
 → Equipment is a resource of its own in Envoy, not an add-on of a room; RES-4 treats catering as a room add-on, so a booking would carry its add-ons rather than book them separately (RES-4, BOOK-3).
 
 ## Clash and hold states
@@ -115,19 +114,19 @@ Seen: Compares CP-5. Calendar should "replace it with a similar room", looking i
 ### CI-17 Check-in and auto-release as a hold ending: Robin and Envoy
 Source: https://robinpowered.com/platform/room-scheduling
 Fetched: 2026-11-17
-Seen: Compares CP-3. Attendees confirm a meeting by checking in at the room display; rooms with no check-in are released, and abandoned meetings are removed automatically (page description). The Envoy rooms page (https://envoy.com/products/rooms, fetched the same day; no CP entry yet) says users can check in from the tablet display or from Slack or Teams, and unused rooms are released automatically.
-→ Release is shown as the result of no check-in; the state's name, text and who is told are not described on either page, so the released state has to be named by the requirement (BOOK-7).
+Seen: Compares CP-3, CP-9, CP-8. Re-fetched this round. On this page: "Attendees confirm a meeting by checking in at the room display, and rooms nobody checks into are released." and "Save on unused space and automatically remove meetings that don't happen." CP-3 fetched a different URL (https://www.robinpowered.com/room-scheduling) and did not see the first sentence there; only the second. Envoy (CP-9, https://envoy.com/product/rooms): check in from the tablet display, or in Slack or Teams, and rooms are released automatically or when a meeting is ended early; CP-8 adds unused desks, rooms and parking "automatically reopening".
+→ Release is shown as the result of no check-in on Robin's platform page; the state's name, text and who is told are not described on any page, so the released state has to be named by the requirement (BOOK-7).
 
 ### CI-18 fleetster: key release tied to the booking window, and approver per vehicle
 Source: https://www.fleetster.net/fleet-software/pool-car-management
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (fleetster). "Booking Authorization lets you specify, per vehicle, a user who must approve bookings before they start." The key cabinet limits access to keys to the booking window, typically 15 minutes before the booking, and if keys are returned late the system reassigns the booking. "Vehicle Access Rules control which drivers can use which vehicle types." Booking Buffers (ENTERPRISE) block a time window after business or private bookings. Quotas and maintenance blocks are not described.
+Seen: Compares CP-11. Re-fetched this round. "Per vehicle, specify a user who should verify and approve bookings before they can be started" (Booking Authorization). "Employees can only access pool vehicle keys during their booking window (typically 15 min before booking)." "Manage which of your drivers have access to which type of vehicle" (Vehicle Access Rules). "Specify a time-frame that should be blocked after business and/or private bookings" (Booking Buffers; ENTERPRISE per the earlier read, not re-checked). Reassignment of a booking when keys are returned late was seen on the earlier fetch and was not in this round's extract (search-only). Quotas and maintenance blocks are not described.
 → Per-vehicle approval, driver-type access and a post-booking buffer are named features for cars, matching CON-9, CON-6 and CON-7 as per-resource settings; blocks for maintenance and quotas were not seen (NEEDS CLARIFICATION for RES-5 and CON-8) (CON-6, CON-7, CON-9).
 
 ### CI-19 Skedda: an "Unavailable" booking type
 Source: https://support.skedda.com/en/articles/2789101-quick-usage-metrics-booking-data-summary
 Fetched: 2026-11-17
-Seen: Compares CP-1. The usage total counts the total time booked, and bookings of the Unavailable type are excluded from it. The page does not describe how an Unavailable booking is drawn or why it is made.
+Seen: Compares CP-1, CP-13. The usage total counts the total time booked, and bookings of the Unavailable type are excluded from it. The page does not describe how an Unavailable booking is drawn or why it is made.
 → A block is held as a booking-like record that is excluded from usage totals; UTIL-1 must say whether blocked time counts as available, and RES-5 needs a reason shown with it (RES-5, UTIL-1; NEEDS CLARIFICATION on how a block is drawn).
 
 ## Utilisation chart
@@ -135,7 +134,7 @@ Seen: Compares CP-1. The usage total counts the total time booked, and bookings 
 ### CI-20 Skedda Insights: KPIs, day-by-day line, time-of-week heat map
 Source: https://support.skedda.com/en/articles/5807358-insights
 Fetched: 2026-11-17
-Seen: Compares CP-1. KPIs: Utilization %, Bookings, Users, Check-in rate (only if the venue has check-in rules; N/A with no data) and Busiest Time. The timeline "shows the evolution of utilization across time within your date range filter"; days with N/A utilisation are left off. The trend arrow shows the relative amount of change, not percentage points. Filters: date range (custom up to 6 months), days of the week, time of day, space tags, user tags; time and space-tag filters need "Apply filters." Hovering or tapping a timeline point, weekday bar, time-of-week cell or donut segment shows more information. The "Utilization by time of week" heat map uses darker colours for higher utilisation, and colours are normalised, so the maximum is always very dark even when the percentage is small.
+Seen: Compares CP-1, CP-13. KPIs: Utilization %, Bookings, Users, Check-in rate (only if the venue has check-in rules; N/A with no data) and Busiest Time. The timeline "shows the evolution of utilization across time within your date range filter"; days with N/A utilisation are left off. The trend arrow shows the relative amount of change, not percentage points. Filters: date range (custom up to 6 months), days of the week, time of day, space tags, user tags; time and space-tag filters need "Apply filters." Hovering or tapping a timeline point, weekday bar, time-of-week cell or donut segment shows more information. The "Utilization by time of week" heat map uses darker colours for higher utilisation, and colours are normalised, so the maximum is always very dark even when the percentage is small.
 → Peak hours, most and least used and a percentage are all drawn from the same filtered data; a hover-only detail and a normalised scale are two traps when the figure must be read exactly (UTIL-1, UTIL-3, A11Y-1).
 
 ### CI-21 Google Room Insights: filter bar, date range, About-this-graph, CSV
@@ -147,19 +146,19 @@ Seen: Compares CP-6. The dashboard answers "Are your rooms under-utilized or ove
 ### CI-22 Envoy: colour block per room per weekday
 Source: https://envoy.com/products/rooms
 Fetched: 2026-11-17
-Seen: Compares CP-1, CP-6; Envoy has no CP entry yet. "See how your rooms and resources are being used with easy-to-read dashboards that guide your workplace strategy." One usage chart shows "a color block indicating how heavily each room is used on any day of the week."
+Seen: Compares CP-9, CP-8, CP-6. "See how your rooms and resources are being used with easy-to-read dashboards that guide your workplace strategy." One usage chart shows "a color block indicating how heavily each room is used on any day of the week."
 → A room-by-weekday block is the Envoy form of "most and least used"; the figure behind each block is not described, so the number must sit beside the shade (UTIL-1, UTIL-3, A11Y-1).
 
-### CI-23 EROAD BookIt: fleet dashboard of today, overdue and weekly utilisation
-Source: https://www.eroad.com/en-au/products/eroad-bookit
+### CI-23 fleetster: reports and analytics of bookings and fleet utilisation
+Source: https://www.fleetster.net/corporate-carsharing
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (EROAD BookIt). A daily view of "what's booked, what's overdue and what's coming up, for any period you choose." A dashboard caption lists "today's bookings, overdue vehicles, service reminders and weekly utilisation." Other reports cover user activity and fleet activity by branch.
-→ Car utilisation sits beside operational lists (today, overdue) rather than apart from them; the requirements name only utilisation, usage history and insight, so overdue and service reminders are outside the named scope (UTIL-1, UTIL-2).
+Seen: Compares CP-11. "Access to reports and comprehensive analytics of the bookings and fleet utilization." and, for the PRO-level Analytics feature, "This feature allows the administrators to access comprehensive analytics of the bookings and fleet utilization." The page names no chart type, no filter and no figure definition (NEEDS CLARIFICATION).
+→ A car product reports bookings and utilisation to administrators as one analytics area; how it is drawn or defined was not seen, so UTIL-1 and UTIL-2 have no chart precedent for cars here (UTIL-1, UTIL-2).
 
 ### CI-24 Skedda list view: usage totals for the current filter
 Source: https://support.skedda.com/en/articles/2789101-quick-usage-metrics-booking-data-summary
 Fetched: 2026-11-17
-Seen: Compares CP-1. In list view, system users on desktop see "Total booking matches", "Total usage (hours & minutes)" and "Total price (if applicable)", optionally filtered by user, booking type or date range. A multi-space booking counts once per space, so two hours across two spaces totals four hours.
+Seen: Compares CP-1, CP-2. In list view, system users on desktop see "Total booking matches", "Total usage (hours & minutes)" and "Total price (if applicable)", optionally filtered by user, booking type or date range. A multi-space booking counts once per space, so two hours across two spaces totals four hours.
 → A summary over the same filter as the table keeps the table and the total in step; the counting rule is stated on the page, which booked ÷ available should also state (UTIL-1, UTIL-2).
 
 ## Activity log
@@ -173,7 +172,7 @@ Seen: Compares CP-2. "A detailed log of booking activity." "The activity feed pr
 ### CI-26 fleetster booking list: when, where and by whom
 Source: https://www.fleetster.net/fleet-software/pool-car-management
 Fetched: 2026-11-17
-Seen: Fleet booker; no CP entry yet (fleetster). A list view shows "when, where, and by whom vehicles were used, at a glance." Booking Exports lets you export past or future bookings. An audit feature is not described.
+Seen: Compares CP-11. A list view: "get to know when, where and by whom your vehicles were used". Booking Exports lets you export past or future bookings (earlier read, not in this round's extract; search-only). An audit feature is not described.
 → A booking list answers who used what and when, but it is a record of use, not of changes; a change log is separate from usage history (UTIL-2, AUDIT-1).
 
 ## Chat panel
@@ -181,11 +180,11 @@ Seen: Fleet booker; no CP entry yet (fleetster). A list view shows "when, where,
 ### CI-27 Robin: room requested through a general AI assistant
 Source: https://robinpowered.com/platform/room-scheduling
 Fetched: 2026-11-17
-Seen: Compares CP-3. "Ask any popular AI assistant like Microsoft Copilot, Claude or ChatGPT for a room." The assistant then adds the room to the meeting invite. No panel, proposal or confirmation step is described.
+Seen: Compares CP-3, CP-7. "Ask any popular AI assistant like Microsoft Copilot, Claude or ChatGPT for a room, and Robin finds one that fits..." (the page continues that the assistant adds it to the invite; quote truncated). No panel, proposal or confirmation step is described.
 → The booking request is made outside the booking product's own screens and the page shows no confirm step; AGENT-3 (confirm before write) and AGENT-4 (the UI follows the agent) have no precedent on this page (AGENT-1, AGENT-3, AGENT-4).
 
 ### CI-28 No in-app assistant panel seen on the other fetched pages
 Source: https://www.skedda.com/features
 Fetched: 2026-11-17
-Seen: Compares CP-1, CP-3, CP-4, CP-6. Skedda: the page mentions no chat or assistant, only human support staff. Envoy (https://envoy.com/products/rooms): no room booking assistant is described; smart notifications send reminders and nudges. Microsoft Places (https://learn.microsoft.com/en-us/microsoft-365/places/places-overview) is described as "an AI-powered workplace app" with features embedded in Microsoft Teams and Outlook; the page does not describe a chat panel.
+Seen: Compares CP-1, CP-13, CP-8, CP-9, CP-10, CP-3, CP-7. Skedda: the page mentions no chat or assistant, only human support staff (CP-13 likewise names none). Envoy (https://envoy.com/products/rooms; CP-8, CP-9): no room booking assistant is described; smart notifications send reminders and nudges. Microsoft Places (https://learn.microsoft.com/en-us/microsoft-365/places/places-overview; CP-10) is described as "an AI-powered workplace app" with features embedded in Microsoft Teams and Outlook; the page does not describe a chat panel. Robin's only assistant is the outside connector (CP-7).
 → No chat panel with proposals, citations or an activity question was seen on any fetched page; AGENT-1..7 and AUDIT-3 have no inventory precedent here (NEEDS CLARIFICATION; any vendor chat panel is search-only) (AGENT-2, AGENT-5, AGENT-6, AUDIT-3).
