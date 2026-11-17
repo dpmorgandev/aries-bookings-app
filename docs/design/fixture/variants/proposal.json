@@ -1,0 +1,31 @@
+{
+  "message": "Book a room for 6 tomorrow 2–3pm with a screen",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000101",
+    "reply": "Thames is taken then. Kew is free 14:00–15:00 tomorrow and has a screen. Shall I book it?",
+    "proposals": [
+      {
+        "id": "00000000-0000-4000-8000-800000000102",
+        "kind": "CreateBooking",
+        "summary": "Kew · 24/11/2026 14:00–15:00 · 6 people",
+        "resourceId": "00000000-0000-4000-8000-200000000003",
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "attendees": 6,
+        "bookingId": null,
+        "status": "Pending",
+        "expiresAt": "2026-11-23T10:10:00Z"
+      }
+    ],
+    "uiActions": [
+      {
+        "type": "highlightSlot",
+        "resourceId": "00000000-0000-4000-8000-200000000003",
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "proposalId": "00000000-0000-4000-8000-800000000102"
+      }
+    ],
+    "citations": []
+  }
+}

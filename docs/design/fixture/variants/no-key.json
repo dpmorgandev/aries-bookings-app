@@ -1,0 +1,17 @@
+{
+  "status": {
+    "enabled": false,
+    "model": "gpt-6-luna",
+    "reason": "NoKey"
+  },
+  "panelText": "The assistant is off because no OpenAI key is set. Everything else works.",
+  "problem": {
+    "type": "/problems/assistant-unavailable",
+    "title": "Assistant unavailable",
+    "status": 503,
+    "detail": "The assistant is off because no OpenAI key is set.",
+    "instance": "/api/assistant/conversations",
+    "ruleId": "AGENT-6",
+    "traceId": "00-design-fixture"
+  }
+}

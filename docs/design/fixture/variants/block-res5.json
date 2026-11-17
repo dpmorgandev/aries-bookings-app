@@ -1,0 +1,29 @@
+{
+  "request": {
+    "resourceId": "00000000-0000-4000-8000-200000000001",
+    "start": "2026-11-24T08:00:00Z",
+    "end": "2026-11-24T19:00:00Z",
+    "reason": "Projector replacement",
+    "cancelClashes": false,
+    "startDisplay": {
+      "date": "24/11/2026",
+      "time": "08:00"
+    },
+    "endDisplay": {
+      "date": "24/11/2026",
+      "time": "19:00"
+    }
+  },
+  "problem": {
+    "type": "/problems/book-1",
+    "title": "Bookings clash with the block",
+    "status": 409,
+    "detail": "1 booking(s) on Board Room clash with this block. Cancel them with the block's reason, or pick another period.",
+    "instance": "/api/resources/00000000-0000-4000-8000-200000000001/blocks",
+    "ruleId": "BOOK-1",
+    "traceId": "00-design-fixture",
+    "clashingBookings": [
+      "00000000-0000-4000-8000-400000000826"
+    ]
+  }
+}

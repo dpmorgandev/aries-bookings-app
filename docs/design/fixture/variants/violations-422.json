@@ -1,0 +1,29 @@
+{
+  "request": {
+    "resourceId": "00000000-0000-4000-8000-200000000002",
+    "start": "2026-11-25T16:00:00Z",
+    "end": "2026-11-25T21:00:00Z",
+    "attendees": 6,
+    "title": "Offsite prep",
+    "forUser": "00000000-0000-4000-8000-100000000002"
+  },
+  "problem": {
+    "type": "/problems/con-1",
+    "title": "Booking too long",
+    "status": 422,
+    "detail": "2 rules failed.",
+    "instance": "/api/bookings",
+    "ruleId": "CON-1",
+    "traceId": "00-design-fixture",
+    "violations": [
+      {
+        "ruleId": "CON-1",
+        "detail": "5 h asked; Thames allows at most 4 h. Shorten the booking or pick another room."
+      },
+      {
+        "ruleId": "CON-4",
+        "detail": "Thames can be booked Mon–Fri 08:00–19:00; 16:00–21:00 ends outside it. Move it inside those hours."
+      }
+    ]
+  }
+}

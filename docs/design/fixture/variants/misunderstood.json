@@ -1,0 +1,10 @@
+{
+  "message": "the usual",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000103",
+    "reply": "I’m not sure what “the usual” means. Which room or car, which day, and what time?",
+    "proposals": [],
+    "uiActions": [],
+    "citations": []
+  }
+}
