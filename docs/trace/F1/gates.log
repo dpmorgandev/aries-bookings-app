@@ -2,3 +2,4 @@
 2026-11-17T16:45:49Z · review · research round 1 · FAIL (6 P1, 8 P2) · docs/trace/F1/verdicts/1-reviewer.json · back to the four researchers once
 2026-11-17T16:52:21Z · review · research round 2 · PASS (4 P2) · docs/trace/F1/verdicts/2-reviewer.json · research done, 114 entries
 2026-11-17T16:54:58Z · request · package @axe-core/playwright 4.14.0 (e2e pin) for the design audits: David: "Proceed with recommendations" (rec: yes) · installed at the kit stage with Playwright
+2026-11-17T17:32:16Z · look · docs/design/mockups/shots/dir-{a..e}-book-1440.png vs directions.json · ok: all five render the clash state from the fixture with their signature visible; notes: dir-e alternative buttons lack the time in their label (identical names) and a stray dash ends the Booked row; dir-b leaves dead space under the form
