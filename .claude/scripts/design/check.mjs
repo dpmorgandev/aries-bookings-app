@@ -188,7 +188,7 @@ const researchIds = new Set();
   }
   report(7, 'research IDs well formed and unique; Seed and citations resolve', bad);
 }
-// 8. directions.json, once present: three directions meeting C11, distinct archetype and tone, AA pairs recomputed.
+// 8. directions.json, once present: five directions meeting C11, distinct archetype and tone, AA pairs recomputed.
 {
   const bad = [];
   const file = D('directions.json');
@@ -196,7 +196,7 @@ const researchIds = new Set();
     let J;
     try { J = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { bad.push(`directions.json: ${e.message}`); }
     const ds = J?.directions ?? [];
-    if (J && (ds.length !== 3 || ds.map((d) => d.id).join() !== 'dir-a,dir-b,dir-c')) bad.push('exactly dir-a, dir-b, dir-c');
+    if (J && (ds.length !== 5 || ds.map((d) => d.id).join() !== 'dir-a,dir-b,dir-c,dir-d,dir-e')) bad.push('exactly dir-a … dir-e');
     const LEVERS = ['question', 'place', 'data-shape', 'loudest-answer', 'signature', 'states', 'primary-action'];
     const COLOURS = ['--c-bg', '--c-surface', '--c-surface-sunken', '--c-text', '--c-text-muted', '--c-border', '--c-border-strong',
       '--c-primary', '--c-on-primary', '--c-focus', '--c-danger', '--c-on-danger', '--c-success', '--c-warning', '--c-info'];

@@ -89,7 +89,7 @@ async function mockups(b) {
   const base = path.join(ROOT, 'docs', 'design', 'mockups');
   const dirs = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'design', 'directions.json'), 'utf8')).directions;
   const shots = [];
-  for (const d of dirs) for (const screen of ['book', 'admin-utilisation']) for (const width of [1440, 390]) {
+  for (const d of dirs) for (const screen of ['book']) for (const width of [1440]) {
     const file = path.join(base, d.id, `${screen}.html`);
     if (!fs.existsSync(file)) throw new Error(`missing ${path.relative(ROOT, file)}`);
     const out = path.join(base, 'shots', `${d.id}-${screen}-${width}.png`);
@@ -102,12 +102,12 @@ async function mockups(b) {
     <p><strong>Idea:</strong> ${esc(d.governingIdea)}</p>
     <p><strong>Proposition:</strong> ${esc(d.singleMindedProposition)}</p>
     <p><strong>Excludes:</strong> ${(d.excludes ?? []).map(esc).join(' · ')}</p>
-    <div class="shots">${['book', 'admin-utilisation'].flatMap((s) => [1440, 390].map((w) =>
+    <div class="shots">${['book'].flatMap((s) => [1440].map((w) =>
       `<figure><a href="shots/${d.id}-${s}-${w}.png"><img src="shots/${d.id}-${s}-${w}.png" alt="${esc(d.id)} ${s} at ${w} px" loading="lazy"></a><figcaption>${s} · ${w}</figcaption></figure>`)).join('')}</div>
   </section>`).join('');
   fs.writeFileSync(path.join(base, 'review.html'), `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gate D2: three directions</title>
+<title>Gate D2: five directions</title>
 <style>
   :root { color-scheme: dark; }
   body { margin: 0; padding: 24px; background: #111; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
@@ -118,7 +118,7 @@ async function mockups(b) {
   @media (max-width: 48rem) { .shots { grid-template-columns: 1fr 1fr; } }
 </style></head><body>
 <h1>Gate D2: pick one direction</h1>
-<p>Three directions × book (clash state) and admin-utilisation (ready) × 1440 and 390. Click a shot for full size.</p>
+<p>Five directions × book (clash state) × 1440. Click a shot for full size.</p>
 ${rowsHtml}
 </body></html>
 `);
