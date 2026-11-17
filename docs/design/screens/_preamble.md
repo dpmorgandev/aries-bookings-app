@@ -1,4 +1,4 @@
-# Screens wave preamble · admin
+# Screens wave preamble · assistant
 
 The same text opens every screen prompt in this wave (screens C2). Read it as the rules you draw to.
 
@@ -335,14 +335,17 @@ main session adds it. Every other name, number, time, date, percentage and email
 ## What the last look found
 
 The look at the signed kit (D3, re-signed after W1) found it matches dir-e. The member wave (W1) then took six review
-rounds; docs/design/reviews/screens-member.md is the last verdict. Carry all of this into the admin screens.
+rounds; docs/design/reviews/screens-member.md is its last verdict. The admin wave (W2) took two review rounds and
+was closed by David with known gaps; docs/design/reviews/screens-admin.md is its last verdict. Carry all of this into
+the assistant screens.
 
 From the kit:
 - The seat signature is the fit figure (`__fit`, `__people`, `__of`) and the seat boxes (`__boxes`, `__person`,
   `__seat`) inside each component that names a resource. Show it wherever a resource is named; never invent a
   `k-fit` or `k-seats` class.
 - `alternative-card` is a table row; it only appears inside `clash-panel`'s table.
-- The `app-shell` Assistant opener has `aria-expanded="false"` on member and admin pages; only W3 opens it.
+- The `app-shell` Assistant opener has `aria-expanded="false"` on member and admin pages. W3 opens it: on every
+  assistant page the opener reads `aria-expanded="true"` and the panel is drawn open over the page its variant names.
 - The admin shell uses id `main-admin` for the skip link.
 - `meter` low and high read "Least used" and "Most used"; they come from derived insights, not a threshold.
 - `confirm-dialog` is a `<dialog>` shown in place; on a screen draw it open (as the snippet does) over the page.
@@ -378,6 +381,27 @@ Facts (W1):
   (row 838 was added for W1): history pages read "of 838".
 - Never remove a `data-comp` or a region to get past the audit. If the audit and the catalogue disagree, say so in
   `notes`.
+
+Admin wave (W2, review rounds 7–8):
+- Every write a page shows comes from a fixture variant: its request, its success and its refusal. If a state needs
+  data no variant holds, do not write it yourself; say so in `notes` and draw what the variant gives.
+- A post-write state (busy, success, violation, clash) shows exactly one write.
+- An API `detail` is quoted word for word, including its punctuation; never reword it on the page.
+- A state means what ui-research C6 says: `violation` is a 422 with all its violations, `error` is a failed call
+  (inline-alert, with a button that names what it loads again), `busy` is the write in flight.
+- A date range that spans days shows both dates ("Mon 30/11/2026–Wed 02/12/2026"), never only the first day.
+- A destructive confirm: danger beside a plain safe action that names its object ("Keep Ben Carter’s booking").
+- Use the component the region lists for a state; the same state on sibling pages uses the same component.
+
+For the assistant (assistant contract C6–C8):
+- The variants for this wave are `proposal`, `misunderstood`, `no-key`, `clash-409`, `assistant-answer`,
+  `assistant-confirmed`, `assistant-refused`, `assistant-error`, `assistant-member-own`. Where a variant names its
+  actor (`actor`, a seed user id) and the page under the panel (`page`), the shell user is that actor and the page
+  drawn under the panel is that screen as W1 or W2 drew it.
+- The reply is the variant's `turn.reply` word for word; citations come from `turn.citations` (each `[n]` in the
+  reply matches a citation `ref`); a proposal card shows the proposal's own fields.
+- The panel is `assistant-panel` side at 1440 and the sheet at 390; `no-key` uses the `off` snippet and hides the
+  composer's input (AGENT-6).
 
 ## Self-check
 
