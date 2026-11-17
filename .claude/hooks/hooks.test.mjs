@@ -140,6 +140,22 @@ test('stop: producer outside its scope is blocked', () => {
   fs.rmSync(path.join(FIX, 'src/Aries.Bookings.Web'), { recursive: true, force: true });
 });
 
+test('stop and roles check: a modified tracked file keeps its first letter (F1/1)', () => {
+  const f = 'docs/design/research/a.md';
+  fs.mkdirSync(path.join(FIX, path.dirname(f)), { recursive: true });
+  fs.writeFileSync(path.join(FIX, f), 'one\n');
+  g('add', f);
+  g('commit', '-q', '-m', 'research file');
+  fs.writeFileSync(path.join(FIX, f), 'two\n');
+  assert.equal(stop('researcher', {}).out, '');
+  const check = (role) => spawnSync(process.execPath, [path.join(HOOKS, 'lib/roles.mjs'), 'check', role], { cwd: FIX, encoding: 'utf8' });
+  assert.equal(check('researcher').status, 0);
+  const r = check('api-builder');
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /docs\/design\/research\/a\.md/);
+  g('checkout', '-q', '--', f);
+});
+
 // Static checks on the harness itself.
 const read = (p) => fs.readFileSync(path.join(REPO, p), 'utf8');
 const body = (t) => t.replace(/^---\n[\s\S]*?\n---\n/, '');

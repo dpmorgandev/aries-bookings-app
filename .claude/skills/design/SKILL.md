@@ -73,23 +73,22 @@ token, mockup, page and shot is the dark theme; there is no light set.
 
 1. While drawing, the main session writes `.claude/scripts/design/audit-kit.mjs` for the kit stage.
 2. One `creative-director` (running `creative-direction`): inputs the four research files and the signed
-   catalogues; writes `docs/design/directions.json`, exactly `dir-a`, `dir-b`, `dir-c`. Commit. Then
+   catalogues; writes `docs/design/directions.json`, exactly `dir-a` … `dir-e` (five). Commit. Then
    `node .claude/scripts/design/check.mjs` must exit 0 (distinct `layoutArchetype` and `toneRegister`, AA pairs on
    the dark backgrounds); else back to the creative-director once.
-3. Designers in one message, one per direction (three), each running `interface-craft` and drawing both canary
-   screens: `docs/design/mockups/<dir>/book.html` (the `clash` state) and `admin-utilisation.html` (`ready`), plus
-   `mockup.css`, at 1440 and 390: six mockups. Commit.
+3. Designers in one message, one per direction (five), each running `interface-craft` and drawing the canary
+   screen: `docs/design/mockups/<dir>/book.html` (the `clash` state) plus `mockup.css`, at 1440: five mockups. Commit.
 4. `node .claude/scripts/design/shots.mjs --mockups` → `docs/design/mockups/shots/<dir>-<screen>-<width>.png` and
-   `docs/design/mockups/review.html`. Look at all twelve shots. One `reviewer` with `design-review` over the
+   `docs/design/mockups/review.html`. Look at all five shots. One `reviewer` with `design-review` over the
    directions and mockups → `docs/design/reviews/directions.md`. Commit.
-5. **D2.** Print `GATE D2 directions review page: docs/design/mockups/review.html (3 directions × book,
-   admin-utilisation × 1440, 390)` / `Pick one (A, B or C), and name any parts of another to borrow.` Write his pick
+5. **D2.** Print `GATE D2 directions review page: docs/design/mockups/review.html (5 directions × book ×
+   1440)` / `Pick one (A, B, C, D or E), and name any parts of another to borrow.` Write his pick
    and borrows verbatim as the D2 line (`pick dir-b, borrow dir-a.signatureMove`). If he picks none, one more
-   round of three that excludes what he rejected, on his say-so.
+   round of five that excludes what he rejected, on his say-so.
 
 ## kit
 
-1. Look at the picked direction's two mockups first. Copy the font and licence (`kit/fonts/`) and write
+1. Look at the picked direction's mockup first. Copy the font and licence (`kit/fonts/`) and write
    `src/Aries.Bookings.Web/src/app/kit/kit.css` (`@import` lines only).
 2. One `designer` for tokens: `kit/tokens.css` (dark only, `color-scheme: dark`, values from the picked
    `derivedStyle.palette` with D2's borrows) and `docs/design/stylekit/sections/tokens.html`. Commit;
@@ -101,7 +100,7 @@ token, mockup, page and shot is the dark theme; there is no light set.
    every component in every state, including the dd/mm/yyyy `date-field` and the busy button. Commit.
 4. `node .claude/scripts/design/audit-kit.mjs` joins `kitchen-sink.html`, cuts the snippets, writes `audit.json`
    and `_shots/sink-{1440,390}.png`; it must exit 0, else its output goes back to the failing batch (up to 3
-   retries in all). Look at both sink shots against the picked mockups. Commit.
+   retries in all). Look at both sink shots against the picked mockup. Commit.
 5. Meanwhile write `.claude/scripts/design/audit-screens.mjs` and `check-api-map.mjs`.
 6. **D3.** Print the two sink shot paths and `audit.json`'s contrast table, then `GATE D3 kit:
    docs/design/stylekit/kitchen-sink.html` / `Type "sign off", or name the changes.` Write the D3 line.
@@ -115,7 +114,7 @@ token, mockup, page and shot is the dark theme; there is no light set.
 2. Look first: the signed kit before W1, the previous wave's shots before W2 and W3.
 3. 4–6 `designer`s in one message (W3: 1–2), one per screen; each prompt starts with the wave preamble verbatim,
    then that screen's IDs, its `screens.json` and `page-directions.md` entries, its flows, its fixture slice, its
-   states, and for `book` and `admin-utilisation` the picked canary mockup. The same text is saved as
+   states, and for `book` the picked canary mockup. The same text is saved as
    `docs/design/screens/<id>/prompt.md`. Every screen × every state as `docs/design/screens/<id>/<state>.html`, from
    the kit only, shot at 1440 and 390. Commit.
 4. `node .claude/scripts/design/audit-screens.mjs --screens <wave ids> --shots` must exit 0 (failures go back to

@@ -4,8 +4,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ROLES, HARNESS_PATHS, PROTECTED, PROTECTED_ON_MAIN } from './lib/roles.mjs';
-import { git, topLevel, existsOnMain, currentNode, readStdin } from './lib/repo.mjs';
+import { ROLES, outOfScope } from './lib/roles.mjs';
+import { git, topLevel, readStdin } from './lib/repo.mjs';
 
 const block = (reason) => {
   process.stdout.write(JSON.stringify({ decision: 'block', reason }));
@@ -20,24 +20,6 @@ function bump(id) {
   const n = (fs.existsSync(f) ? Number(fs.readFileSync(f, 'utf8')) : 0) + 1;
   fs.writeFileSync(f, String(n));
   return n;
-}
-
-function changedPaths(top) {
-  const out = git(top, ['status', '--porcelain', '-z', '--untracked-files=all']);
-  const parts = out.split('\0').filter(Boolean);
-  const paths = [];
-  for (let i = 0; i < parts.length; i++) {
-    const code = parts[i].slice(0, 2);
-    paths.push(parts[i].slice(3));
-    if (code.includes('R') || code.includes('C')) paths.push(parts[++i]);
-  }
-  return paths;
-}
-
-function inScope(top, role, rel) {
-  if (HARNESS_PATHS.some((r) => r.test(rel)) || PROTECTED.some((r) => r.test(rel))) return false;
-  if (PROTECTED_ON_MAIN.some((f) => f(rel)) && existsOnMain(top, rel)) return false;
-  return ROLES[role].canWrite(rel, { node: currentNode(top) });
 }
 
 function lastMessage(input) {
@@ -141,7 +123,7 @@ function run(input) {
   const top = topLevel(input.cwd || process.cwd());
 
   if (spec.kind === 'producer') {
-    const bad = changedPaths(top).filter((p) => !p.startsWith('docs/trace/') && !inScope(top, role, p));
+    const bad = outOfScope(top, role);
     if (bad.length) return `G1: ${role} changed files outside its scope; revert them: ${bad.join(', ')}`;
     return;
   }
