@@ -238,7 +238,7 @@ Europe/London.
 | start | the node's `Step: start` commit; if there is none, its first commit |
 | end | `signed_off.on` in the DAG (the latest, if a sync at merge forced a fresh sign-off, orchestration C3 step 11); if there is none, its last commit (marked `in progress`) |
 | wall clock | end − start |
-| active | the sum of the gaps between the node's consecutive commits, each gap capped at 60 min |
+| active | the sum of the gaps between the node's consecutive commits that fall between start and end (a gap that crosses end counts only up to end), each gap capped at 60 min; active is never larger than wall clock (F0/1) |
 | waiting for David | `signed_off.on` minus the last `Step: qa` commit |
 | commits | the total, then by Step (red, green, refactor, other) |
 | findings, attempts | the count of the node's finding files, and the DAG's `attempts` |
