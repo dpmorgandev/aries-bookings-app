@@ -1,0 +1,2567 @@
+{
+  "version": 1,
+  "primaryNav": {
+    "Member": [
+      "find",
+      "my-bookings",
+      "activity"
+    ],
+    "Admin": [
+      "find",
+      "my-bookings",
+      "admin-bookings",
+      "admin-resources",
+      "admin-users",
+      "admin-utilisation",
+      "activity"
+    ]
+  },
+  "screens": [
+    {
+      "id": "sign-in",
+      "title": "Sign in",
+      "route": "/sign-in",
+      "roles": [
+        "Anonymous"
+      ],
+      "flows": [
+        "FL-1"
+      ],
+      "group": "member",
+      "states": [
+        "ready",
+        "busy",
+        "error",
+        "deactivated"
+      ],
+      "data": [
+        "seed.users"
+      ],
+      "components": [
+        "page-header",
+        "demo-picker",
+        "button",
+        "error-summary",
+        "field",
+        "text-field"
+      ],
+      "requirements": [
+        "USER-2",
+        "USER-3",
+        "UX-2"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "page-header"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "error",
+            "deactivated"
+          ],
+          "shows": [
+            "app.name"
+          ],
+          "actions": []
+        },
+        {
+          "id": "demo-picker",
+          "req": [
+            "USER-2"
+          ],
+          "could": false,
+          "components": [
+            "demo-picker",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "busy"
+          ],
+          "shows": [
+            "users[demo].name",
+            "users[demo].role"
+          ],
+          "actions": [
+            "sign in as Admin (one click)",
+            "sign in as Member (one click)"
+          ]
+        },
+        {
+          "id": "sign-in-form",
+          "req": [
+            "USER-2",
+            "USER-3",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "error-summary",
+            "field",
+            "text-field",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "error",
+            "deactivated"
+          ],
+          "shows": [
+            "form.email"
+          ],
+          "actions": [
+            "sign in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "find",
+      "title": "Find",
+      "route": "/find",
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-2",
+        "FL-5",
+        "FL-7",
+        "FL-9",
+        "FL-20"
+      ],
+      "group": "member",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "out-of-hours",
+        "nudge",
+        "proposal"
+      ],
+      "data": [
+        "seed.resources",
+        "seed.constraints",
+        "derived.availabilityExample",
+        "derived.rules",
+        "variants/proposal",
+        "variants/overflow"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "filter-bar",
+        "select",
+        "date-field",
+        "time-field",
+        "number-field",
+        "checkbox",
+        "button",
+        "resource-card",
+        "rule-chip",
+        "availability-strip",
+        "nudge",
+        "skeleton",
+        "empty-state",
+        "inline-alert"
+      ],
+      "requirements": [
+        "RES-3",
+        "UX-1",
+        "CON-10",
+        "UTIL-4",
+        "AGENT-4"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "out-of-hours",
+            "nudge",
+            "proposal"
+          ],
+          "shows": [
+            "session.user.name"
+          ],
+          "actions": []
+        },
+        {
+          "id": "search-form",
+          "req": [
+            "RES-3",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "filter-bar",
+            "select",
+            "date-field",
+            "time-field",
+            "number-field",
+            "checkbox",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "out-of-hours",
+            "nudge",
+            "proposal"
+          ],
+          "shows": [
+            "query.type",
+            "query.date",
+            "query.start",
+            "query.end",
+            "query.attendees",
+            "query.features"
+          ],
+          "actions": [
+            "search"
+          ]
+        },
+        {
+          "id": "results",
+          "req": [
+            "RES-3",
+            "CON-10",
+            "UTIL-4",
+            "AGENT-4"
+          ],
+          "could": false,
+          "components": [
+            "resource-card",
+            "rule-chip",
+            "availability-strip",
+            "nudge",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "out-of-hours",
+            "nudge",
+            "proposal"
+          ],
+          "shows": [
+            "results[].resource.name",
+            "results[].resource.location",
+            "results[].resource.seats",
+            "results[].resource.features",
+            "results[].rules[].text",
+            "results[].smallerAlternative.name",
+            "proposal.start",
+            "proposal.end"
+          ],
+          "actions": [
+            "choose a resource and slot (opens book)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "book",
+      "title": "Book",
+      "route": "/book",
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-2",
+        "FL-3",
+        "FL-4",
+        "FL-5",
+        "FL-6",
+        "FL-7",
+        "FL-20"
+      ],
+      "group": "member",
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "violation",
+        "clash",
+        "nudge",
+        "success",
+        "pending",
+        "out-of-hours",
+        "overflow"
+      ],
+      "data": [
+        "seed.resources",
+        "seed.constraints",
+        "seed.cateringItems",
+        "seed.users",
+        "derived.rules",
+        "derived.nudge",
+        "variants/clash-409",
+        "variants/violations-422",
+        "variants/overflow"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "error-summary",
+        "rule-chip",
+        "form-with-aside",
+        "field",
+        "date-field",
+        "time-field",
+        "number-field",
+        "text-field",
+        "button",
+        "spinner",
+        "rules-preview",
+        "violation-list",
+        "clash-panel",
+        "alternative-card",
+        "nudge",
+        "catering-addon",
+        "select",
+        "textarea",
+        "checkbox",
+        "success-banner",
+        "booking-card",
+        "status-tag"
+      ],
+      "requirements": [
+        "BOOK-3",
+        "API-2",
+        "BOOK-2",
+        "CON-1",
+        "CON-2",
+        "CON-3",
+        "CON-4",
+        "CON-5",
+        "UX-1",
+        "UX-2",
+        "CON-10",
+        "CON-6",
+        "CON-7",
+        "CON-8",
+        "BOOK-1",
+        "BOOK-9",
+        "UTIL-4",
+        "RES-4",
+        "BOOK-10",
+        "CON-9"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "violation",
+            "clash",
+            "nudge",
+            "success",
+            "pending",
+            "out-of-hours",
+            "overflow"
+          ],
+          "shows": [
+            "resource.name",
+            "resource.location"
+          ],
+          "actions": []
+        },
+        {
+          "id": "error-summary",
+          "req": [
+            "BOOK-3",
+            "API-2"
+          ],
+          "could": false,
+          "components": [
+            "error-summary",
+            "rule-chip"
+          ],
+          "states": [
+            "violation",
+            "out-of-hours",
+            "overflow"
+          ],
+          "shows": [
+            "problem.violations[].ruleId",
+            "problem.violations[].detail"
+          ],
+          "actions": [
+            "jump to the field it names"
+          ]
+        },
+        {
+          "id": "booking-form",
+          "req": [
+            "BOOK-2",
+            "BOOK-3",
+            "CON-1",
+            "CON-2",
+            "CON-3",
+            "CON-4",
+            "CON-5",
+            "UX-1",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "form-with-aside",
+            "field",
+            "date-field",
+            "time-field",
+            "number-field",
+            "text-field",
+            "button",
+            "spinner"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "violation",
+            "clash",
+            "nudge",
+            "success",
+            "pending",
+            "out-of-hours",
+            "overflow"
+          ],
+          "shows": [
+            "resource.name",
+            "request.date",
+            "request.start",
+            "request.end",
+            "request.attendees",
+            "request.title"
+          ],
+          "actions": [
+            "book (disabled and busy while in flight)"
+          ]
+        },
+        {
+          "id": "rules-panel",
+          "req": [
+            "CON-10",
+            "CON-6",
+            "CON-7",
+            "CON-8"
+          ],
+          "could": false,
+          "components": [
+            "rules-preview",
+            "rule-chip"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "violation",
+            "clash",
+            "nudge",
+            "pending",
+            "out-of-hours",
+            "overflow"
+          ],
+          "shows": [
+            "rules[].ruleId",
+            "rules[].text"
+          ],
+          "actions": []
+        },
+        {
+          "id": "violation-list",
+          "req": [
+            "BOOK-3",
+            "API-2",
+            "CON-4"
+          ],
+          "could": false,
+          "components": [
+            "violation-list",
+            "rule-chip"
+          ],
+          "states": [
+            "violation",
+            "out-of-hours",
+            "overflow"
+          ],
+          "shows": [
+            "problem.violations[].ruleId",
+            "problem.violations[].detail"
+          ],
+          "actions": [
+            "fix the field each violation names"
+          ]
+        },
+        {
+          "id": "clash-panel",
+          "req": [
+            "BOOK-1",
+            "BOOK-9"
+          ],
+          "could": false,
+          "components": [
+            "clash-panel",
+            "alternative-card"
+          ],
+          "states": [
+            "clash"
+          ],
+          "shows": [
+            "clash.resourceName",
+            "clash.start",
+            "clash.end",
+            "alternatives[].resourceName",
+            "alternatives[].start",
+            "alternatives[].end",
+            "alternatives[].seats"
+          ],
+          "actions": [
+            "book an alternative (one click)"
+          ]
+        },
+        {
+          "id": "nudge",
+          "req": [
+            "UTIL-4"
+          ],
+          "could": false,
+          "components": [
+            "nudge",
+            "button"
+          ],
+          "states": [
+            "nudge"
+          ],
+          "shows": [
+            "nudge.suggested.name",
+            "nudge.suggested.seats",
+            "request.attendees",
+            "resource.seats"
+          ],
+          "actions": [
+            "switch to the smaller room",
+            "keep this room"
+          ]
+        },
+        {
+          "id": "catering",
+          "req": [
+            "RES-4",
+            "CON-2",
+            "CON-5"
+          ],
+          "could": false,
+          "components": [
+            "catering-addon",
+            "select",
+            "number-field",
+            "textarea",
+            "checkbox"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "violation",
+            "overflow"
+          ],
+          "shows": [
+            "cateringItems[].name",
+            "catering.headcount",
+            "catering.notes"
+          ],
+          "actions": [
+            "add catering to this room booking"
+          ]
+        },
+        {
+          "id": "book-for",
+          "req": [
+            "BOOK-10"
+          ],
+          "could": true,
+          "components": [
+            "select"
+          ],
+          "states": [
+            "ready",
+            "busy"
+          ],
+          "shows": [
+            "users[].name"
+          ],
+          "actions": [
+            "book on behalf of a user (Admin)"
+          ]
+        },
+        {
+          "id": "success",
+          "req": [
+            "UX-2",
+            "CON-9"
+          ],
+          "could": false,
+          "components": [
+            "success-banner",
+            "booking-card",
+            "status-tag",
+            "link"
+          ],
+          "states": [
+            "success",
+            "pending"
+          ],
+          "shows": [
+            "booking.resource.name",
+            "booking.start",
+            "booking.end",
+            "booking.status"
+          ],
+          "actions": [
+            "open the booking"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "my-bookings",
+      "title": "My bookings",
+      "route": "/bookings",
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-8"
+      ],
+      "group": "member",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "pending",
+        "cancelled",
+        "released"
+      ],
+      "data": [
+        "seed.bookings",
+        "variants/overflow"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "booking-card",
+        "status-tag",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "button"
+      ],
+      "requirements": [
+        "BOOK-6",
+        "BOOK-4",
+        "CON-9",
+        "API-4",
+        "UX-1",
+        "BOOK-7"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "pending",
+            "cancelled",
+            "released"
+          ],
+          "shows": [
+            "session.user.name"
+          ],
+          "actions": []
+        },
+        {
+          "id": "booking-list",
+          "req": [
+            "BOOK-6",
+            "BOOK-4",
+            "CON-9",
+            "API-4",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "booking-card",
+            "status-tag",
+            "pagination",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "pending",
+            "cancelled",
+            "released"
+          ],
+          "shows": [
+            "bookings[].resource.name",
+            "bookings[].start",
+            "bookings[].end",
+            "bookings[].status",
+            "bookings[].title",
+            "bookings[].cancelReason",
+            "page.totalCount"
+          ],
+          "actions": [
+            "open a booking",
+            "next page"
+          ]
+        },
+        {
+          "id": "check-in",
+          "req": [
+            "BOOK-7"
+          ],
+          "could": true,
+          "components": [
+            "button",
+            "status-tag"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "released"
+          ],
+          "shows": [
+            "booking.start",
+            "booking.checkedInAt"
+          ],
+          "actions": [
+            "check in"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "booking",
+      "title": "Booking",
+      "route": "/bookings/:id",
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-8",
+        "FL-9",
+        "FL-10",
+        "FL-16",
+        "FL-20"
+      ],
+      "group": "member",
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "confirm",
+        "violation",
+        "clash",
+        "success",
+        "pending",
+        "cancelled",
+        "released",
+        "forbidden"
+      ],
+      "data": [
+        "seed.bookings",
+        "seed.cateringItems",
+        "derived.rules",
+        "variants/clash-409",
+        "variants/violations-422"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "booking-card",
+        "status-tag",
+        "inline-alert",
+        "field",
+        "date-field",
+        "time-field",
+        "number-field",
+        "button",
+        "violation-list",
+        "rule-chip",
+        "clash-panel",
+        "alternative-card",
+        "confirm-dialog",
+        "textarea"
+      ],
+      "requirements": [
+        "BOOK-6",
+        "RES-4",
+        "AGENT-4",
+        "BOOK-10",
+        "UX-1",
+        "BOOK-5",
+        "BOOK-3",
+        "BOOK-1",
+        "BOOK-9",
+        "API-2",
+        "BOOK-4",
+        "UX-2",
+        "BOOK-8",
+        "AUDIT-2"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "confirm",
+            "violation",
+            "clash",
+            "success",
+            "pending",
+            "cancelled",
+            "released",
+            "forbidden"
+          ],
+          "shows": [
+            "booking.title"
+          ],
+          "actions": []
+        },
+        {
+          "id": "booking-detail",
+          "req": [
+            "BOOK-6",
+            "RES-4",
+            "AGENT-4",
+            "BOOK-10",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "booking-card",
+            "status-tag",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "confirm",
+            "violation",
+            "clash",
+            "success",
+            "pending",
+            "cancelled",
+            "released",
+            "forbidden"
+          ],
+          "shows": [
+            "booking.resource.name",
+            "booking.start",
+            "booking.end",
+            "booking.attendees",
+            "booking.status",
+            "booking.catering",
+            "booking.bookedFor.name",
+            "booking.bookedBy.name",
+            "booking.cancelReason"
+          ],
+          "actions": []
+        },
+        {
+          "id": "change-form",
+          "req": [
+            "BOOK-5",
+            "BOOK-3",
+            "BOOK-1",
+            "BOOK-9",
+            "API-2"
+          ],
+          "could": false,
+          "components": [
+            "field",
+            "date-field",
+            "time-field",
+            "number-field",
+            "button",
+            "violation-list",
+            "rule-chip",
+            "clash-panel",
+            "alternative-card"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "violation",
+            "clash",
+            "success"
+          ],
+          "shows": [
+            "request.date",
+            "request.start",
+            "request.end",
+            "request.attendees",
+            "problem.violations[].detail",
+            "alternatives[].resourceName"
+          ],
+          "actions": [
+            "save the change (re-checked as new)"
+          ]
+        },
+        {
+          "id": "cancel",
+          "req": [
+            "BOOK-4",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "confirm-dialog",
+            "textarea",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "confirm",
+            "busy",
+            "cancelled"
+          ],
+          "shows": [
+            "booking.resource.name",
+            "booking.start"
+          ],
+          "actions": [
+            "cancel the booking (confirm first)"
+          ]
+        },
+        {
+          "id": "calendar-invite",
+          "req": [
+            "BOOK-8"
+          ],
+          "could": true,
+          "components": [
+            "link"
+          ],
+          "states": [
+            "ready"
+          ],
+          "shows": [
+            "booking.id"
+          ],
+          "actions": [
+            "download the .ics invite"
+          ]
+        },
+        {
+          "id": "history-link",
+          "req": [
+            "AUDIT-2"
+          ],
+          "could": false,
+          "components": [
+            "link"
+          ],
+          "states": [
+            "ready",
+            "cancelled",
+            "released"
+          ],
+          "shows": [
+            "booking.id"
+          ],
+          "actions": [
+            "open this booking's history"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "not-found",
+      "title": "Not found",
+      "route": "/**",
+      "roles": [
+        "Anonymous",
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-1"
+      ],
+      "group": "member",
+      "states": [
+        "empty",
+        "forbidden"
+      ],
+      "data": [],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "empty-state"
+      ],
+      "requirements": [
+        "USER-2"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "empty",
+            "forbidden"
+          ],
+          "shows": [],
+          "actions": []
+        },
+        {
+          "id": "message",
+          "req": [
+            "USER-2"
+          ],
+          "could": false,
+          "components": [
+            "empty-state",
+            "link"
+          ],
+          "states": [
+            "empty",
+            "forbidden"
+          ],
+          "shows": [
+            "request.path"
+          ],
+          "actions": [
+            "go to find"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assistant",
+      "title": "Assistant",
+      "route": null,
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-9",
+        "FL-10",
+        "FL-17",
+        "FL-19"
+      ],
+      "group": "assistant",
+      "states": [
+        "ready",
+        "thinking",
+        "answer",
+        "proposal",
+        "misunderstood",
+        "busy",
+        "success",
+        "violation",
+        "clash",
+        "error",
+        "no-key",
+        "member-own"
+      ],
+      "data": [
+        "seed.activity",
+        "derived.utilisation",
+        "variants/proposal",
+        "variants/misunderstood",
+        "variants/no-key",
+        "variants/clash-409"
+      ],
+      "components": [
+        "assistant-panel",
+        "button",
+        "chat-log",
+        "chat-message",
+        "spinner",
+        "rule-chip",
+        "proposal-card",
+        "citation-list",
+        "link",
+        "textarea",
+        "inline-alert"
+      ],
+      "requirements": [
+        "AGENT-6",
+        "AGENT-1",
+        "AGENT-2",
+        "AGENT-5",
+        "AUDIT-3",
+        "AGENT-3",
+        "AGENT-4",
+        "AGENT-7",
+        "UX-2"
+      ],
+      "regions": [
+        {
+          "id": "panel-header",
+          "req": [
+            "AGENT-6"
+          ],
+          "could": false,
+          "components": [
+            "assistant-panel",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "thinking",
+            "answer",
+            "proposal",
+            "misunderstood",
+            "busy",
+            "success",
+            "violation",
+            "clash",
+            "error",
+            "no-key",
+            "member-own"
+          ],
+          "shows": [
+            "status.model"
+          ],
+          "actions": [
+            "close the panel"
+          ]
+        },
+        {
+          "id": "chat-log",
+          "req": [
+            "AGENT-1",
+            "AGENT-2",
+            "AGENT-5",
+            "AUDIT-3"
+          ],
+          "could": false,
+          "components": [
+            "chat-log",
+            "chat-message",
+            "spinner",
+            "rule-chip"
+          ],
+          "states": [
+            "ready",
+            "thinking",
+            "answer",
+            "proposal",
+            "misunderstood",
+            "busy",
+            "success",
+            "violation",
+            "clash",
+            "error",
+            "member-own"
+          ],
+          "shows": [
+            "messages[].text",
+            "turn.reply",
+            "problem.violations[].ruleId"
+          ],
+          "actions": []
+        },
+        {
+          "id": "proposal",
+          "req": [
+            "AGENT-3",
+            "AGENT-4",
+            "AGENT-7"
+          ],
+          "could": false,
+          "components": [
+            "proposal-card",
+            "button"
+          ],
+          "states": [
+            "proposal",
+            "busy",
+            "success",
+            "violation",
+            "clash"
+          ],
+          "shows": [
+            "proposal.summary",
+            "proposal.status",
+            "proposal.expiresAt"
+          ],
+          "actions": [
+            "confirm",
+            "dismiss"
+          ]
+        },
+        {
+          "id": "citations",
+          "req": [
+            "AUDIT-3",
+            "AGENT-4"
+          ],
+          "could": false,
+          "components": [
+            "citation-list",
+            "link"
+          ],
+          "states": [
+            "answer",
+            "member-own"
+          ],
+          "shows": [
+            "citations[].label"
+          ],
+          "actions": [
+            "open the cited entry",
+            "open the filtered activity page"
+          ]
+        },
+        {
+          "id": "composer",
+          "req": [
+            "AGENT-1",
+            "AGENT-6",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "textarea",
+            "button",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "thinking",
+            "answer",
+            "proposal",
+            "misunderstood",
+            "busy",
+            "success",
+            "violation",
+            "clash",
+            "error",
+            "no-key",
+            "member-own"
+          ],
+          "shows": [
+            "status.reason"
+          ],
+          "actions": [
+            "send"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "activity",
+      "title": "Activity",
+      "route": "/activity",
+      "roles": [
+        "Member",
+        "Admin"
+      ],
+      "flows": [
+        "FL-18",
+        "FL-19"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "member-own"
+      ],
+      "data": [
+        "seed.activity",
+        "seed.users",
+        "seed.assistantMessages"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "filter-bar",
+        "select",
+        "date-field",
+        "button",
+        "activity-entry",
+        "data-table",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert"
+      ],
+      "requirements": [
+        "AUDIT-2",
+        "UX-1",
+        "AUDIT-1",
+        "AUDIT-4",
+        "API-4"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "member-own"
+          ],
+          "shows": [
+            "session.user.name"
+          ],
+          "actions": []
+        },
+        {
+          "id": "filters",
+          "req": [
+            "AUDIT-2",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "filter-bar",
+            "select",
+            "date-field",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "member-own"
+          ],
+          "shows": [
+            "filter.user",
+            "filter.entityType",
+            "filter.action",
+            "filter.channel",
+            "filter.from",
+            "filter.to"
+          ],
+          "actions": [
+            "filter"
+          ]
+        },
+        {
+          "id": "entries",
+          "req": [
+            "AUDIT-1",
+            "AUDIT-2",
+            "AUDIT-4",
+            "API-4"
+          ],
+          "could": false,
+          "components": [
+            "activity-entry",
+            "data-table",
+            "pagination",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "member-own"
+          ],
+          "shows": [
+            "entries[].at",
+            "entries[].actor.name",
+            "entries[].onBehalfOf.name",
+            "entries[].action",
+            "entries[].entityLabel",
+            "entries[].changes[]",
+            "entries[].reason",
+            "entries[].channel",
+            "entries[].assistantPrompt"
+          ],
+          "actions": [
+            "open an entry",
+            "next page"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-resources",
+      "title": "Resources",
+      "route": "/admin/resources",
+      "roles": [
+        "Admin"
+      ],
+      "flows": [
+        "FL-12",
+        "FL-13",
+        "FL-15"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "success",
+        "violation",
+        "forbidden"
+      ],
+      "data": [
+        "seed.resources",
+        "seed.cateringItems"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "data-table",
+        "status-tag",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "error-summary",
+        "field",
+        "text-field",
+        "select",
+        "number-field",
+        "checkbox",
+        "button"
+      ],
+      "requirements": [
+        "RES-1",
+        "API-4",
+        "UX-2",
+        "RES-4"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "success",
+            "violation",
+            "forbidden"
+          ],
+          "shows": [],
+          "actions": []
+        },
+        {
+          "id": "resource-table",
+          "req": [
+            "RES-1",
+            "API-4"
+          ],
+          "could": false,
+          "components": [
+            "data-table",
+            "status-tag",
+            "pagination",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "forbidden"
+          ],
+          "shows": [
+            "resources[].name",
+            "resources[].type",
+            "resources[].location",
+            "resources[].seats",
+            "resources[].features",
+            "resources[].plate",
+            "resources[].retired"
+          ],
+          "actions": [
+            "open a resource"
+          ]
+        },
+        {
+          "id": "add-resource",
+          "req": [
+            "RES-1",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "error-summary",
+            "field",
+            "text-field",
+            "select",
+            "number-field",
+            "checkbox",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "success",
+            "violation"
+          ],
+          "shows": [
+            "form.name",
+            "form.type",
+            "form.seats",
+            "form.features",
+            "form.plate"
+          ],
+          "actions": [
+            "add the resource"
+          ]
+        },
+        {
+          "id": "catering-items",
+          "req": [
+            "RES-4"
+          ],
+          "could": false,
+          "components": [
+            "data-table",
+            "text-field",
+            "button",
+            "status-tag"
+          ],
+          "states": [
+            "ready",
+            "empty",
+            "busy",
+            "success"
+          ],
+          "shows": [
+            "cateringItems[].name",
+            "cateringItems[].isRetired"
+          ],
+          "actions": [
+            "add a menu item",
+            "retire a menu item"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-resource",
+      "title": "Resource",
+      "route": "/admin/resources/:id",
+      "roles": [
+        "Admin"
+      ],
+      "flows": [
+        "FL-12",
+        "FL-13",
+        "FL-14",
+        "FL-17"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "success",
+        "violation",
+        "preview",
+        "confirm",
+        "forbidden"
+      ],
+      "data": [
+        "seed.resources",
+        "seed.constraints",
+        "seed.bookings",
+        "derived.utilisation",
+        "variants/preview-con11",
+        "variants/retire-res2",
+        "variants/block-res5"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "field",
+        "text-field",
+        "number-field",
+        "checkbox",
+        "button",
+        "status-tag",
+        "time-field",
+        "select",
+        "rule-chip",
+        "impact-list",
+        "confirm-dialog",
+        "textarea",
+        "date-field",
+        "meter"
+      ],
+      "requirements": [
+        "RES-1",
+        "RES-2",
+        "CON-1",
+        "CON-2",
+        "CON-3",
+        "CON-4",
+        "CON-5",
+        "CON-6",
+        "CON-7",
+        "CON-8",
+        "CON-9",
+        "CON-11",
+        "RES-5",
+        "UX-1",
+        "UTIL-1",
+        "AUDIT-2"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "success",
+            "violation",
+            "preview",
+            "confirm",
+            "forbidden"
+          ],
+          "shows": [
+            "resource.name",
+            "resource.type"
+          ],
+          "actions": []
+        },
+        {
+          "id": "resource-form",
+          "req": [
+            "RES-1",
+            "RES-2"
+          ],
+          "could": false,
+          "components": [
+            "field",
+            "text-field",
+            "number-field",
+            "checkbox",
+            "button",
+            "status-tag"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "error",
+            "busy",
+            "success",
+            "violation",
+            "forbidden"
+          ],
+          "shows": [
+            "resource.name",
+            "resource.location",
+            "resource.description",
+            "resource.seats",
+            "resource.features",
+            "resource.plate",
+            "resource.retired"
+          ],
+          "actions": [
+            "save the resource"
+          ]
+        },
+        {
+          "id": "constraints",
+          "req": [
+            "CON-1",
+            "CON-2",
+            "CON-3",
+            "CON-4",
+            "CON-5",
+            "CON-6",
+            "CON-7",
+            "CON-8",
+            "CON-9"
+          ],
+          "could": false,
+          "components": [
+            "field",
+            "number-field",
+            "time-field",
+            "checkbox",
+            "select",
+            "button",
+            "rule-chip"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "success",
+            "violation",
+            "preview"
+          ],
+          "shows": [
+            "constraints.maxDuration",
+            "constraints.horizon",
+            "constraints.window",
+            "constraints.whoMayBook",
+            "constraints.buffer",
+            "constraints.quota",
+            "constraints.requiresApproval",
+            "rules[].text"
+          ],
+          "actions": [
+            "save the rules"
+          ]
+        },
+        {
+          "id": "constraint-preview",
+          "req": [
+            "CON-11"
+          ],
+          "could": true,
+          "components": [
+            "impact-list",
+            "button"
+          ],
+          "states": [
+            "preview"
+          ],
+          "shows": [
+            "brokenBookings[].booking.start",
+            "brokenBookings[].booking.bookedFor.name",
+            "brokenBookings[].violations[].detail"
+          ],
+          "actions": [
+            "save anyway (they stand)",
+            "cancel the change"
+          ]
+        },
+        {
+          "id": "retire",
+          "req": [
+            "RES-2"
+          ],
+          "could": false,
+          "components": [
+            "confirm-dialog",
+            "impact-list",
+            "textarea"
+          ],
+          "states": [
+            "preview",
+            "confirm",
+            "busy",
+            "success"
+          ],
+          "shows": [
+            "affectedBookings[].start",
+            "affectedBookings[].bookedFor.name"
+          ],
+          "actions": [
+            "retire the resource",
+            "cancel or keep each future booking"
+          ]
+        },
+        {
+          "id": "block",
+          "req": [
+            "RES-5",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "confirm-dialog",
+            "date-field",
+            "time-field",
+            "textarea",
+            "impact-list",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "preview",
+            "busy",
+            "success"
+          ],
+          "shows": [
+            "block.start",
+            "block.end",
+            "block.reason",
+            "clashingBookings[].start",
+            "clashingBookings[].bookedFor.name"
+          ],
+          "actions": [
+            "block the resource (clashing bookings listed first, cancelled with the reason on confirm)"
+          ]
+        },
+        {
+          "id": "utilisation-summary",
+          "req": [
+            "UTIL-1"
+          ],
+          "could": false,
+          "components": [
+            "meter"
+          ],
+          "states": [
+            "ready",
+            "loading"
+          ],
+          "shows": [
+            "utilisation.utilisation",
+            "utilisation.bookedHours",
+            "utilisation.availableHours"
+          ],
+          "actions": []
+        },
+        {
+          "id": "history-link",
+          "req": [
+            "AUDIT-2"
+          ],
+          "could": false,
+          "components": [
+            "link"
+          ],
+          "states": [
+            "ready"
+          ],
+          "shows": [
+            "resource.id"
+          ],
+          "actions": [
+            "open this resource's history"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-users",
+      "title": "Users",
+      "route": "/admin/users",
+      "roles": [
+        "Admin"
+      ],
+      "flows": [
+        "FL-11"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "success",
+        "violation",
+        "confirm",
+        "deactivated"
+      ],
+      "data": [
+        "seed.users"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "data-table",
+        "status-tag",
+        "button",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "error-summary",
+        "field",
+        "text-field",
+        "select",
+        "checkbox",
+        "confirm-dialog"
+      ],
+      "requirements": [
+        "USER-1",
+        "USER-3",
+        "CON-6",
+        "API-4",
+        "UX-2"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "success",
+            "violation",
+            "confirm",
+            "deactivated"
+          ],
+          "shows": [],
+          "actions": []
+        },
+        {
+          "id": "user-table",
+          "req": [
+            "USER-1",
+            "USER-3",
+            "CON-6",
+            "API-4"
+          ],
+          "could": false,
+          "components": [
+            "data-table",
+            "status-tag",
+            "button",
+            "pagination",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "confirm",
+            "deactivated"
+          ],
+          "shows": [
+            "users[].name",
+            "users[].email",
+            "users[].role",
+            "users[].isDriver",
+            "users[].active"
+          ],
+          "actions": [
+            "set the driver flag",
+            "deactivate"
+          ]
+        },
+        {
+          "id": "add-user",
+          "req": [
+            "USER-1",
+            "UX-2"
+          ],
+          "could": false,
+          "components": [
+            "error-summary",
+            "field",
+            "text-field",
+            "select",
+            "checkbox",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "busy",
+            "success",
+            "violation"
+          ],
+          "shows": [
+            "form.name",
+            "form.email",
+            "form.role",
+            "form.isDriver"
+          ],
+          "actions": [
+            "add the user"
+          ]
+        },
+        {
+          "id": "deactivate",
+          "req": [
+            "USER-3"
+          ],
+          "could": false,
+          "components": [
+            "confirm-dialog",
+            "button"
+          ],
+          "states": [
+            "confirm",
+            "busy",
+            "deactivated"
+          ],
+          "shows": [
+            "user.name"
+          ],
+          "actions": [
+            "deactivate (confirm first)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-bookings",
+      "title": "All bookings",
+      "route": "/admin/bookings",
+      "roles": [
+        "Admin"
+      ],
+      "flows": [
+        "FL-16"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "confirm",
+        "pending",
+        "cancelled"
+      ],
+      "data": [
+        "seed.bookings",
+        "seed.users",
+        "seed.resources",
+        "variants/overflow"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "filter-bar",
+        "select",
+        "date-field",
+        "button",
+        "data-table",
+        "status-tag",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "confirm-dialog",
+        "textarea"
+      ],
+      "requirements": [
+        "UTIL-2",
+        "UX-1",
+        "BOOK-4",
+        "API-4",
+        "CON-9"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "confirm",
+            "pending",
+            "cancelled"
+          ],
+          "shows": [],
+          "actions": []
+        },
+        {
+          "id": "filters",
+          "req": [
+            "UTIL-2",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "filter-bar",
+            "select",
+            "date-field",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "pending",
+            "cancelled"
+          ],
+          "shows": [
+            "filter.resource",
+            "filter.user",
+            "filter.type",
+            "filter.status",
+            "filter.from",
+            "filter.to"
+          ],
+          "actions": [
+            "filter"
+          ]
+        },
+        {
+          "id": "booking-table",
+          "req": [
+            "UTIL-2",
+            "BOOK-4",
+            "API-4"
+          ],
+          "could": false,
+          "components": [
+            "data-table",
+            "status-tag",
+            "pagination",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error",
+            "overflow",
+            "busy",
+            "confirm",
+            "pending",
+            "cancelled"
+          ],
+          "shows": [
+            "bookings[].resource.name",
+            "bookings[].start",
+            "bookings[].end",
+            "bookings[].bookedFor.name",
+            "bookings[].status",
+            "bookings[].cancelledBy",
+            "bookings[].cancelReason"
+          ],
+          "actions": [
+            "open a booking",
+            "cancel a booking",
+            "next page"
+          ]
+        },
+        {
+          "id": "cancel-any",
+          "req": [
+            "BOOK-4"
+          ],
+          "could": false,
+          "components": [
+            "confirm-dialog",
+            "textarea",
+            "button"
+          ],
+          "states": [
+            "confirm",
+            "busy",
+            "cancelled"
+          ],
+          "shows": [
+            "booking.resource.name",
+            "booking.bookedFor.name"
+          ],
+          "actions": [
+            "cancel with a reason (required)"
+          ]
+        },
+        {
+          "id": "approvals",
+          "req": [
+            "CON-9"
+          ],
+          "could": true,
+          "components": [
+            "button",
+            "status-tag"
+          ],
+          "states": [
+            "pending",
+            "busy"
+          ],
+          "shows": [
+            "bookings[status=Pending].resource.name"
+          ],
+          "actions": [
+            "approve",
+            "reject with a reason"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "admin-utilisation",
+      "title": "Utilisation",
+      "route": "/admin/utilisation",
+      "roles": [
+        "Admin"
+      ],
+      "flows": [
+        "FL-17"
+      ],
+      "group": "admin",
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error"
+      ],
+      "data": [
+        "derived.utilisation",
+        "derived.insights",
+        "derived.period"
+      ],
+      "components": [
+        "app-shell",
+        "page-header",
+        "link",
+        "filter-bar",
+        "date-field",
+        "select",
+        "button",
+        "data-table",
+        "meter",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "ranking-list",
+        "hour-bars"
+      ],
+      "requirements": [
+        "UTIL-1",
+        "UX-1",
+        "UTIL-4",
+        "UTIL-3",
+        "AGENT-5"
+      ],
+      "regions": [
+        {
+          "id": "page-header",
+          "req": [],
+          "could": false,
+          "components": [
+            "app-shell",
+            "page-header",
+            "link"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "shows": [],
+          "actions": []
+        },
+        {
+          "id": "period-filter",
+          "req": [
+            "UTIL-1",
+            "UX-1"
+          ],
+          "could": false,
+          "components": [
+            "filter-bar",
+            "date-field",
+            "select",
+            "button"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "shows": [
+            "period.from",
+            "period.to",
+            "filter.type"
+          ],
+          "actions": [
+            "change the period"
+          ]
+        },
+        {
+          "id": "utilisation-table",
+          "req": [
+            "UTIL-1",
+            "UTIL-4"
+          ],
+          "could": false,
+          "components": [
+            "data-table",
+            "meter",
+            "skeleton",
+            "empty-state",
+            "inline-alert"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty",
+            "error"
+          ],
+          "shows": [
+            "utilisation[].resourceName",
+            "utilisation[].availableHours",
+            "utilisation[].bookedHours",
+            "utilisation[].utilisation",
+            "utilisation[].seatUtilisation",
+            "utilisation[].bookingCount"
+          ],
+          "actions": [
+            "open a resource"
+          ]
+        },
+        {
+          "id": "insights",
+          "req": [
+            "UTIL-3",
+            "UTIL-4"
+          ],
+          "could": false,
+          "components": [
+            "ranking-list",
+            "hour-bars",
+            "meter"
+          ],
+          "states": [
+            "ready",
+            "loading",
+            "empty"
+          ],
+          "shows": [
+            "insights.mostUsed[].resourceName",
+            "insights.leastUsed[].resourceName",
+            "insights.peakHours[]",
+            "insights.halfEmpty[].resourceName"
+          ],
+          "actions": []
+        },
+        {
+          "id": "ask-assistant",
+          "req": [
+            "AGENT-5"
+          ],
+          "could": false,
+          "components": [
+            "button"
+          ],
+          "states": [
+            "ready"
+          ],
+          "shows": [],
+          "actions": [
+            "ask the assistant about this period"
+          ]
+        }
+      ]
+    }
+  ],
+  "notOnScreens": [
+    {
+      "id": "API-1",
+      "reason": "route shape, no UI",
+      "verifiedBy": "OpenAPI test (Api.Tests)"
+    },
+    {
+      "id": "API-3",
+      "reason": "strict input, no UI",
+      "verifiedBy": "Api.Tests"
+    },
+    {
+      "id": "API-5",
+      "reason": "idempotency, no UI",
+      "verifiedBy": "Api.Tests"
+    },
+    {
+      "id": "DATA-1",
+      "reason": "storage, no UI",
+      "verifiedBy": "Api.Tests on real Postgres"
+    },
+    {
+      "id": "DATA-2",
+      "reason": "seed data; every mockup and screen uses the design fixture drawn from it",
+      "verifiedBy": "a seed test; docs/design/fixture/"
+    },
+    {
+      "id": "UX-3",
+      "reason": "session cache, no visible UI",
+      "verifiedBy": "web unit tests"
+    },
+    {
+      "id": "HAND-1",
+      "reason": "handover",
+      "verifiedBy": "the F9 checklist"
+    },
+    {
+      "id": "HAND-2",
+      "reason": "handover",
+      "verifiedBy": "the F9 checklist"
+    },
+    {
+      "id": "HAND-3",
+      "reason": "handover",
+      "verifiedBy": "the F9 checklist"
+    },
+    {
+      "id": "HAND-4",
+      "reason": "handover",
+      "verifiedBy": "the F9 checklist"
+    },
+    {
+      "id": "HAND-5",
+      "reason": "handover",
+      "verifiedBy": "the F9 checklist"
+    },
+    {
+      "id": "A11Y-1",
+      "reason": "WCAG 2.2 AA across every screen, not one region",
+      "verifiedBy": "the kit and screens audits and the UI check axe pass"
+    }
+  ]
+}
