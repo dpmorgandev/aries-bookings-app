@@ -4,3 +4,4 @@
 2026-11-17T16:54:58Z · request · package @axe-core/playwright 4.14.0 (e2e pin) for the design audits: David: "Proceed with recommendations" (rec: yes) · installed at the kit stage with Playwright
 2026-11-17T17:32:16Z · look · docs/design/mockups/shots/dir-{a..e}-book-1440.png vs directions.json · ok: all five render the clash state from the fixture with their signature visible; notes: dir-e alternative buttons lack the time in their label (identical names) and a stray dash ends the Booked row; dir-b leaves dead space under the form
 2026-11-17T17:39:19Z · review · directions round 1 (verdict 3) · FAIL (1 P1, 4 P2) · back once to designers dir-d, dir-e and the creative-director (dir-b R5)
+2026-11-17T17:45:08Z · look · docs/design/mockups/shots/dir-d-book-1440.png, dir-e-book-1440.png vs round 1 verdict and look · ok: dir-d shows problem.detail verbatim, order label fixed; dir-e buttons name their times, stray dash gone

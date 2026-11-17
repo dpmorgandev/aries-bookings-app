@@ -42,28 +42,33 @@
           <fieldset>
             <legend class="k-booking-form__legend">Request</legend>
             <div class="k-booking-form__grid">
-              <div class="k-field k-date-field" data-comp="date-field · primitive · default">
+              <div class="k-field" data-comp="field · pattern · default">
                 <label class="k-field__label" for="b-date">Date</label>
-                <div class="k-date-field__control">
-                  <input class="k-input" id="b-date" name="date" type="text" inputmode="numeric" autocomplete="off" value="24/11/2026" aria-describedby="b-hint">
+                <div class="k-date-field" data-comp="date-field · primitive · default">
+                  <input class="k-input k-date-field__input" id="b-date" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" aria-describedby="b-date-hint">
                   <button type="button" class="k-date-field__open" aria-label="Open calendar for date" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span></button>
                 </div>
+                <p class="k-field__hint" id="b-date-hint">dd/mm/yyyy</p>
               </div>
-              <div class="k-field k-time-field" data-comp="time-field · primitive · default">
+              <div class="k-field" data-comp="field · pattern · default">
                 <label class="k-field__label" for="b-start">Start</label>
-                <input class="k-input" id="b-start" name="start" type="text" inputmode="numeric" autocomplete="off" value="14:00" aria-describedby="b-hint">
+                <div class="k-time-field" data-comp="time-field · primitive · default">
+                  <input class="k-input k-time-field__input" id="b-start" name="start" type="text" inputmode="numeric" autocomplete="off" value="14:00" aria-describedby="b-hint">
+                </div>
               </div>
-              <div class="k-field k-time-field" data-comp="time-field · primitive · default">
+              <div class="k-field" data-comp="field · pattern · default">
                 <label class="k-field__label" for="b-end">End</label>
-                <input class="k-input" id="b-end" name="end" type="text" inputmode="numeric" autocomplete="off" value="15:00" aria-describedby="b-hint">
+                <div class="k-time-field" data-comp="time-field · primitive · default">
+                  <input class="k-input k-time-field__input" id="b-end" name="end" type="text" inputmode="numeric" autocomplete="off" value="15:00" aria-describedby="b-hint">
+                </div>
               </div>
-              <div class="k-field k-number-field" data-comp="number-field · primitive · default">
+              <div class="k-field" data-comp="field · pattern · default">
                 <label class="k-field__label" for="b-attendees">People</label>
-                <input class="k-input" id="b-attendees" name="attendees" type="number" min="1" step="1" value="6">
+                <input class="k-input k-number-field" id="b-attendees" name="attendees" type="number" min="1" step="1" value="6" data-comp="number-field · primitive · default">
               </div>
-              <div class="k-field k-text-field" data-comp="text-field · primitive · default">
+              <div class="k-field k-field--wide" data-comp="field · pattern · default">
                 <label class="k-field__label" for="b-title">Title</label>
-                <input class="k-input" id="b-title" name="title" type="text" value="Team workshop">
+                <input class="k-input k-text-field" id="b-title" name="title" type="text" value="Team workshop" data-comp="text-field · primitive · default">
               </div>
             </div>
           </fieldset>
@@ -114,7 +119,7 @@
                 <td class="k-clash-panel__time k-num">14:00–15:00</td>
                 <td><span class="k-fit-cell"><span class="k-seats" aria-hidden="true"><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat"></span><span class="k-seats__seat"></span></span><span class="k-fit"><span class="k-fit__people">6</span><span class="k-fit__seats">/ 8</span></span></span></td>
                 <td><span class="k-state k-state--booked"><span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg></span>Booked</span></td>
-                <td><span aria-hidden="true">—</span><span class="s-sr-only">Taken, not bookable</span></td>
+                <td></td>
               </tr>
             </tbody>
             <tbody>
@@ -124,28 +129,28 @@
                 <td class="k-alternative-card__time k-num">13:00–14:00</td>
                 <td><span class="k-fit-cell"><span class="k-seats" aria-hidden="true"><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat"></span><span class="k-seats__seat"></span></span><span class="k-fit"><span class="k-fit__people">6</span><span class="k-fit__seats">/ 8</span></span></span></td>
                 <td><span class="k-state k-state--free"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Free</span></td>
-                <td><button type="button" class="k-button k-button--primary" data-comp="button · primitive · default">Book Thames<span class="s-sr-only">, 13:00–14:00</span></button></td>
+                <td><button type="button" class="k-button k-button--primary" data-comp="button · primitive · default">Book Thames <span class="k-num">13:00–14:00</span></button></td>
               </tr>
               <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
                 <th scope="row" class="k-alternative-card__name">Thames</th>
                 <td class="k-alternative-card__time k-num">15:00–16:00</td>
                 <td><span class="k-fit-cell"><span class="k-seats" aria-hidden="true"><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat"></span><span class="k-seats__seat"></span></span><span class="k-fit"><span class="k-fit__people">6</span><span class="k-fit__seats">/ 8</span></span></span></td>
                 <td><span class="k-state k-state--free"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Free</span></td>
-                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Thames<span class="s-sr-only">, 15:00–16:00</span></button></td>
+                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Thames <span class="k-num">15:00–16:00</span></button></td>
               </tr>
               <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
                 <th scope="row" class="k-alternative-card__name">Thames</th>
                 <td class="k-alternative-card__time k-num">12:45–13:45</td>
                 <td><span class="k-fit-cell"><span class="k-seats" aria-hidden="true"><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat"></span><span class="k-seats__seat"></span></span><span class="k-fit"><span class="k-fit__people">6</span><span class="k-fit__seats">/ 8</span></span></span></td>
                 <td><span class="k-state k-state--free"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Free</span></td>
-                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Thames<span class="s-sr-only">, 12:45–13:45</span></button></td>
+                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Thames <span class="k-num">12:45–13:45</span></button></td>
               </tr>
               <tr class="k-alternative-card" data-comp="alternative-card · pattern · default">
                 <th scope="row" class="k-alternative-card__name">Kew</th>
                 <td class="k-alternative-card__time k-num">14:00–15:00</td>
                 <td><span class="k-fit-cell"><span class="k-seats" aria-hidden="true"><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span><span class="k-seats__seat k-seats__seat--taken"></span></span><span class="k-fit"><span class="k-fit__people">6</span><span class="k-fit__seats">/ 6</span></span></span></td>
                 <td><span class="k-state k-state--free"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>Free</span></td>
-                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Kew<span class="s-sr-only">, 14:00–15:00</span></button></td>
+                <td><button type="button" class="k-button" data-comp="button · primitive · default">Book Kew <span class="k-num">14:00–15:00</span></button></td>
               </tr>
             </tbody>
           </table>
