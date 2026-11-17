@@ -45,31 +45,23 @@
 </div>
 <section class="s-stack" data-region="resource-form" data-req="RES-1 RES-2" aria-labelledby="rs-details-title" aria-busy="true">
 <h2 class="s-section-title" id="rs-details-title">Details</h2>
-<p role="status">Loading the resource…</p>
-<div class="s-columns-3">
-<div class="k-field" data-comp="field · pattern · disabled">
-<label class="k-field__label" for="rs-name">Name</label>
-<input class="k-text-field" id="rs-name" name="name" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
-</div>
-<div class="k-field" data-comp="field · pattern · disabled">
-<label class="k-field__label" for="rs-location">Location</label>
-<input class="k-text-field" id="rs-location" name="location" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
-</div>
-<div class="k-field" data-comp="field · pattern · disabled">
-<label class="k-field__label" for="rs-description">Description</label>
-<input class="k-text-field" id="rs-description" name="description" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
-</div>
-</div>
-<div class="s-columns-3">
-<div class="k-field" data-comp="field · pattern · disabled">
-<label class="k-field__label" for="rs-seats">Seats</label>
-<input class="k-number-field" id="rs-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="" disabled="" data-comp="number-field · primitive · disabled">
-</div>
-</div>
+<div class="k-skeleton" data-comp="skeleton · primitive · default">
+            <span class="k-skeleton__label">Loading the resource</span>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          </div>
 </section>
 <section class="s-stack" data-region="utilisation-summary" data-req="UTIL-1" aria-labelledby="rs-use-title" aria-busy="true">
 <h2 class="s-section-title" id="rs-use-title">Use <span class="k-num">26/10/2026–22/11/2026</span></h2>
-<p role="status">Loading utilisation…</p>
+<div class="k-skeleton" data-comp="skeleton · primitive · default">
+            <span class="k-skeleton__label">Loading utilisation</span>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          </div>
 </section>
             </div>
           </main>

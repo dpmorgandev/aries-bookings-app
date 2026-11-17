@@ -218,7 +218,10 @@
 </section>
 <section class="s-stack" data-region="retire" data-req="RES-2" aria-labelledby="rs-retire-title">
 <h2 class="s-section-title" id="rs-retire-title">Retire Hampstead</h2>
-<p role="status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span> Hampstead is retired. New bookings are refused; its history stays.</p>
+<div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+          <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span><p class="k-success-banner__text"><strong class="k-success-banner__word">Retired</strong> Hampstead. New bookings are refused; its history stays.</p>
+          <a class="k-link k-success-banner__link" href="/activity?resourceId=00000000-0000-4000-8000-200000000004">See every change to Hampstead</a>
+        </div>
 <section class="k-impact-list" data-comp="impact-list · pattern · some" aria-labelledby="rs-impact-retired">
           <h3 class="k-impact-list__title" id="rs-impact-retired"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span><span class="k-num">2</span> future bookings cancelled</h3>
           <p class="k-impact-list__lede k-num">Cancelled with your reason: Floor L3 closing for refurbishment.</p>
@@ -257,29 +260,29 @@
 <p id="rs-block-intro">Bookings the block clashes with are listed first. Nothing is cancelled until you confirm; then they are cancelled with your reason.</p>
 <div class="s-measure">
 <div class="s-columns">
-<div class="s-stack-tight">
-<label for="rs-block-from-date">From date</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-from-date">From date</label>
 <div class="k-date-field" data-comp="date-field · primitive · default">
           <input class="k-date-field__input" id="rs-block-from-date" name="fromDate" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="">
           <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-from-time">From time</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-from-time">From time</label>
 <div class="k-time-field" data-comp="time-field · primitive · default">
           <input class="k-time-field__input" id="rs-block-from-time" name="fromTime" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="">
           <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-to-date">To date</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-to-date">To date</label>
 <div class="k-date-field" data-comp="date-field · primitive · default">
           <input class="k-date-field__input" id="rs-block-to-date" name="toDate" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="">
           <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-to-time">To time</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-to-time">To time</label>
 <div class="k-time-field" data-comp="time-field · primitive · default">
           <input class="k-time-field__input" id="rs-block-to-time" name="toTime" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="">
           <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
@@ -287,9 +290,11 @@
 </div>
 </div>
 </div>
-<div class="s-stack-tight s-measure">
-<label for="rs-block-reason">Reason (required)</label>
+<div class="s-measure">
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-reason">Reason (required)</label>
 <textarea class="k-textarea" id="rs-block-reason" name="reason" rows="3" required="" aria-describedby="rs-block-intro" data-comp="textarea · primitive · default"></textarea>
+</div>
 </div>
 <div class="s-cluster">
 <button type="submit" class="k-button" data-comp="button · primitive · default">Block Hampstead</button>

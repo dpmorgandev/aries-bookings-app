@@ -261,6 +261,9 @@
             </tbody>
           </table>
         </section>
+<div class="s-cluster">
+<button type="button" class="k-button" data-comp="button · primitive · default">Retire Board Room</button>
+</div>
 </section>
 <section class="s-stack" data-region="block" data-req="RES-5 UX-1" aria-labelledby="rs-block-title">
 <h2 class="s-section-title" id="rs-block-title">Block Board Room for maintenance</h2>
@@ -268,29 +271,29 @@
 <p id="rs-block-intro">Bookings the block clashes with are listed first. Nothing is cancelled until you confirm; then they are cancelled with your reason.</p>
 <div class="s-measure">
 <div class="s-columns">
-<div class="s-stack-tight">
-<label for="rs-block-from-date">From date</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-from-date">From date</label>
 <div class="k-date-field" data-comp="date-field · primitive · default">
           <input class="k-date-field__input" id="rs-block-from-date" name="fromDate" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026">
           <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-from-time">From time</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-from-time">From time</label>
 <div class="k-time-field" data-comp="time-field · primitive · default">
           <input class="k-time-field__input" id="rs-block-from-time" name="fromTime" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="08:00">
           <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-to-date">To date</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-to-date">To date</label>
 <div class="k-date-field" data-comp="date-field · primitive · default">
           <input class="k-date-field__input" id="rs-block-to-date" name="toDate" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026">
           <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
         </div>
 </div>
-<div class="s-stack-tight">
-<label for="rs-block-to-time">To time</label>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-to-time">To time</label>
 <div class="k-time-field" data-comp="time-field · primitive · default">
           <input class="k-time-field__input" id="rs-block-to-time" name="toTime" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="19:00">
           <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
@@ -298,13 +301,15 @@
 </div>
 </div>
 </div>
-<div class="s-stack-tight s-measure">
-<label for="rs-block-reason">Reason (required)</label>
+<div class="s-measure">
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="rs-block-reason">Reason (required)</label>
 <textarea class="k-textarea" id="rs-block-reason" name="reason" rows="3" required="" aria-describedby="rs-block-intro" data-comp="textarea · primitive · default">Projector replacement</textarea>
+</div>
 </div>
 <section class="k-impact-list" data-comp="impact-list · pattern · some" aria-labelledby="rs-impact-block">
           <h3 class="k-impact-list__title" id="rs-impact-block"><span class="k-icon" data-icon="triangle-alert" aria-hidden="true"><svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg></span><span class="k-num">1</span> booking clashes with this block</h3>
-          <p class="k-impact-list__lede k-num">1 booking on Board Room clashes with this block. Cancel it with the block’s reason, or pick another period.</p>
+          <p class="k-impact-list__lede k-num">1 booking on Board Room clashes with this block. Cancel it with the block's reason, or pick another period.</p>
           <table class="k-impact-list__table">
             <thead>
               <tr>

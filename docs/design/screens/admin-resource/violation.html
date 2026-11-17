@@ -45,7 +45,13 @@
 </div>
 <section class="s-stack" data-region="resource-form" data-req="RES-1 RES-2" aria-labelledby="rs-details-title">
 <h2 class="s-section-title" id="rs-details-title">Details</h2>
-<p role="alert"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span> 2 fields to fix</p>
+<div class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="rs-summary-title" data-comp="error-summary · pattern · many">
+          <h4 class="k-error-summary__title" id="rs-summary-title"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span><span><span class="k-num">2</span> fields to fix</span></h4>
+          <ul class="k-error-summary__list">
+            <li><a class="k-link" href="#rs-name">The name is empty. Enter a name for this resource.</a></li>
+            <li><a class="k-link" href="#rs-seats">Seats is empty. Enter a whole number of seats, 1 or more.</a></li>
+          </ul>
+        </div>
 <form class="s-stack" id="rs-details" action="/admin/resources/00000000-0000-4000-8000-200000000001" method="post" novalidate>
 <div class="s-columns-3">
 <div class="k-field" data-comp="field · pattern · invalid">

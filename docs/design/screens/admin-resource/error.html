@@ -45,13 +45,15 @@
 </div>
 <section class="s-stack" data-region="resource-form" data-req="RES-1 RES-2" aria-labelledby="rs-details-title">
 <h2 class="s-section-title" id="rs-details-title">Details</h2>
-<div class="s-stack-tight" role="alert">
-<p><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span> The resource didn’t load. The server didn’t answer. Load it again; if it fails again, quote the trace ID.</p>
-<p>Trace ID <span class="k-num">00-design-fixture</span></p>
-</div>
-<div class="s-cluster">
-<button type="button" class="k-button k-button--primary" data-comp="button · primitive · default">Load the resource again</button>
-</div>
+<div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The resource didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Load it again; if it fails again, quote the trace ID.</p>
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">00-design-fixture</span></p>
+          </div>
+          <button type="button" class="k-button k-inline-alert__action">Load the resource again</button>
+        </div>
 </section>
             </div>
           </main>

@@ -169,6 +169,10 @@
                       <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="" data-comp="number-field · primitive · default">
                     </div>
                     </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-location">Location</label>
+                      <input class="k-text-field" id="ar-location" name="location" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
                     <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default">
                       <span class="k-field__label" id="ar-features">Features</span>
                       <div class="s-cluster">
@@ -238,10 +242,12 @@
             </tbody>
           </table>
         </div>
-                  <form class="s-stack-tight" action="/admin/catering-items" method="post" novalidate>
-                    <label for="ar-ci-name">New menu item</label>
-                    <div class="s-cluster">
+                  <form class="s-stack" action="/admin/catering-items" method="post" novalidate>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-ci-name">New menu item</label>
                       <input class="k-text-field" id="ar-ci-name" name="name" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
+                    <div class="s-cluster">
                       <button type="submit" class="k-button" data-comp="button · primitive · default">Add menu item</button>
                     </div>
                   </form>

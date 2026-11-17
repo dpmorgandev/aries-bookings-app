@@ -47,14 +47,14 @@
                   <div class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="fm-summary-one-title" data-comp="error-summary · pattern · one">
           <h4 class="k-error-summary__title" id="fm-summary-one-title"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span><span><span class="k-num">1</span> field to fix</span></h4>
           <ul class="k-error-summary__list">
-            <li><a class="k-link" href="#ar-name">A room called Thames already exists. Give this room another name.</a></li>
+            <li><a class="k-link" href="#ar-name">A resource called Thames already exists. Choose another name.</a></li>
           </ul>
         </div>
                   <form class="s-stack" action="/admin/resources" method="post" novalidate>
                     <div class="k-field" data-comp="field · pattern · invalid">
                       <label class="k-field__label" for="ar-name">Name</label>
                       <input class="k-text-field" id="ar-name" name="name" type="text" autocomplete="off" value="Thames" aria-invalid="true" aria-describedby="ar-name-error" data-comp="text-field · primitive · invalid">
-                      <p class="k-field__error" id="ar-name-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>A room called Thames already exists. Give this room another name.</p>
+                      <p class="k-field__error" id="ar-name-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>A resource called Thames already exists. Choose another name.</p>
                     </div>
                     <div class="s-columns">
                     <div class="k-field" data-comp="field · pattern · default">
@@ -73,6 +73,10 @@
                       <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="8" data-comp="number-field · primitive · default">
                     </div>
                     </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-location">Location</label>
+                      <input class="k-text-field" id="ar-location" name="location" type="text" autocomplete="off" value="London office" data-comp="text-field · primitive · default">
+                    </div>
                     <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default">
                       <span class="k-field__label" id="ar-features">Features</span>
                       <div class="s-cluster">
@@ -81,7 +85,7 @@
           <span class="k-checkbox__label">Screen</span>
         </label>
                         <label class="k-checkbox" data-comp="checkbox · primitive · default">
-          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="VideoConference" checked=""><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="VideoConference"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
           <span class="k-checkbox__label">Video conference</span>
         </label>
                         <label class="k-checkbox" data-comp="checkbox · primitive · default">

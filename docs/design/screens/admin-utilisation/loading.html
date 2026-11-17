@@ -147,18 +147,13 @@
               </section>
               <section class="s-stack-loose" data-region="insights" data-req="UTIL-3 UTIL-4" aria-labelledby="au-insights-title" aria-busy="true">
                 <h2 class="s-section-title" id="au-insights-title">Room insights</h2>
-                <div class="s-columns">
-                <section class="k-ranking-list" aria-labelledby="au-rk-most-title" data-comp="ranking-list · pattern · default">
-          <h3 class="k-ranking-list__title" id="au-rk-most-title">Most used</h3>
-          <p class="k-ranking-list__note k-num">Booked hours ÷ open hours · <span class="k-num">26/10/2026–22/11/2026</span> · Loading</p>
-          <ol class="k-ranking-list__list"></ol>
-        </section>
-                <section class="k-ranking-list" aria-labelledby="au-rk-least-title" data-comp="ranking-list · pattern · default">
-          <h3 class="k-ranking-list__title" id="au-rk-least-title">Least used</h3>
-          <p class="k-ranking-list__note k-num">Booked hours ÷ open hours · <span class="k-num">26/10/2026–22/11/2026</span> · Loading</p>
-          <ol class="k-ranking-list__list"></ol>
-        </section>
-                </div>
+                <div class="k-skeleton" data-comp="skeleton · primitive · default">
+            <span class="k-skeleton__label">Loading</span>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          </div>
               </section>
             </div>
           </main>

@@ -47,7 +47,7 @@
                   <form class="s-stack" action="/admin/resources" method="post" novalidate>
                     <div class="k-field" data-comp="field · pattern · default">
                       <label class="k-field__label" for="ar-name">Name</label>
-                      <input class="k-text-field" id="ar-name" name="name" type="text" autocomplete="off" value="Van" data-comp="text-field · primitive · default">
+                      <input class="k-text-field" id="ar-name" name="name" type="text" autocomplete="off" value="Richmond" data-comp="text-field · primitive · default">
                     </div>
                     <div class="s-columns">
                     <div class="k-field" data-comp="field · pattern · default">
@@ -55,22 +55,26 @@
                       <div class="k-select" data-comp="select · primitive · default">
           <select class="k-select__input" id="ar-type" name="type">
             <option value="">Choose a type</option>
-            <option value="Room">Room</option>
-            <option value="Car" selected="">Car</option>
+            <option value="Room" selected="">Room</option>
+            <option value="Car">Car</option>
           </select>
           <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
         </div>
                     </div>
                     <div class="k-field" data-comp="field · pattern · default">
                       <label class="k-field__label" for="ar-seats">Seats</label>
-                      <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="3" data-comp="number-field · primitive · default">
+                      <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="10" data-comp="number-field · primitive · default">
                     </div>
+                    </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-location">Location</label>
+                      <input class="k-text-field" id="ar-location" name="location" type="text" autocomplete="off" value="London office" data-comp="text-field · primitive · default">
                     </div>
                     <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default">
                       <span class="k-field__label" id="ar-features">Features</span>
                       <div class="s-cluster">
                         <label class="k-checkbox" data-comp="checkbox · primitive · default">
-          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen" checked=""><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
           <span class="k-checkbox__label">Screen</span>
         </label>
                         <label class="k-checkbox" data-comp="checkbox · primitive · default">
@@ -78,7 +82,7 @@
           <span class="k-checkbox__label">Video conference</span>
         </label>
                         <label class="k-checkbox" data-comp="checkbox · primitive · default">
-          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard" checked=""><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
           <span class="k-checkbox__label">Whiteboard</span>
         </label>
                       </div>
@@ -86,7 +90,7 @@
                     </div>
                     <div class="k-field" data-comp="field · pattern · default">
                       <label class="k-field__label" for="ar-plate">Plate</label>
-                      <input class="k-text-field" id="ar-plate" name="plate" type="text" autocomplete="off" value="AR73 VAN" aria-describedby="ar-plate-hint" data-comp="text-field · primitive · default">
+                      <input class="k-text-field" id="ar-plate" name="plate" type="text" autocomplete="off" value="" aria-describedby="ar-plate-hint" data-comp="text-field · primitive · default">
                       <p class="k-field__hint" id="ar-plate-hint">Cars only</p>
                     </div>
                     <div class="s-cluster">
@@ -135,10 +139,12 @@
             </tbody>
           </table>
         </div>
-                  <form class="s-stack-tight" action="/admin/catering-items" method="post" novalidate>
-                    <label for="ar-ci-name">New menu item</label>
-                    <div class="s-cluster">
+                  <form class="s-stack" action="/admin/catering-items" method="post" novalidate>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-ci-name">New menu item</label>
                       <input class="k-text-field" id="ar-ci-name" name="name" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
+                    <div class="s-cluster">
                       <button type="submit" class="k-button" data-comp="button · primitive · default">Add menu item</button>
                     </div>
                   </form>
