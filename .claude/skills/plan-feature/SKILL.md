@@ -23,7 +23,12 @@ Main session, in the main checkout on `main`. Planning C10. Claude never approve
 2. **Check existing.** Search for overlap:
    - `grep -n -i '<key words>' requirements.md` (rule rows and §7 rulings);
    - the DAG's `rules`, `cuttable`, `touches` and `acceptance` lines;
-   - `grep -l -i '<key words>' docs/trace/*/findings/*.json`.
+   - `grep -l -i '<key words>' docs/trace/*/findings/*.json`;
+   - `grep -n -i '<key words>' docs/plans/build.plan.md` (earlier `## F<n>` requests and their rejected alternatives);
+   - `grep -l -i '<key words>' docs/plans/inv*.md` (an investigation may already answer it);
+   - the DAG's `cut` entries: a request for a cut rule **revives** that rule in its owning node (or this node when the
+     owner is `done`), with David's yes; it never gets a new ID.
+   Print what was found (`EXISTING: <file:line> · <one line>`, or `EXISTING: none`) before drafting anything.
    If it changes an existing rule, that part is a B5 change: it needs David's yes and goes into the rule's owning
    node, or into this new node when the owner is `done`. Say which, in the plan section.
 3. **Rules.** Draft one row per new rule for the right requirements.md table:

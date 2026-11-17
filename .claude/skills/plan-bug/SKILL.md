@@ -22,6 +22,16 @@ goes red after a merge (branching C5 step 5).
 2. **Name the broken rule.** Find the rule ID in requirements.md whose requirement or interpretation the symptom
    breaks. If none fits, the behaviour was never a rule: refuse with
    `No rule covers this. It is a new feature (/plan-feature), or a spec was wrong (B4).` and stop.
+   **Check existing** before taking the new ID:
+   - a bug node with `fixes` holding this ID and `status` not `done` → no new node: delete the `## bug<n>` section
+     step 1 wrote, and under the existing node's section in
+     `build.plan.md` append `### Also reported <date>` with the symptom verbatim, and add one acceptance line
+     `"t<n>: a failing test reproduces this symptom too, tagged Rule <ID>"`; show the approval screen (step 5) for
+     that node and stop after step 7;
+   - a `done` bug node that fixed this ID → carry on, and name it in the plan section as a **regression** of
+     `bug<k>` (its fix commit from `git log --grep '^Node: bug<k>$'`);
+   - `grep -l -i '<key words>' docs/trace/*/findings/*.json docs/plans/inv*.md` → cite any hit in the plan section.
+   Print `EXISTING: <what was found>` or `EXISTING: none`.
 3. **Find the owner and the introducing commit.**
    - Owner: the DAG node whose `rules` or `cuttable` holds the ID.
    - `git log --format='%h %s %(trailers:key=Node,valueonly)' --grep '^Rule: <ID>$'` lists its commits.
