@@ -1,15 +1,10 @@
-# Screens review · member wave (W1)
-
-Round 5 · reviewer prompt docs/trace/F1/prompts/37-reviewer.md · verdict docs/trace/F1/verdicts/5-reviewer.json
-
-```json
 {
   "schema_version": 1,
   "agent": "reviewer",
   "node": "F1",
-  "round": 5,
-  "head_sha": "4b16f418a7e34c8ad4d5478a9c3c0a6caad9db06",
-  "verdict": "FAIL",
+  "round": 6,
+  "head_sha": "8a0b7e9fb1eb44aa09328e8591fb8d8192bcd248",
+  "verdict": "PASS",
   "rules_checked": [
     "USER-2",
     "USER-3",
@@ -30,11 +25,11 @@ Round 5 · reviewer prompt docs/trace/F1/prompts/37-reviewer.md · verdict docs/
     "CON-6",
     "CON-7",
     "CON-8",
+    "CON-9",
     "BOOK-1",
     "BOOK-9",
     "RES-4",
     "BOOK-10",
-    "CON-9",
     "BOOK-6",
     "BOOK-4",
     "API-4",
@@ -43,121 +38,70 @@ Round 5 · reviewer prompt docs/trace/F1/prompts/37-reviewer.md · verdict docs/
     "BOOK-8",
     "AUDIT-2"
   ],
-  "rules_missing": [
-    "CON-6",
-    "CON-7",
-    "CON-8"
-  ],
+  "rules_missing": [],
   "findings": [
     {
       "id": "R1",
-      "rule_id": "CON-6",
-      "severity": "P1",
-      "file": "docs/design/screens/book/ready.html",
-      "line": 90,
-      "what": "book · rules-panel is tagged CON-6 CON-7 CON-8, but no book or find page shows a car or any car rule text (Drivers only, 30 min turnaround, car quota).",
-      "why": "Coverage check (design-review §4; screens C3): every region's req must be visible on the page. Flow FL-7 (find → book → booking: driver rule, buffer clash, quota) has no drawn step on either screen. CON-7 and CON-8 are missing the same way. Root: every find and book state is drawn with a room, and the fixture has no car variant."
+      "rule_id": "CON-7",
+      "severity": "P2",
+      "file": "docs/design/screens/book/clash.html",
+      "line": 106,
+      "what": "FL-7 step 4 not drawn: no page shows a car refused inside another booking's 30 min turnaround as a clash naming the buffer. book · clash shows only Thames, 0 min buffer.",
+      "why": "Coverage check (design-review section 4): every flow step these screens own should be visible. CON-7 is now visible as rule text in the rules panel, so this is a missing flow step (P2, as R4 and R5 were in round 5), not a missing req. Root cause is the fixture: no car clash-409 variant exists."
     },
     {
       "id": "R2",
-      "rule_id": "UX-2",
-      "severity": "P1",
-      "file": "docs/design/screens/booking/loading.html",
-      "line": 42,
-      "what": "booking · loading: booking-detail shows only a plain <p role=status> 'Loading the booking…'. There is no skeleton and no spinner; the shot is an empty page with one line of text.",
-      "why": "States check: loading must use skeleton in each loading region (screens C2; ui-research C6; web-architecture UX-2 asks for a skeleton or spinner). Root: screens.json booking-detail components (booking-card, status-tag, inline-alert) leave both out, so a redraw cannot fix this. Fixing it needs a screens.json change that David approves."
+      "rule_id": "CON-8",
+      "severity": "P2",
+      "file": "docs/design/screens/book/violation.html",
+      "line": 109,
+      "what": "FL-7 step 5 (quota reached: the violation names the quota and the count) is drawn on no page. book · violation draws only the CON-6 driver refusal from car-422.",
+      "why": "Coverage check: flow steps owned by book should be visible (flows.md FL-7 step 5). CON-8 shows only as the rule text 'Up to 2 future car bookings each'. No variant carries a CON-8 refusal, so this is a fixture gap for the main session."
     },
     {
       "id": "R3",
-      "rule_id": "UX-2",
+      "rule_id": "RES-3",
       "severity": "P2",
-      "file": "docs/design/screens/book/loading.html",
-      "line": 46,
-      "what": "book · loading: booking-form shows a spinner, not a skeleton.",
-      "why": "screens C2 says loading uses skeleton. web-architecture allows a skeleton or a spinner, but screens.json booking-form lists spinner and not skeleton. This is a conflict between the docs, not a designer error."
+      "file": "docs/design/screens/find/overflow.html",
+      "line": 108,
+      "what": "FL-7 step 1 not drawn: no find state shows a Car search with plate and car rules (Drivers only, 30 min turnaround). Every find state searches rooms only.",
+      "why": "Coverage check: find owns FL-7 (screens.json find.flows), and step 1 is its step. R1 from round 5 was about book and find. The book half is now fixed; find still shows no car."
     },
     {
       "id": "R4",
-      "rule_id": "BOOK-2",
-      "severity": "P2",
-      "file": "docs/design/screens/_fixed-copy.txt",
-      "line": 5,
-      "what": "FL-2 step 6 (400 field error: end before start, off the 15-min grid) is drawn on no page; fixed copy 'Times are on the quarter hour' and 'Enter a date as dd/mm/yyyy' is unused.",
-      "why": "Coverage check: every flow step these screens own should be visible. The screens.json state vocabulary has no 400 state, so this goes to the main session or David rather than a redraw."
-    },
-    {
-      "id": "R5",
-      "rule_id": "BOOK-4",
-      "severity": "P2",
-      "file": "docs/design/screens/booking/cancelled.html",
-      "line": 47,
-      "what": "FL-8 step 5 (cancel twice: an inline alert saying it is already cancelled) is not drawn. The cancelled state shows only the first cancel's 'Booking cancelled' notice.",
-      "why": "Coverage check: flow steps owned by booking should be visible (flows.md FL-8). No listed state carries it, so this is P2."
-    },
-    {
-      "id": "R6",
-      "rule_id": "BOOK-3",
-      "severity": "P2",
-      "file": "docs/design/screens/book/violation.html",
-      "line": 77,
-      "what": "Field-level errors say only what failed ('Fails Max 4 h · Mon–Fri 08:00–19:00'), with no fix. The same wording is in out-of-hours.html:77 and overflow.html:80,87.",
-      "why": "Voice, design-system C9: errors say what went wrong, then how to fix it. FL-2 says the field also says what to fix. The fix appears only in the error summary and the violation list."
-    },
-    {
-      "id": "R7",
-      "rule_id": "USER-2",
-      "severity": "P2",
-      "file": "docs/design/screens/sign-in/ready.html",
-      "line": 45,
-      "what": "Some buttons have a verb but no object: 'Sign in' (sign-in, all states) and 'Try again' (find/error.html:107, my-bookings/error.html:50, booking/error.html:49).",
-      "why": "Voice, design-system C9: buttons start with a verb and name the object."
-    },
-    {
-      "id": "R8",
       "rule_id": "BOOK-6",
       "severity": "P2",
       "file": "docs/design/screens/my-bookings/empty.html",
-      "line": 44,
-      "what": "my-bookings · empty says 'No bookings yet.' to Sam Okafor, who holds 114 bookings in seed.json. No active seed user has zero bookings.",
-      "why": "Facts check: the page contradicts the fixture (screens C4). This is a fixture gap, since there is no empty variant or empty user, so it is not a redraw item."
+      "line": 25,
+      "what": "my-bookings · empty: the shell still says 'Sam Okafor · Member' above 'No bookings yet.', but seed.json gives Sam 115 bookings. Line 38 no longer names him.",
+      "why": "Facts check (screens C4): the page still contradicts the seed. variants/empty-bookings has forUser null, so the fixture gives the designer no user to name. R8 is only partly fixed and stays a fixture gap."
     },
     {
-      "id": "R9",
-      "rule_id": "CON-4",
+      "id": "R5",
+      "rule_id": "BOOK-10",
       "severity": "P2",
-      "file": "docs/design/screens/find/out-of-hours.html",
-      "line": 103,
-      "what": "find · out-of-hours: the query 24/11 18:00–20:00 and its CON-4 message come from no fixture source. The breach itself is real against the 08:00–19:00 window.",
-      "why": "Facts check: every time comes from seed, derived or the page's variant (screens C4), and find's data lists no out-of-hours variant. The audit's honesty check passes only because those times appear somewhere in the seed."
-    },
-    {
-      "id": "R10",
-      "rule_id": "BOOK-7",
-      "severity": "P2",
-      "file": "docs/design/screens/my-bookings/ready.html",
-      "line": 201,
-      "what": "my-bookings · ready: 'Check in to Hampstead' is an active button for a booking starting Wed 25/11/2026 09:00, two days after design now (23/11 10:00).",
-      "why": "Facts and flows: FL-8 step 6 allows check-in only near the start. No seed booking for Sam starts near now, so the fixture cannot show this truthfully."
-    },
-    {
-      "id": "R11",
-      "rule_id": "RES-3",
-      "severity": "P2",
-      "file": "docs/design/screens/find/empty.html",
-      "line": 112,
-      "what": "The raw enum 'VideoConference' appears in visible copy: the empty-state sentence, the filter chips, the checkbox labels and the resource meta.",
-      "why": "Voice, design-system C9: sentence case in the domain's words. A wording nit within the rules."
+      "file": "docs/design/screens/book/overflow.html",
+      "line": 25,
+      "what": "book · overflow draws variants/overflow, whose request is for Ben Carter (forUser ...007), but the page is signed in as Sam Okafor · Member. A Member cannot book for another user.",
+      "why": "Facts check: the page's user should match the variant it draws (screens C4). No visible name contradicts the fixture, and all five violations hold for Kew, so this is P2."
     }
   ],
   "notes": [
-    "States: every listed state has its page on all six screens, and each page holds exactly the regions screens.json gives that state, in order, with matching data-req. I checked all 49 pages.",
-    "Facts: I traced every name, seat count, title, time, date, catering item, plate, page count, cancel reason and release time to seed.json, derived.json or the variants. These include Sam 114 / Aisha 109 / Maya 111 / Tom 136 bookings, the past-list order, booking 820's catering and booking 740's cancellation. book/clash and booking/clash match clash-409 exactly, and each alternative is free in the seed. Every violation shown breaks its resource's seed constraint: Thames 5 h > 4 h, 16:00–21:00 past 19:00; Kew 7 h, 8 h notice < 24 h, 9 > 6 seats, 18:00–01:00 outside the window, crosses midnight.",
-    "booking · ready: the ownership check holds (Jordan Lee views his own booking 820). Changes to someone else's booking appear only under the Admin shell (Priya), and the Member case is the forbidden state.",
-    "book · out-of-hours reuses violations-422 and differs from violation only by leaving out catering. That is honest, since the fixture has only that one CON-4 variant.",
-    "find · overflow shows all 6 rooms, the most the seed allows. A 60-result list is not possible for find with 9 resources.",
-    "book · ready pre-fills the clash request (Thames 24/11 14:00–15:00), which find would not have offered; it is not a rule breach.",
-    "Fixture gaps for the main session to rule on, not for a redraw: no car variant (R1), no out-of-hours query (R9), no user with zero bookings (R8), no 400 field-error state (R4), no booking near check-in (R10). R2 and R3 need a screens.json component change.",
-    "I used audit.json only to locate pages; every check above comes from reading the pages, the fixture and two shots (book/clash-390, booking/loading-1440)."
+    "R1 to R11 from round 5. R1 fixed: book/violation.html:94-104 shows Pool Car 2's six rules from derived.rules, including CON-6, CON-7 and CON-8 in words. Line 113 shows the CON-6 refusal from car-422 word for word, and line 40 shows the plate AR24 BKB. Jordan Lee has no driver flag in seed.json, so CON-6 really fails. Pool Car 2's only nearby booking (837, 26/11 08:00-12:30 with buffer) does not touch 24/11 09:00-13:00. The remaining FL-7 gaps are the new R1 to R3, at P2.",
+    "R2 fixed: booking/loading.html:41-47 puts a skeleton with aria-busy in booking-detail, and screens.json now lists skeleton for that region. R3 fixed: book/loading.html:44-50 puts a skeleton in booking-form with aria-busy, and the spinner stays only on the busy button (book/busy.html:85).",
+    "R4 fixed: book/invalid.html is drawn from field-400. Its regions match screens.json invalid (page-header, error-summary, booking-form, rules-panel). The $.start and $.end errors appear in the summary (lines 48-49) and on the fields (lines 70 and 78), with no rule chip.",
+    "R5 fixed: booking/already-cancelled.html:44-50 shows the 409 title and detail word for word as an info inline alert above the cancelled 0820 card. Its regions are page-header, booking-detail and history-link, as screens.json says.",
+    "R6 fixed: field errors now carry the full detail (what failed, then the fix) in book/out-of-hours.html:77-78 and book/overflow.html:80-82 and 89. book · violation has no field error because CON-6 names no field. Nit, not a finding: the field-400 start message 'Times are on the quarter hour, e.g. 14:15' (invalid.html:70) gives the fix but not what failed. That wording comes from the fixture (field-400.json:26 and _fixed-copy.txt:5), not from the designer.",
+    "R7 fixed: 'Sign in with email' on all four sign-in states, with busy reading 'Signing in…' on the demo picker (sign-in/busy.html:28). Also 'Search again' (find/error.html:107), 'Load my bookings again' (my-bookings/error.html:50) and 'Load the booking again' (booking/error.html:49). 'Try again' survives only inside alert sentences, never on a button.",
+    "R8 partly fixed: see R4 above.",
+    "R9 fixed: find/out-of-hours.html:50-110 draws the query from find-out-of-hours (Room, 24/11/2026, 18:00-20:00, 6, Screen, no results) and the window from roomWindow. The alert sentence on line 104 is the designer's wording, built from those variant figures; it is not in _fixed-copy.txt.",
+    "R10 fixed: my-bookings ready and busy (lines 213-218) draw check-in for booking 838 (Focus Pod 1, 23/11/2026 10:15-11:15), which starts 15 min after design now. Busy reads 'Checking in…' with disabled and aria-busy. I recounted Sam from the seed: 115 rows, of which 4 are upcoming (838, 819, 836, 832) and 111 past. The ready, busy and cancelled pages show Upcoming 4, Past 111 and page 1 of 23, which matches.",
+    "R11 fixed: 'VideoConference' remains only in value attributes (find/*.html:83). The visible copy reads 'Video conference' (find/empty.html:103, 112, 113; find/overflow.html:183, 200; find/nudge.html:167).",
+    "States: I checked all 48 pages. Every listed state has its page and there is no extra page: sign-in 4, find 8, book 12, my-bookings 9, booking 13, not-found 2. Each page holds exactly the regions screens.json gives that state, in order, with matching data-req. Busy pages show the write control disabled with aria-busy, and loading pages use a skeleton.",
+    "Facts: car-422, field-400, already-cancelled-409, find-out-of-hours and the new seed row 838 are all used word for word. The other member counts still hold: Aisha 3+106, Maya 3+108, Tom 3+133. book/clash and booking/clash still match clash-409. The 15 min release window traces to seed booking 770 (start 10:15, released 10:30).",
+    "Not in the four checks, noted for the main session: on book · violation, invalid, out-of-hours and overflow, the error summary has aria-labelledby='bk-summary-title', but the heading id is 'fm-summary-one-title' or 'fm-summary-many-title' (for example book/violation.html:45-46), so the reference points at nothing.",
+    "For W2: seed row 838 makes variants/overflow totalCount 838 (overflow.json:68), while _fixed-copy.txt:11-13 still says 'of 837'. No member page uses those lines; admin-bookings will.",
+    "Flow steps I also saw undrawn, with no listed state or variant to carry them: FL-3 step 4 (an alternative gone meanwhile). booking · violation and clash reuse violations-422 and clash-409, which are new-booking requests, as a change to booking 828. The details hold for Thames, as round 5 accepted.",
+    "I read the region components list as the allowed set across states (screens C5 check 3), not a set every page must hold. I took evidence only from the pages, the fixture and five shots (book violation-1440, invalid-1440, booking loading-1440, already-cancelled-390). I had no shell, so I could not diff against round 5's commit; the R-status above comes from reading HEAD."
   ]
 }
-```
