@@ -3,7 +3,14 @@
   "id": "F1/7",
   "node": "F1",
   "k": 7,
-  "rules": ["AGENT-3", "AGENT-4", "AGENT-5", "AGENT-7", "AUDIT-3", "BOOK-1"],
+  "rules": [
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-7",
+    "AUDIT-3",
+    "BOOK-1"
+  ],
   "status": "fixed",
   "source": "look",
   "source_ref": "docs/trace/F1/gates.log (look at the assistant wave) and the designer's reply to docs/trace/F1/prompts/59-designer.md",
@@ -12,13 +19,29 @@
   "root_cause_kind": "spec",
   "root_cause_key": "screens-catalogue-and-fixture-gaps-w3",
   "layer": "design",
-  "files": ["docs/design/screens.json", ".claude/scripts/design/fixture.mjs", ".claude/scripts/design/audit-screens.mjs"],
+  "files": [
+    "docs/design/screens.json",
+    ".claude/scripts/design/fixture.mjs",
+    ".claude/scripts/design/audit-screens.mjs",
+    "src/Aries.Bookings.Web/src/app/kit/css/booking.css"
+  ],
   "proposed_fix": "D1 amendment, approved by David: the assistant entry gains app-shell, clash-panel and alternative-card (chat-log region too, showing problem.alternatives[]) and data variants/assistant-clash; the fixture gains assistant-clash (Sam's Thames proposal whose confirmation returns clash-409's problem) and cites [U1] and [A1]; audit check 3 checks components inside a data-under=\"<screen>\" element against that screen's entry. Then one redraw of clash, answer and member-own, and data-under on every state.",
   "different_approach": null,
   "acceptance": [],
   "brief_fix": null,
   "spec_fix": null,
-  "tags": ["design", "screens", "catalogue", "fixture", "audit"],
+  "tags": [
+    "design",
+    "screens",
+    "catalogue",
+    "fixture",
+    "audit"
+  ],
   "lesson": "The third wave with the same gap (F1/5, F1/6): check the catalogue entry and the fixture against every state before the wave, including the shell and the page under an overlay.",
-  "notes": ["The assistant contract's navigate route is /utilisation while the shell links /admin/utilisation: a contract question for the assistant node, kept on the D4 list.", "David, 2026-11-17: \"Amend + audit allowance (Recommended)\"."]
+  "notes": [
+    "The assistant contract's navigate route is /utilisation while the shell links /admin/utilisation: a contract question for the assistant node, kept on the D4 list.",
+    "David, 2026-11-17: \"Amend + audit allowance (Recommended)\".",
+    "After the redraw: check 2 wanted app-shell on a region; placed on panel-header (as other screens place it on their first region).",
+    "After the redraw: clash-panel picks its layout by viewport, so at 1440 it overflowed the side panel. Kit change to booking.css (prompt 61); David, 2026-11-17: \"Fix kit, re-sign D3 (Recommended)\"."
+  ]
 }

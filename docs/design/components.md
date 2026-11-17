@@ -57,7 +57,7 @@ Derived from `screens.json`. `Uses` and `Screens` are recomputed by `check.mjs -
 
 | Component | States | Seed | Uses | Screens |
 |---|---|---|---|---|
-| `app-shell` | member, admin | CP-13, DT-6 | 11 | find, book, my-bookings, booking, not-found, activity, admin-resources, admin-resource, admin-users, admin-bookings, admin-utilisation |
+| `app-shell` | member, admin | CP-13, DT-6 | 12 | find, book, my-bookings, booking, not-found, assistant, activity, admin-resources, admin-resource, admin-users, admin-bookings, admin-utilisation |
 | `page-header` | default | new: the title and one primary action on every screen (interface-craft) | 12 | sign-in, find, book, my-bookings, booking, not-found, activity, admin-resources, admin-resource, admin-users, admin-bookings, admin-utilisation |
 | `form-with-aside` | default, stacked | CP-1, DT-12 | 1 | book |
 | `assistant-panel` | side (1440), sheet (390), off | DT-37, PA-12 | 1 | assistant |

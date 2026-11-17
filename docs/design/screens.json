@@ -1220,6 +1220,7 @@
           ],
           "could": false,
           "components": [
+            "app-shell",
             "assistant-panel",
             "button"
           ],
