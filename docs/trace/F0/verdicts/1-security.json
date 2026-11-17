@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F0",
+  "round": 1,
+  "head_sha": "dfe662089c1f97904abc2104032abae4e16ace7f",
+  "verdict": "PASS",
+  "rules_checked": [],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "skill owasp-api: # owasp-api",
+    "skill web-security: # web-security",
+    "skill security-checklist: # security-checklist",
+    "skill verdict-format: # verdict-format",
+    "skill owasp-api body: Source list: OWASP API Security Top 10, 2023 edition (API1-API10).",
+    "skill web-security body: Owning contract: `docs/contracts/web-architecture.md` (C2, C5, C6, C8, C11), with the CSP header in `docs/contracts/depl",
+    "skill security-checklist body: For each item: decide **In** (this diff touches what it guards) or **Out** (say why in `notes[]`).",
+    "skill verdict-format body: Your final message is one JSON object in this schema and nothing else: no prose before or after it, no code fence.",
+    "allowed read: ok",
+    "denied read: PreToolUse:Read hook error: [command hook]: G3: agents read docs/contracts, never docs/specs or requirements.md"
+  ]
+}

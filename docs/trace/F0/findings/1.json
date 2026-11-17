@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "F0/1",
+  "node": "F0",
+  "k": 1,
+  "rules": [
+    "HAND-4"
+  ],
+  "status": "open",
+  "source": "qa",
+  "source_ref": "docs/trace/time.md row S (F0 smoke)",
+  "what_failed": "Expected S's Active to be no larger than its Wall clock. docs/trace/time.md:9 shows Start 17/11/2026 15:38, End 17/11/2026 15:45, Wall clock 0h 06m, Active 0h 13m, from 2 commits. Active is larger than wall clock.",
+  "root_cause": "Active and wall clock are measured over different time ranges. Wall clock stops at the node's end. Active counts every commit the node owns, even ones after the end. tools/trace/trace.cs:239 sets end to signed_off.on, which is 2026-11-17T15:45:00+00:00 (docs/plans/build.dag.yaml:27), and line 240 sets wall = end - start, about 6m. tools/trace/trace.cs:236 gives S every commit that line 223 (NodeOf) maps to S, which is every commit before trailers-start, with no check against start or end. Line 242 then adds up the gaps between all of those commits, so a pre-tag commit made after 15:45 still adds its gap. S has 2 commits and Active is 13m, so the second commit is at about 15:51, six minutes after signed_off.on. That is inferred from the table because I could not run git. trace.cs:242 does what docs/contracts/traceability.md:126 literally says ('the sum of the gaps between the node's consecutive commits, each gap capped at 60 min'). That line does not limit active to the start-end range, and C7 line 136 sends all pre-tag commits to S. So C7 as written does allow active > wall. The gap is in the contract, and trace.cs follows it. Also: the 6 vs 7 minute mismatch is a display effect. Local() at tools/trace/trace.cs:334 cuts start to the minute (15:38:xx shows as 15:38), and Dur() at tools/trace/trace.cs:337 cuts the 6m xx s wall to 06m. Also: signed_off.words at docs/plans/build.dag.yaml:27-28 records 'sign off S (2026-11-17 16:15)', but signed_off.on holds the 15:45 approval time. That is a possible separate data cause, docs/plans/build.dag.yaml:27.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "time-active-not-bounded-by-wall-clock-window",
+  "layer": "docs",
+  "files": [
+    "docs/contracts/traceability.md:126",
+    "docs/contracts/traceability.md:136",
+    "tools/trace/trace.cs:223",
+    "tools/trace/trace.cs:236",
+    "tools/trace/trace.cs:239",
+    "tools/trace/trace.cs:240",
+    "tools/trace/trace.cs:242",
+    "docs/plans/build.dag.yaml:27"
+  ],
+  "proposed_fix": "Change C7's active definition in the traceability spec so active counts only the node's own window, from start to end. Gaps between the node's consecutive commits count only where they fall inside that window, each is still capped at 60 minutes, and a commit after end adds at most the time up to end. Then state the invariant that active never exceeds wall clock. Re-extract the contract. In tools/trace/trace.cs Time(), compute active from the node's commits clipped to start and end (lines 236-242) instead of from every commit NodeOf assigns. Do not change the rule that pre-trailers-start commits count as S. Do not change wall clock or end.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F0-1.1",
+      "rule_id": "HAND-4",
+      "effect": "changes",
+      "given": "Node S with signed_off.on 2026-11-17T15:45:00+00:00 and two commits before trailers-start, authored 2026-11-17T15:38:00+00:00 and 2026-11-17T15:51:00+00:00 (GMT, so London time is the same)",
+      "when": "dotnet run tools/trace/trace.cs -- time writes docs/trace/time.md",
+      "then": "S's row shows Start 17/11/2026 15:38, End 17/11/2026 15:45, Wall clock 0h 07m, and Active 0h 07m, not 0h 13m",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F0-1.2",
+      "rule_id": "HAND-4",
+      "effect": "changes",
+      "given": "Any node with a signed_off.on whose commits include one made after signed_off.on, for example F3 signed off at 2026-11-20T14:00:00+00:00 with commits at 13:00, 13:30 and 14:45",
+      "when": "the time command generates docs/trace/time.md",
+      "then": "that node's Active (0h 60m from 13:00 to 14:00) is no larger than its Wall clock (1h 00m), and every row in the table has Active <= Wall clock",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/traceability.md",
+    "quote": "the sum of the gaps between the node's consecutive commits, each gap capped at 60 min",
+    "new_wording": "the sum of the gaps between the node's consecutive commits that fall between start and end (a gap that crosses end counts only up to end), each gap capped at 60 min; active is never larger than wall clock"
+  },
+  "tags": [
+    "traceability",
+    "time-md",
+    "c7",
+    "hand-4",
+    "time-range",
+    "tools-trace"
+  ],
+  "lesson": "Compute every time.md duration over the same start-to-end window so active can never exceed wall clock.",
+  "notes": [
+    "Skill architecture first heading: # architecture",
+    "Skill root-cause first heading: # root-cause",
+    "Guard denial for Glob docs/specs/*.md: PreToolUse:Glob hook error: [command hook]: G3: agents read docs/contracts, never docs/specs or requirements.md",
+    "Kind is spec, not code: trace.cs:242 matches traceability.md:126 word for word, so the code is correct to the contract and the contract allows active > wall. A fix only in trace.cs would leave the code and the contract out of step. Both acceptance criteria are marked changes because S's Active moves from 13m to 7m, so this needs David per B5.",
+    "The second S commit time (about 15:51) is inferred from Active 13m and Start 15:38, because git could not be run. A tester should confirm it with git log --format=%aI before writing the test."
+  ]
+}

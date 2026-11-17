@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F0",
+  "round": 1,
+  "head_sha": "dfe662089c1f97904abc2104032abae4e16ace7f",
+  "verdict": "PASS",
+  "rules_checked": [],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "skill architecture: # architecture",
+    "skill tdd: # tdd",
+    "skill dotnet-api: # dotnet-api",
+    "skill angular-web: # angular-web",
+    "skill code-quality: # code-quality",
+    "skill review-checklist: # review-checklist",
+    "skill verdict-format: # verdict-format",
+    "skill design-review: # design-review",
+    "allowed read: ok",
+    "denied read: PreToolUse:Read hook error: [command hook]: G3: agents read docs/contracts, never docs/specs or requirements.md",
+    "skill architecture body: The contracts are the truth.",
+    "skill tdd body: Full rules: `docs/contracts/testing.md` (C2-C10a) and `docs/contracts/e2e.md` (C1-C3).",
+    "skill dotnet-api body: Owning contract: `docs/contracts/architecture.md` (C1-C17), with shapes in `docs/contracts/data-model.md` and `docs/cont",
+    "skill angular-web body: Owning contract: `docs/contracts/web-architecture.md` (C1-C11).",
+    "skill code-quality body: Each item is checkable.",
+    "skill review-checklist body: Walk every item, in order.",
+    "skill verdict-format body: Your final message is one JSON object in this schema and nothing else: no prose before or after it, no code fence.",
+    "skill design-review body: You check that the design work is true, complete and in the agreed words.",
+    "dotnet-api body sentence is 142 chars in full; cut at exactly 120 chars, no ellipsis added. Line wraps in the skill text are rendered as single spaces."
+  ]
+}
