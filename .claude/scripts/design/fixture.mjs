@@ -554,6 +554,37 @@ const variants = {
   'catering-retire': { itemId: ITEMS[3].id, response: { ...ITEMS[3], isRetired: true } },
   'reject-pending': { bookingId: pending.id, request: { reason: 'Board Room is held for a client visit then. Book Thames instead.' },
     response: { bookingId: pending.id, status: 'Rejected', decidedByUserId: user.Priya.id, decisionReason: 'Board Room is held for a client visit then. Book Thames instead.' } },
+  // ---- W3 (assistant) before the wave: one variant per state the panel shows (F1/6 lesson) ----
+  'assistant-answer': (() => {
+    const half = derived.insights.halfEmpty;
+    const pct = (x) => `${Math.round(x * 100)}%`;
+    return { actor: user.Priya.id, page: 'admin-utilisation', message: 'Which rooms sit half empty?', turn: { conversationId: uid(8, 104),
+      reply: `${half.map((u, i) => `${u.resourceName} [${i + 1}] was booked ${pct(u.utilisation)} of its open hours but used ${pct(u.seatUtilisation)} of its seats`).join('; ')}, ${dateDisplay(FROM)}–${derived.period.toDisplay}.`,
+      proposals: [], uiActions: [{ type: 'navigate', route: '/utilisation', query: { from: iso(FROM), to: iso(TO), type: 'Room' } }],
+      citations: half.map((u, i) => ({ ref: String(i + 1), kind: 'UtilisationRow', id: u.resourceId, label: `${u.resourceName}: ${u.bookedHours} of ${u.availableHours} h booked, ${pct(u.seatUtilisation)} of seats used` })) } };
+  })(),
+  'assistant-confirmed': { note: 'design-only: the booking the Kew proposal creates is not a seed row; id null', actor: user.Sam.id,
+    response: { proposal: { id: uid(8, 102), status: 'Confirmed' }, booking: { id: null, resourceId: res.Kew.id, start: iso(T0), end: iso(T1), attendees: 6, forUserId: user.Sam.id, status: 'Confirmed', startDisplay: display(T0), endDisplay: display(T1) },
+      uiActions: [{ type: 'openBooking', bookingId: null }] } },
+  'assistant-refused': (() => {
+    const r = res['Pool Car 2'], s = at(2026, 11, 24, 9), e = at(2026, 11, 24, 13);
+    return { actor: user.Jordan.id, message: 'Book Pool Car 2 tomorrow 9 to 1 for me and one other', turn: { conversationId: uid(8, 105),
+      reply: `I'll book ${r.name}, ${dateDisplay(s)}, ${timeDisplay(s)}–${timeDisplay(e)}, for 2. Confirm?`,
+      proposals: [{ id: uid(8, 106), kind: 'CreateBooking', summary: `${r.name} · ${dateDisplay(s)} ${timeDisplay(s)}–${timeDisplay(e)} · 2 people`, resourceId: r.id, start: iso(s), end: iso(e), attendees: 2, bookingId: null, status: 'Pending', expiresAt: iso(addMin(NOW, 10)) }],
+      uiActions: [], citations: [] },
+      confirmation: { problem: { ...problemBase(422, 'CON-6', 'Drivers only', '1 rule failed.', `/api/assistant/proposals/${uid(8, 106)}/confirmation`), violations: [
+        { ruleId: 'CON-6', detail: `${r.name} can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room.` }] } } };
+  })(),
+  'assistant-error': { problem: { ...problemBase(503, 'AGENT-6', 'Assistant unavailable', 'The assistant couldn’t reach OpenAI just now; the rest of the app works.', `/api/assistant/conversations/${uid(8, 101)}/messages`), type: '/problems/assistant-unavailable' } },
+  'assistant-member-own': (() => {
+    const from = at(2026, 11, 16, 0), to = at(2026, 11, 23, 0);
+    const mine = AUDIT.filter((e) => e.action === 'booking.cancelled' && (e.actorUserId === user.Sam.id || e.onBehalfOfUserId === user.Sam.id) && e.occurredAt >= from && e.occurredAt < to);
+    const lab = (e) => { const b = BOOKINGS.find((x) => x.id === e.entityId); return `Sam Okafor cancelled ${RESOURCES.find((r) => r.id === b.resourceId).name}, ${dateDisplay(b.start)} ${timeDisplay(b.start)}–${timeDisplay(b.end)} — '${e.reason}'`; };
+    return { actor: user.Sam.id, page: 'my-bookings', message: 'What did I cancel last week?', turn: { conversationId: uid(8, 107),
+      reply: mine.length ? `You cancelled ${mine.length} booking${mine.length === 1 ? '' : 's'} last week: ${mine.map((e, i) => `${lab(e).replace('Sam Okafor cancelled ', '')} [${i + 1}]`).join('; ')}.` : 'You cancelled nothing last week.',
+      proposals: [], uiActions: [{ type: 'navigate', route: '/activity', query: { action: 'booking.cancelled', from: iso(from), to: iso(to) } }],
+      citations: mine.map((e, i) => ({ ref: String(i + 1), kind: 'ActivityEntry', id: e.id, label: lab(e) })) } };
+  })(),
 };
 if (!variants['car-422'].problem.violations.every((v) => allowedFor(res['Pool Car 2'], user.Jordan, at(2026, 11, 24, 9), at(2026, 11, 24, 13), 2).includes(v.ruleId))) problem('car-422 violation is not real');
 if (variants['find-out-of-hours'].results.length) problem('find-out-of-hours finds a room');

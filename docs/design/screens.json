@@ -1177,7 +1177,12 @@
         "variants/proposal",
         "variants/misunderstood",
         "variants/no-key",
-        "variants/clash-409"
+        "variants/clash-409",
+        "variants/assistant-answer",
+        "variants/assistant-confirmed",
+        "variants/assistant-refused",
+        "variants/assistant-error",
+        "variants/assistant-member-own"
       ],
       "components": [
         "assistant-panel",
