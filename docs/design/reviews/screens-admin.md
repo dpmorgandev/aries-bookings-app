@@ -2,8 +2,8 @@
   "schema_version": 1,
   "agent": "reviewer",
   "node": "F1",
-  "round": 7,
-  "head_sha": "caff4f6b422069fecf9972ccc15f68bf37e3b6db",
+  "round": 8,
+  "head_sha": "646c77c2f870eb4efe050420c38a6816d5351e2c",
   "verdict": "FAIL",
   "rules_checked": [
     "AUDIT-1",
@@ -39,128 +39,78 @@
   "findings": [
     {
       "id": "R1",
-      "rule_id": "RES-1",
+      "rule_id": "UX-1",
       "severity": "P1",
-      "file": "docs/design/screens/admin-resource/loading.html",
-      "line": 46,
-      "what": "admin-resource · loading: resource-form (line 46) and utilisation-summary (line 70) are aria-busy with no skeleton, only disabled fields and 'Loading…' text.",
-      "why": "States check: a loading page must show a skeleton (W1 round 5 R2/R3, round 6 note). Root cause: screens.json lists no skeleton for these regions, the same gap W1 R2 closed by amending screens.json."
+      "file": "docs/design/screens/admin-bookings/cancelled.html",
+      "line": 184,
+      "what": "admin-bookings · cancelled: Kew block 818 reads 'Mon 30/11/2026 · 08:00–19:00'; seed runs it to 02/12/2026 19:00Z. Same on busy, confirm, reject line 131.",
+      "why": "Facts and UX-1: the row shows a one-day block when the fixture holds three days, so the end date is missing. An admin reading it would think Kew is free on 01/12 and 02/12. This row was also there at round 7 and was missed then."
     },
     {
       "id": "R2",
-      "rule_id": "UTIL-3",
-      "severity": "P1",
-      "file": "docs/design/screens/admin-utilisation/loading.html",
-      "line": 148,
-      "what": "admin-utilisation · loading: the insights region is aria-busy but has no skeleton, only empty lists with '· Loading' text. The table (line 78) does use the data-table loading pattern.",
-      "why": "States check: loading must use a skeleton, as in W1. screens.json gives insights no skeleton component, a kit and screens gap that gates.log line 17 also names."
+      "rule_id": "RES-4",
+      "severity": "P2",
+      "file": "docs/design/screens/admin-resources/success.html",
+      "line": 220,
+      "what": "FL-15 step 2 (retire a menu item) is drawn on no admin-resources page. variants/catering-retire (Fruit bowl) is unused; busy and success both say 'none retired'.",
+      "why": "Coverage: every flow step these screens own should be visible. Fixing R13 removed the second write, and no state on catering-items now holds the retire on its own. This is a catalogue gap of the same kind as F1/6."
     },
     {
       "id": "R3",
-      "rule_id": "USER-1",
+      "rule_id": "RES-5",
       "severity": "P2",
-      "file": "docs/design/screens/admin-users/violation.html",
-      "line": 49,
-      "what": "admin-users · violation: 'This email is already used by another user. Enter a different email.' (lines 49 and 61) is shown as the API's 409 words, but no fixture variant holds them.",
-      "why": "API words check: copy stated as the API's words must trace to a variant or _fixed-copy.txt. This is a fixture gap: there is no USER-1 conflict variant."
+      "file": "docs/design/screens/admin-resource/success.html",
+      "line": 257,
+      "what": "FL-14 steps 3 (block placed, clash cancelled with its reason) and 4 (no reason: field says one is required) appear on no page. success shows an empty block form.",
+      "why": "Coverage: flow steps these screens own. The success state is used for the retire, and block-res5 holds only the 409 with no 201 response. The fixture and the catalogue cannot drive the block outcome (P2, as R10 at round 7)."
     },
     {
       "id": "R4",
       "rule_id": "RES-1",
       "severity": "P2",
-      "file": "docs/design/screens/admin-resources/violation.html",
-      "line": 50,
-      "what": "admin-resources · violation: 'A room called Thames already exists. Give this room another name.' (lines 50 and 57) is shown as an API refusal that no variant holds.",
-      "why": "API words check: no fixture variant carries a duplicate-name refusal. Thames is a real seed room, but the error wording and the rule behind it are the designer's, not the fixture's."
+      "file": "docs/design/screens/admin-resources/overflow.html",
+      "line": 46,
+      "what": "admin-resources · overflow shows the same 9 seed rows as ready, with no pagination, no long name and no extra rows. Only a wrap class differs.",
+      "why": "States check (ui-research C6, overflow = long names or many rows): nothing overflows. This is the same gap as round 7 R6, which was closed by taking overflow off admin-users. admin-resources kept the state, and no variant can fill it."
     },
     {
       "id": "R5",
-      "rule_id": "USER-3",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-users/deactivated.html",
-      "line": 42,
-      "what": "admin-users · deactivated shows Ben Carter deactivated and '6 of 8 can sign in' (lines 42, 49-50, 109-113). In seed.json Ben is active; the only deactivated user is Lucy Evans.",
-      "why": "Facts check: every name and count must trace to the seed or a variant. No variant holds Ben's deactivation, so this post-write state is a fixture gap."
-    },
-    {
-      "id": "R6",
-      "rule_id": "UX-2",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-users/overflow.html",
-      "line": 119,
-      "what": "admin-users · overflow reads '1–8 of 8 users · page 1 of 1'. Nothing overflows: there is no second page and no long value beyond ready.",
-      "why": "States check: the overflow state should show overflow. With 8 seed users and no user overflow variant, the fixture cannot drive this state."
-    },
-    {
-      "id": "R7",
-      "rule_id": "BOOK-4",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-bookings/cancelled.html",
-      "line": 117,
-      "what": "admin-bookings · cancelled shows booking 828 cancelled by Priya with reason 'Client postponed' (lines 117-124 and 275). In seed.json 828 is Confirmed, and no variant holds the cancel.",
-      "why": "Facts check: this post-write state has no fixture source. The reason text is reused from seed booking 005, not from a variant for 828."
-    },
-    {
-      "id": "R8",
-      "rule_id": "UX-2",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-bookings/overflow.html",
-      "line": 117,
-      "what": "admin-bookings · overflow: 60 rows in variant ID order (778-838 less 818), dates jumping 20/11, 02/10, 30/09, yet line 101 says '1–60 of 838 · page 1 of 14' of a start-sorted list.",
-      "why": "Facts check: rows and pagination must agree. Page 1 of a start-sorted list cannot hold these rows; ready sorts page 1 by start. The order comes from overflow.json, not from a sort."
-    },
-    {
-      "id": "R9",
-      "rule_id": "UTIL-3",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-utilisation/ready.html",
-      "line": 193,
-      "what": "The half-empty definition 'Booked half their open hours or more, with under half the seats used' is stated as fact. Neither the contracts nor derived.json define the threshold.",
-      "why": "Facts check: every figure must trace to the fixture. derived.json lists the halfEmpty resources but not the rule that picks them, so the copy states a threshold no source gives."
-    },
-    {
-      "id": "R10",
-      "rule_id": "CON-9",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-bookings/pending.html",
-      "line": 147,
-      "what": "FL-16 reject-with-reason is not drawn: no page shows the reason dialog after 'Reject Board Room booking'. Line 143 also gives CON-9 as plain text, not as a rule chip.",
-      "why": "Coverage check: every flow step these screens own should be visible. The rejection-reason step is named only in prose ('A rejection asks for a reason'), so it is a missing flow step (P2, as in W1)."
-    },
-    {
-      "id": "R11",
-      "rule_id": "RES-5",
-      "severity": "P2",
-      "file": "docs/design/screens/admin-resource/preview.html",
-      "line": 307,
-      "what": "The block impact lede '1 booking on Board Room clashes with this block…' rewrites the variants/block-res5 detail, which says '1 booking(s)…'. The page shows wording the API will not send.",
-      "why": "API words check: what the API says must match the variant. Either the variant's wording changes, or the page is not the API's words. gates.log lines 17-18 carry this for D4."
-    },
-    {
-      "id": "R12",
       "rule_id": "RES-1",
       "severity": "P2",
       "file": "docs/design/screens/admin-resource/violation.html",
-      "line": 48,
-      "what": "admin-resource · violation: '2 fields to fix' is a plain role=alert line with no links to the fields; admin-resources · violation (line 47) uses error-summary with links.",
-      "why": "States check: the same violation state should hold the same summary on both resource pages. This one cannot move focus to the failing fields. The likely root is the kit and screens gap gates.log line 17 names (admin regions lack error-summary)."
+      "line": 51,
+      "what": "admin-resource · violation shows empty-field shape errors ('The name is empty…', 'Seats is empty…'). That is the invalid meaning, not a 422. No variant holds these words.",
+      "why": "States check: violation means 422 with all violations (ui-research C6). api-contract C8 gives PUT /resources/{id} only 409 RES-1, and PUT constraints a 422 on an invalid value. The page draws neither."
     },
     {
-      "id": "R13",
-      "rule_id": "RES-4",
+      "id": "R6",
+      "rule_id": "RES-1",
       "severity": "P2",
-      "file": "docs/design/screens/admin-resources/success.html",
-      "line": 100,
-      "what": "admin-resources · success shows Fruit bowl retired and the caption '5 · 1 retired' (line 103), and line 47 shows Van added. busy shows 'none retired'. No variant holds either write.",
-      "why": "Facts check: post-write states must trace to a variant. Two different successes on one page also leave it unclear which single write this state shows."
+      "file": "docs/design/screens/admin-resource/forbidden.html",
+      "line": 44,
+      "what": "admin-resource · forbidden is a plain role=alert paragraph with no inline-alert. The amended resource-form region lists inline-alert, and admin-resources · forbidden uses it.",
+      "why": "States check: the same state should be drawn with the region's listed component on both resource pages, as round 7 R12 required for the error summary. The D1 amendment added inline-alert to resource-form for this reason."
     }
   ],
   "notes": [
-    "States: every region tag on all pages of the six screens matches screens.json for its state, in order, with matching data-req. Shells: Priya Shah · Admin everywhere except activity/member-own, admin-resources/forbidden and admin-resource/forbidden, which show Sam Okafor · Member, as they should. admin-resource has no aria-current, which is right because it is not in the nav. Busy pages show the write control disabled with aria-busy: Adding resource…, Retiring…, Cancelling…, Setting driver flag for Jordan Lee…, Adding user…, Deactivating Ben Carter….",
-    "Facts recounted from seed.json. Activity: 969 entries, '1–25 of 969 · page 1 of 39'. Overflow: Priya 151, '51–75 of 151 · page 3 of 7'. member-own: Sam 135, '1–25 of 135 · page 1 of 6', and all 25 sentences are Sam Okafor's. admin-bookings: 838 bookings, '1–25 of 838 · page 1 of 34'; the last page 826–838 holds the last 13 by start; Pending 1 (821). admin-users: '7 of 8 can sign in · 2 drivers'. admin-resources: '9 resources · 6 rooms, 3 cars'. admin-utilisation ready matches derived.json in every percentage, hour and count, and in the peak-hours grid. The empty period 21–22/11 really has no bookings.",
-    "admin-resource: the preview CON-1 rows (822 3.5 h, 826 3 h, 831 Thames 4 h) match preview-con11. The retire list of 5 future Board Room bookings (820, 821, 822, 826, 833) matches the seed. confirm, busy and success match retire-res2: Hampstead, 819 and 830, 'Floor L3 closing for refurbishment'. The block clash on 826 matches block-res5.",
-    "Words: buttons are a verb plus an object (Save the rules anyway, Retire Hampstead, Keep Hampstead, Load users again, Load utilisation again, Filter activity). 'Try again' appears only inside alert sentences. 'VideoConference' and 'Admin' appear only in value attributes. The visible channel label 'UI' renders the seed value 'Ui' and is not an enum leak.",
-    "Kit gaps from gates.log line 17 stand for D4: filter-bar has no primary submit, and admin regions lack skeleton, error-summary and success-banner. R1, R2 and R12 are the visible effect. The 'of 837' snippet text does not reach these pages, which say 838.",
-    "I took evidence only from the pages, seed.json, derived.json, the variants and _fixed-copy.txt. I did not use audit.json 9/9 as evidence. I did not trace FL-18/19 step by step beyond the regions and states that carry them."
+    "R1 (round 7) fixed: admin-resource/loading.html:48 and :58 now hold a skeleton in resource-form and in utilisation-summary.",
+    "R2 fixed: admin-utilisation/loading.html:150 holds a skeleton in insights.",
+    "R3 fixed: admin-users/violation.html:49 and :61 match the variants/user-409 detail word for word.",
+    "R4 fixed: admin-resources/violation.html:50 and :57 match the variants/resource-409 detail word for word.",
+    "R5 fixed: admin-users/deactivated.html:42, :102-106 and :121 trace to variants/deactivate-ben. '6 of 8 can sign in · 2 drivers' recounts correctly.",
+    "R6 fixed: overflow is gone from admin-users in screens.json (states at screens.json:2016-2025), and the page and its shots are gone.",
+    "R7 fixed: admin-bookings/cancelled.html:117-124 and :276 trace to variants/cancel-828 (Priya, 'Client postponed').",
+    "R8 fixed: admin-bookings/overflow.html:116-707 are exactly the first 60 of 838 by start, checked against seed: 26 rows on 28/09, 17 on 29/09, 17 on 30/09, in BST, with ties ordered by id. No booking starts earlier. Line 719 '1–60 of 838 · page 1 of 14' agrees.",
+    "R9 not acted on, and api-contract C8 settles it: api-contract.md:205-206 defines halfEmpty as utilisation ≥ 0.5 and seatUtilisation < 0.5. admin-utilisation/ready.html:193 says the same in words. Closed with no finding.",
+    "R10 fixed: admin-bookings/reject.html:233-245 draws the reject dialog with a required reason from variants/reject-pending. CON-9 is now a rule-chip at pending.html:143, busy.html:243 and reject.html:228.",
+    "R11 fixed: admin-resource/preview.html:312 matches the variants/block-res5 detail word for word.",
+    "R12 fixed: admin-resource/violation.html:48-54 is an error-summary that links to #rs-name and #rs-seats.",
+    "R13 fixed as raised: admin-resources/success.html shows one write, Richmond from variants/resource-201 (:116-123, :158-160, '10 resources · 7 rooms, 3 cars'). Its catering half is now drawn nowhere; see R2 of this round.",
+    "States: every page of the six screens holds exactly the regions screens.json gives its state, in order, with matching data-req. That includes the amended admin-users (no overflow) and admin-bookings + reject (page-header, booking-table, approvals). Shots exist at 1440 and 390 for every listed state. I opened admin-bookings reject-1440 and admin-resource loading-390.",
+    "Words: buttons are a verb plus an object (Reject Aisha Rahman’s booking, Keep Aisha Rahman’s booking pending, Block Board Room and cancel 1 booking, Load the resource again). Busy labels keep the verb (Cancelling…, Retiring…, Adding resource…, Adding user…, Deactivating Ben Carter…). The row action link reads 'Cancel', and its aria-label names the booking. Round 7 accepted this and I have not flagged it.",
+    "admin-users · busy fills the add form with the user-409 request (maya.chen@example.com). admin-resources · busy fills it with the resource-201 request. Both trace to a variant, but they point to different outcomes. This is not a finding.",
+    "'1–60 of 838 bookings · page 1 of 14' is not in _fixed-copy.txt. It follows from the seed count and screens.md's 60 results, so I note it rather than flag it.",
+    "Activity was not redrawn in this pass. Its regions, counts (969, 151, 135) and pagination strings still match seed and _fixed-copy.txt.",
+    "Evidence came only from the pages, seed.json, derived.json, the variants, _fixed-copy.txt and the contracts. I did not use audit.json 9/9 as evidence."
   ]
 }
