@@ -1,3 +1,4 @@
 2026-11-17T16:45:13Z · request · package @playwright/test 1.65.1 (e2e C1 pin) for the design audits: David: "Approve playwright" · installed at the kit stage in .claude/scripts/design/
 2026-11-17T16:45:49Z · review · research round 1 · FAIL (6 P1, 8 P2) · docs/trace/F1/verdicts/1-reviewer.json · back to the four researchers once
 2026-11-17T16:52:21Z · review · research round 2 · PASS (4 P2) · docs/trace/F1/verdicts/2-reviewer.json · research done, 114 entries
+2026-11-17T16:54:58Z · request · package @axe-core/playwright 4.14.0 (e2e pin) for the design audits: David: "Proceed with recommendations" (rec: yes) · installed at the kit stage with Playwright
