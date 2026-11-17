@@ -1,0 +1,17 @@
+{
+  "note": "design-only: a new user who is not in the C10 seed; the 201 adds one row",
+  "request": {
+    "name": "Grace Owusu",
+    "email": "grace.owusu@example.com",
+    "role": "Member",
+    "isDriver": false
+  },
+  "response": {
+    "id": null,
+    "name": "Grace Owusu",
+    "email": "grace.owusu@example.com",
+    "role": "Member",
+    "flags": [],
+    "isActive": true
+  }
+}

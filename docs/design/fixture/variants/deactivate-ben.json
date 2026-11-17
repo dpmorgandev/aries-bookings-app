@@ -1,0 +1,15 @@
+{
+  "userId": "00000000-0000-4000-8000-100000000007",
+  "request": {
+    "reason": "Left the company"
+  },
+  "response": {
+    "id": "00000000-0000-4000-8000-100000000007",
+    "name": "Ben Carter",
+    "email": "ben.carter@example.com",
+    "role": "Member",
+    "flags": [],
+    "isActive": false
+  },
+  "note": "the contracts say nothing about a deactivated user's future bookings; they are left as they are"
+}

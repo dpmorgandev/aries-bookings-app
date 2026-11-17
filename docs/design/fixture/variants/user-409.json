@@ -1,0 +1,17 @@
+{
+  "request": {
+    "name": "Grace Owusu",
+    "email": "maya.chen@example.com",
+    "role": "Member",
+    "isDriver": false
+  },
+  "problem": {
+    "type": "/problems/user-1",
+    "title": "Email already used",
+    "status": 409,
+    "detail": "maya.chen@example.com is already used by another user. Enter a different email.",
+    "instance": "/api/users",
+    "ruleId": "USER-1",
+    "traceId": "00-design-fixture"
+  }
+}

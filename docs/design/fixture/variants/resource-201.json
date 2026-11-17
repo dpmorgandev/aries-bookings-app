@@ -1,0 +1,29 @@
+{
+  "note": "design-only: a new room that is not in the C10 seed; the 201 adds one row",
+  "request": {
+    "name": "Richmond",
+    "typeCode": "Room",
+    "location": "London office",
+    "floor": "L2",
+    "seats": 10,
+    "features": [
+      "Screen",
+      "Whiteboard"
+    ],
+    "plate": null
+  },
+  "response": {
+    "id": null,
+    "typeCode": "Room",
+    "name": "Richmond",
+    "location": "London office",
+    "floor": "L2",
+    "seats": 10,
+    "features": [
+      "Screen",
+      "Whiteboard"
+    ],
+    "plate": null,
+    "isRetired": false
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "itemId": "00000000-0000-4000-8000-300000000004",
+  "response": {
+    "id": "00000000-0000-4000-8000-300000000004",
+    "name": "Fruit bowl",
+    "description": "Fruit bowl",
+    "isRetired": true
+  }
+}

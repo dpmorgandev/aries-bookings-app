@@ -1531,7 +1531,10 @@
       ],
       "data": [
         "seed.resources",
-        "seed.cateringItems"
+        "seed.cateringItems",
+        "variants/resource-201",
+        "variants/resource-409",
+        "variants/catering-retire"
       ],
       "components": [
         "app-shell",
@@ -1549,7 +1552,8 @@
         "select",
         "number-field",
         "checkbox",
-        "button"
+        "button",
+        "success-banner"
       ],
       "requirements": [
         "RES-1",
@@ -1602,7 +1606,8 @@
             "empty",
             "error",
             "overflow",
-            "forbidden"
+            "forbidden",
+            "success"
           ],
           "shows": [
             "resources[].name",
@@ -1631,20 +1636,23 @@
             "select",
             "number-field",
             "checkbox",
-            "button"
+            "button",
+            "success-banner"
           ],
           "states": [
             "ready",
             "busy",
             "success",
-            "violation"
+            "violation",
+            "empty"
           ],
           "shows": [
             "form.name",
             "form.type",
             "form.seats",
             "form.features",
-            "form.plate"
+            "form.plate",
+            "form.location"
           ],
           "actions": [
             "add the resource"
@@ -1660,7 +1668,9 @@
             "data-table",
             "text-field",
             "button",
-            "status-tag"
+            "status-tag",
+            "success-banner",
+            "field"
           ],
           "states": [
             "ready",
@@ -1730,7 +1740,11 @@
         "confirm-dialog",
         "textarea",
         "date-field",
-        "meter"
+        "meter",
+        "skeleton",
+        "inline-alert",
+        "error-summary",
+        "success-banner"
       ],
       "requirements": [
         "RES-1",
@@ -1790,7 +1804,10 @@
             "number-field",
             "checkbox",
             "button",
-            "status-tag"
+            "status-tag",
+            "skeleton",
+            "inline-alert",
+            "error-summary"
           ],
           "states": [
             "ready",
@@ -1835,7 +1852,8 @@
             "checkbox",
             "select",
             "button",
-            "rule-chip"
+            "rule-chip",
+            "error-summary"
           ],
           "states": [
             "ready",
@@ -1890,7 +1908,9 @@
           "components": [
             "confirm-dialog",
             "impact-list",
-            "textarea"
+            "textarea",
+            "button",
+            "success-banner"
           ],
           "states": [
             "preview",
@@ -1920,7 +1940,8 @@
             "time-field",
             "textarea",
             "impact-list",
-            "button"
+            "button",
+            "field"
           ],
           "states": [
             "ready",
@@ -1946,7 +1967,8 @@
           ],
           "could": false,
           "components": [
-            "meter"
+            "meter",
+            "skeleton"
           ],
           "states": [
             "ready",
@@ -1996,7 +2018,6 @@
         "loading",
         "empty",
         "error",
-        "overflow",
         "busy",
         "success",
         "violation",
@@ -2004,7 +2025,10 @@
         "deactivated"
       ],
       "data": [
-        "seed.users"
+        "seed.users",
+        "variants/user-201",
+        "variants/user-409",
+        "variants/deactivate-ben"
       ],
       "components": [
         "app-shell",
@@ -2022,7 +2046,8 @@
         "text-field",
         "select",
         "checkbox",
-        "confirm-dialog"
+        "confirm-dialog",
+        "success-banner"
       ],
       "requirements": [
         "USER-1",
@@ -2046,7 +2071,6 @@
             "loading",
             "empty",
             "error",
-            "overflow",
             "busy",
             "success",
             "violation",
@@ -2079,10 +2103,10 @@
             "loading",
             "empty",
             "error",
-            "overflow",
             "busy",
             "confirm",
-            "deactivated"
+            "deactivated",
+            "success"
           ],
           "shows": [
             "users[].name",
@@ -2109,13 +2133,15 @@
             "text-field",
             "select",
             "checkbox",
-            "button"
+            "button",
+            "success-banner"
           ],
           "states": [
             "ready",
             "busy",
             "success",
-            "violation"
+            "violation",
+            "empty"
           ],
           "shows": [
             "form.name",
@@ -2135,7 +2161,8 @@
           "could": false,
           "components": [
             "confirm-dialog",
-            "button"
+            "button",
+            "success-banner"
           ],
           "states": [
             "confirm",
@@ -2171,13 +2198,16 @@
         "busy",
         "confirm",
         "pending",
-        "cancelled"
+        "cancelled",
+        "reject"
       ],
       "data": [
         "seed.bookings",
         "seed.users",
         "seed.resources",
-        "variants/overflow"
+        "variants/overflow",
+        "variants/cancel-828",
+        "variants/reject-pending"
       ],
       "components": [
         "app-shell",
@@ -2194,7 +2224,9 @@
         "empty-state",
         "inline-alert",
         "confirm-dialog",
-        "textarea"
+        "textarea",
+        "success-banner",
+        "rule-chip"
       ],
       "requirements": [
         "UTIL-2",
@@ -2222,7 +2254,8 @@
             "busy",
             "confirm",
             "pending",
-            "cancelled"
+            "cancelled",
+            "reject"
           ],
           "shows": [],
           "actions": []
@@ -2286,7 +2319,8 @@
             "busy",
             "confirm",
             "pending",
-            "cancelled"
+            "cancelled",
+            "reject"
           ],
           "shows": [
             "bookings[].resource.name",
@@ -2312,7 +2346,8 @@
           "components": [
             "confirm-dialog",
             "textarea",
-            "button"
+            "button",
+            "success-banner"
           ],
           "states": [
             "confirm",
@@ -2335,11 +2370,15 @@
           "could": true,
           "components": [
             "button",
-            "status-tag"
+            "status-tag",
+            "confirm-dialog",
+            "textarea",
+            "rule-chip"
           ],
           "states": [
             "pending",
-            "busy"
+            "busy",
+            "reject"
           ],
           "shows": [
             "bookings[status=Pending].resource.name"
@@ -2485,7 +2524,8 @@
           "components": [
             "ranking-list",
             "hour-bars",
-            "meter"
+            "meter",
+            "skeleton"
           ],
           "states": [
             "ready",

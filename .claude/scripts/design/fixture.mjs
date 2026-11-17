@@ -487,7 +487,7 @@ const variants = {
     const s = at(2026, 11, 24, 8), e = at(2026, 11, 24, 19);
     const clashing = BOOKINGS.filter((b) => b.resourceId === res['Board Room'].id && active(b) && overlaps(s, e, b.start, b.occupiedUntil)).map((b) => b.id);
     return { request: { resourceId: res['Board Room'].id, start: iso(s), end: iso(e), reason: 'Projector replacement', cancelClashes: false, startDisplay: display(s), endDisplay: display(e) },
-      problem: { ...problemBase(409, 'BOOK-1', 'Bookings clash with the block', `${clashing.length} booking(s) on Board Room clash with this block. Cancel them with the block's reason, or pick another period.`, `/api/resources/${res['Board Room'].id}/blocks`), clashingBookings: clashing } };
+      problem: { ...problemBase(409, 'BOOK-1', 'Bookings clash with the block', `${clashing.length} ${clashing.length === 1 ? 'booking on Board Room clashes' : 'bookings on Board Room clash'} with this block. Cancel ${clashing.length === 1 ? 'it' : 'them'} with the block's reason, or pick another period.`, `/api/resources/${res['Board Room'].id}/blocks`), clashingBookings: clashing } };
   })(),
   proposal: (() => {
     const kew = res.Kew;
@@ -535,6 +535,25 @@ const variants = {
   })(),
   'empty-bookings': { note: 'design-only: a member with no bookings is not in the C10 seed; this is the API page shape for one', forUser: null,
     page: { items: [], page: 1, pageSize: 25, totalCount: 0 } },
+  // ---- W2 review (F1 screens round 7): the admin writes, R3–R7, R10, R13 ----
+  'user-201': { note: 'design-only: a new user who is not in the C10 seed; the 201 adds one row', request: { name: 'Grace Owusu', email: 'grace.owusu@example.com', role: 'Member', isDriver: false },
+    response: { id: null, name: 'Grace Owusu', email: 'grace.owusu@example.com', role: 'Member', flags: [], isActive: true } },
+  'user-409': { request: { name: 'Grace Owusu', email: user.Maya.email, role: 'Member', isDriver: false },
+    problem: { ...problemBase(409, 'USER-1', 'Email already used', `${user.Maya.email} is already used by another user. Enter a different email.`, '/api/users') } },
+  'resource-201': { note: 'design-only: a new room that is not in the C10 seed; the 201 adds one row', request: { name: 'Richmond', typeCode: 'Room', location: 'London office', floor: 'L2', seats: 10, features: ['Screen', 'Whiteboard'], plate: null },
+    response: { id: null, typeCode: 'Room', name: 'Richmond', location: 'London office', floor: 'L2', seats: 10, features: ['Screen', 'Whiteboard'], plate: null, isRetired: false } },
+  'resource-409': { request: { name: 'Thames', typeCode: 'Room', location: 'London office', floor: 'L2', seats: 8, features: ['Screen'], plate: null },
+    problem: { ...problemBase(409, 'RES-1', 'Name already used', 'A resource called Thames already exists. Choose another name.', '/api/resources') } },
+  'deactivate-ben': { userId: user.Ben.id, request: { reason: 'Left the company' }, response: { ...user.Ben, isActive: false },
+    note: 'the contracts say nothing about a deactivated user\'s future bookings; they are left as they are' },
+  'cancel-828': (() => {
+    const b = BOOKINGS.find((x) => x.resourceId === res.Thames.id && x.start.getTime() === at(2026, 11, 25, 15).getTime() && x.forUserId === user.Ben.id);
+    if (!b) problem('cancel-828: Thames 25/11 15:00 for Ben is not in the seed');
+    return { bookingId: b?.id, request: { reason: 'Client postponed' }, response: { bookingId: b?.id, status: 'Cancelled', cancelledByUserId: user.Priya.id, cancellationReason: 'Client postponed' } };
+  })(),
+  'catering-retire': { itemId: ITEMS[3].id, response: { ...ITEMS[3], isRetired: true } },
+  'reject-pending': { bookingId: pending.id, request: { reason: 'Board Room is held for a client visit then. Book Thames instead.' },
+    response: { bookingId: pending.id, status: 'Rejected', decidedByUserId: user.Priya.id, decisionReason: 'Board Room is held for a client visit then. Book Thames instead.' } },
 };
 if (!variants['car-422'].problem.violations.every((v) => allowedFor(res['Pool Car 2'], user.Jordan, at(2026, 11, 24, 9), at(2026, 11, 24, 13), 2).includes(v.ruleId))) problem('car-422 violation is not real');
 if (variants['find-out-of-hours'].results.length) problem('find-out-of-hours finds a room');
