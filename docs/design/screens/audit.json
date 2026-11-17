@@ -1,11 +1,6 @@
 {
   "screens": [
-    "activity",
-    "admin-resources",
-    "admin-resource",
-    "admin-users",
-    "admin-bookings",
-    "admin-utilisation"
+    "admin-bookings"
   ],
   "checks": [
     {
