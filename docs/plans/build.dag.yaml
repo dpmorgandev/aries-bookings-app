@@ -22,9 +22,10 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 6h
-  status: pending
+  status: done
   attempts: 0
-  signed_off: null
+  signed_off: {on: '2026-11-17T15:45:00+00:00', words: 'approve lets make a start on the build (2026-11-17 15:45) + sign off
+      S (2026-11-17 16:15)'}
   cut: []
   acceptance: ['16 specs in docs/specs/, each decided by David', this DAG approved (C8)]
 - id: F0
