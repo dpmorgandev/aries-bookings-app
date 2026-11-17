@@ -1,0 +1,14 @@
+1 field to fix
+2 fields to fix
+3 fields to fix
+1 rule stops this booking
+Times are on the quarter hour, e.g. 14:15
+Enter a date as dd/mm/yyyy
+Book up to 60 days ahead
+Page 1 of 34
+Page 2 of 34
+Page 34 of 34
+1–25 of 837
+26–50 of 837
+826–837 of 837
+24 h
