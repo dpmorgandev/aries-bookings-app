@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>User added · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users" aria-current="page">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+<div class="s-stack" data-region="page-header" data-req="">
+<header class="k-page-header" data-comp="page-header · layout · default">
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Users</h1>
+            </div>
+          </div>
+        </header>
+</div>
+<section class="s-stack" data-region="add-user" data-req="USER-1 UX-2" id="add-user" aria-labelledby="au-title">
+<h2 class="s-section-title" id="au-title">Add a user</h2>
+<p class="s-cluster" role="status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span><span>User added. They now appear in the user list.</span></p>
+<form class="s-stack" action="/admin/users" method="post" novalidate>
+<div class="s-columns-3">
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="au-name">Name</label>
+          <input class="k-text-field" id="au-name" name="name" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="au-email">Email</label>
+          <input class="k-text-field" id="au-email" name="email" type="email" spellcheck="false" autocomplete="off" value="" data-comp="text-field · primitive · default">
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="au-role">Role</label>
+          <div class="k-select" data-comp="select · primitive · default">
+          <select class="k-select__input" id="au-role" name="role">
+            <option value="Member" selected="">Member</option>
+            <option value="Admin">Admin</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+        </div>
+        </div>
+</div>
+<label class="k-checkbox" data-comp="checkbox · primitive · default">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" id="au-driver" name="isDriver" value="true"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__label">Driver (can book cars)</span>
+        </label>
+<div class="s-cluster">
+<button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Add user</button>
+</div>
+</form>
+</section>
+</div>
+          </main>
+        </div>
+  </body>
+</html>

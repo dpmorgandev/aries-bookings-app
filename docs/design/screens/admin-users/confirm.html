@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deactivate Ben Carter? · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users" aria-current="page">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+<div class="s-stack" data-region="page-header" data-req="">
+<header class="k-page-header" data-comp="page-header · layout · default">
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Users</h1>
+            </div>
+          </div>
+          <p class="k-page-header__meta k-num">7 of 8 can sign in · 2 drivers</p>
+        </header>
+</div>
+<section class="s-stack" data-region="user-table" data-req="USER-1 USER-3 CON-6 API-4" aria-label="Users">
+<div class="k-data-table" role="region" aria-labelledby="dt-default-cap" tabindex="0" data-comp="data-table · pattern · default">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="dt-default-cap"><strong>Users</strong> · <span class="k-num">8</span> · only drivers can book cars</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Driver</th>
+                <th scope="col">Sign-in</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Priya Shah</th>
+                <td>priya.shah@example.com</td>
+                <td>Admin</td>
+                <td><span class="k-data-table__muted">Not a driver</span>&ensp;<button type="button" class="k-button" aria-label="Set driver flag for Priya Shah" data-comp="button · primitive · default">Set driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Priya Shah</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Sam Okafor</th>
+                <td>sam.okafor@example.com</td>
+                <td>Member</td>
+                <td><span><span class="k-icon" data-icon="car" aria-hidden="true"><svg class="lucide lucide-car" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Driver</span>&ensp;<button type="button" class="k-button" aria-label="Remove driver flag for Sam Okafor" data-comp="button · primitive · default">Remove driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Sam Okafor</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Maya Chen</th>
+                <td>maya.chen@example.com</td>
+                <td>Member</td>
+                <td><span><span class="k-icon" data-icon="car" aria-hidden="true"><svg class="lucide lucide-car" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Driver</span>&ensp;<button type="button" class="k-button" aria-label="Remove driver flag for Maya Chen" data-comp="button · primitive · default">Remove driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Maya Chen</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Jordan Lee</th>
+                <td>jordan.lee@example.com</td>
+                <td>Member</td>
+                <td><span class="k-data-table__muted">Not a driver</span>&ensp;<button type="button" class="k-button" aria-label="Set driver flag for Jordan Lee" data-comp="button · primitive · default">Set driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Jordan Lee</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Tom Hughes</th>
+                <td>tom.hughes@example.com</td>
+                <td>Member</td>
+                <td><span class="k-data-table__muted">Not a driver</span>&ensp;<button type="button" class="k-button" aria-label="Set driver flag for Tom Hughes" data-comp="button · primitive · default">Set driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Tom Hughes</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Aisha Rahman</th>
+                <td>aisha.rahman@example.com</td>
+                <td>Member</td>
+                <td><span class="k-data-table__muted">Not a driver</span>&ensp;<button type="button" class="k-button" aria-label="Set driver flag for Aisha Rahman" data-comp="button · primitive · default">Set driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Aisha Rahman</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Ben Carter</th>
+                <td>ben.carter@example.com</td>
+                <td>Member</td>
+                <td><span class="k-data-table__muted">Not a driver</span>&ensp;<button type="button" class="k-button" aria-label="Set driver flag for Ben Carter" data-comp="button · primitive · default">Set driver flag</button></td>
+                <td><span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default">Deactivate Ben Carter</button></td>
+              </tr>
+              <tr>
+                <th scope="row">Lucy Evans</th>
+                <td>lucy.evans@example.com</td>
+                <td>Member</td>
+                <td><span class="k-data-table__muted">Not a driver</span></td>
+                <td><span class="k-status-tag k-status-tag--deactivated" data-comp="status-tag · primitive · deactivated"><span class="k-icon" data-icon="user-x" aria-hidden="true"><svg class="lucide lucide-user-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" x2="22" y1="8" y2="13"></line><line x1="22" x2="17" y1="8" y2="13"></line></svg></span>Deactivated</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+</section>
+<section class="s-stack" data-region="deactivate" data-req="USER-3" aria-label="Deactivate a user">
+<dialog class="k-confirm-dialog" data-comp="confirm-dialog · pattern · reason-required" open="" aria-labelledby="au-dlg-title" aria-describedby="au-dlg-body">
+          <h2 class="k-confirm-dialog__title" id="au-dlg-title">Deactivate Ben Carter?</h2>
+          <p class="k-confirm-dialog__body k-num" id="au-dlg-body">Ben Carter can no longer sign in once deactivated. Nothing is deleted: their bookings stay in the history.</p>
+          <div class="k-field">
+            <label class="k-field__label" for="au-dlg-reason">Reason (required)</label>
+            <textarea class="k-textarea" id="au-dlg-reason" name="reason" rows="3" required="" aria-describedby="au-dlg-hint"></textarea>
+            <p class="k-field__hint" id="au-dlg-hint">The activity log shows this reason.</p>
+          </div>
+          <div class="k-confirm-dialog__actions">
+            <button type="button" class="k-button k-button--danger">Deactivate Ben Carter</button>
+            <button type="button" class="k-button k-button--quiet">Keep Ben Carter active</button>
+          </div>
+        </dialog>
+</section>
+</div>
+          </main>
+        </div>
+  </body>
+</html>

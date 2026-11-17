@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All bookings · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings" aria-current="page">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">All bookings</h1>
+                    </div>
+                  </div>
+                  <p class="k-page-header__meta">Every booking, cancelled ones included, with who cancelled them and why. Times are UK time.</p>
+                </header>
+              </div>
+              <section class="s-stack" data-region="booking-table" data-req="UTIL-2 BOOK-4 API-4" aria-label="Bookings">
+                <div class="k-data-table" role="region" aria-labelledby="ab-bt-confirm-cap" tabindex="0" data-comp="data-table · pattern · default">
+                  <table class="k-data-table__table">
+                    <caption class="k-data-table__caption" id="ab-bt-confirm-cap"><strong>All bookings</strong> · by start, oldest first · cancelled bookings keep who cancelled them and why; — means not cancelled</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Resource</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Time</th>
+                        <th scope="col" class="k-data-table__num">People / seats</th>
+                        <th scope="col">For</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Cancelled by</th>
+                        <th scope="col">Reason</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000828">Thames</a></th>
+                        <td>Wed 25/11/2026</td>
+                        <td>15:00–17:00</td>
+                        <td class="k-data-table__num">6 / 8</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000828" aria-label="Cancel Ben Carter’s Thames booking, Wed 25/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000837">Pool Car 2</a></th>
+                        <td>Thu 26/11/2026</td>
+                        <td>08:00–12:00</td>
+                        <td class="k-data-table__num">3 / 5</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000837" aria-label="Cancel Maya Chen’s Pool Car 2 booking, Thu 26/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000829">Kew</a></th>
+                        <td>Thu 26/11/2026</td>
+                        <td>10:00–11:00</td>
+                        <td class="k-data-table__num">4 / 6</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000829" aria-label="Cancel Jordan Lee’s Kew booking, Thu 26/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000821">Board Room</a></th>
+                        <td>Thu 26/11/2026</td>
+                        <td>14:00–16:00</td>
+                        <td class="k-data-table__num">9 / 12</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--pending"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></svg></span>Pending</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000822">Board Room</a></th>
+                        <td>Fri 27/11/2026</td>
+                        <td>09:00–12:30</td>
+                        <td class="k-data-table__num">11 / 12</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000822" aria-label="Cancel Tom Hughes’s Board Room booking, Fri 27/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000830">Hampstead</a></th>
+                        <td>Fri 27/11/2026</td>
+                        <td>14:00–15:00</td>
+                        <td class="k-data-table__num">3 / 4</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000830" aria-label="Cancel Tom Hughes’s Hampstead booking, Fri 27/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000818">Kew</a></th>
+                        <td>Mon 30/11/2026</td>
+                        <td>08:00–19:00</td>
+                        <td class="k-data-table__num k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><span class="k-status-tag k-status-tag--block" data-comp="status-tag · primitive · block"><span class="k-icon" data-icon="lock" aria-hidden="true"><svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>Block</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td>Refit: new screen</td>
+                        <td></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000831">Thames</a></th>
+                        <td>Mon 30/11/2026</td>
+                        <td>10:00–14:00</td>
+                        <td class="k-data-table__num">7 / 8</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000831" aria-label="Cancel Aisha Rahman’s Thames booking, Mon 30/11/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000832">Focus Pod 1</a></th>
+                        <td>Tue 01/12/2026</td>
+                        <td>11:00–12:00</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000832" aria-label="Cancel Sam Okafor’s Focus Pod 1 booking, Tue 01/12/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000833">Board Room</a></th>
+                        <td>Wed 02/12/2026</td>
+                        <td>14:00–15:00</td>
+                        <td class="k-data-table__num">2 / 12</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000833" aria-label="Cancel Ben Carter’s Board Room booking, Wed 02/12/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000820">Board Room</a></th>
+                        <td>Thu 03/12/2026</td>
+                        <td>10:00–12:00</td>
+                        <td class="k-data-table__num">10 / 12</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000820" aria-label="Cancel Jordan Lee’s Board Room booking, Thu 03/12/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000834">Thames</a></th>
+                        <td>Thu 03/12/2026</td>
+                        <td>14:00–15:00</td>
+                        <td class="k-data-table__num">5 / 8</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000834" aria-label="Cancel Maya Chen’s Thames booking, Thu 03/12/2026">Cancel</a></td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000835">Focus Pod 2</a></th>
+                        <td>Fri 04/12/2026</td>
+                        <td>09:00–10:30</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                        <td><a class="k-link" href="/admin/bookings?cancel=00000000-0000-4000-8000-400000000835" aria-label="Cancel Jordan Lee’s Focus Pod 2 booking, Fri 04/12/2026">Cancel</a></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · last">
+                  <p class="k-pagination__summary k-num">826–838 of 838 bookings · page 34 of 34</p>
+                  <ul class="k-pagination__list">
+                    <li><a class="k-pagination__step" href="?page=33" rel="prev"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></span>Previous</a></li>
+                    <li><a class="k-pagination__page" href="?page=1" aria-label="Page 1">1</a></li>
+                    <li class="k-pagination__gap" aria-hidden="true">…</li>
+                    <li><a class="k-pagination__page" href="?page=33" aria-label="Page 33">33</a></li>
+                    <li><a class="k-pagination__page" href="?page=34" aria-current="page" aria-label="Page 34">34</a></li>
+                    <li><a class="k-pagination__step" role="link" aria-disabled="true">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span></a></li>
+                  </ul>
+                </nav>
+              </section>
+              <section class="s-measure" data-region="cancel-any" data-req="BOOK-4" aria-label="Cancel a booking">
+                <dialog class="k-confirm-dialog" data-comp="confirm-dialog · pattern · reason-required" open="" aria-labelledby="ab-dlg-title" aria-describedby="ab-dlg-body">
+                  <h2 class="k-confirm-dialog__title" id="ab-dlg-title">Cancel Ben Carter’s booking?</h2>
+                  <p class="k-confirm-dialog__body k-num" id="ab-dlg-body">Thames, Wed 25/11/2026, 15:00–17:00, for 6. Ben Carter sees your reason on the booking, and Thames goes back on the board for that time.</p>
+                  <div class="k-field">
+                    <label class="k-field__label" for="ab-dlg-reason">Reason (required)</label>
+                    <textarea class="k-textarea" id="ab-dlg-reason" name="reason" rows="3" required="" aria-describedby="ab-dlg-hint"></textarea>
+                    <p class="k-field__hint" id="ab-dlg-hint">Ben Carter sees this reason on the booking.</p>
+                  </div>
+                  <div class="k-confirm-dialog__actions">
+                    <button type="button" class="k-button k-button--danger">Cancel Ben Carter’s booking</button>
+                    <button type="button" class="k-button k-button--quiet">Keep booking</button>
+                  </div>
+                </dialog>
+              </section>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

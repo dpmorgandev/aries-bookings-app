@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resources · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources" aria-current="page">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">Resources</h1>
+                    </div>
+                  </div>
+                  <p class="k-page-header__meta k-num">9 resources · 6 rooms, 3 cars · none retired</p>
+                </header>
+              </div>
+              <section class="s-stack" data-region="resource-table" data-req="RES-1 API-4" aria-label="Rooms and cars">
+                <div class="k-data-table" role="region" aria-labelledby="ar-rt-overflow-cap" tabindex="0" data-comp="data-table · pattern · overflow">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="ar-rt-overflow-cap"><strong>Rooms and cars</strong> · features for rooms, plates for cars; — where the type has none</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col" class="k-data-table__num">Seats</th>
+                <th scope="col">Type</th>
+                <th scope="col">Features</th>
+                <th scope="col">Plate</th>
+                <th scope="col">Status</th>
+                <th scope="col">Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000001">Board Room</a></th>
+                <td class="k-data-table__num">12</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap">Screen, Video conference, Whiteboard</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L5</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000002">Thames</a></th>
+                <td class="k-data-table__num">8</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap">Screen, Video conference</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L4</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000003">Kew</a></th>
+                <td class="k-data-table__num">6</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap">Screen, Whiteboard</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L4</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000004">Hampstead</a></th>
+                <td class="k-data-table__num">4</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap">Screen</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L3</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000005">Focus Pod 1</a></th>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap k-data-table__muted">None</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L3</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000006">Focus Pod 2</a></th>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span> Room</td>
+                <td class="k-data-table__wrap k-data-table__muted">None</td>
+                <td class="k-data-table__muted">—</td>
+                <td>Active</td>
+                <td>London office · L3</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000007">Pool Car 1</a></th>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="car" aria-hidden="true"><svg class="lucide lucide-car" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Car</td>
+                <td class="k-data-table__wrap k-data-table__muted">—</td>
+                <td>AR24 BKA</td>
+                <td>Active</td>
+                <td>London office</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000008">Pool Car 2</a></th>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="car" aria-hidden="true"><svg class="lucide lucide-car" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Car</td>
+                <td class="k-data-table__wrap k-data-table__muted">—</td>
+                <td>AR24 BKB</td>
+                <td>Active</td>
+                <td>London office</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000009">Van</a></th>
+                <td class="k-data-table__num">3</td>
+                <td class="k-data-table__muted"><span class="k-icon" data-icon="car" aria-hidden="true"><svg class="lucide lucide-car" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Car</td>
+                <td class="k-data-table__wrap k-data-table__muted">—</td>
+                <td>AR73 VAN</td>
+                <td>Active</td>
+                <td>London office</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+              </section>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

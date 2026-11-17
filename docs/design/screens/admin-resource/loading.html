@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Loading resource · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+<div class="s-stack" data-region="page-header" data-req="">
+<header class="k-page-header" data-comp="page-header · layout · default">
+          <a class="k-link k-page-header__back" href="/admin/resources"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span>Back to resources</a>
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Resource</h1>
+            </div>
+          </div>
+          <p class="k-page-header__meta k-num">Times are UK time.</p>
+        </header>
+</div>
+<section class="s-stack" data-region="resource-form" data-req="RES-1 RES-2" aria-labelledby="rs-details-title" aria-busy="true">
+<h2 class="s-section-title" id="rs-details-title">Details</h2>
+<p role="status">Loading the resource…</p>
+<div class="s-columns-3">
+<div class="k-field" data-comp="field · pattern · disabled">
+<label class="k-field__label" for="rs-name">Name</label>
+<input class="k-text-field" id="rs-name" name="name" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
+</div>
+<div class="k-field" data-comp="field · pattern · disabled">
+<label class="k-field__label" for="rs-location">Location</label>
+<input class="k-text-field" id="rs-location" name="location" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
+</div>
+<div class="k-field" data-comp="field · pattern · disabled">
+<label class="k-field__label" for="rs-description">Description</label>
+<input class="k-text-field" id="rs-description" name="description" type="text" autocomplete="off" value="" disabled="" data-comp="text-field · primitive · disabled">
+</div>
+</div>
+<div class="s-columns-3">
+<div class="k-field" data-comp="field · pattern · disabled">
+<label class="k-field__label" for="rs-seats">Seats</label>
+<input class="k-number-field" id="rs-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="" disabled="" data-comp="number-field · primitive · disabled">
+</div>
+</div>
+</section>
+<section class="s-stack" data-region="utilisation-summary" data-req="UTIL-1" aria-labelledby="rs-use-title" aria-busy="true">
+<h2 class="s-section-title" id="rs-use-title">Use <span class="k-num">26/10/2026–22/11/2026</span></h2>
+<p role="status">Loading utilisation…</p>
+</section>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

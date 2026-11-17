@@ -1,11 +1,11 @@
 {
   "screens": [
-    "sign-in",
-    "find",
-    "book",
-    "my-bookings",
-    "booking",
-    "not-found"
+    "activity",
+    "admin-resources",
+    "admin-resource",
+    "admin-users",
+    "admin-bookings",
+    "admin-utilisation"
   ],
   "checks": [
     {
@@ -69,7 +69,13 @@
     "not-found": 0,
     "my-bookings": 0,
     "book": 0,
-    "booking": 0
+    "booking": 0,
+    "activity": 0,
+    "admin-resources": 0,
+    "admin-users": 0,
+    "admin-bookings": 0,
+    "admin-utilisation": 0,
+    "admin-resource": 0
   },
   "failing": {}
 }
