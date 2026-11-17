@@ -45,7 +45,7 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 3h
-  status: pending
+  status: in_progress
   attempts: 0
   signed_off: null
   cut: []
