@@ -116,6 +116,8 @@ for (const width of [1440, 390]) {
       }).map((e) => e.closest('[data-comp]')?.getAttribute('data-comp') ?? e.tagName));
       for (const s of new Set(slow)) fail(7, `motion under reduce: ${s}`);
     } else {
+      // Cut before the screenshot and axe: both touch inputs and leave style="" behind (F1/3).
+      const clean = await page.evaluate(() => [...document.querySelectorAll('[data-comp]')].map((e) => ({ dc: e.getAttribute('data-comp'), html: e.outerHTML })));
       await page.screenshot({ path: path.join(SK, '_shots', `sink-${width}.png`), fullPage: true });
       const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       for (const v of res.violations) fail(5, `${width}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`);
@@ -132,8 +134,8 @@ for (const width of [1440, 390]) {
           return { comp: e.getAttribute('data-comp'), ok: !c || (c.disabled && c.getAttribute('aria-busy') === 'true'), control: !!c };
         }),
         icons: [...document.querySelectorAll('[data-icon]')].map((e) => e.getAttribute('data-icon')),
-        instances: [...document.querySelectorAll('[data-comp]')].map((e) => ({ dc: e.getAttribute('data-comp'), html: e.outerHTML })),
       }));
+      info.instances = clean;
       if (info.sideways && width === 390) fail(6, 'page scrolls sideways at 390');
       for (const s of new Set(info.small)) fail(6, `${width}: under 24×24: ${s}`);
       if (info.nativeDate) fail(9, `${info.nativeDate} native date/time inputs`);
@@ -170,11 +172,18 @@ if (!TOKENS_ONLY) {
   for (const [id, bs] of Object.entries(roots)) if (bs.size > 1) fail(11, `k-${id} defined in ${[...bs].join(' and ')}`);
   // Snippets.
   fs.rmSync(path.join(SK, 'components'), { recursive: true, force: true });
+  // Every distinct instance of an id·state is kept: <state>.html is the first, <state>.v2.html… the other
+  // variants (button plain/danger/quiet, alternative rows with empty seats). Last-wins dropped them (F1/3).
+  const cut = {};
   for (const { dc, html } of instances) {
     const [id, , state] = dc.split('·').map((s) => s.trim());
-    const dir = path.join(SK, 'components', id);
-    fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(path.join(dir, `${state.replace(/[^a-z0-9-]/gi, '-')}.html`), html + '\n');
+    const key = `${id}/${state.replace(/[^a-z0-9-]/gi, '-')}`;
+    if (!(cut[key] ??= []).includes(html)) cut[key].push(html);
+  }
+  for (const [key, htmls] of Object.entries(cut)) {
+    const [id, base] = key.split('/');
+    fs.mkdirSync(path.join(SK, 'components', id), { recursive: true });
+    htmls.forEach((h, i) => fs.writeFileSync(path.join(SK, 'components', id, `${base}${i ? `.v${i + 1}` : ''}.html`), h + '\n'));
   }
 }
 finish();

@@ -48,7 +48,8 @@ for (const id of fs.existsSync(SNIP) ? fs.readdirSync(SNIP) : []) {
     const h = read(path.join(SNIP, id, f));
     const m = h.match(/^\s*<([a-z0-9-]+)([^>]*)>/i);
     const cls = (m?.[2].match(/\sclass="([^"]*)"/)?.[1] ?? '').split(/\s+/).filter(Boolean).sort().join(' ');
-    snip[`${id}/${f.replace(/\.html$/, '')}`] = { tag: m?.[1].toLowerCase(), cls };
+    // <state>.html is the first instance; <state>.v<n>.html are the sink's other variants of that state (F1/3).
+    (snip[`${id}/${f.replace(/(\.v\d+)?\.html$/, '')}`] ??= []).push({ tag: m?.[1].toLowerCase(), cls });
     for (const c of h.matchAll(/\sclass="([^"]*)"/g)) for (const k of c[1].split(/\s+/)) if (k.startsWith('k-')) used[id].add(k);
   }
 }
@@ -191,7 +192,7 @@ for (const pg of pages) {
       const [cid, , cst] = c.dc.split('·').map((x) => x.trim());
       const sn = snip[`${cid}/${stateFile(cst ?? '')}`];
       if (!sn) fail(3, where, `no snippet for ${c.dc}`);
-      else if (sn.tag !== c.tag || sn.cls !== c.cls) fail(3, where, `${c.dc} root <${c.tag} ${c.cls}> ≠ snippet <${sn.tag} ${sn.cls}>`);
+      else if (!sn.some((v) => v.tag === c.tag && v.cls === c.cls)) fail(3, where, `${c.dc} root <${c.tag} ${c.cls}> ≠ any snippet (${sn.map((v) => `<${v.tag} ${v.cls}>`).join(' | ')})`);
       const allowed = c.region ? s.regions.find((r) => r.id === c.region)?.components ?? [] : s.components;
       if (!allowed.includes(cid)) fail(3, where, `${cid} not in ${c.region ? `region ${c.region}` : 'the screen'}'s components`);
     }
