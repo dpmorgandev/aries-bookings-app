@@ -44,13 +44,13 @@ Contracts: `docs/contracts/ui-research.md`, `docs/contracts/design-system.md`, `
   `aria-busy="true"` (UX-2); `loading` uses `skeleton`; `violation` shows **all** violations (BOOK-3);
   `clash` names the slot and offers alternatives (BOOK-1, BOOK-9); `no-key` says the assistant is off and
   everything else works (AGENT-6); `misunderstood` asks again.
-- Direction mockups: `book` in `clash`, `admin-utilisation` in `ready`.
+- Direction mockups: `book` in `clash`, at 1440.
 
 ### 4. Coverage
 
 - **Research:** every scope row of ui-research C2 is covered by its file (the competitors, the component
   types, the patterns including typed dd/mm/yyyy and 24-hour entry, every domain state).
-- **Directions:** exactly three; every field present; `layoutArchetype` and `toneRegister` distinct;
+- **Directions:** exactly five (`dir-a` … `dir-e`); every field present; `layoutArchetype` and `toneRegister` distinct;
   `excludes` ≥ 3; all colour tokens set; every contrast pair listed.
 - **Screens and mockups:** every region `screens.json` lists for that state is present, in order, with
   `data-region` and `data-req` exactly as listed; every component the region lists is inside it

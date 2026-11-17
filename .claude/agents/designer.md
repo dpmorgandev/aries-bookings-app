@@ -32,8 +32,8 @@ Angular kit components. Every screen is an application surface; you run `interfa
 
 ## Steps by stage
 
-1. **directions**: one direction, `docs/design/mockups/<dir>/book.html` (in its `clash` state),
-   `admin-utilisation.html` (`ready`) and `mockup.css`. Static, no script, no external URL. Regions carry
+1. **directions**: one direction, `docs/design/mockups/<dir>/book.html` (in its `clash` state, at 1440)
+   and `mockup.css`. Static, no script, no external URL. Regions carry
    `data-region` and `data-req` as in `screens.json`. Every name and number from the fixture.
 2. **tokens**: `kit/tokens.css` (design-system C2 names; the direction's palette; `source` comments;
    reduced-motion block) and `docs/design/stylekit/sections/tokens.html` (swatches, type specimen, icons).

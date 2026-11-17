@@ -6,7 +6,7 @@
   "rules": [
     "HAND-4"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "qa",
   "source_ref": "docs/trace/time.md row S (F0 smoke)",
   "what_failed": "Expected S's Active to be no larger than its Wall clock. docs/trace/time.md:9 shows Start 17/11/2026 15:38, End 17/11/2026 15:45, Wall clock 0h 06m, Active 0h 13m, from 2 commits. Active is larger than wall clock.",
