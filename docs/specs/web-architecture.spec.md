@@ -1,6 +1,6 @@
 ---
 spec: web-architecture
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, api-contract, assistant, design-system, screens, deployment, testing]
 rules: [USER-2, API-2, API-5, BOOK-9, CON-10, UTIL-4, AGENT-1, AGENT-3, AGENT-4, AGENT-6, AUDIT-3, UX-1, UX-2, UX-3]
@@ -110,7 +110,7 @@ W1.1, W2.1, W3.1. Angular **22.2.x**, pinned exactly with a lockfile. Standalone
 state, Reactive Forms for forms (David knows them; signal forms are newer and not worth the risk this week).
 History routing, served by the API with an `index.html` fallback. Dev proxy, never CORS.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

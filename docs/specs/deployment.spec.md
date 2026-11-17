@@ -1,6 +1,6 @@
 ---
 spec: deployment
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, data-model, web-architecture, testing, assistant, harness, branching, e2e]
 rules: [DATA-1, DATA-2, AGENT-6, USER-2, HAND-1, HAND-2, HAND-3, HAND-4, HAND-5]
@@ -139,7 +139,7 @@ repo (R-J). Later the same day (Q19): Claude writes the script and ElevenLabs vo
 1A, 2A, 3A, 4A. One Render web service and one Neon project, both in Frankfurt; CI on every push to `main`; Render
 deploys branch `live`, which David releases at key stages, and only green commits; migrations at start, and a failed start leaves the previous deploy serving.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

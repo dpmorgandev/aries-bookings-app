@@ -1,6 +1,6 @@
 ---
 spec: ui-research
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [harness, data-model, api-contract, design-system, screens, traceability, branching]
 rules: [USER-1, USER-2, USER-3, RES-1, RES-2, RES-3, RES-4, RES-5, CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-7, CON-8, CON-9, CON-10, CON-11, BOOK-1, BOOK-2, BOOK-3, BOOK-4, BOOK-5, BOOK-6, BOOK-7, BOOK-8, BOOK-9, BOOK-10, UTIL-1, UTIL-2, UTIL-3, UTIL-4, AGENT-1, AGENT-2, AGENT-3, AGENT-4, AGENT-5, AGENT-6, AGENT-7, AUDIT-1, AUDIT-2, AUDIT-3, AUDIT-4, API-2, API-4, UX-1, UX-2, A11Y-1]
@@ -103,7 +103,7 @@ api-contract confirms against one file. (b) A separate data inventory. → (a).
 
 O3 (a). O1 and O2 are ruled.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 O1 and O2 ruled by David, 2026-11-17 (above). O3 pending.
 

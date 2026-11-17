@@ -1,6 +1,6 @@
 ---
 spec: data-model
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, api-contract, assistant, testing]
 rules: [USER-1, USER-3, RES-1, RES-2, RES-4, RES-5, CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-7, CON-8, CON-9,
@@ -69,7 +69,7 @@ O1 A, O2 A. A trailing buffer only: each booking carries its own turnaround afte
 pair of bookings at least one buffer apart (C4). Utilisation is computed in the domain from one query, not in SQL,
 so the DST and window arithmetic is unit-testable.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 - [ ] O1 constraints table with type defaults and resource overrides (A) / jsonb (B) / columns (C)
 - [ ] O2 stored `occupied_until` (A) / generated column (B, not possible) / `timestamp` columns (C)

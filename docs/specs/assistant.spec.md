@@ -1,6 +1,6 @@
 ---
 spec: assistant
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, api-contract, data-model, web-architecture, deployment, testing]
 rules: [AGENT-1, AGENT-2, AGENT-3, AGENT-4, AGENT-5, AGENT-6, AGENT-7, AUDIT-3, AUDIT-4, API-5]
@@ -92,7 +92,7 @@ O1a, O2a, O3a, O4a. Behind our own small seam (`IChatModel`) so tests never call
 one file. The model gets **read tools that run** and **propose tools that only create a proposal**; the only
 write path is a human pressing Confirm, which calls the same use case the REST route calls.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 - [ ] D1 Responses API + `OpenAI` 2.15.0 (O1a) · [ ] D2 `previous_response_id` (O2a), accepting OpenAI keeps
   responses 30 days (demo data only; README says so) · [ ] D3 proposals in memory (O3a) · [ ] D4 no streaming (O4a)

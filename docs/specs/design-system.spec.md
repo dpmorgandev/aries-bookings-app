@@ -1,6 +1,6 @@
 ---
 spec: design-system
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [ui-research, web-architecture, testing, harness, api-contract, screens, e2e]
 rules: [API-2, CON-10, BOOK-2, BOOK-9, UTIL-4, USER-2, AGENT-3, AGENT-4, AGENT-6, UX-1, UX-2, A11Y-1]
@@ -102,7 +102,7 @@ state. A script audits it. David signs it from screenshots at gate **D3**, befor
 O1 (a), O2 (a), O3 (c) (David, Q9), O4 (a). The typeface is Inter, unless the picked direction names another OFL face with
 tabular figures. Icons are Lucide 1.67.0. The kit is judged by David's eye on the sink at gate D3.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

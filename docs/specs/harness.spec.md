@@ -1,6 +1,6 @@
 ---
 spec: harness
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [orchestration, planning, traceability, testing, architecture, web-architecture, design-system, screens, ui-research, deployment, branching, e2e]
 rules: [HAND-1, HAND-4, SIGN-1, FAIL-1, B4, B6, B7, UX-1, UX-2, UX-3]
@@ -97,7 +97,7 @@ skills exist, which few guards are mechanical, how sessions remember, and how mu
 H1-A, H2-A, H3-A. Ten agents, ten main-session skills, fourteen preloaded skills, three Claude hooks and one git
 hook, one self-test. F0 is time-boxed to 3 h (Q1). After F0 the harness changes only through the rule in C13.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

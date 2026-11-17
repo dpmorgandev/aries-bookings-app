@@ -1,6 +1,6 @@
 ---
 spec: planning
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [orchestration, harness, traceability, testing, api-contract, screens, deployment, branching]
 rules: [SIGN-1, FAIL-1, B3, B4, B5, B8]
@@ -104,7 +104,7 @@ A1, B1, C1. One DAG, written in full in C9, approved by David at the end of S. S
 at start and at sign-off, and each write rides on a commit the node makes anyway. New work goes into the same DAG
 as new nodes. Investigations are notes, not nodes.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 
@@ -334,7 +334,7 @@ Notes on the map:
 - HAND-5 is F9's only cuttable rule and is first in `cut_order`.
 - Only F1 ∥ F2 is parallel. Every pair after AC shares a dependency (see Research).
 - Releases to `live`: F2, F4, F6, F7, F9 (`release: true`).
-- Critical path from F0: 2 + 10 + 0.5 + 2.5 + 3 + 3 + 2 + 3 + 2 + 2 = **30 h**, against about 3½ days. F1 is on
+- Critical path from F0: 3 + 10 + 0.5 + 2.5 + 3 + 3 + 2 + 3 + 2 + 2 = **31 h**, against about 3½ days. F1 is on
   it: F2 (3 h) finishes long before F1 (10 h).
 
 **C10. Adding a feature later: `/plan-feature "<request>"`.** This is a change request. It is not for a change

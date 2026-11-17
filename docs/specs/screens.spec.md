@@ -1,6 +1,6 @@
 ---
 spec: screens
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [ui-research, design-system, data-model, api-contract, web-architecture, testing, harness, planning, traceability, e2e]
 rules: [USER-1, USER-2, USER-3, RES-1, RES-2, RES-3, RES-4, RES-5, CON-6, CON-9, CON-10, CON-11, BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-7, BOOK-8, BOOK-9, BOOK-10, UTIL-1, UTIL-2, UTIL-3, UTIL-4, AGENT-1, AGENT-3, AGENT-4, AGENT-5, AGENT-6, AGENT-7, AUDIT-1, AUDIT-2, AUDIT-3, AUDIT-4, API-2, API-4, DATA-2, UX-1, UX-2, A11Y-1]
@@ -98,7 +98,7 @@ first; then waves by flow group, and no wave starts until the main session has l
 
 O2 (a). Waves of up to 6, one designer per screen, retries only for screens that fail the audit or the review.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 O1 and O3 ruled by David, 2026-11-17. O2 (a) decided by David, 2026-11-17 (Q16).
 

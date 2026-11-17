@@ -1,6 +1,6 @@
 ---
 spec: architecture
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [data-model, api-contract, assistant, web-architecture, deployment, testing]
 rules: [USER-2, USER-3, AGENT-2, AGENT-6, AUDIT-1, AUDIT-4, API-2, API-3, API-5, DATA-1, BOOK-1, BOOK-9]
@@ -99,7 +99,7 @@ Hand-rolled `Result<T>` exactly as uInsure, plus a `Forbidden` kind for ownershi
 (BOOK-1 exclusion, a unique index) is caught **in Services** and turned into a `Result` failure, so the controller
 and the assistant receive the same answer with the same rule ID (AGENT-2).
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 - [ ] O1 one `IUnitOfWork` over narrow repositories (A) / `DbContext` in Services (B) / explicit transactions (C)
 - [ ] O2 JWT bearer in `sessionStorage` (A) / cookie (B) / session table (C)

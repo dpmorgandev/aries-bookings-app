@@ -1,6 +1,6 @@
 ---
 spec: orchestration
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [harness, planning, traceability, testing, architecture, deployment, branching, ui-research, design-system, screens, e2e]
 rules: [SIGN-1, FAIL-1, B1, B2, B3, B4, B5, B6, B7, B8, HAND-4, UX-1]
@@ -99,7 +99,7 @@ scheduler script and per-worktree agent pinning).
 O1-A, O2-A, O3-A. One node is one session, one worktree, one branch, one loop. FAIL-1 has one route for every
 behavioural failure and David's changes. Nothing counts attempts; repeats are counted by root cause.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

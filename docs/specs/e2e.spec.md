@@ -1,6 +1,6 @@
 ---
 spec: e2e
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [testing, screens, planning, architecture, assistant, design-system, harness, branching, deployment]
 rules: [UX-1, UX-2, BOOK-1, BOOK-6, BOOK-9, RES-5, AUDIT-1, AUDIT-2, UTIL-1, UTIL-3, UTIL-4, AGENT-1, AGENT-3, AGENT-4, A11Y-1]
@@ -62,7 +62,7 @@ the whole set together.
 
 E1.1. One small Playwright project, Chromium only, Linux shots, one build per run, Postman as a smoke check only.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

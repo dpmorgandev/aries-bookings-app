@@ -1,6 +1,6 @@
 ---
 spec: api-contract
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, data-model, assistant, screens, deployment, e2e]
 rules: [API-1, API-2, API-3, API-4, API-5, USER-1, USER-2, USER-3, RES-1, RES-2, RES-3, RES-4, RES-5, CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-7, CON-8, CON-9, CON-10, CON-11, BOOK-1, BOOK-2, BOOK-3, BOOK-4, BOOK-5, BOOK-6, BOOK-7, BOOK-8, BOOK-9, BOOK-10, UTIL-1, UTIL-2, UTIL-3, UTIL-4, AUDIT-2]
@@ -82,7 +82,7 @@ O1a, O2a, O3a, O4a, O5a, O6c (David, Q11). Port uInsure's error path unchanged a
 checks before the overlap check, so a 409 BOOK-1 only happens on an otherwise valid request and its
 alternatives are worth offering.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 - [ ] D1 JWT bearer (O1a) · [ ] D2 `/api`, no version (O2a) · [ ] D3 page/pageSize (O3a) · [ ] D4 200 + parent on
   actions (O4a) · [ ] D5 403 for others' bookings (O5a) · [ ] D6 OpenAPI public, no UI (O6a)

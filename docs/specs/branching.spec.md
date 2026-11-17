@@ -1,6 +1,6 @@
 ---
 spec: branching
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [orchestration, deployment, planning, traceability, harness]
 rules: [SIGN-1, HAND-1, HAND-2, B7]
@@ -61,7 +61,7 @@ Render, and what to do when a step of that fails.
 
 1A, 2A, 3A. Three kinds of branch, one landing at a time, five asked releases.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

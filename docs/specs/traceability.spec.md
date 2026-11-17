@@ -1,6 +1,6 @@
 ---
 spec: traceability
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [planning, orchestration, harness, testing, deployment, branching, e2e]
 rules: [B6, B7, HAND-4, SIGN-1, FAIL-1]
@@ -113,7 +113,7 @@ A1, B1, C1. The trail is git trailers plus test reports plus two hand-written fi
 David's words in the DAG), plus the recorded files (C10). One script turns them into two generated pages. The
 pages are regenerated in the sign-off commit, so there are no trace commits.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 

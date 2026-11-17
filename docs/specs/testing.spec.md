@@ -1,6 +1,6 @@
 ---
 spec: testing
-status: draft
+status: decided
 written: 2026-11-17
 depends-on: [architecture, data-model, api-contract, assistant, web-architecture, screens, planning, branching, orchestration, traceability, harness, deployment]
 rules: [BOOK-1, BOOK-2, BOOK-3, BOOK-9, CON-1, CON-2, CON-3, CON-4, CON-5, CON-7, CON-8, USER-2, API-1, API-2, API-3, API-5, DATA-1, DATA-2, AUDIT-1, AGENT-2, AGENT-6, UX-1, UX-2, UX-3]
@@ -115,7 +115,7 @@ T1.1, T2.1, T3.1. xUnit v3 4.0.3 on Microsoft Testing Platform, plain `Assert`, 
 a rule-coverage test that fails the build, a per-rule test ratchet, outside-in red → green → refactor with no stub
 step, gates in B2 order, one QA table per feature.
 
-## Decision — PENDING (David)
+## Decision — DECIDED (David, 2026-11-17: "approve", which counts for all specs)
 
 ## Contract
 
