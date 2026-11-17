@@ -12,3 +12,11 @@ Page 34 of 34
 26–50 of 837
 826–837 of 837
 24 h
+nothing booked
+rooms open
+2 rules stop this booking
+5 rules stop this booking
+5 rules apply
+6 rules apply
+5 rules apply · 2 fail
+5 rules apply · 4 fail

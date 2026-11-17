@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My bookings · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · member">
+          <a class="k-app-shell__skip" href="#main-member">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings" aria-current="page">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Sam Okafor <span class="k-app-shell__role">· Member</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-member" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">My bookings</h1>
+                    </div>
+                  </div>
+                  <p class="k-page-header__meta">For Sam Okafor · Times are UK time.</p>
+                </header>
+              </div>
+              <div class="s-columns">
+                <section class="s-stack-loose" data-region="booking-list" data-req="BOOK-6 BOOK-4 CON-9 API-4 UX-1">
+                  <section class="s-stack" aria-labelledby="mb-upcoming">
+                    <h2 id="mb-upcoming">Upcoming · <span class="k-num">3</span></h2>
+                    <ol class="s-list s-stack-tight" aria-labelledby="mb-upcoming">
+                      <li>
+                        <article class="k-booking-card" data-comp="booking-card · pattern · upcoming" aria-labelledby="bk-0819">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Wed 25/11/2026</p>
+                            <p class="k-booking-card__time k-num">09:00–10:00</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0819"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000819">Hampstead</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">2</span><span class="k-booking-card__of">/ 4</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">1:1</p>
+                            <p class="k-booking-card__meta">Booked via the assistant</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card" data-comp="booking-card · pattern · upcoming" aria-labelledby="bk-0836">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Wed 25/11/2026</p>
+                            <p class="k-booking-card__time k-num">09:00–15:00</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0836"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000836">Pool Car 1</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">2</span><span class="k-booking-card__of">/ 5</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Budget review</p>
+                            <p class="k-booking-card__meta">AR24 BKA</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card" data-comp="booking-card · pattern · upcoming" aria-labelledby="bk-0832">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Tue 01/12/2026</p>
+                            <p class="k-booking-card__time k-num">11:00–12:00</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0832"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000832">Focus Pod 1</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">2</span><span class="k-booking-card__of">/ 2</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Interview</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                    </ol>
+                  </section>
+                  <section class="s-stack" aria-labelledby="mb-past">
+                    <h2 id="mb-past">Past · <span class="k-num">111</span></h2>
+                    <ol class="s-list s-stack-tight" aria-labelledby="mb-past">
+                      <li>
+                        <article class="k-booking-card k-booking-card--cancelled" data-comp="booking-card · pattern · cancelled" aria-labelledby="bk-0740">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Wed 18/11/2026</p>
+                            <p class="k-booking-card__time k-num">09:15–11:15</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0740"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000740">Focus Pod 1</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">2</span><span class="k-booking-card__of">/ 2</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Retrospective</p>
+                            <p class="k-booking-card__note k-num">Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card k-booking-card--past" data-comp="booking-card · pattern · past" aria-labelledby="bk-0717">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Tue 17/11/2026</p>
+                            <p class="k-booking-card__time k-num">14:15–15:15</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0717"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000717">Board Room</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">4</span><span class="k-booking-card__of">/ 12</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Budget review</p>
+                            <p class="k-booking-card__meta"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg class="lucide lucide-utensils" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>Fruit bowl · <span class="k-num">4</span></p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card k-booking-card--past" data-comp="booking-card · pattern · past" aria-labelledby="bk-0698">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Mon 16/11/2026</p>
+                            <p class="k-booking-card__time k-num">16:15–18:15</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0698"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000698">Board Room</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">4</span><span class="k-booking-card__of">/ 12</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Supplier meeting</p>
+                            <p class="k-booking-card__meta"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg class="lucide lucide-utensils" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>Vegan lunch box · <span class="k-num">4</span></p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card k-booking-card--past" data-comp="booking-card · pattern · past" aria-labelledby="bk-0813">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Mon 16/11/2026</p>
+                            <p class="k-booking-card__time k-num">08:00–16:00</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0813"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000813">Pool Car 1</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">5</span><span class="k-booking-card__of">/ 5</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Client visit</p>
+                            <p class="k-booking-card__meta">AR24 BKA</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                      <li>
+                        <article class="k-booking-card k-booking-card--past" data-comp="booking-card · pattern · past" aria-labelledby="bk-0688">
+                          <div class="k-booking-card__when">
+                            <p class="k-booking-card__date k-num">Fri 13/11/2026</p>
+                            <p class="k-booking-card__time k-num">11:30–12:30</p>
+                          </div>
+                          <div class="k-booking-card__what">
+                            <div class="k-booking-card__head">
+                              <h3 class="k-booking-card__name" id="bk-0688"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000688">Focus Pod 1</a></h3>
+                              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">2</span><span class="k-booking-card__of">/ 2</span></span><span class="k-booking-card__unit">people / seats</span>
+                            </div>
+                            <p class="k-booking-card__title">Design review</p>
+                          </div>
+                          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+                        </article>
+                      </li>
+                    </ol>
+                    <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · middle">
+                      <p class="k-pagination__summary k-num">6–10 of 111 past bookings · page 2 of 23</p>
+                      <ul class="k-pagination__list">
+                        <li><a class="k-pagination__step" href="?page=1" rel="prev"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></span>Previous</a></li>
+                        <li><a class="k-pagination__page" href="?page=1" aria-label="Page 1">1</a></li>
+                        <li><a class="k-pagination__page" href="?page=2" aria-current="page" aria-label="Page 2">2</a></li>
+                        <li><a class="k-pagination__page" href="?page=3" aria-label="Page 3">3</a></li>
+                        <li class="k-pagination__gap" aria-hidden="true">…</li>
+                        <li><a class="k-pagination__page" href="?page=23" aria-label="Page 23">23</a></li>
+                        <li><a class="k-pagination__step" href="?page=3" rel="next">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span></a></li>
+                      </ul>
+                    </nav>
+                  </section>
+                </section>
+              </div>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>
