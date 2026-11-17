@@ -6,3 +6,4 @@
 2026-11-17T17:39:19Z · review · directions round 1 (verdict 3) · FAIL (1 P1, 4 P2) · back once to designers dir-d, dir-e and the creative-director (dir-b R5)
 2026-11-17T17:45:08Z · look · docs/design/mockups/shots/dir-d-book-1440.png, dir-e-book-1440.png vs round 1 verdict and look · ok: dir-d shows problem.detail verbatim, order label fixed; dir-e buttons name their times, stray dash gone
 2026-11-17T17:47:18Z · review · directions round 2 (verdict 4) · PASS (no findings) · gate D2 shown
+2026-11-17T18:23:35Z · look · docs/design/mockups/shots/dir-e-book-1440.png vs D2 pick dir-e · ok: kit starts from it; app-shell needs an Assistant opener (ui-research C5); BOOK-1 on the 409 stays a clash-panel part
