@@ -94,9 +94,9 @@
         "no fix text written by the screen: the server's detail is shown as sent (DT-21)",
         "no pass ticks against rules: the screen only marks the rules the server named"
       ],
-      "layoutArchetype": "ledger with a rule margin: a narrow column of rule IDs runs down the left of every rules, refusal and history line, the words to its right; regions stay in screens.json order",
+      "layoutArchetype": "ledger with a rule margin: a narrow column of rule IDs runs down the left of every rules line, history line and the clash, the words to its right; a 422 violation line leaves that column empty and reads words first, its ID closing the line as a rule-chip (design-system C9); regions stay in screens.json order",
       "toneRegister": "formal and procedural",
-      "signatureMove": "A rule-ID margin: every rule, refusal and audit line starts with its ID in a fixed left gutter, set as a rule-chip in tabular figures; on the clash screen the rules panel lists CON-1 Max 4 h, CON-2, CON-3, CON-4 Mon–Fri 08:00–19:00 and CON-5 Up to 8 people down that gutter, and the clash panel opens with BOOK-1 in the same gutter beside the server's sentence about Thames 14:00–15:00, its alternatives indented under it.",
+      "signatureMove": "A rule-ID margin: every rules-panel line, audit-history line and the 409 clash starts with its ID in a fixed left gutter, set as a rule-chip in tabular figures, the words to its right; on the clash screen the rules panel lists CON-1 Max 4 h, CON-2, CON-3, CON-4 Mon–Fri 08:00–19:00 and CON-5 Up to 8 people down that gutter, and the clash panel opens with BOOK-1 in the same gutter beside the server's sentence about Thames 14:00–15:00, its alternatives indented under it. A 422 violation line keeps the rule in words first, as design-system C9 says: its gutter is left empty, the server's detail reads as sent, and its ID closes the line as a rule-chip, so a CON-1 violation reads \"Rooms can be booked for at most 4 h. Shorten the booking to 4 h or less. CON-1\".",
       "world": "A rulebook with numbered sections in the margin, kept at the front desk and read before you go in.",
       "derivedStyle": {
         "palette": {
