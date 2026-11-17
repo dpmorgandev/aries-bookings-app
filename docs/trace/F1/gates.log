@@ -7,3 +7,4 @@
 2026-11-17T17:45:08Z · look · docs/design/mockups/shots/dir-d-book-1440.png, dir-e-book-1440.png vs round 1 verdict and look · ok: dir-d shows problem.detail verbatim, order label fixed; dir-e buttons name their times, stray dash gone
 2026-11-17T17:47:18Z · review · directions round 2 (verdict 4) · PASS (no findings) · gate D2 shown
 2026-11-17T18:23:35Z · look · docs/design/mockups/shots/dir-e-book-1440.png vs D2 pick dir-e · ok: kit starts from it; app-shell needs an Assistant opener (ui-research C5); BOOK-1 on the 409 stays a clash-panel part
+2026-11-17T18:32:34Z · look · docs/design/stylekit/_shots/sink-{1440,390}.png (tokens only) vs dir-e mockup · ok: palette, Inter and tnum match dir-e; 390 stacks without sideways scroll

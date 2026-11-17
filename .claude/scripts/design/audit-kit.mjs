@@ -69,8 +69,9 @@ const parts = sections.filter(([b]) => !TOKENS_ONLY || b === 'tokens').map(([b, 
 const sink = `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitchen sink</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
-<link rel="stylesheet" href="../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+${TOKENS_ONLY ? '' : '<link rel="stylesheet" href="../../../src/Aries.Bookings.Web/src/app/kit/kit.css">'}
 </head><body>
 <main>
 ${parts.join('\n\n')}
