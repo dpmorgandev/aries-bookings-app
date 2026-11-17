@@ -89,6 +89,39 @@
   .s-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* s-page: the frame of a page drawn without app-shell (sign-in, not-found), on the page's main, a direct child
+   of body. The same frame as k-app-shell__main: 75rem wide at most, centred, 24 px gutters at 48rem and up,
+   16 px below. A narrow page puts s-measure inside it; the measure keeps the frame's left edge, as a shell
+   page's content does. */
+body:has(> .s-page) {
+  margin: 0;
+}
+.s-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 75rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+}
+
+/* s-section-title: the title of a region inside main (an h2 under page-header's h1). The one s-* class that
+   sets type (W1 change): one step below k-page-header__title on the scale, no margin, so s-stack's gap is the
+   only space around it. Figures in it take k-num. */
+.s-section-title {
+  margin: 0;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+  .s-page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+}
+
 /* =====================================================================================================
    app-shell: skip link, header bar (product, primary nav, Assistant opener, who, sign out), main.
    The assistant panel, when open, is the shell's last child: a side column at 48rem and up, a sheet below.

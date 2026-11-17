@@ -119,6 +119,12 @@ for (const width of [1440, 390]) {
       // Cut before the screenshot and axe: both touch inputs and leave style="" behind (F1/3).
       const clean = await page.evaluate(() => [...document.querySelectorAll('[data-comp]')].map((e) => ({ dc: e.getAttribute('data-comp'), html: e.outerHTML })));
       await page.screenshot({ path: path.join(SK, '_shots', `sink-${width}.png`), fullPage: true });
+      // Chrome wraps a full-page capture past ~16,384 px, so the look uses tiles of 8,000 px (F1/4).
+      const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (const f of fs.readdirSync(path.join(SK, '_shots')).filter((f) => f.startsWith(`sink-${width}-`))) fs.rmSync(path.join(SK, '_shots', f));
+      for (let y = 0, n = 1; y < tall; y += 8000, n++) {
+        await page.screenshot({ path: path.join(SK, '_shots', `sink-${width}-${String(n).padStart(2, '0')}.png`), fullPage: true, clip: { x: 0, y, width, height: Math.min(8000, tall - y) } });
+      }
       const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       for (const v of res.violations) fail(5, `${width}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(' ')}`);
       const info = await page.evaluate(() => ({

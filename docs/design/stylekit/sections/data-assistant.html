@@ -1646,6 +1646,42 @@
       <dt><code>s-list</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a list with no bullets or indent</dd>
       <dt><code>s-measure</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a text column at most 46rem wide</dd>
       <dt><code>s-sr-only</code></dt><dd style="margin: 0; color: var(--c-text-muted)">visually hidden, still read out</dd>
+      <dt><code>s-page</code></dt><dd style="margin: 0; color: var(--c-text-muted)">the frame of a page without app-shell, on its main (a child of body): 75rem at most, centred, the shell’s gutters; a narrow page holds s-measure inside it</dd>
+      <dt><code>s-section-title</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a region’s h2 under the page’s h1: 20 px, one step below the page title, no margin; figures in k-num</dd>
     </dl>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>s-page</code> holding <code>s-measure s-stack-loose</code> · sign-in (on a screen <code>s-page</code> is the class of main, a child of body)</p>
+        <div class="s-page">
+          <div class="s-measure s-stack-loose">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><p class="k-page-header__title">Sign in to Aries bookings</p></div></div>
+            </header>
+            <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Demo accounts: Sam Okafor · Member, Priya Shah · Admin. One click signs you in. No password needed.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>s-section-title</code> under <code>k-page-header__title</code> · my-bookings (on a screen the title is the h1 and each region title an h2; here they sit under this section’s h3)</p>
+        <div class="s-page">
+          <div class="s-stack-loose">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><p class="k-page-header__title">My bookings</p></div></div>
+              <p class="k-page-header__meta">For Sam Okafor · Times are UK time.</p>
+            </header>
+            <div class="s-columns">
+              <section class="s-stack" aria-labelledby="st-upcoming">
+                <h4 class="s-section-title" id="st-upcoming">Upcoming · <span class="k-num">3</span></h4>
+                <p style="margin: 0; font-size: var(--fs-2)" class="k-num">Hampstead · Wed 25/11/2026 · 09:00–10:00</p>
+              </section>
+              <section class="s-stack" aria-labelledby="st-check-in">
+                <h4 class="s-section-title" id="st-check-in">Check in</h4>
+                <p style="margin: 0; font-size: var(--fs-2)" class="k-num">Hampstead · Wed 25/11/2026 · 09:00–10:00. Not checked in yet.</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </section>
