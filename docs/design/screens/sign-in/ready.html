@@ -9,41 +9,44 @@
     <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
   </head>
   <body>
-    <main class="s-measure s-stack-loose" id="main-sign-in">
-      <div class="s-stack" data-region="page-header" data-req="">
-        <header class="k-page-header" data-comp="page-header · layout · default">
-          <div class="k-page-header__row">
-            <div class="k-page-header__heading">
-              <h1 class="k-page-header__title">Sign in to Aries bookings</h1>
+    <main class="s-page" id="main-sign-in">
+      <div class="s-measure s-stack-loose">
+        <div class="s-stack" data-region="page-header" data-req="">
+          <header class="k-page-header" data-comp="page-header · layout · default">
+            <div class="k-page-header__row">
+              <div class="k-page-header__heading">
+                <h1 class="k-page-header__title">Sign in to Aries bookings</h1>
+              </div>
             </div>
-          </div>
-        </header>
-      </div>
-      <div class="s-stack" data-region="demo-picker" data-req="USER-2">
-        <section class="k-demo-picker" aria-labelledby="dp-default-title" data-comp="demo-picker · pattern · default">
-          <h2 class="k-demo-picker__title" id="dp-default-title">Demo accounts</h2>
-          <p class="k-demo-picker__hint">One click signs you in. No password needed.</p>
-          <ul class="k-demo-picker__list">
-            <li><button type="button" class="k-button k-button--primary k-demo-picker__choice"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Member</span><span class="k-demo-picker__who">Sam Okafor</span></span></button></li>
-            <li><button type="button" class="k-button k-demo-picker__choice"><span class="k-icon" data-icon="shield" aria-hidden="true"><svg class="lucide lucide-shield" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Admin</span><span class="k-demo-picker__who">Priya Shah</span></span></button></li>
-          </ul>
+          </header>
+        </div>
+        <div class="s-stack" data-region="demo-picker" data-req="USER-2">
+          <section class="k-demo-picker" aria-labelledby="dp-default-title" data-comp="demo-picker · pattern · default">
+            <h2 class="k-demo-picker__title" id="dp-default-title">Demo accounts</h2>
+            <p class="k-demo-picker__hint">One click signs you in. No password needed.</p>
+            <ul class="k-demo-picker__list">
+              <li><button type="button" class="k-button k-button--primary k-demo-picker__choice"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Member</span><span class="k-demo-picker__who">Sam Okafor</span></span></button></li>
+              <li><button type="button" class="k-button k-demo-picker__choice"><span class="k-icon" data-icon="shield" aria-hidden="true"><svg class="lucide lucide-shield" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Admin</span><span class="k-demo-picker__who">Priya Shah</span></span></button></li>
+            </ul>
+          </section>
+        </div>
+        <section class="s-stack" data-region="sign-in-form" data-req="USER-2 USER-3 UX-2" aria-labelledby="signin-form-title">
+          <h2 class="s-section-title" id="signin-form-title">Sign in with email and password</h2>
+          <form class="s-stack" action="/sign-in" method="post" novalidate>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="signin-email">Email</label>
+              <input class="k-text-field" id="signin-email" name="email" type="email" spellcheck="false" autocomplete="username" value="" data-comp="text-field · primitive · default">
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="signin-password">Password</label>
+              <input class="k-text-field" id="signin-password" name="password" type="password" autocomplete="current-password" value="" data-comp="text-field · primitive · default">
+            </div>
+            <div class="s-cluster">
+              <button type="submit" class="k-button" data-comp="button · primitive · default">Sign in</button>
+            </div>
+          </form>
         </section>
       </div>
-      <section class="s-stack" data-region="sign-in-form" data-req="USER-2 USER-3 UX-2" aria-label="Sign in with email and password">
-        <form class="s-stack" action="/sign-in" method="post" novalidate>
-          <div class="k-field" data-comp="field · pattern · default">
-            <label class="k-field__label" for="signin-email">Email</label>
-            <input class="k-text-field" id="signin-email" name="email" type="email" spellcheck="false" autocomplete="username" value="" data-comp="text-field · primitive · default">
-          </div>
-          <div class="k-field" data-comp="field · pattern · default">
-            <label class="k-field__label" for="signin-password">Password</label>
-            <input class="k-text-field" id="signin-password" name="password" type="password" autocomplete="current-password" value="" data-comp="text-field · primitive · default">
-          </div>
-          <div class="s-cluster">
-            <button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Sign in</button>
-          </div>
-        </form>
-      </section>
     </main>
   </body>
 </html>
