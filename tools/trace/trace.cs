@@ -1,5 +1,6 @@
 #:package YamlDotNet@18.1.0
 #:property PublishAot=false
+#:property UseAppHost=false
 // The trail tool (traceability C5): plan-check (planning C14), check-commits (traceability C2),
 // matrix (C6) and time (C7). Run from anywhere in the repo: dotnet run tools/trace/trace.cs -- <cmd>
 using System.Diagnostics;
