@@ -1,6 +1,11 @@
 {
   "screens": [
-    "booking"
+    "sign-in",
+    "find",
+    "book",
+    "my-bookings",
+    "booking",
+    "not-found"
   ],
   "checks": [
     {
