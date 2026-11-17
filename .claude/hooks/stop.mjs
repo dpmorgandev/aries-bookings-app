@@ -178,4 +178,5 @@ if (reason) {
   if (bump(input.agent_id) > 2) process.exit(0);
   block(reason);
 }
+fs.rmSync(counterFile(input.agent_id), { force: true });
 process.exit(0);

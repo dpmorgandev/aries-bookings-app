@@ -119,7 +119,7 @@ test('worktree paths behave the same', () => {
   assert.equal(write('web-builder', wt + 'Directory.Packages.props'), DENY);
 });
 
-const stop = (type, extra) => run('stop.mjs', { agent_id: `s${++n}`, agent_type: type, ...extra });
+const stop = (type, extra) => run('stop.mjs', { agent_id: `s${process.pid}-${++n}`, agent_type: type, ...extra });
 const verdict = (o) => JSON.stringify({ schema_version: 1, agent: 'reviewer', node: 'F4', round: 1, head_sha: HEAD, verdict: 'PASS',
   rules_checked: ['BOOK-1'], rules_missing: [], findings: [], notes: [], ...o });
 
