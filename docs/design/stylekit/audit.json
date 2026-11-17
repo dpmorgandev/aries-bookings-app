@@ -1,5 +1,5 @@
 {
-  "tokensOnly": true,
+  "tokensOnly": false,
   "checks": [
     {
       "check": 1,
