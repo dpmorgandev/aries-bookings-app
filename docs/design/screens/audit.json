@@ -30,10 +30,8 @@
     {
       "check": 5,
       "name": "render",
-      "pass": false,
-      "offending": [
-        "assistant/clash: scrolls sideways at 1440"
-      ]
+      "pass": true,
+      "offending": []
     },
     {
       "check": 6,
@@ -56,10 +54,8 @@
     {
       "check": 9,
       "name": "check.mjs",
-      "pass": false,
-      "offending": [
-        "check.mjs: exit 1"
-      ]
+      "pass": true,
+      "offending": []
     }
   ],
   "attempts": {
@@ -75,14 +71,7 @@
     "admin-bookings": 0,
     "admin-utilisation": 0,
     "admin-resource": 0,
-    "assistant": 2
+    "assistant": 0
   },
-  "failing": {
-    "assistant": [
-      "5 assistant/clash: scrolls sideways at 1440"
-    ],
-    "check.mjs": [
-      "9 check.mjs: exit 1"
-    ]
-  }
+  "failing": {}
 }

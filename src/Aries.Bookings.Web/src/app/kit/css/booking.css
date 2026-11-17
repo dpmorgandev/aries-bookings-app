@@ -1105,3 +1105,75 @@
 
   .k-confirm-dialog__actions > .k-button { flex: 1 1 auto; }
 }
+
+/* ---------- inside the assistant panel: clash-panel stacks at every width ----------
+   The 24rem side panel is narrower than the wide table at any window width, so there the clash-panel and its
+   alternative-card rows take the stacked layout above, declaration for declaration. Keep the two in step.
+   Each rule's subject is this batch's own class; :is(.k-assistant-panel *) only says where it sits, so nothing of
+   the assistant panel (data-assistant batch) is styled here. */
+
+.k-clash-panel:is(.k-assistant-panel *) { padding: var(--sp-4); }
+.k-clash-panel__title:is(.k-assistant-panel *) { font-size: var(--fs-5); }
+
+.k-clash-panel__table:is(.k-assistant-panel *) thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.k-clash-panel__table:is(.k-assistant-panel *),
+.k-clash-panel__table:is(.k-assistant-panel *) tbody,
+.k-clash-panel__table:is(.k-assistant-panel *) caption {
+  display: block;
+}
+
+.k-clash-panel__table:is(.k-assistant-panel *) .k-clash-panel__group { display: block; }
+.k-clash-panel__table:is(.k-assistant-panel *) .k-clash-panel__group th { display: block; height: auto; }
+
+.k-clash-panel__clash:is(.k-assistant-panel *),
+.k-alternative-card:is(.k-assistant-panel *) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3);
+  border-bottom: 1px solid var(--c-border);
+}
+
+.k-clash-panel__clash:is(.k-assistant-panel *) > :nth-child(2),
+.k-clash-panel__clash:is(.k-assistant-panel *) > :nth-child(4),
+.k-alternative-card:is(.k-assistant-panel *) > :nth-child(2),
+.k-alternative-card:is(.k-assistant-panel *) > :nth-child(4) {
+  margin-left: auto;
+}
+
+.k-clash-panel__clash:is(.k-assistant-panel *) {
+  background: var(--c-surface-sunken);
+  box-shadow: inset 3px 0 0 var(--c-danger);
+}
+
+.k-clash-panel__clash:is(.k-assistant-panel *) > th,
+.k-clash-panel__clash:is(.k-assistant-panel *) > td,
+.k-alternative-card:is(.k-assistant-panel *) > th,
+.k-alternative-card:is(.k-assistant-panel *) > td {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: left;
+}
+
+.k-clash-panel__clash:is(.k-assistant-panel *) > :first-child,
+.k-alternative-card:is(.k-assistant-panel *) > :first-child {
+  padding-left: 0;
+  box-shadow: none;
+}
+
+.k-clash-panel__table:is(.k-assistant-panel *) .k-alternative-card > td:last-child,
+.k-clash-panel__table:is(.k-assistant-panel *) .k-clash-panel__clash > td:last-child { text-align: left; }
+
+.k-clash-panel__clash:is(.k-assistant-panel *) > td:empty { display: none; }
+.k-alternative-card__action:is(.k-assistant-panel *) { flex-basis: 100%; }
