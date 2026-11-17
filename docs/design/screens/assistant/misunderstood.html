@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant · Misunderstood · Aries bookings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+<link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+</head>
+<body>
+<div class="k-app-shell" data-comp="app-shell · layout · member">
+          <a class="k-app-shell__skip" href="#main-member">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find" aria-current="page">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="true"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Sam Okafor <span class="k-app-shell__role">· Member</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-member" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack-tight">
+                <header class="k-page-header">
+                  <div class="k-page-header__row"><div class="k-page-header__heading"><h1 class="k-page-header__title">Find</h1></div></div>
+                  <p class="k-page-header__meta k-num">Times are UK time.</p>
+                </header>
+              </div>
+              <div class="s-stack">
+                <form class="k-filter-bar" role="search" aria-label="Find a resource" method="get" action="/find" data-comp="filter-bar · pattern · applied">
+                  <div class="k-filter-bar__fields">
+                    <div class="k-field">
+                      <label class="k-field__label" for="find-type">Type</label>
+                      <div class="k-select">
+                        <select class="k-select__input" id="find-type" name="type"><option selected="">Room</option><option>Car</option></select>
+                        <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="find-date">Date</label>
+                      <div class="k-date-field">
+                        <input class="k-date-field__input" id="find-date" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" aria-describedby="find-date-hint">
+                        <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+                      </div>
+                      <p class="k-field__hint" id="find-date-hint">dd/mm/yyyy</p>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="find-start">Start</label>
+                      <div class="k-time-field" data-comp="time-field · primitive · default">
+                        <input class="k-time-field__input" id="find-start" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00">
+                        <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="find-end">End</label>
+                      <div class="k-time-field" data-comp="time-field · primitive · default">
+                        <input class="k-time-field__input" id="find-end" name="end" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="15:00">
+                        <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="find-attendees">People</label>
+                      <input class="k-number-field" id="find-attendees" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" data-comp="number-field · primitive · default">
+                    </div>
+                  </div>
+                  <div class="s-split">
+                    <div class="k-field" role="group" aria-labelledby="find-features">
+                      <span class="k-field__label" id="find-features">Features</span>
+                      <div class="s-cluster">
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen" checked=""><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+                          <span class="k-checkbox__label">Screen</span>
+                        </label>
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="VideoConference"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+                          <span class="k-checkbox__label">Video conference</span>
+                        </label>
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+                          <span class="k-checkbox__label">Whiteboard</span>
+                        </label>
+                      </div>
+                    </div>
+                    <div class="k-filter-bar__actions">
+                      <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>Find rooms</button>
+                    </div>
+                  </div>
+                  <div class="k-filter-bar__applied">
+                    <p class="k-filter-bar__count" role="status"><span class="k-num">1</span> room free</p>
+                    <ul class="k-filter-bar__chips" aria-label="Filters applied">
+                      <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Type</span> Room</li>
+                      <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Date</span> Tue 24/11/2026</li>
+                      <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Time</span> 14:00–15:00</li>
+                      <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">People</span> 6</li>
+                      <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Features</span> Screen</li>
+                    </ul>
+                    <a class="k-link k-filter-bar__clear" href="/find">Clear filters</a>
+                  </div>
+                </form>
+              </div>
+              <section class="s-stack" aria-labelledby="find-results-title">
+                <h2 class="s-sr-only" id="find-results-title">Results</h2>
+                <ul class="s-list s-stack" aria-label="Free rooms, fewest seats first">
+                  <li>
+                    <article class="k-resource-card" data-comp="resource-card · pattern · default" aria-labelledby="find-rc-kew">
+                      <div class="k-resource-card__head">
+                        <h3 class="k-resource-card__name" id="find-rc-kew">Kew</h3>
+                        <span class="k-resource-card__boxes" aria-hidden="true"><span class="k-resource-card__person"></span><span class="k-resource-card__person"></span><span class="k-resource-card__person"></span><span class="k-resource-card__person"></span><span class="k-resource-card__person"></span><span class="k-resource-card__person"></span></span><span class="k-resource-card__fit k-num"><span class="k-resource-card__people">6</span><span class="k-resource-card__of">/ 6</span></span><span class="k-resource-card__unit">people / seats</span>
+                      </div>
+                      <p class="k-resource-card__meta">Room · London office · L4 · Screen, Whiteboard</p>
+                      <div class="k-availability-strip" data-comp="availability-strip · pattern · free">
+                        <div class="k-availability-strip__bar" aria-hidden="true"><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">08:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">09:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">10:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__taken"></span><span class="k-availability-strip__taken"></span><span class="k-availability-strip__taken"></span><span class="k-availability-strip__taken"></span><span class="k-availability-strip__tick k-num">11:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__taken"></span><span class="k-availability-strip__taken"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">12:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">13:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__ask"></span><span class="k-availability-strip__ask"></span><span class="k-availability-strip__ask"></span><span class="k-availability-strip__ask"></span><span class="k-availability-strip__tick k-num">14:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">15:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">16:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">17:00</span></span><span class="k-availability-strip__hour"><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__open"></span><span class="k-availability-strip__tick k-num">18:00</span></span></div>
+                        <p class="k-availability-strip__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span><span class="k-availability-strip__word">Free</span> <span class="k-num">14:00–15:00</span></p>
+                        <p class="k-availability-strip__sub k-num">Tue 24/11/2026 · booked 11:00–12:30</p>
+                      </div>
+                      <p class="k-resource-card__rules"><span class="k-resource-card__label">Rules</span> Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 6 people</p>
+                      <div class="k-resource-card__actions"><a class="k-button" href="/book">Book Kew, 6 seats</a></div>
+                    </article>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </main>
+<aside class="k-assistant-panel" aria-labelledby="ap-side-title" data-comp="assistant-panel · layout · side (1440)">
+<section class="s-stack-tight" data-region="panel-header" data-req="AGENT-6">
+<div class="k-assistant-panel__head">
+            <h2 class="k-assistant-panel__title" id="ap-side-title"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</h2>
+            <p class="k-assistant-panel__status"><span class="k-num">gpt-6-luna</span></p>
+            <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></button>
+          </div>
+</section>
+<div class="k-assistant-panel__body">
+<section class="s-stack" data-region="chat-log" data-req="AGENT-1 AGENT-2 AGENT-5 AUDIT-3">
+<div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · some">
+          <ol class="k-chat-log__list">
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--user">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>You</p>
+          <p class="k-chat-message__text">the usual</p>
+        </div></li>
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant k-chat-message--misunderstood" data-comp="chat-message · pattern · misunderstood">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</p>
+          <p class="k-chat-message__note"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>Needs more detail</p>
+          <p class="k-chat-message__text">I’m not sure what “the usual” means. Which room or car, which day, and what time?</p>
+        </div></li>
+          </ol>
+        </div>
+</section>
+</div>
+<section class="s-stack-tight" data-region="composer" data-req="AGENT-1 AGENT-6 UX-2">
+<div class="k-assistant-panel__foot">
+            <form class="k-assistant-panel__composer" action="#">
+              <div class="k-field">
+                <label class="k-field__label" for="ap-side-msg">Message</label>
+                <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2"></textarea>
+              </div>
+              <div class="k-assistant-panel__send">
+                <p class="k-assistant-panel__hint">Nothing is booked until you confirm.</p>
+                <button type="submit" class="k-button"><span class="k-icon" data-icon="send" aria-hidden="true"><svg class="lucide lucide-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span>Send message</button>
+              </div>
+            </form>
+          </div>
+</section>
+</aside>
+</div>
+</body>
+</html>
