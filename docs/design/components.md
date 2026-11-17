@@ -17,7 +17,7 @@ Derived from `screens.json`. `Uses` and `Screens` are recomputed by `check.mjs -
 | `status-tag` | confirmed, pending, cancelled, released, block, retired, deactivated | PA-10, DT-15, CI-5 | 10 | book, my-bookings, booking, admin-resources, admin-resource, admin-users, admin-bookings |
 | `rule-chip` | default, violated | DT-12, DT-21 | 7 | find, book, booking, assistant, admin-resource |
 | `spinner` | default | PA-17, PA-18 | 2 | book, assistant |
-| `skeleton` | default | PA-19, DT-45 | 7 | find, my-bookings, activity, admin-resources, admin-users, admin-bookings, admin-utilisation |
+| `skeleton` | default | PA-19, DT-45 | 9 | find, book, my-bookings, booking, activity, admin-resources, admin-users, admin-bookings, admin-utilisation |
 | `link` | default, hover, focus, visited | PA-11 | 17 | find, book, my-bookings, booking, not-found, assistant, activity, admin-resources, admin-resource, admin-users, admin-bookings, admin-utilisation |
 
 ## Patterns

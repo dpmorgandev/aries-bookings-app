@@ -153,7 +153,8 @@
         "derived.availabilityExample",
         "derived.rules",
         "variants/proposal",
-        "variants/overflow"
+        "variants/overflow",
+        "variants/find-out-of-hours"
       ],
       "components": [
         "app-shell",
@@ -317,7 +318,8 @@
         "success",
         "pending",
         "out-of-hours",
-        "overflow"
+        "overflow",
+        "invalid"
       ],
       "data": [
         "seed.resources",
@@ -328,7 +330,9 @@
         "derived.nudge",
         "variants/clash-409",
         "variants/violations-422",
-        "variants/overflow"
+        "variants/overflow",
+        "variants/car-422",
+        "variants/field-400"
       ],
       "components": [
         "app-shell",
@@ -344,6 +348,7 @@
         "text-field",
         "button",
         "spinner",
+        "skeleton",
         "rules-preview",
         "violation-list",
         "clash-panel",
@@ -400,7 +405,8 @@
             "success",
             "pending",
             "out-of-hours",
-            "overflow"
+            "overflow",
+            "invalid"
           ],
           "shows": [
             "resource.name",
@@ -422,7 +428,8 @@
           "states": [
             "violation",
             "out-of-hours",
-            "overflow"
+            "overflow",
+            "invalid"
           ],
           "shows": [
             "problem.violations[].ruleId",
@@ -454,7 +461,8 @@
             "number-field",
             "text-field",
             "button",
-            "spinner"
+            "spinner",
+            "skeleton"
           ],
           "states": [
             "ready",
@@ -467,7 +475,8 @@
             "success",
             "pending",
             "out-of-hours",
-            "overflow"
+            "overflow",
+            "invalid"
           ],
           "shows": [
             "resource.name",
@@ -502,7 +511,8 @@
             "nudge",
             "pending",
             "out-of-hours",
-            "overflow"
+            "overflow",
+            "invalid"
           ],
           "shows": [
             "rules[].ruleId",
@@ -690,7 +700,8 @@
       ],
       "data": [
         "seed.bookings",
-        "variants/overflow"
+        "variants/overflow",
+        "variants/empty-bookings"
       ],
       "components": [
         "app-shell",
@@ -834,14 +845,16 @@
         "pending",
         "cancelled",
         "released",
-        "forbidden"
+        "forbidden",
+        "already-cancelled"
       ],
       "data": [
         "seed.bookings",
         "seed.cateringItems",
         "derived.rules",
         "variants/clash-409",
-        "variants/violations-422"
+        "variants/violations-422",
+        "variants/already-cancelled-409"
       ],
       "components": [
         "app-shell",
@@ -850,6 +863,7 @@
         "booking-card",
         "status-tag",
         "inline-alert",
+        "skeleton",
         "field",
         "date-field",
         "time-field",
@@ -900,7 +914,8 @@
             "pending",
             "cancelled",
             "released",
-            "forbidden"
+            "forbidden",
+            "already-cancelled"
           ],
           "shows": [
             "booking.title"
@@ -920,7 +935,8 @@
           "components": [
             "booking-card",
             "status-tag",
-            "inline-alert"
+            "inline-alert",
+            "skeleton"
           ],
           "states": [
             "ready",
@@ -934,7 +950,8 @@
             "pending",
             "cancelled",
             "released",
-            "forbidden"
+            "forbidden",
+            "already-cancelled"
           ],
           "shows": [
             "booking.resource.name",
@@ -1046,7 +1063,8 @@
           "states": [
             "ready",
             "cancelled",
-            "released"
+            "released",
+            "already-cancelled"
           ],
           "shows": [
             "booking.id"

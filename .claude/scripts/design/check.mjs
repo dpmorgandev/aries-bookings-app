@@ -13,7 +13,7 @@ const report = (n, name, bad) => rows.push([n, name, bad.length === 0, bad]);
 
 const VOCAB = ['ready', 'loading', 'empty', 'error', 'overflow', 'busy', 'violation', 'clash', 'nudge', 'success', 'confirm',
   'preview', 'pending', 'cancelled', 'released', 'out-of-hours', 'forbidden', 'deactivated', 'no-key', 'thinking',
-  'proposal', 'answer', 'misunderstood', 'member-own'];
+  'proposal', 'answer', 'misunderstood', 'member-own', 'invalid', 'already-cancelled'];
 const ID_RE = /^\| ((?:USER|RES|CON|BOOK|UTIL|AGENT|AUDIT|API|DATA|HAND|UX|A11Y)-\d+) \|/;
 const RESEARCH = { 'competitors.md': 'CP', 'component-inventory.md': 'CI', 'patterns-accessibility.md': 'PA', 'data-states.md': 'DT' };
 

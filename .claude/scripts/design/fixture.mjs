@@ -284,6 +284,9 @@ for (const [name, y, m, d, hh, dur, who, n] of fill) {
   const start = at(y, m, d, hh);
   addBooking({ resourceId: res[name].id, start, end: addMin(start, dur), forUserId: user[who].id, attendees: n, title: pick(TITLES), createdAt: addMin(NOW, -60 * 24 * between(1, 6)) });
 }
+// W1 review R10 (F1 screens): one of Sam's bookings starts 15 min after "now", so check-in (BOOK-7) is open.
+// Appended after every rnd() draw, so no earlier row or id changes.
+const checkInSoon = addBooking({ resourceId: res['Focus Pod 1'].id, start: at(2026, 11, 23, 10, 15), end: at(2026, 11, 23, 11, 15), forUserId: user.Sam.id, attendees: 1, title: 'Interview prep', createdAt: at(2026, 11, 20, 16) });
 
 // ---------- activity entries (AUDIT-1, C8) ----------
 const AUDIT = [];
@@ -509,7 +512,33 @@ const variants = {
       ] },
     };
   })(),
+  // ---- W1 review (F1 screens round 5): R1 car rules, R4 field errors, R5 cancel twice, R8 empty, R9 out of hours ----
+  'car-422': (() => {
+    const r = res['Pool Car 2'], s = at(2026, 11, 24, 9), e = at(2026, 11, 24, 13);
+    return { request: { resourceId: r.id, start: iso(s), end: iso(e), attendees: 2, title: 'Client visit', forUser: user.Jordan.id, startDisplay: display(s), endDisplay: display(e) },
+      problem: { ...problemBase(422, 'CON-6', 'Drivers only', '1 rule failed.'), violations: [
+        { ruleId: 'CON-6', detail: `${r.name} can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room.` },
+      ] } };
+  })(),
+  'field-400': (() => {
+    const s = at(2026, 11, 24, 14, 10), e = at(2026, 11, 24, 13);
+    return { request: { resourceId: res.Thames.id, start: iso(s), end: iso(e), attendees: 6, title: 'Team workshop', forUser: user.Sam.id, startDisplay: display(s), endDisplay: display(e) },
+      problem: { type: 'https://tools.ietf.org/html/rfc9110#section-15.5.1', title: 'One or more fields are invalid.', status: 400, instance: '/api/bookings', traceId: '00-design-fixture',
+        errors: { '$.start': ['Times are on the quarter hour, e.g. 14:15'], '$.end': ['End must be after the start. Pick an end after 14:10.'] } } };
+  })(),
+  'already-cancelled-409': { bookingId: onBehalf.id, request: { reason: null },
+    problem: { ...problemBase(409, 'BOOK-4', 'Booking already cancelled', 'This booking was already cancelled, so nothing changed.', `/api/bookings/${onBehalf.id}/cancellation`) } },
+  'find-out-of-hours': (() => {
+    const s = at(2026, 11, 24, 18), e = at(2026, 11, 24, 20);
+    return { query: { type: 'Room', start: iso(s), end: iso(e), attendees: 6, features: ['Screen'], forUser: user.Sam.id, startDisplay: display(s), endDisplay: display(e) },
+      results: search('Room', s, e, 6, ['Screen'], user.Sam).map((r) => r.id), roomWindow: windowText(effective(res.Thames).AvailabilityWindow) };
+  })(),
+  'empty-bookings': { note: 'design-only: a member with no bookings is not in the C10 seed; this is the API page shape for one', forUser: null,
+    page: { items: [], page: 1, pageSize: 25, totalCount: 0 } },
 };
+if (!variants['car-422'].problem.violations.every((v) => allowedFor(res['Pool Car 2'], user.Jordan, at(2026, 11, 24, 9), at(2026, 11, 24, 13), 2).includes(v.ruleId))) problem('car-422 violation is not real');
+if (variants['find-out-of-hours'].results.length) problem('find-out-of-hours finds a room');
+if (checkInSoon.start - NOW !== 15 * MIN) problem('checkInSoon does not start 15 min after now');
 // clash-409: the clash really overlaps a seed booking, and each alternative is really free and allowed.
 if (!overlaps(T0, T1, thamesDemo.start, thamesDemo.occupiedUntil) || !active(thamesDemo)) problem('clash-409 does not overlap a seed booking');
 for (const a of clashAlts) {

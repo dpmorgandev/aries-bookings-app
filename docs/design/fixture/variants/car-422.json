@@ -1,0 +1,33 @@
+{
+  "request": {
+    "resourceId": "00000000-0000-4000-8000-200000000008",
+    "start": "2026-11-24T09:00:00Z",
+    "end": "2026-11-24T13:00:00Z",
+    "attendees": 2,
+    "title": "Client visit",
+    "forUser": "00000000-0000-4000-8000-100000000004",
+    "startDisplay": {
+      "date": "24/11/2026",
+      "time": "09:00"
+    },
+    "endDisplay": {
+      "date": "24/11/2026",
+      "time": "13:00"
+    }
+  },
+  "problem": {
+    "type": "/problems/con-6",
+    "title": "Drivers only",
+    "status": 422,
+    "detail": "1 rule failed.",
+    "instance": "/api/bookings",
+    "ruleId": "CON-6",
+    "traceId": "00-design-fixture",
+    "violations": [
+      {
+        "ruleId": "CON-6",
+        "detail": "Pool Car 2 can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room."
+      }
+    ]
+  }
+}

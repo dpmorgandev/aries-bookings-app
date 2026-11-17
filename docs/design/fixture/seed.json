@@ -33811,6 +33811,45 @@
         "time": "12:00"
       },
       "cancelledAtDisplay": null
+    },
+    {
+      "id": "00000000-0000-4000-8000-400000000838",
+      "kind": "Booking",
+      "resourceId": "00000000-0000-4000-8000-200000000005",
+      "start": "2026-11-23T10:15:00Z",
+      "end": "2026-11-23T11:15:00Z",
+      "bufferMinutes": 0,
+      "occupiedUntil": "2026-11-23T11:15:00Z",
+      "status": "Confirmed",
+      "forUserId": "00000000-0000-4000-8000-100000000002",
+      "madeByUserId": "00000000-0000-4000-8000-100000000002",
+      "attendees": 1,
+      "seatsAtBooking": 2,
+      "title": "Interview prep",
+      "reason": null,
+      "createdAt": "2026-11-20T16:00:00Z",
+      "cancelledAt": null,
+      "cancelledByUserId": null,
+      "cancellationReason": null,
+      "decidedAt": null,
+      "decidedByUserId": null,
+      "checkedInAt": null,
+      "catering": [],
+      "channel": "System",
+      "assistantMessageId": null,
+      "resourceName": "Focus Pod 1",
+      "forUserName": "Sam Okafor",
+      "madeByUserName": "Sam Okafor",
+      "cancelledByUserName": null,
+      "startDisplay": {
+        "date": "23/11/2026",
+        "time": "10:15"
+      },
+      "endDisplay": {
+        "date": "23/11/2026",
+        "time": "11:15"
+      },
+      "cancelledAtDisplay": null
     }
   ],
   "assistantMessages": [
@@ -68011,6 +68050,43 @@
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
+      "occurredAt": "2026-11-20T16:00:00Z",
+      "actorUserId": "00000000-0000-4000-8000-100000000002",
+      "channel": "System",
+      "action": "booking.created",
+      "entityType": "Booking",
+      "entityId": "00000000-0000-4000-8000-400000000838",
+      "resourceId": "00000000-0000-4000-8000-200000000005",
+      "changes": [
+        {
+          "field": "start",
+          "before": null,
+          "after": "2026-11-23T10:15:00Z"
+        },
+        {
+          "field": "end",
+          "before": null,
+          "after": "2026-11-23T11:15:00Z"
+        },
+        {
+          "field": "status",
+          "before": null,
+          "after": "Confirmed"
+        }
+      ],
+      "at": {
+        "date": "20/11/2026",
+        "time": "16:00"
+      },
+      "actorName": "Sam Okafor",
+      "onBehalfOfName": null,
+      "resourceName": "Focus Pod 1"
+    },
+    {
+      "id": 961,
+      "assistantMessageId": null,
+      "onBehalfOfUserId": null,
+      "reason": "Seeded demo data",
       "occurredAt": "2026-11-21T10:00:00Z",
       "actorUserId": "00000000-0000-4000-8000-100000000003",
       "channel": "System",
@@ -68044,7 +68120,7 @@
       "resourceName": "Pool Car 2"
     },
     {
-      "id": 961,
+      "id": 962,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
@@ -68081,7 +68157,7 @@
       "resourceName": "Board Room"
     },
     {
-      "id": 962,
+      "id": 963,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
@@ -68118,7 +68194,7 @@
       "resourceName": "Focus Pod 2"
     },
     {
-      "id": 963,
+      "id": 964,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
@@ -68155,7 +68231,7 @@
       "resourceName": "Thames"
     },
     {
-      "id": 964,
+      "id": 965,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
@@ -68192,7 +68268,7 @@
       "resourceName": "Pool Car 1"
     },
     {
-      "id": 965,
+      "id": 966,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": "Seeded demo data",
@@ -68229,7 +68305,7 @@
       "resourceName": "Board Room"
     },
     {
-      "id": 966,
+      "id": 967,
       "assistantMessageId": "00000000-0000-4000-8000-700000000001",
       "onBehalfOfUserId": null,
       "reason": null,
@@ -68266,7 +68342,7 @@
       "resourceName": "Hampstead"
     },
     {
-      "id": 967,
+      "id": 968,
       "assistantMessageId": null,
       "onBehalfOfUserId": "00000000-0000-4000-8000-100000000004",
       "reason": null,
@@ -68303,7 +68379,7 @@
       "resourceName": "Board Room"
     },
     {
-      "id": 968,
+      "id": 969,
       "assistantMessageId": null,
       "onBehalfOfUserId": null,
       "reason": null,
