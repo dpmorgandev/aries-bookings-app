@@ -61,7 +61,7 @@
               <div class="s-columns">
               <section class="s-stack" data-region="change-form" data-req="BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2" aria-labelledby="chg-title">
                 <h2 class="s-section-title" id="chg-title">Change this booking</h2>
-                <p class="k-num">Change the date, time or people; the change is checked as a new booking. Board Room rules: Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 12 people · Needs an admin’s approval.</p>
+                <div class="k-num">Change the date, time or people; the change is checked as a new booking. Board Room rules: Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 12 people · Needs an admin’s approval.</div>
                 <form class="s-stack" action="/bookings/00000000-0000-4000-8000-400000000820" method="post" novalidate>
                   <div class="s-cluster">
 <div class="k-field" data-comp="field · pattern · default">
@@ -94,14 +94,14 @@
           <p class="k-field__hint k-num" id="chg-people-hint">Board Room seats 12</p>
         </div>
                   </div>
-                  <div class="s-cluster"><button type="submit" class="k-button" data-comp="button · primitive · default">Save change</button></div>
+                  <div class="s-cluster"><button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Save change</button></div>
                 </form>
               </section>
               <div class="s-stack-loose">
               <section class="s-stack-tight" data-region="cancel" data-req="BOOK-4 UX-2" aria-labelledby="cnl-title">
                 <h2 class="s-section-title" id="cnl-title">Cancel this booking</h2>
                 <p class="k-num">If you cancel, Board Room goes back on the board for that time, and the Sandwich platter for 10 is cancelled with it. You confirm first.</p>
-                <div class="s-cluster"><button type="button" class="k-button k-button--danger" data-comp="button · primitive · default">Cancel booking</button></div>
+                <div class="s-cluster"><button type="button" class="k-button" data-comp="button · primitive · default">Cancel booking</button></div>
               </section>
               <div class="s-cluster" data-region="calendar-invite" data-req="BOOK-8">
                 <a class="k-link" href="/api/bookings/00000000-0000-4000-8000-400000000820/invite.ics" download data-comp="link · primitive · default"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span>Download the calendar invite (.ics)</a>
