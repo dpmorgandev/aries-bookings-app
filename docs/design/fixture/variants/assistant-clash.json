@@ -1,0 +1,124 @@
+{
+  "note": "Sam asked for Thames by name; Thames 14:00-15:00 was booked between the proposal and Confirm, so confirmation returns clash-409",
+  "actor": "00000000-0000-4000-8000-100000000002",
+  "page": "find",
+  "message": "Book Thames tomorrow 2–3pm for 6 with a screen",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000108",
+    "reply": "I'll book Thames, 24/11/2026, 14:00–15:00, for 6. Confirm?",
+    "proposals": [
+      {
+        "id": "00000000-0000-4000-8000-800000000109",
+        "kind": "CreateBooking",
+        "summary": "Thames · 24/11/2026 14:00–15:00 · 6 people",
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "attendees": 6,
+        "bookingId": null,
+        "status": "Pending",
+        "expiresAt": "2026-11-23T10:10:00Z"
+      }
+    ],
+    "uiActions": [
+      {
+        "type": "highlightSlot",
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "proposalId": "00000000-0000-4000-8000-800000000109"
+      }
+    ],
+    "citations": []
+  },
+  "confirmation": {
+    "problem": {
+      "type": "/problems/book-1",
+      "title": "Resource already booked",
+      "status": 409,
+      "detail": "Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.",
+      "instance": "/api/assistant/proposals/00000000-0000-4000-8000-800000000109/confirmation",
+      "ruleId": "BOOK-1",
+      "traceId": "00-design-fixture",
+      "conflict": {
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "bookingId": "00000000-0000-4000-8000-400000000817",
+        "startDisplay": {
+          "date": "24/11/2026",
+          "time": "14:00"
+        },
+        "endDisplay": {
+          "date": "24/11/2026",
+          "time": "15:00"
+        }
+      },
+      "alternatives": [
+        {
+          "kind": "SameResourceOtherTime",
+          "resourceId": "00000000-0000-4000-8000-200000000002",
+          "resourceName": "Thames",
+          "start": "2026-11-24T13:00:00Z",
+          "end": "2026-11-24T14:00:00Z",
+          "seats": 8,
+          "startDisplay": {
+            "date": "24/11/2026",
+            "time": "13:00"
+          },
+          "endDisplay": {
+            "date": "24/11/2026",
+            "time": "14:00"
+          }
+        },
+        {
+          "kind": "SameResourceOtherTime",
+          "resourceId": "00000000-0000-4000-8000-200000000002",
+          "resourceName": "Thames",
+          "start": "2026-11-24T15:00:00Z",
+          "end": "2026-11-24T16:00:00Z",
+          "seats": 8,
+          "startDisplay": {
+            "date": "24/11/2026",
+            "time": "15:00"
+          },
+          "endDisplay": {
+            "date": "24/11/2026",
+            "time": "16:00"
+          }
+        },
+        {
+          "kind": "SameResourceOtherTime",
+          "resourceId": "00000000-0000-4000-8000-200000000002",
+          "resourceName": "Thames",
+          "start": "2026-11-24T12:45:00Z",
+          "end": "2026-11-24T13:45:00Z",
+          "seats": 8,
+          "startDisplay": {
+            "date": "24/11/2026",
+            "time": "12:45"
+          },
+          "endDisplay": {
+            "date": "24/11/2026",
+            "time": "13:45"
+          }
+        },
+        {
+          "kind": "OtherResourceSameTime",
+          "resourceId": "00000000-0000-4000-8000-200000000003",
+          "resourceName": "Kew",
+          "start": "2026-11-24T14:00:00Z",
+          "end": "2026-11-24T15:00:00Z",
+          "seats": 6,
+          "startDisplay": {
+            "date": "24/11/2026",
+            "time": "14:00"
+          },
+          "endDisplay": {
+            "date": "24/11/2026",
+            "time": "15:00"
+          }
+        }
+      ]
+    }
+  }
+}

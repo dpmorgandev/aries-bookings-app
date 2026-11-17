@@ -30,8 +30,8 @@ Derived from `screens.json`. `Uses` and `Screens` are recomputed by `check.mjs -
 | `rules-preview` | default, violated | DT-12, CP-1, CP-15 | 1 | book |
 | `resource-card` | default, highlighted, smaller-alternative | CI-3, CI-7, DT-11 | 1 | find |
 | `availability-strip` | free, busy, out-of-hours, block | CI-2, CI-4, CP-4, PA-10 | 1 | find |
-| `clash-panel` | default | DT-19, PA-2, CI-16 | 2 | book, booking |
-| `alternative-card` | default, busy, booked, gone | DT-20, CI-16, CP-5 | 2 | book, booking |
+| `clash-panel` | default | DT-19, PA-2, CI-16 | 3 | book, booking, assistant |
+| `alternative-card` | default, busy, booked, gone | DT-20, CI-16, CP-5 | 3 | book, booking, assistant |
 | `nudge` | default, dismissed | DT-29, CP-6 | 2 | find, book |
 | `catering-addon` | default, invalid, disabled | DT-28, CI-13 | 1 | book |
 | `booking-card` | upcoming, past, cancelled, pending, released, block | DT-14, DT-32, CI-26 | 3 | book, my-bookings, booking |

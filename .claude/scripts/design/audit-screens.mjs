@@ -161,7 +161,7 @@ for (const pg of pages) {
         small: [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [tabindex]:not([tabindex="-1"])')]
           .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.width < 24 || r.height < 24); }).map((e) => id(comp(e)) ?? e.tagName),
         regions: [...document.querySelectorAll('[data-region]')].map((e) => ({ id: e.getAttribute('data-region'), req: e.getAttribute('data-req') ?? '', text: e.innerText })),
-        comps: [...document.querySelectorAll('[data-comp]')].map((e) => ({ dc: e.getAttribute('data-comp'), tag: e.tagName.toLowerCase(), cls: [...e.classList].sort().join(' '), region: e.closest('[data-region]')?.getAttribute('data-region') ?? null })),
+        comps: [...document.querySelectorAll('[data-comp]')].map((e) => ({ dc: e.getAttribute('data-comp'), tag: e.tagName.toLowerCase(), cls: [...e.classList].sort().join(' '), region: e.closest('[data-region]')?.getAttribute('data-region') ?? null, under: e.closest('[data-under]')?.getAttribute('data-under') ?? null })),
         classes: [...document.querySelectorAll('[class]')].filter((e) => !e.closest('svg')).flatMap((e) => [...e.classList].map((c) => ({ c, comp: id(comp(e)) ?? null }))),
         busy: [...document.querySelectorAll('[aria-busy="true"]')].filter((e) => e.matches('button, input, select, textarea')).map((e) => e.disabled),
       };
@@ -193,8 +193,11 @@ for (const pg of pages) {
       const sn = snip[`${cid}/${stateFile(cst ?? '')}`];
       if (!sn) fail(3, where, `no snippet for ${c.dc}`);
       else if (!sn.some((v) => v.tag === c.tag && v.cls === c.cls)) fail(3, where, `${c.dc} root <${c.tag} ${c.cls}> ≠ any snippet (${sn.map((v) => `<${v.tag} ${v.cls}>`).join(' | ')})`);
-      const allowed = c.region ? s.regions.find((r) => r.id === c.region)?.components ?? [] : s.components;
-      if (!allowed.includes(cid)) fail(3, where, `${cid} not in ${c.region ? `region ${c.region}` : 'the screen'}'s components`);
+      // The page drawn under the assistant panel (screens C2) is checked against its own screen's entry.
+      const under = !c.region && c.under ? cat.screens.find((x) => x.id === c.under) : null;
+      if (!c.region && c.under && !under) fail(3, where, `data-under ${c.under} is not a screen`);
+      const allowed = c.region ? s.regions.find((r) => r.id === c.region)?.components ?? [] : (under?.components ?? s.components);
+      if (!allowed.includes(cid)) fail(3, where, `${cid} not in ${c.region ? `region ${c.region}` : under ? `${under.id} (under the panel)` : 'the screen'}'s components`);
     }
     for (const { c, comp } of info.classes) {
       if (EXEMPT.has(c) || c.startsWith('s-')) continue;

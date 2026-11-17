@@ -1182,7 +1182,8 @@
         "variants/assistant-confirmed",
         "variants/assistant-refused",
         "variants/assistant-error",
-        "variants/assistant-member-own"
+        "variants/assistant-member-own",
+        "variants/assistant-clash"
       ],
       "components": [
         "assistant-panel",
@@ -1195,7 +1196,10 @@
         "citation-list",
         "link",
         "textarea",
-        "inline-alert"
+        "inline-alert",
+        "app-shell",
+        "clash-panel",
+        "alternative-card"
       ],
       "requirements": [
         "AGENT-6",
@@ -1253,7 +1257,9 @@
             "chat-log",
             "chat-message",
             "spinner",
-            "rule-chip"
+            "rule-chip",
+            "clash-panel",
+            "alternative-card"
           ],
           "states": [
             "ready",
@@ -1271,7 +1277,8 @@
           "shows": [
             "messages[].text",
             "turn.reply",
-            "problem.violations[].ruleId"
+            "problem.violations[].ruleId",
+            "problem.alternatives[]"
           ],
           "actions": []
         },

@@ -4,7 +4,7 @@
   "message": "What did I cancel last week?",
   "turn": {
     "conversationId": "00000000-0000-4000-8000-800000000107",
-    "reply": "You cancelled 1 booking last week: Focus Pod 1, 18/11/2026 09:15–11:15 — 'Meeting moved online' [1].",
+    "reply": "You cancelled 1 booking last week: Focus Pod 1, 18/11/2026 09:15–11:15 — 'Meeting moved online' [A1].",
     "proposals": [],
     "uiActions": [
       {
@@ -19,7 +19,7 @@
     ],
     "citations": [
       {
-        "ref": "1",
+        "ref": "A1",
         "kind": "ActivityEntry",
         "id": 933,
         "label": "Sam Okafor cancelled Focus Pod 1, 18/11/2026 09:15–11:15 — 'Meeting moved online'"
