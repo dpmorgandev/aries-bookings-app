@@ -9,7 +9,7 @@ rules: [USER-1, USER-2, USER-3, RES-1, RES-2, RES-3, RES-4, RES-5, CON-1, CON-2,
 # ui-research.spec.md
 
 The first three stages of F1 design, and the order of the whole stage. It produces cited research, the
-catalogues (flows, screens, components, page directions), three directions each mocked on two screens, and
+catalogues (flows, screens, components, page directions), five directions each mocked on one screen, and
 David's pick. It ends at gate **D2**. design-system (stage 4, gate D3) and screens (stage 5, gate D4) start
 from what D1 and D2 sign.
 
@@ -84,7 +84,8 @@ Fetched 2026-11-17. These seed the research files (C2) under the new IDs shown.
 - David, 2026-11-17: the design order is "mockups for the directions of one we choose then the
   stylesheets/primitives then all the screens" (C1).
 - David, 2026-11-17: three directions, each mocked on `book` and `admin-utilisation` at 1440 and 390 (old OQ1
-  closed; C11–C13).
+  closed; C11–C13). Amended at D1 (David, 2026-11-17 17:05, "Drop the 2 screen and different views 1 screen is
+  enough for direction and let's make 5 directions"): five directions, each mocked on `book` (clash) at 1440 only.
 - David, 2026-11-17: a research morning with four parallel researchers and one design review (C2, C3); the
   catalogues are written by the main session and gain `page-directions.md` and a derived `components.md` (C7, C8).
 - David, 2026-11-17 (UX-1): dd/mm/yyyy entry and 24-hour times are research scope (C2) and catalogue states (C6).
@@ -94,7 +95,8 @@ Fetched 2026-11-17. These seed the research files (C2) under the new IDs shown.
 **O1. Who writes the catalogues.** Ruled (David, 2026-11-17): the main session, from the checked research; the
 check script and David judge them. The researchers never design, so they can't write them.
 
-**O2. The direction step.** Ruled (David, 2026-11-17): three directions, each mocked on the two canary screens.
+**O2. The direction step.** Ruled (David, 2026-11-17): five directions, each mocked on the one canary screen (`book`,
+clash) at 1440 (amended at D1 from three directions on two screens at two widths).
 
 **O3. Where the screen data list lives.** (a) In `screens.json`, per region (`shows`, `actions`), so
 api-contract confirms against one file. (b) A separate data inventory. → (a).
@@ -128,7 +130,7 @@ Budget (caps include retries; a retry is fed the script or review output):
 |---|---|---|---|
 | 1 Research + 1b scripts and fixture | 4 + 1 review (+2) = 7 | 2.0 | — |
 | 2 Catalogues and check | — | 1.5 | D1: 20 min |
-| 3 Directions and 6 mockups | 1 + 3 + 1 review (+1 +3) = 9 | 2.0 | D2: 20 min |
+| 3 Directions and 5 mockups | 1 + 5 + 1 review (+1 +5) = 13 | 2.0 | D2: 20 min |
 | 4 Kit (design-system C13) | 4 (+3) = 7 | 2.5 | D3: 20 min |
 | 5 Screens (screens C11) | 13–14 + 3 reviews (+8) = 25 | 4.5 | — |
 | D4 and 6 API map | — | 1.5 | D4: 30 min; map: 15 min |
@@ -210,8 +212,7 @@ follow these groups.
 | `not-found` | `/**` | any | 404 and 403 states |
 
 The assistant is a side panel at 1440 and a full-screen sheet at 390, opened from the app shell on every screen.
-Availability is read-only free/busy; drag-to-book is out (OUT-5). `book` and `admin-utilisation` are the two
-canary screens (C12).
+Availability is read-only free/busy; drag-to-book is out (OUT-5). `book` is the canary screen (C12).
 
 **C6. `docs/design/screens.json` schema.**
 
@@ -303,7 +304,7 @@ canary screens (C12).
    (`--write` rewrites those two columns);
 6. `page-directions.md` has one entry per screen, its `Regions:` equal to that screen's region order;
 7. every research heading matches C2's ID format, IDs are unique, and every `Seed` and `citations` ID resolves;
-8. `directions.json`, once present, holds exactly three directions that meet C11, with distinct
+8. `directions.json`, once present, holds exactly five directions that meet C11, with distinct
    `layoutArchetype` and `toneRegister`, and every `aaPairs` ratio recomputed from the hex values on the dark
    backgrounds (Q9);
 9. every `notOnScreens` entry has a non-empty `reason` and `verifiedBy`;
@@ -337,35 +338,35 @@ names. Concept before layout.
   "citations": ["CP-2", "CI-4", "PA-4", "DT-3"] }] }
 ```
 
-- Exactly three directions; ids `dir-a`, `dir-b`, `dir-c`.
+- Exactly five directions; ids `dir-a`, `dir-b`, `dir-c`, `dir-d`, `dir-e`.
 - `interfaceEmphasis` uses interface-craft's levers: `question`, `place`, `data-shape`, `loudest-answer`,
   `signature`, `states`, `primary-action`.
 - `excludes` at least three; `citations` at least four, each a research ID (uncited is slop).
 - `palette` sets every colour token of design-system C2 (dark only, Q9); `aaPairs` covers every pair in
   design-system C4 at its minimum, measured on the dark backgrounds.
-- `layoutArchetype` and `toneRegister` differ across the three. The app gets a plain product name; no direction
+- `layoutArchetype` and `toneRegister` differ across the five. The app gets a plain product name; no direction
   copies a vendor's look or branding.
 
-**C12. Direction mockups.** Three `designer` dispatches in parallel, one per direction, each running
-`interface-craft` with that direction and the C8 entries for the two canary screens.
+**C12. Direction mockups.** Five `designer` dispatches in parallel, one per direction, each running
+`interface-craft` with that direction and the C8 entry for the canary screen.
 
-- Files: `docs/design/mockups/<direction id>/book.html`, `admin-utilisation.html` and one `mockup.css`. Static,
-  no script, no external URL. Each page is shot at 1440 and 390: six mockups, twelve shots.
-- `book` is drawn in its `clash` state (rules panel, the clash named, alternatives), `admin-utilisation` in `ready`. Regions carry `data-region` and `data-req` as in `screens.json`.
+- Files: `docs/design/mockups/<direction id>/book.html` and one `mockup.css`. Static, no script, no external
+  URL. Each page is shot at 1440: five mockups, five shots.
+- `book` is drawn in its `clash` state (rules panel, the clash named, alternatives). Regions carry `data-region` and `data-req` as in `screens.json`.
 - Every name and number comes from screens' fixture (`seed.json`, `derived.json`, `variants/clash-409.json`).
 - `node .claude/scripts/design/shots.mjs --mockups` writes `docs/design/mockups/shots/<dir>-<screen>-<width>.png`
-  and `docs/design/mockups/review.html`: one row per direction with its idea, proposition, excludes and four shots.
-- Then one `reviewer` dispatch runs `design-review` over the directions and the six mockups (voice against the
+  and `docs/design/mockups/review.html`: one row per direction with its idea, proposition, excludes and its shot.
+- Then one `reviewer` dispatch runs `design-review` over the directions and the five mockups (voice against the
   direction, every figure from the fixture, the clash state drawn as the variant says, every region present).
   The main session saves it to `docs/design/reviews/directions.md`; a failing mockup goes back once.
 
 **C13. Gate D2.** The main session looks at every shot, then gives David the review page and the verdicts. David
 picks one direction and may borrow named parts of another: `pick dir-b, borrow dir-a.signatureMove`. A borrow
 names a direction field (`signatureMove`, `derivedStyle.palette`, `derivedStyle.type`, `derivedStyle.density`,
-`voiceSample`) or one canary region's treatment. The main session adds a dated `D2` line to `signoff.md` with the
-pick, the borrows and David's words. If he picks none, one more round of three is written that excludes what he
+`voiceSample`) or one region's treatment in its mockup. The main session adds a dated `D2` line to `signoff.md` with the
+pick, the borrows and David's words. If he picks none, one more round of five is written that excludes what he
 rejected (outside C1's cap, his call). After D2 the mockups are reference, not contract; the picked direction's
-two mockups go into the screens waves' preamble.
+mockup goes into the screens waves' preamble.
 
 ## Open questions
 

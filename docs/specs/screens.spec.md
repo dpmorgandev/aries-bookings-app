@@ -25,8 +25,8 @@ that the signed screens do two jobs:
 - **ui-research C5, C8.** The 13 screens (`sign-in`, `find`, `book`, `my-bookings`, `booking`, `assistant` (a
   panel), `activity`, `admin-resources`, `admin-resource`, `admin-users`, `admin-bookings`, `admin-utilisation`,
   `not-found`) and each one's entry in `docs/design/page-directions.md`.
-- **ui-research C13.** The picked direction and the `D2` line in `docs/design/signoff.md`; its two canary mockups
-  (`book`, `admin-utilisation`) are reference for those screens, not contract. Their shots use this spec's
+- **ui-research C13.** The picked direction and the `D2` line in `docs/design/signoff.md`; its canary mockup
+  (`book`) is reference for that screen, not contract. Their shots use this spec's
   `shots.mjs`.
 - **design-system.** The kit CSS in `src/Aries.Bookings.Web/src/app/kit/`, the snippets in
   `docs/design/stylekit/components/<id>/<state>.html`, the `app-shell` and `assistant-panel` markup, the voice
@@ -138,8 +138,8 @@ O1 and O3 ruled by David, 2026-11-17. O2 (a) decided by David, 2026-11-17 (Q16).
   design-system C9's voice rules, the picked direction (with D2's borrows), the fixture rules (C4), the composition
   rules above, and what the main session's look at the last wave found.
 - **Per-screen prompt** `docs/design/screens/<id>/prompt.md` (saved, B4): the preamble by reference, the screen's
-  `screens.json` entry, its `page-directions.md` entry, its flows, the fixture slice it shows, and for `book` and
-  `admin-utilisation` the picked direction's canary mockup. The designer runs `interface-craft`.
+  `screens.json` entry, its `page-directions.md` entry, its flows, the fixture slice it shows, and for `book` the
+  picked direction's canary mockup. The designer runs `interface-craft`.
 - **No second manifest** while drawing. `screen.json` is generated at D4 (C7), never hand-written.
 
 ### C3 Region tagging
@@ -200,7 +200,7 @@ ui-research C9's `check.mjs` must also still pass. `--sign` writes the `screen.j
 
 - **Top.** Screens still failing after 3 attempts, with their failures; every requirement ID with the screens and
   regions that carry it; each wave's design-review verdict.
-- **Reference.** The picked direction's two canary mockups; the sink's shots and `audit.json`'s contrast table.
+- **Reference.** The picked direction's canary mockup; the sink's shots and `audit.json`'s contrast table.
 - **Each screen, in flow order, each state.** The 1440 and 390 shots side by side
   (`docs/design/screens/<id>/_shots/<state>-{1440,390}.png`), its regions with their IDs, the audit verdict, a link
   to the page.

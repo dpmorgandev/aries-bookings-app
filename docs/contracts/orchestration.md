@@ -251,8 +251,8 @@ RELEASE  branching C8's question and its RELEASED line, verbatim.
 REQUEST F4 api-builder asks: package <name> <version> in <project> · why: …
         Type yes to add it, or tell me what to do instead.
 
-GATE D2 directions review page: docs/design/directions.html (3 directions × book, admin-utilisation × 1440, 390)
-        Pick one (A, B or C), and name any parts of another to borrow.
+GATE D2 directions review page: docs/design/directions.html (5 directions × book × 1440)
+        Pick one (A, B, C, D or E), and name any parts of another to borrow.
 ```
 
 Nothing else interrupts David. Every other step reports one line as it finishes (`RED done · 14 tests · 0 pass`).
@@ -267,7 +267,7 @@ by ui-research, design-system and screens; this is the dispatch.
 |---|---|---|---|---|
 | 1 | `research` | **4 `researcher`s in one message**, one per group: (a) competitor teardown of 4–6 booking products; (b) screen-by-screen component inventory across them; (c) patterns and accessibility (pickers with dd/mm/yyyy entry, dense tables, charts from observed values, assistant conventions); (d) data shapes and every domain state. Each writes its own file under `docs/design/research/` with cited entry IDs | then **one `reviewer` with `design-review`** over the four files | — |
 | 2 | `catalogues` | none: the main session writes `flows.md`, `screens.json`, `components.md`, `page-directions.md` and runs the coverage script | coverage script exits 0 | **D1: David signs the catalogues** |
-| 3 | `directions` | one `creative-director` writes 3 directions to `directions.json`; then **6 `designer`s in one message**: each of the 3 directions on the 2 canary screens (`book`, `admin-utilisation`), each mockup at 1440 and 390; a script renders the 6 onto one review page | `design-review` over the directions and mockups | **D2: David picks one direction** (he may name parts of another to borrow; recorded verbatim) |
+| 3 | `directions` | one `creative-director` writes 5 directions to `directions.json`; then **5 `designer`s in one message**: each direction on the canary screen (`book`, clash state) at 1440; a script renders the 5 onto one review page | `design-review` over the directions and mockups | **D2: David picks one direction** (he may name parts of another to borrow; recorded verbatim) |
 | 4 | `kit` | tokens, `kit.css` and the components of `components.md` (including UX-1's `date-field`, dd/mm/yyyy whatever the browser locale), split into component batches, **3–4 `designer`s in one message**; then one `designer` for the kitchen sink (every component in every state) | `audit-kit.mjs` exits 0 | **D3: David signs the kit** from screenshots |
 | 5 | `screens` | **waves by flow group** (member, then admin, then assistant), **4–6 `designer`s in one message** per wave; every prompt starts with the wave's shared preamble `docs/trace/F1/prompts/wave-<group>-preamble.md` verbatim (signed direction, kit path, the screen rules), then that screen's IDs and states; every screen × every state at 1440 and 390, from the kit only | `audit-screens.mjs` exits 0; **one `design-review` per wave**; the main session looks at every screen's screenshots | **D4: David signs the screens** |
 

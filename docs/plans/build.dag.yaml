@@ -77,8 +77,8 @@ nodes:
   acceptance: ['research: 4 parallel researchers (competitor teardown; component inventory; patterns and accessibility; data
       shapes and every domain state), cited entries in docs/design/research/, one design-review over the batch', 'D1: David
       signed flows.md, screens.json, components.md, page-directions.md; the coverage script passes', 'D2: creative-director
-      wrote 3 directions; parallel designers mocked each on book and admin-utilisation at 1440 and 390 (6 mockups, one review
-      page); David picked one', 'D3: tokens, kit.css and every components.md primitive and pattern (the dd/mm/yyyy date-field
+      wrote 5 directions; parallel designers mocked each on book (clash) at 1440 (5 mockups, one review page); David
+      picked one', 'D3: tokens, kit.css and every components.md primitive and pattern (the dd/mm/yyyy date-field
       and the busy button included), built in batches by 3-4 parallel designers; kitchen sink with every component in every
       state, audited by script; David signed the kit', 'D4: every screen x every state at 1440 and 390 from the kit only,
       in waves by flow group (member, admin, assistant), one design-review per wave; each has screens/<id>/screen.json; David

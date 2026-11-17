@@ -32,7 +32,7 @@ features, bugs and investigations join it later.
 - ASSUMES (harness): `investigator` is read-only and returns its answer as its final message. The ten agents are
   `api-tester`, `web-tester`, `api-builder`, `web-builder`, `reviewer`, `security`, `investigator`, `researcher`,
   `creative-director` and `designer`.
-- ASSUMES (screens, design-system, ui-research): F1 produces the research, the catalogues, three directions with
+- ASSUMES (screens, design-system, ui-research): F1 produces the research, the catalogues, five directions with
   mockups, the kit and every screen, in that order, with David's gates D1–D4 between them. Each signed screen has
   `docs/design/screens/<id>/screen.json` with its regions in order, each with `data-req`. The AC node confirms
   api-contract against those signed screens.
@@ -262,7 +262,7 @@ nodes:
     acceptance:
       - "research: 4 parallel researchers (competitor teardown; component inventory; patterns and accessibility; data shapes and every domain state), cited entries in docs/design/research/, one design-review over the batch"
       - "D1: David signed flows.md, screens.json, components.md, page-directions.md; the coverage script passes"
-      - "D2: creative-director wrote 3 directions; parallel designers mocked each on book and admin-utilisation at 1440 and 390 (6 mockups, one review page); David picked one"
+      - "D2: creative-director wrote 5 directions; parallel designers mocked each on book (clash) at 1440 (5 mockups, one review page); David picked one"
       - "D3: tokens, kit.css and every components.md primitive and pattern (the dd/mm/yyyy date-field and the busy button included), built in batches by 3-4 parallel designers; kitchen sink with every component in every state, audited by script; David signed the kit"
       - "D4: every screen x every state at 1440 and 390 from the kit only, in waves by flow group (member, admin, assistant), one design-review per wave; each has screens/<id>/screen.json; David signed the screens"
       - "no stage started before the previous gate's pixels were checked"

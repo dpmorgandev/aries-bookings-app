@@ -1,6 +1,6 @@
 ---
 name: creative-direction
-description: How the creative director writes the app's three design directions to docs/design/directions.json - concept before layout, each field defined and checkable, palette with WCAG AA pairs, every claim cited. Preloaded into creative-director.
+description: How the creative director writes the app's five design directions to docs/design/directions.json - concept before layout, each field defined and checkable, palette with WCAG AA pairs, every claim cited. Preloaded into creative-director.
 user-invocable: false
 ---
 
@@ -17,7 +17,7 @@ C4 contrast pairs, C5 fonts, C9 voice).
 
 1. Read the four research files and the signed catalogues. List the tensions you see, each with the entry
    IDs that show it (for example: dense admin tables vs a member's one quick question, `CI-…`, `PA-…`).
-2. Write the three `governingIdea`s first: one sentence each, each a different answer to "what should this
+2. Write the five `governingIdea`s first: one sentence each, each a different answer to "what should this
    tool make easy and obvious?". If two could swap names, rewrite one.
 3. Only after the ideas: the rest of the fields. Style is **derived** from the idea, never chosen first.
 
@@ -25,14 +25,14 @@ C4 contrast pairs, C5 fonts, C9 voice).
 
 | Field | What it is | Check |
 |---|---|---|
-| `id` | `dir-a`, `dir-b`, `dir-c` | exactly three |
+| `id` | `dir-a` … `dir-e` | exactly five |
 | `name` | a short plain name for the direction | not a vendor's name |
 | `governingIdea` | one sentence: the idea the interface serves | one sentence |
 | `singleMindedProposition` | one sentence a member would repeat after using it | in a member's words |
 | `interfaceEmphasis` | which interface-craft levers it leans on: `question`, `place`, `data-shape`, `loudest-answer`, `signature`, `states`, `primary-action` | 1-3 levers, from that list |
 | `excludes` | what it refuses, concretely ("no cards around table rows", "no charts without an observed value") | at least 3 |
-| `layoutArchetype` | the structure it favours (for example: timeline-first, ledger, split question/answer) | distinct across the three |
-| `toneRegister` | how it speaks and feels (for example: calm and exact, brisk and operational) | distinct across the three |
+| `layoutArchetype` | the structure it favours (for example: timeline-first, ledger, split question/answer) | distinct across the five |
+| `toneRegister` | how it speaks and feels (for example: calm and exact, brisk and operational) | distinct across the five |
 | `signatureMove` | one static move drawn from the data, recognisable on every screen | one move, no animation |
 | `world` | the everyday setting it borrows its feel from, in one line | not a vendor's look |
 | `derivedStyle.palette` | a value for **every** colour token below, dark theme only | all 15 tokens, hex |
@@ -69,7 +69,7 @@ for 6. Confirm?"). Times 24-hour, dates dd/mm/yyyy (UX-1). Names come from the f
 
 ## Divergence
 
-- The three differ in idea first, then in `layoutArchetype` and `toneRegister` (each must be distinct), then
+- The five differ in idea first, then in `layoutArchetype` and `toneRegister` (each must be distinct), then
   in palette, type and density. Three palettes of one idea is one direction.
 - Each must still fit every screen and every state the catalogues list. A direction that only works for the
   populated state fails.
@@ -83,10 +83,10 @@ Every claim a direction makes about users, patterns or accessibility cites a res
 
 ## Before you write the file
 
-- [ ] Exactly three directions, ids `dir-a`, `dir-b`, `dir-c`, `"version": 1` at the top.
+- [ ] Exactly five directions, ids `dir-a` … `dir-e`, `"version": 1` at the top.
 - [ ] Each `governingIdea` and `singleMindedProposition` is one sentence.
 - [ ] `excludes` ≥ 3 each; `citations` ≥ 4 each, all resolving.
-- [ ] `layoutArchetype` and `toneRegister` distinct across the three.
+- [ ] `layoutArchetype` and `toneRegister` distinct across the five.
 - [ ] All 15 colour tokens set; all 26 pairs listed with computed ratios at or above their minimum.
 - [ ] `type.tnum` is `true`; the face is Inter or OFL and self-hostable.
 - [ ] Nothing that reads as marketing: no hero, no slogan for strangers, no story beats.
