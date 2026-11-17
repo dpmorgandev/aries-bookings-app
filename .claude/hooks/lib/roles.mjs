@@ -1,5 +1,9 @@
 // The role table (harness C3). Read by guard.mjs, stop.mjs and the orchestrator.
 // Paths are repo-relative with forward slashes.
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { topLevel, existsOnMain, currentNode } from './repo.mjs';
 
 const API_CODE = /^src\/Aries\.Bookings\.(Domain|Services|Persistence|Api)\//;
 const API_TESTS = /^tests\/Aries\.Bookings\.(Domain|Services|Api|Architecture)\.Tests\//;
@@ -84,3 +88,33 @@ export const PROTECTED_ON_MAIN = [
   (p) => p.startsWith('tests/Aries.Bookings.Architecture.Tests/'),
   (p) => p.startsWith('src/Aries.Bookings.Persistence/Migrations/') && !p.endsWith('ModelSnapshot.cs'),
 ];
+
+// Changed paths from `git status --porcelain -z`, untrimmed: the first entry keeps its leading status column.
+export function changedPaths(top) {
+  const out = execFileSync('git', ['status', '--porcelain', '-z', '--untracked-files=all'], { cwd: top, encoding: 'utf8' });
+  const parts = out.split('\0').filter(Boolean);
+  const paths = [];
+  for (let i = 0; i < parts.length; i++) {
+    const code = parts[i].slice(0, 2);
+    paths.push(parts[i].slice(3));
+    if (code.includes('R') || code.includes('C')) paths.push(parts[++i]);
+  }
+  return paths;
+}
+
+export function inScope(top, role, rel) {
+  if (HARNESS_PATHS.some((r) => r.test(rel)) || PROTECTED.some((r) => r.test(rel))) return false;
+  if (PROTECTED_ON_MAIN.some((f) => f(rel)) && existsOnMain(top, rel)) return false;
+  return ROLES[role].canWrite(rel, { node: currentNode(top) });
+}
+
+export const outOfScope = (top, role) => changedPaths(top).filter((p) => !p.startsWith('docs/trace/') && !inScope(top, role, p));
+
+// CLI: `node .claude/hooks/lib/roles.mjs check <agent>` exits 1 and lists every changed path outside the agent's scope.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === 'check') {
+  const role = process.argv[3];
+  if (!ROLES[role]) { console.error(`roles check: unknown agent ${role}`); process.exit(2); }
+  const bad = outOfScope(topLevel(process.cwd()), role);
+  if (bad.length) { console.error(`G1: ${role} changed files outside its scope: ${bad.join(', ')}`); process.exit(1); }
+  console.log(`roles check ${role}: ok`);
+}

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "F1/1",
+  "node": "F1",
+  "k": 1,
+  "rules": [],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "F1 research fix round (prompts 06-09): the SubagentStop hook blocked all four researchers with G1",
+  "what_failed": "Expected a researcher that rewrote its own tracked file under docs/design/research/ to stop cleanly. The stop hook blocked each of the four with G1 naming a path that starts 'ocs/design/research/...'. The work was in scope and only the four research files had changed. Separately, 'node .claude/hooks/lib/roles.mjs check <agent>', which the design and feature skills run after every batch, exits 0 without checking anything: roles.mjs has no CLI.",
+  "root_cause": ".claude/hooks/lib/repo.mjs git() returns stdout.trim(). For a modified tracked file, git status --porcelain -z starts the first entry with ' M ', so trim() removes the leading space, and stop.mjs changedPaths() slice(3) then cuts the first letter of the path. That path is never in scope. roles.mjs only exports the role table, so running it as a script does nothing and the orchestrator's check always passes.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "stop-hook-status-trim-and-roles-check-noop",
+  "layer": "harness",
+  "files": [
+    ".claude/hooks/lib/repo.mjs:6",
+    ".claude/hooks/stop.mjs:25",
+    ".claude/hooks/lib/roles.mjs"
+  ],
+  "proposed_fix": "Parse git status untrimmed in one shared changedPaths() in lib/roles.mjs, with inScope() and outOfScope() beside it; stop.mjs uses outOfScope(). Give roles.mjs a 'check <agent>' CLI that exits 1 listing every changed path outside the agent's scope. Add a self-test fixture: a modified tracked research file passes for researcher and fails for api-builder.",
+  "different_approach": null,
+  "acceptance": [],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": ["harness", "stop-hook", "g1", "roles-check"],
+  "lesson": "Never trim git porcelain output before parsing its fixed-width status columns.",
+  "notes": [
+    "Recorded by the main session after the fact; the four researchers' work was valid and was committed in 75ce968.",
+    "Fixed in the same harness change as David's five-directions amendment (David, 2026-11-17: \"Sign off yes\")."
+  ]
+}
