@@ -288,13 +288,13 @@ nodes:
                   "the signed-in user and the resources list are cached in the session and cleared on any write",
                   "POST /api/users and /api/resources: same Idempotency-Key and body returns the first response; a different body is 422 idempotency-key-reused",
                   "the UI check's axe pass (WCAG 2.2 AA) is clean on every F3 screen, and every later node keeps it clean (A11Y-1)"]}
-  - {id: F4, title: Bookings, no double booking, alternatives, kind: feature, owner: loop, depends_on: [F3],
+  - {id: F4, title: "Bookings, no double booking, alternatives", kind: feature, owner: loop, depends_on: [F3],
      rules: [BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-9, RES-3, RES-5, UX-1],
      touches: [RES-2, AUDIT-1, UX-2, API-5], screens: [find, book, my-bookings, booking, admin-resource],
      migrations: true, release: true, budget: 3h,
      acceptance: ["two concurrent creates on one slot: exactly one 201, one 409 (real Postgres)",
                   "the kit's date-field shows and takes dd/mm/yyyy, and its time-field 24-hour time, under an en-US browser locale"]}
-  - {id: F5, title: Constraints, catering and the rules preview, kind: feature, owner: loop, depends_on: [F4],
+  - {id: F5, title: "Constraints, catering and the rules preview", kind: feature, owner: loop, depends_on: [F4],
      rules: [CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-7, CON-8, CON-10, BOOK-3, RES-4],
      cuttable: [BOOK-10, CON-11, CON-9], touches: [RES-3, BOOK-1, BOOK-5, AUDIT-1, UX-3],
      screens: [find, book, admin-resource, admin-resources], migrations: true, budget: 3h,
@@ -308,7 +308,7 @@ nodes:
      touches: [AUDIT-1, API-5, UX-2], screens: [assistant], migrations: true, release: true, budget: 3h,
      acceptance: ["with no key set, the panel says so and every other test passes",
                   "the daily cap and the per-user limit refuse further calls with a plain message"]}
-  - {id: F8, title: Polish, check-in, calendar invite, kind: feature, owner: loop, depends_on: [F7],
+  - {id: F8, title: "Polish, check-in, calendar invite", kind: feature, owner: loop, depends_on: [F7],
      rules: [], cuttable: [BOOK-8, BOOK-7], screens: [my-bookings, booking], migrations: true, budget: 2h,
      acceptance: ["every built screen passes its parity spec and matches its signed screen at 1440 and 390, every state"]}
   - {id: F9, title: Handover, kind: docs, owner: session, depends_on: [F8],

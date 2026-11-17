@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push --force*)", "Bash(git push -f*)", "Bash(git push --force-with-lease*)",
+      "Bash(git * --no-verify*)", "Bash(git commit -n*)", "Bash(git -c core.hooksPath*)",
+      "Bash(gh repo *)", "Bash(gh api *)", "Bash(gh auth *)", "Bash(gh pr merge *)",
+      "Read(./.env)", "Read(./**/.env)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Edit(//**/.claude/agents/**)", "Edit(//**/.claude/skills/**)", "Edit(//**/.claude/hooks/**)",
+      "Edit(//**/.claude/settings*.json)", "Edit(//**/.githooks/**)", "Edit(//**/CLAUDE.md)",
+      "Edit(//**/docs/specs/**)", "Edit(//**/requirements.md)"
+    ]
+  },
+  "hooks": {
+    "SessionStart":  [{ "matcher": "startup|resume|clear|compact", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"", "timeout": 10 }] }],
+    "PreToolUse":    [{ "matcher": "Edit|Write|NotebookEdit|Read|Grep|Glob|Bash|PowerShell", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"", "timeout": 10 }] }],
+    "SubagentStop":  [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop.mjs\"", "timeout": 30 }] }]
+  }
+}

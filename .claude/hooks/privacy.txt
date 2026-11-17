@@ -1,0 +1,22 @@
+# Privacy and secrets patterns (harness C12). POSIX ERE, case-insensitive.
+# A line starting with ! is an allow pattern: a hit that also matches it passes.
+# Private terms (names of other projects) go in the gitignored .githooks/privacy.local.txt.
+
+# Absolute user paths: Windows, Git Bash, WSL, Linux (a real segment after the root)
+[a-z]:[\/]+users[\/]+[a-z0-9._-]+
+(^|[^a-z0-9])/[a-z]/users/[a-z0-9._-]+
+/mnt/[a-z]/users/[a-z0-9._-]+
+/home/[a-z0-9._-]+
+
+# Keys
+sk-[a-z0-9_-]{20,}
+openai_api_key[[:space:]]*[=:][[:space:]]*["']?[a-z0-9_-]{8,}
+ghp_[a-z0-9]{20,}
+github_pat_[a-z0-9_]{20,}
+-----begin [a-z ]*private key-----
+password=["']?[a-z0-9_!#%^&*+-]
+
+# Email addresses
+[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}
+!@example\.(com|org)
+!noreply@anthropic\.com

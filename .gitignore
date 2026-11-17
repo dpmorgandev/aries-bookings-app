@@ -1,0 +1,21 @@
+# Harness (harness C10)
+.claude/worktrees/
+.claude/settings.local.json
+.githooks/privacy.local.txt
+.env
+
+# .NET
+bin/
+obj/
+artifacts/
+*.user
+.vs/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# Playwright
+test-results/
+playwright-report/

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Privacy and secrets scan of the staged diff (harness C12). Rejects the commit on any hit.
+top=$(git rev-parse --show-toplevel) || exit 1
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+for f in "$top/.claude/hooks/privacy.txt" "$top/.githooks/privacy.local.txt"; do
+  [ -f "$f" ] && tr -d '\r' < "$f" | grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$'
+done > "$tmp/all"
+grep -v '^!' "$tmp/all" > "$tmp/deny"
+grep '^!' "$tmp/all" | sed 's/^!//' > "$tmp/allow"
+
+git diff --cached -U0 --no-color --diff-filter=ACMR -- . ':(exclude).claude/hooks/privacy.txt' |
+  awk '/^\+\+\+ /{f=substr($0,7); next}
+       /^@@/{split($3,a,","); n=substr(a[1],2)+0; next}
+       /^\+/{print f ":" n ": " substr($0,2); n++}' > "$tmp/added"
+
+hits=0
+while IFS= read -r p; do
+  grep -E -i -e "$p" "$tmp/added" > "$tmp/m" || continue
+  [ -s "$tmp/allow" ] && { grep -v -E -i -f "$tmp/allow" "$tmp/m" > "$tmp/m2" || true; mv "$tmp/m2" "$tmp/m"; }
+  while IFS= read -r l; do
+    echo "$(echo "$l" | cut -d: -f1,2): $p"
+    hits=1
+  done < "$tmp/m"
+done < "$tmp/deny"
+
+if [ "$hits" = 1 ]; then
+  echo "pre-commit: private or secret text staged (harness C12). Remove it, or add an allow line if it is safe." >&2
+  exit 1
+fi
+exit 0

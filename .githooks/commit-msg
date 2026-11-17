@@ -1,0 +1,62 @@
+#!/bin/sh
+# commit-msg: checks the Node, Step and Rule trailers (traceability C2, C3).
+# Installed by F0 with: git config core.hooksPath .githooks
+# It never rewrites the message. CI re-checks every commit with trace check-commits (C4).
+msg="$1"
+top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top" || exit 1
+dag=docs/plans/build.dag.yaml
+req=requirements.md
+steps='start|red|green|refactor|qa|signoff|plan|work|merge'
+nl='
+'
+fail=0
+problem() { echo "commit-msg: $*" >&2; fail=1; }
+count() { if [ -z "$1" ]; then echo 0; else printf '%s\n' "$1" | wc -l | tr -d ' '; fi; }
+
+# 1. parse the trailers
+trailers=$(git interpret-trailers --parse "$msg" | tr -d '\r')
+nodes=$(printf '%s\n' "$trailers" | sed -n 's/^Node: *//p')
+step=$(printf '%s\n' "$trailers" | sed -n 's/^Step: *//p')
+rules=$(printf '%s\n' "$trailers" | sed -n 's/^Rule: *//p')
+
+# 2. exactly one Node, in the DAG (or inv<n> with its note)
+n=$(count "$nodes")
+if [ "$n" -ne 1 ]; then
+  problem "needs exactly one Node trailer, found $n"
+else
+  case "$nodes" in
+    *[!A-Za-z0-9]*) problem "Node '$nodes' is not a node ID" ;;
+    inv[0-9]*) [ -f "docs/plans/$nodes.md" ] || problem "Node '$nodes' has no docs/plans/$nodes.md" ;;
+    *) grep -qE "^ *- (\{id: $nodes,|id: $nodes\$)" "$dag" || problem "Node '$nodes' is not a node in $dag" ;;
+  esac
+fi
+
+# 3. exactly one Step from the C2 set
+s=$(count "$step")
+if [ "$s" -ne 1 ]; then
+  problem "needs exactly one Step trailer, found $s"
+else
+  case "$step" in
+    start|red|green|refactor|qa|signoff|plan|work|merge) ;;
+    *) problem "Step '$step' is not one of $steps" ;;
+  esac
+fi
+
+# 4. every Rule is in a requirements.md table
+old_ifs=$IFS; IFS=$nl
+for r in $rules; do
+  case "$r" in
+    *[!A-Z0-9-]*|'') problem "Rule '$r' is not a rule ID" ;;
+    *) grep -qE "^\| $r \| (MUST|SHOULD|COULD) \|" "$req" || problem "Rule '$r' is not in a $req table" ;;
+  esac
+done
+IFS=$old_ifs
+
+# 5. red and green name at least one Rule
+case "$step" in
+  red|green) [ -n "$rules" ] || problem "Step '$step' needs at least one Rule trailer" ;;
+esac
+
+# 6. one line per problem, exit 1
+exit $fail

@@ -158,7 +158,7 @@ nodes:
       a different body is 422 idempotency-key-reused', 'the UI check''s axe pass (WCAG 2.2 AA) is clean on every F3 screen,
       and every later node keeps it clean (A11Y-1)']
 - id: F4
-  title: Bookings
+  title: 'Bookings, no double booking, alternatives'
   kind: feature
   owner: loop
   depends_on: [F3]
@@ -181,7 +181,7 @@ nodes:
   acceptance: ['two concurrent creates on one slot: exactly one 201, one 409 (real Postgres)', 'the kit''s date-field shows
       and takes dd/mm/yyyy, and its time-field 24-hour time, under an en-US browser locale']
 - id: F5
-  title: Constraints
+  title: 'Constraints, catering and the rules preview'
   kind: feature
   owner: loop
   depends_on: [F4]
@@ -248,7 +248,7 @@ nodes:
   acceptance: ['with no key set, the panel says so and every other test passes', the daily cap and the per-user limit refuse
       further calls with a plain message]
 - id: F8
-  title: Polish
+  title: 'Polish, check-in, calendar invite'
   kind: feature
   owner: loop
   depends_on: [F7]

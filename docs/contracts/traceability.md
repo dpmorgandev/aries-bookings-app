@@ -1,0 +1,197 @@
+<!-- Copied verbatim from docs/specs/traceability.spec.md (status: decided) by scripts/extract-contracts.mjs. Do not edit. -->
+
+## Contract
+
+**C1. Layout.**
+
+```text
+docs/trace/
+  README.md                   written once in F0: how to read the trail, the git commands in C9
+  requirements-matrix.md      generated (C6)
+  time.md                     generated (C7)
+  <node>/prompts/<nn>-<agent>.md   recorded: every dispatch prompt, as sent (orchestration B4)
+  <node>/gates.log            recorded: each gate's command, exit code and HEAD (orchestration)
+  <node>/packet-<round>.md    recorded: the review packet for that round (orchestration)
+  <node>/verdicts/<round>-<agent>.json   recorded: reviewer and security verdicts, schema-checked (harness stop.mjs)
+  <node>/findings/<n>.json    recorded: one per FAIL-1 finding (C8, harness stop.mjs)
+docs/qa/<node>.md             written: the SIGN-1 QA table (orchestration)
+tools/trace/trace.cs          the tool (C5)
+tools/trace/Directory.Build.props   contains only <Project />, so the root build settings don't apply to the tool
+.githooks/commit-msg          the trailer check (C3)
+```
+
+**C2. Trailers.** Every commit after the `trailers-start` tag carries these:
+
+| Trailer | Values | Required | Checked by |
+|---|---|---|---|
+| `Node` | a node ID in the DAG (`S`, `F0`…`F9`, `F10`…, `bug<n>`), or `inv<n>` with `docs/plans/inv<n>.md` present | always, exactly one | commit-msg hook; CI |
+| `Step` | `start`, `red`, `green`, `refactor`, `qa`, `signoff`, `plan`, `work`, `merge` | always, exactly one | commit-msg hook; CI |
+| `Rule` | a rule ID in a requirements.md table; repeatable | at least one on `red` and `green` | commit-msg hook (the ID exists); CI |
+| `Finding` | `<node>/<n>`, the finding the commit answers; repeatable | when a commit answers a finding | CI (the file exists) |
+
+- `work` covers commits that aren't TDD: specs, harness, design, docs.
+- `merge` is the merge commit that lands a node's branch on `main` (branching C5), for every node from F1 on.
+- `<agent>` in prompt file names is the dispatched agent's name, for example `03-api-builder.md`,
+  `05-web-tester.md`, `02-researcher.md`.
+- The existing `Co-Authored-By:` line is kept.
+- Example:
+
+  ```text
+  feat(BOOK-1): refuse an overlapping booking with 409
+
+  Node: F4
+  Step: green
+  Rule: BOOK-1
+  Co-Authored-By: ...
+  ```
+
+- Merges are written as `git merge --no-ff feature/F2 -m "merge(F2): <title>" -m "$(printf 'Node: F2\nStep: merge')"`
+  (branching C5).
+
+What the trailers don't prove: whether a `red` commit really failed, or a `green` one really passed. The gates
+check that, by running the rule's filter (ASSUMES orchestration B2). The trailer only says what the commit claims.
+
+**C3. `.githooks/commit-msg`** (POSIX sh, LF line endings). F0 installs it with
+`git config core.hooksPath .githooks` and then tags `trailers-start`. On the message file `$1`, it:
+1. Parses with `git interpret-trailers --parse "$1"`.
+2. Requires exactly one `Node`. The node must match `^  - \{id: <Node>,` or `^  - id: <Node>$` in the DAG, or
+   `docs/plans/<Node>.md` must exist for `inv<n>`.
+3. Requires exactly one `Step` from the C2 set.
+4. For each `Rule`, requires `grep -qE "^\| <ID> \| (MUST|SHOULD|COULD) \|" requirements.md`.
+5. Requires at least one `Rule` when `Step` is `red` or `green`.
+6. Exits 1 with one line per problem, for example `commit-msg: Step 'fix' is not one of start|red|…`.
+
+It never rewrites the message.
+
+**C4. CI backstop.** After the tests, the workflow runs `dotnet run tools/trace/trace.cs -- check-commits`.
+Failing it fails the build, as a rule-coverage failure in `dotnet test` (testing C8) already does, so Render's `autoDeployTrigger: checksPass` doesn't deploy it. This
+catches `--no-verify`, a hook that was never installed in a fresh clone, and anything committed outside Claude.
+
+**C5. `tools/trace/trace.cs`.**
+- It is a .NET 10 file-based app: `#:package YamlDotNet@18.1.0`, with
+  `System.Xml.Linq` and `System.Diagnostics.Process` for `git`.
+- About 300 lines, plain top-level code with one method per subcommand.
+- It is run as `dotnet run tools/trace/trace.cs -- <cmd>`.
+
+| Command | Does | Exit |
+|---|---|---|
+| `plan-check` | planning C14 | 1 on any problem |
+| `check-commits` | C2's rules on every commit in `trailers-start..HEAD`, plus `Finding` files exist | 1 on any problem |
+| `matrix` | writes `docs/trace/requirements-matrix.md` (C6) | 0 |
+| `time` | writes `docs/trace/time.md` (C7) | 0 |
+
+- **Inputs:**
+  - requirements.md tables: ID and priority;
+  - the DAG;
+  - `artifacts/test-results/*.xml`, the latest full-suite run;
+  - `git log trailers-start..HEAD --format=%H%x09%aI%x09%s%x09%(trailers:key=Node,valueonly)…`;
+  - `docs/qa/*.md`;
+  - `tests/rule-coverage.pending.txt` and `tests/rule-coverage.exempt.txt` (testing C8);
+  - the C8 keys of `docs/trace/*/findings/*.json`.
+- A missing input is reported in the output's first line and never skipped silently. For example: `no test
+  reports found: tests columns are blank`.
+
+**C6. `requirements-matrix.md`.** One row for every rule ID in the requirements tables, in table order:
+
+```text
+# Requirements matrix
+Generated by tools/trace/trace.cs from requirements.md, build.dag.yaml, artifacts/test-results, git and docs/qa
+at <instant> (HEAD <sha7>). Do not edit.
+| Rule | Pri | Node | Tests (pass/total) | Commits | QA | Findings | Signed off |
+|---|---|---|---|---|---|---|---|
+| BOOK-1 | MUST | F4 | 9/9 | 4 (red a1b2c3d → green d4e5f6a) | pass | 1 (F4/1) | David 2026-11-20 |
+| CON-9 | COULD | F5 | — | — | — | — | cut 2026-11-21 |
+| AGENT-5 | SHOULD | F7 | not built yet | | | | |
+```
+
+- **Tests** counts xUnit and JUnit tests whose trait or title carries the ID, including tests from nodes that touch
+  the rule or fix it.
+- **Commits** counts commits with that `Rule:` trailer, and names the first `red` and the first `green`.
+- **QA** is the rule's row in the owning node's QA table, linked to `docs/qa/<node>.md`. `fail` wins over `pass`
+  when there are several rows. A row from the Postman smoke run names its request, which starts with the rule ID,
+  so a reader can re-run it from `tests/postman/aries-bookings.postman_collection.json`.
+- **Signed off** is `David <date>` from the owning node's `signed_off`. A cut rule shows `cut <date>` from the
+  DAG.
+- **Tests** shows `not built yet` for a rule in testing's pending file, and `exempt: <reason>` for one in its
+  exempt file. Whether a rule has a test is testing C8's check, not this page's.
+
+**C7. `time.md` (B7, for HAND-4).** Times come from commit author dates (`%aI`, which survive merges), shown in
+Europe/London.
+
+| Column | How it's worked out |
+|---|---|
+| start | the node's `Step: start` commit; if there is none, its first commit |
+| end | `signed_off.on` in the DAG (the latest, if a sync at merge forced a fresh sign-off, orchestration C3 step 11); if there is none, its last commit (marked `in progress`) |
+| wall clock | end − start |
+| active | the sum of the gaps between the node's consecutive commits, each gap capped at 60 min |
+| waiting for David | `signed_off.on` minus the last `Step: qa` commit |
+| commits | the total, then by Step (red, green, refactor, other) |
+| findings, attempts | the count of the node's finding files, and the DAG's `attempts` |
+| budget | from the DAG, with `over` when wall clock is larger |
+
+- A footer line gives:
+  - the calendar span from the first commit to the last;
+  - the overlap of F1 and F2, counted once in the span;
+  - the totals for specs (`S`), harness (`F0`), design (`F1`, `AC`), build (`F2`–`F8`, bugs) and handover (`F9`).
+- Commits from before `trailers-start` count as `S`.
+- It states its limits in its header: commit time is not effort; "active" is a heuristic with a 60-minute cap;
+  token and money costs are not measured.
+- The README's "how the time was spent" is written by hand from this table and links to it.
+
+**C8. Findings.** Each finding is a raw JSON file at `docs/trace/<node>/findings/<n>.json`, with n = 1, 2… per node.
+- Its schema is orchestration's (ASSUMES).
+- This spec needs these keys of the finding JSON:
+  - `id: <node>/<n>`;
+  - `node`;
+  - `rules: [...]`;
+  - `source`: one of `gate`, `reviewer`, `security`, `qa` or `david`;
+  - `root_cause_key`, which B3 compares;
+  - `tags: [...]` (B6);
+  - `status`: `open`, `waiting` or `fixed`.
+- The commits that answer it carry `Finding: <node>/<n>`.
+- The matrix counts findings per rule. `check-commits` fails a `Finding` trailer whose file doesn't exist.
+- How tags feed the briefs of later features (B6) is orchestration's.
+
+**C9. When things run.**
+- Every commit runs the commit-msg hook.
+- At SIGN-1, after David types "sign off", the main session:
+  1. writes `signed_off` and `status: done` in the DAG;
+  2. runs `matrix` and `time`;
+  3. commits the DAG and both pages in **one** `Step: signoff` commit (the QA table is already in the `Step: qa`
+     commit), whose body quotes his words and the one-line verdict summary.
+- CI runs `check-commits` on every push.
+- `docs/trace/README.md` gives a reader with no harness these commands:
+  - `git log --grep '^Rule: BOOK-1$'` for a rule's commits;
+  - `git log --format='%h %(trailers:key=Node,valueonly,separator=%x2C) %(trailers:key=Step,valueonly,separator=%x2C) %s' trailers-start..`
+    for the TDD story of every node;
+  - `git blame` followed by the commit's `Node:` for where a line came from.
+
+**C10. Generated, recorded and written.**
+
+| Generated (the tool; never edited by hand or by an agent) | Recorded (written as it happens; never edited, except a finding's `status`) | Written (labelled by who) |
+|---|---|---|
+| `requirements-matrix.md`, `time.md` | `prompts/<nn>-<agent>.md` (orchestrator, before each dispatch) | QA tables (Claude runs QA and writes the results; David's "sign off" is the gate) |
+| | `gates.log` (orchestrator, each gate) | `signed_off.words` and `cut[].words` in the DAG (David's words, verbatim) |
+| | `packet-<round>.md` (orchestrator, before review) | commit subjects and bodies; `docs/trace/README.md`; the README's time section |
+| | `verdicts/<round>-<agent>.json` (harness `stop.mjs`, schema-checked) | |
+| | `findings/<n>.json` (harness `stop.mjs`, the investigator's final message verbatim; only `status` is changed later, by the orchestrator) | |
+
+Every generated file starts with its `Generated by … Do not edit.` line.
+
+What the trail doesn't prove:
+- **Who typed "sign off".** The terminal transcript does; the DAG holds a copy of the words.
+- **Which agent wrote a commit.** There is no `Agent` trailer, because a trailer nobody checks is self-report.
+- **That the tests are good tests.** The reviewer judges that.
+
+**C11. Dropped from uInsure, and why.**
+
+| Dropped | Why |
+|---|---|
+| `activity.jsonl` (PostToolUse hook, every tool call) | D4 drops activity logs. Git already records what changed; the hook needed spikes, privacy rules and backfills |
+| `loop.jsonl` (orchestrator events and gate receipts) | Gate results show in the QA table and in CI. A second event log has to be kept consistent with git |
+| The completeness check over hook records | With no hook logs there is nothing to reconcile. `check-commits` tests the trailers; testing C8 tests rule coverage |
+| Squash or rebase merges | Each loses the branch's SHAs, which uInsure then had to backfill. Merge commits keep them (branching C5) |
+| `chore(trace)` and `plan(...)` commits | 741 bookkeeping commits against 154 green in uInsure. Here the pages ride the sign-off commit, and DAG status rides the start and sign-off commits |
+| Node README, `walkthrough.md`, generated PR body | No PRs. The C9 `git log` command prints the walkthrough on demand |
+| `Agent`, `Plan`, `TDD`, `Fixes-Finding` trailers; the PreToolUse trailer guard | There is one plan, so `Plan` adds nothing. `Step` replaces `TDD` and also covers non-TDD work. `Finding` replaces `Fixes-Finding`. `Agent` was only trustworthy because a hook checked it |
+| `harness.json`, `amendments.json`, hash chain | They were for uInsure's UI trail explorer, which this repo doesn't have |

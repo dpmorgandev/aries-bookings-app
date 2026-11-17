@@ -94,7 +94,7 @@ node's work on top of today's `main`.
 2. The sign-off carries only when the sync had no conflicts, the suite is green and the node's own diff is
    unchanged (`git patch-id` of `main...feature/<node>` equal before and after). Otherwise QA re-runs and David
    signs again.
-3. `git merge --no-ff feature/<node> -m "merge(<node>): <title>" -m "Node: <node>" -m "Step: merge"`; the body
+3. `git merge --no-ff feature/<node> -m "merge(<node>): <title>" -m "$(printf 'Node: <node>\nStep: merge')"`; the body
    says "synced with <sha7>, suite green, sign-off carried" when step 2 applied.
 4. `git push origin main` (David approves the prompt). CI runs the full suite and e2e on the merge commit.
 5. A red CI run on `main` blocks the next merge and the next release until a fix lands (a FAIL-1 finding on the

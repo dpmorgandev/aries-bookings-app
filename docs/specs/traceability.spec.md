@@ -160,7 +160,7 @@ tools/trace/Directory.Build.props   contains only <Project />, so the root build
   Co-Authored-By: ...
   ```
 
-- Merges are written as `git merge --no-ff feature/F2 -m "merge(F2): <title>" -m "Node: F2" -m "Step: merge"`
+- Merges are written as `git merge --no-ff feature/F2 -m "merge(F2): <title>" -m "$(printf 'Node: F2\nStep: merge')"`
   (branching C5).
 
 What the trailers don't prove: whether a `red` commit really failed, or a `green` one really passed. The gates
