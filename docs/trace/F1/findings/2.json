@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "id": "F1/2",
+  "node": "F1",
+  "k": 2,
+  "rules": [],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "F1 screens W1 dispatch: prompts 26-31 generated at ~320 KB each",
+  "what_failed": "Expected /design screens step 1 and 3 to produce six W1 designer prompts that the main session sends in one message exactly as saved. With every kit snippet as bytes (131 files, 292 KB) in the shared preamble, each prompt came to about 320 KB, about 2 MB for the wave, which cannot be sent in one message.",
+  "root_cause": "screens C2 and the design skill's screens step 1 put every snippet as bytes into the wave preamble. The signed kit's snippets include full data tables (data-table/overflow 52 KB, hour-bars 35 KB), so the preamble outgrew a dispatchable prompt.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "screens-preamble-every-snippet-as-bytes-too-large",
+  "layer": "harness",
+  "files": [
+    "docs/specs/screens.spec.md:137",
+    ".claude/skills/design/SKILL.md:111"
+  ],
+  "proposed_fix": "The preamble carries the app-shell snippets as bytes and a linked index of every other snippet (id, state, path); the designer reads and pastes each snippet byte for byte from its file. audit-screens check 3 already fails a component root or k-* class that differs from its snippet, so drift is caught mechanically.",
+  "different_approach": null,
+  "acceptance": [],
+  "brief_fix": null,
+  "spec_fix": "screens C2: preamble = shell snippets as bytes + linked snippet index",
+  "tags": ["harness", "design", "screens", "prompt-size"],
+  "lesson": "A rule that pastes artefacts as bytes needs a size bound; link files when the audit enforces the copy.",
+  "notes": [
+    "The spec chose bytes because 'consult the kit' prose gave 86% drift (screens spec S2); the index names exact files and check 3 enforces them.",
+    "David, 2026-11-17: \"We should link to files so designer know where they are. This will save prompt size. Proceed with recommendations\"."
+  ]
+}

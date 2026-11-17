@@ -108,7 +108,8 @@ token, mockup, page and shot is the dark theme; there is no light set.
 ## screens
 
 1. Waves by `screens.json` `group`: W1 member, W2 admin, W3 assistant. Before each wave write the preamble
-   `docs/design/screens/_preamble.md` (the shell and every snippet as bytes, the voice rules, the picked direction
+   `docs/design/screens/_preamble.md` (the shell snippets as bytes and a linked index of every other snippet's
+   path, read and pasted byte for byte by the designer, the voice rules, the picked direction
    with borrows, the fixture rules, the composition rules, what the last look found) and copy it byte for byte to
    `docs/trace/F1/prompts/wave-<group>-preamble.md`.
 2. Look first: the signed kit before W1, the previous wave's shots before W2 and W3.

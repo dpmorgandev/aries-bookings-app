@@ -134,8 +134,10 @@ O1 and O3 ruled by David, 2026-11-17. O2 (a) decided by David, 2026-11-17 (Q16).
   instance is pasted from its snippet for that state; only the text and the repeated children change. Elements
   outside components use only `s-*` layout classes. A page in the `busy` state shows the write's control in its
   kit `busy` snippet (UX-2); `loading` uses `skeleton` in each loading region.
-- **One shared preamble** per wave, `docs/design/screens/_preamble.md`: the shell and every snippet as bytes,
-  design-system C9's voice rules, the picked direction (with D2's borrows), the fixture rules (C4), the composition
+- **One shared preamble** per wave, `docs/design/screens/_preamble.md`: the `app-shell` snippets as bytes and a
+  linked index of every other snippet (id · state · path under `docs/design/stylekit/components/`), which the
+  designer reads and pastes byte for byte (C5 check 3 fails any root or `k-*` class that differs; F1/2: all snippets
+  as bytes made each prompt ~320 KB, too large to dispatch), design-system C9's voice rules, the picked direction (with D2's borrows), the fixture rules (C4), the composition
   rules above, and what the main session's look at the last wave found.
 - **Per-screen prompt** `docs/design/screens/<id>/prompt.md` (saved, B4): the preamble by reference, the screen's
   `screens.json` entry, its `page-directions.md` entry, its flows, the fixture slice it shows, and for `book` the
