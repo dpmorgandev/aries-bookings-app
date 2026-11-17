@@ -9,3 +9,4 @@
 2026-11-17T18:23:35Z · look · docs/design/mockups/shots/dir-e-book-1440.png vs D2 pick dir-e · ok: kit starts from it; app-shell needs an Assistant opener (ui-research C5); BOOK-1 on the 409 stays a clash-panel part
 2026-11-17T18:32:34Z · look · docs/design/stylekit/_shots/sink-{1440,390}.png (tokens only) vs dir-e mockup · ok: palette, Inter and tnum match dir-e; 390 stacks without sideways scroll
 2026-11-17T19:00:19Z · look · stylekit/_shots sink 1440 and 390 (sliced, 12 + 21 views) vs mockups/dir-e/book.html · ok: palette, Inter tnum, seat boxes and fit figures, clash-panel rows match dir-e; no overflow at 390
+2026-11-17T19:28:00Z · look · stylekit/_shots sink 1440 and 390 (signed D3) vs dir-e mockup · ok: look before W1 is the D3 look (19:00), carried into the preamble
