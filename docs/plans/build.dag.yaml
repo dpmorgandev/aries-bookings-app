@@ -100,7 +100,7 @@ nodes:
   parallel_safe: true
   migrations: true
   budget: 3h
-  status: pending
+  status: in_progress
   attempts: 0
   signed_off: null
   cut: []
