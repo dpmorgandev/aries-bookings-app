@@ -318,3 +318,4 @@ constraints, blocks and bookings.
   to voiceover"); budgets accepted with a cut check per node (Q20); e2e split into its own spec (Q21).
 - 2026-11-17 15:45, plan approved (planning C8). David: "approve lets make a start on the build". Per his ruling
   "approve counts for all specs", this also approves all 16 specs. The build starts at F0.
+- 2026-11-18 · F10 · David: "approve" · Skeleton live: CI green on main and F2 released to Render + Neon, finishing F2's unproven live acceptance lines.

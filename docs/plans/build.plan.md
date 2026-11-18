@@ -53,3 +53,24 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
 
 - 2026-11-17, David: Q1–Q21 answered one at a time (requirements §7). "approve counts for all specs": approving
   this plan approves all 16 specs.
+
+## F10: Skeleton live
+
+> yes plan-feature
+
+David's words, 2026-11-18, approving the main session's proposal, which read: "Skeleton live: CI green on main and
+the skeleton released to Render + Neon, finishing F2's unmet acceptance lines (CI green on main; render.yaml on
+branch live, released to live; demo-picker sign-in as Admin and as Member and the seeded resources on the live URL;
+/health 200 without the database; deployment C20 proofs including #9). CI on main fails with a workflow file
+issue: the e2e job's if uses hashFiles at job level."
+
+Why a node and not a bug: `/plan-bug` refused (no rule ID covers CI; the requirement is §4 prose, "Deploy the
+walking skeleton first", and F2's acceptance). F2 was signed off and merged with these acceptance lines unproven:
+its QA ran against a local app, the push was blocked, and the main session did not flag the gap at sign-off.
+
+Existing: requirements.md:191 ("Deploy the walking skeleton first"), F2 acceptance (DAG), deployment C20/C21.
+Findings F2/2, F2/4, F2/6 touch CI or deploy and are fixed; none covers this.
+
+Rules: none new. The work proves rules and contracts already decided (deployment C2-C21, HAND-2's live link).
+Rejected alternative: tag the CI bug with HAND-2 and run /plan-bug. Rejected because HAND-2 is F9's rule and the
+symptom does not break its wording; forcing it would make the trail lie about which rule failed.
