@@ -52,6 +52,7 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
         var problem = await Problem.AssertAsync(response, HttpStatusCode.UnprocessableEntity, ct);
         Assert.Equal(ReusedType, Json.String(problem, "type"));
         Assert.Equal("Idempotency key reused", Json.String(problem, "title"));
+        Assert.Equal("API-5", Json.String(problem, "ruleId"));
     }
 
     [Fact]

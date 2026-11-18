@@ -6,7 +6,8 @@ namespace Aries.Bookings.Api.Tests.Users;
 
 /// <summary>
 /// <c>POST /api/users/{id}/deactivation</c> <c>{reason}</c> (api-contract C8.2, C5.2): Admin only; 200 <c>User</c> with
-/// <c>active: false</c>; a second deactivation is 409 USER-3; nothing is deleted. AUDIT-1 records the reason.
+/// <c>active: false</c>; a second deactivation is 409 USER-3; nothing is deleted. The reason is required (missing or
+/// blank is 400 naming <c>reason</c>, as for retirement; David, 2026-11-18) and AUDIT-1 records it.
 /// </summary>
 public sealed class DeactivateUserEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
@@ -95,6 +96,40 @@ public sealed class DeactivateUserEndpointTests(ApiFactory factory) : IClassFixt
 
         await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-3", ct);
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-3")]
+    [Trait("Rule", "AUDIT-1")]
+    public async Task Deactivation_without_a_reason_is_400_naming_reason_and_the_user_stays_active_with_no_entry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var noor = await InsertAsync(6, "Noor Haddad", "noor.haddad@example.org");
+        var admin = await factory.SharedAdminAsync();
+
+        var response = await Http.PostAsync(admin.Client, DeactivationOf(noor.Id), new { }, ct);
+
+        var errors = await Problem.AssertValidationAsync(response, ct);
+        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        await ReadBack.AssertUserAsync(admin.Client, noor, ct);
+        Assert.Empty(await AuditRows.ForEntityAsync(factory, noor.Id, ct));
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-3")]
+    [Trait("Rule", "AUDIT-1")]
+    public async Task Deactivation_with_a_blank_reason_is_400_naming_reason_and_the_user_stays_active_with_no_entry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var odile = await InsertAsync(7, "Odile Marchetti", "odile.marchetti@example.org");
+        var admin = await factory.SharedAdminAsync();
+
+        var response = await Http.PostAsync(admin.Client, DeactivationOf(odile.Id), new { reason = "   " }, ct);
+
+        var errors = await Problem.AssertValidationAsync(response, ct);
+        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        await ReadBack.AssertUserAsync(admin.Client, odile, ct);
+        Assert.Empty(await AuditRows.ForEntityAsync(factory, odile.Id, ct));
     }
 
     [Fact]

@@ -53,3 +53,7 @@
 2026-11-18T17:29:16Z · g2 · npm test -- --reporters=json (node@24) · exit 0 · HEAD c882f74
 2026-11-18T17:29:30Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 172/ total: 172) · exit 0 · HEAD c882f74
 2026-11-18T17:29:30Z · g4 · rule traits and titles in artifacts/test-results, none Fail · exit 1 · HEAD c882f74
+2026-11-18T17:43:55Z · red-api-r2 · roles check api-tester (whole tree) · exit 0 · HEAD cf320db
+2026-11-18T17:43:57Z · red-api-r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD cf320db
+2026-11-18T17:44:09Z · red-api-r2 · dotnet format --verify-no-changes · exit 0 · HEAD cf320db
+2026-11-18T17:44:17Z · red-api-r2 · the 5 tightened tests fail, the other 17 pass (xunit xml) · exit 0 · HEAD cf320db
