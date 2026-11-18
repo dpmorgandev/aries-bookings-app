@@ -47,7 +47,9 @@ criteria into failing tests.
    (`BOOK-1 · same slot again → 409`), each with `pm.test`s for status and `ruleId`; creates send
    `Idempotency-Key: {{$guid}}`. No password or key in the files.
 7. `dotnet build Aries.Bookings.sln -warnaserror` must pass. Then run only your new tests, by trait or class
-   (tdd skill). Every new test must fail on an assertion. A test that passes on a stub is weak: fix it.
+   (tdd skill). Every new `Rule`-traited test must fail on an assertion; one passing on a stub is weak: fix it.
+   An `Arch` guard or the coverage typo guard that can fail only by breaking what it guards may pass: one line
+   per such guard in `notes[]`, citing testing C7 or C8. Never weaken a guard to make it fail.
 8. If the node's rule IDs sit in `tests/rule-coverage.pending.txt`, say so in `notes[]` (outside your scope).
 9. Stop with the JSON below and nothing else.
 
