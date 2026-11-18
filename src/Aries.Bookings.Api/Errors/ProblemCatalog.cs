@@ -88,14 +88,19 @@ internal static class ProblemCatalog
         Detail = detail,
     };
 
-    /// <summary>Api-contract C11.5: no <c>ruleId</c>, because the refusal is about the header, not a rule.</summary>
-    public static ProblemDetails IdempotencyKeyReused() => new()
+    /// <summary>Api-contract C11.5: carries <c>ruleId</c> API-5.</summary>
+    public static ProblemDetails IdempotencyKeyReused()
     {
-        Type = IdempotencyKeyReusedType,
-        Title = "Idempotency key reused",
-        Status = StatusCodes.Status422UnprocessableEntity,
-        Detail = "This Idempotency-Key was already used for a different request. Send a new key.",
-    };
+        var problem = new ProblemDetails
+        {
+            Type = IdempotencyKeyReusedType,
+            Title = "Idempotency key reused",
+            Status = StatusCodes.Status422UnprocessableEntity,
+            Detail = "This Idempotency-Key was already used for a different request. Send a new key.",
+        };
+        problem.Extensions["ruleId"] = RuleIds.Api5;
+        return problem;
+    }
 
     /// <summary>Api-contract C11.6, sent with <c>Retry-After: 2</c>.</summary>
     public static ProblemDetails IdempotencyKeyInProgress() => new()

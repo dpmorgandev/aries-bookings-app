@@ -57,3 +57,16 @@
 2026-11-18T17:43:57Z · red-api-r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD cf320db
 2026-11-18T17:44:09Z · red-api-r2 · dotnet format --verify-no-changes · exit 0 · HEAD cf320db
 2026-11-18T17:44:17Z · red-api-r2 · the 5 tightened tests fail, the other 17 pass (xunit xml) · exit 0 · HEAD cf320db
+2026-11-18T17:46:20Z · green-api-r2 · roles check api-builder (whole tree) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:22Z · green-api-r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:24Z · green-api-r2 · dotnet run --project tests/Aries.Bookings.Domain.Tests ( total: 41  failed: 0 ) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:27Z · green-api-r2 · dotnet run --project tests/Aries.Bookings.Services.Tests ( total: 79  failed: 0 ) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:30Z · green-api-r2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total: 16  failed: 0 ) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · dotnet run --project tests/Aries.Bookings.Api.Tests ( total: 174  failed: 0 ) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule USER-1: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule USER-3: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule RES-1: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule RES-2: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule AUDIT-1: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:41Z · green-api-r2 · rule API-5: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
+2026-11-18T17:46:42Z · green-api-r2 · rule USER-2: its tests pass (xunit xml) · exit 0 · HEAD ac2cffe
