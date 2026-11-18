@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import { answer, api, hold, problem, signedInAs } from '../support/app';
+import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { apiUser, page as pageOf, user, variant } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
@@ -111,4 +111,15 @@ parityTests(SCREEN, states);
 
 test('A11Y-1 · admin-users · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});
+
+// F3/10 (F3-10.3): a duplicate email sent to the real API (no route intercepted) reads the signed words of
+// docs/design/screens/admin-users/violation.html:49 and :61, word for word, in the summary and on the email field.
+test('USER-1 · admin-users · a duplicate email through the real API reads the signed words in the summary and on the email field', async ({ page }) => {
+  await preparePage(page);
+  await states.violation(page);
+
+  const signed = 'maya.chen@example.com is already used by another user. Enter a different email.';
+  await expect(addForm(page).locator('.k-error-summary__list li')).toHaveText([signed]);
+  await expect(addForm(page).locator('.k-field__error')).toHaveText([signed]);
 });

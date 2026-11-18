@@ -5,11 +5,13 @@ import { provideRouter } from '@angular/router';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { AdminUsers } from './admin-users';
 
 // UX-2, USER-1, USER-3 on the admin-users screen (docs/design/screens/admin-users). Users are seed.json's eight; the
 // new user is variant user-201, the duplicate user-409, the deactivation deactivate-ben. Controls are found the
-// way a person finds them: by their label or their words, inside the signed region.
+// way a person finds them: by their label or their words, inside the signed region. Every refusal is an api-contract
+// C2.8 row (F3/10), from the one shared constant.
 const seedUsers = [
   { id: '00000000-0000-4000-8000-100000000001', name: 'Priya Shah', email: 'priya.shah@example.com', role: 'Admin', isDriver: false, active: true },
   { id: '00000000-0000-4000-8000-100000000002', name: 'Sam Okafor', email: 'sam.okafor@example.com', role: 'Member', isDriver: true, active: true },
@@ -20,13 +22,10 @@ const seedUsers = [
   { id: '00000000-0000-4000-8000-100000000007', name: 'Ben Carter', email: 'ben.carter@example.com', role: 'Member', isDriver: false, active: true },
   { id: '00000000-0000-4000-8000-100000000008', name: 'Lucy Evans', email: 'lucy.evans@example.com', role: 'Member', isDriver: false, active: false },
 ];
+const priya = seedUsers[0];
 const ben = seedUsers[6];
 const grace = { id: '0193b2c3-0000-7000-8000-000000000301', name: 'Grace Owusu', email: 'grace.owusu@example.com', role: 'Member', isDriver: false, active: true };
-const duplicateEmail = {
-  type: '/problems/user-1', title: 'Email already used', status: 409,
-  detail: 'maya.chen@example.com is already used by another user. Enter a different email.',
-  instance: '/api/users', ruleId: 'USER-1', traceId: '00-user-409',
-};
+const duplicateEmail = PINNED.duplicateEmail;
 const page = <T>(items: T[]) => ({ items, page: 1, pageSize: 25, totalCount: items.length });
 
 const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -253,12 +252,10 @@ describe('AdminUsers', () => {
     await settle();
 
     mustFind(posts(`/api/users/${ben.id}/deactivation`)[0], 'the deactivation POST').flush(
-      { type: '/problems/user-3', title: 'Already deactivated', status: 409, ruleId: 'USER-3',
-        detail: 'Ben Carter is already deactivated. Nothing changed.', traceId: '00-u3-409' },
-      { status: 409, statusText: 'Conflict' });
+      PINNED.alreadyDeactivated, { status: 409, statusText: 'Conflict' });
     await answerListReads(seedUsers);
 
-    expect(words(host())).toContain('Ben Carter is already deactivated. Nothing changed.');
+    expect(words(host())).toContain('Ben Carter is already deactivated, so nothing changed. Pick an active user to deactivate.');
     expect(words(benRow())).not.toContain('Deactivated');
   });
 
@@ -268,13 +265,40 @@ describe('AdminUsers', () => {
     addButton().click();
     await settle();
 
-    mustFind(posts()[0], 'the POST /api/users').flush(
-      { type: '/problems/user-3', title: 'Account deactivated', status: 403, ruleId: 'USER-3',
-        detail: 'Your account is deactivated, so you cannot make changes.', traceId: '00-u3-403' },
-      { status: 403, statusText: 'Forbidden' });
+    mustFind(posts()[0], 'the POST /api/users').flush(PINNED.deactivatedActor, { status: 403, statusText: 'Forbidden' });
     await answerListReads(seedUsers);
 
-    expect(words(host())).toContain('Your account is deactivated, so you cannot make changes.');
+    expect(words(host())).toContain("Your account is deactivated, so it can't make changes. Sign in with an active account to continue.");
     expect(words(region('user-table'))).not.toContain('Grace Owusu');
+  });
+
+  // F3/9 (F3-9.6): api-contract C8.2 and C2.8 refuse an admin's own deactivation with 422 USER-3. No signed page draws
+  // this refusal, so the words are the API's: the catalog title and the pinned detail, in the dialog's inline alert.
+  it('USER-3 · Priya Shah deactivating herself is refused 422: the dialog stays open with Rule not met and the API words, her row stays Active', async () => {
+    await answerListReads(seedUsers);
+    button(region('user-table'), /^Deactivate\b.*Priya Shah/).click();
+    await settle();
+    type(control(region('deactivate'), 'Reason'), 'Leaving the company');
+    await settle();
+    const confirm = () => button(region('deactivate'), /^(Deactivate|Deactivating)\b.*Priya Shah/);
+    confirm().click();
+    await settle();
+
+    mustFind(posts(`/api/users/${priya.id}/deactivation`)[0], 'the deactivation POST').flush(
+      PINNED.ownDeactivation, { status: 422, statusText: 'Unprocessable Entity' });
+    await answerListReads(seedUsers);
+
+    const deactivate = mustFind(region('deactivate'), 'the deactivate region');
+    expect(deactivate.querySelector('dialog'), 'the dialog is still open').toBeTruthy();
+    const alert = mustFind(deactivate.querySelector('[role="alert"][data-comp^="inline-alert"]'), 'the inline alert');
+    expect(words(alert.querySelector('.k-inline-alert__title'))).toBe('Rule not met');
+    expect(words(alert.querySelector('.k-inline-alert__text'))).toBe("You can't deactivate your own account, Priya Shah. Ask another admin to deactivate it.");
+    expect(deactivate.querySelector('[data-comp^="success-banner"]'), 'no Deactivated banner').toBeNull();
+    expect(words(deactivate)).not.toContain('Deactivated');
+    const priyaRow = mustFind([...(region('user-table')?.querySelectorAll('tr') ?? [])].find((tr) => words(tr).includes('priya.shah@example.com')), "Priya Shah's row");
+    expect(words(priyaRow)).toContain('Active');
+    expect(words(priyaRow)).not.toContain('Deactivated');
+    expect(confirm().disabled, 'the confirm button is enabled again').toBe(false);
+    expect(button(region('deactivate'), /^Keep Priya Shah active/).disabled, 'the keep button is enabled again').toBe(false);
   });
 });

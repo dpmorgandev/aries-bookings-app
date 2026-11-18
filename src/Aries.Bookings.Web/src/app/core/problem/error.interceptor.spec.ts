@@ -2,6 +2,7 @@ import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
+import { PINNED_PROBLEMS as PINNED } from '../../../testing/pinned-problems';
 import { SESSION_STORAGE_KEY, SessionStore } from '../auth/session.store';
 import { errorInterceptor } from './error.interceptor';
 import { ApiProblem } from './problem';
@@ -71,14 +72,11 @@ describe('errorInterceptor', () => {
   it('USER-3 · a 403 USER-3 reaches the caller as an ApiProblem with its detail, and keeps the session', () => {
     const box = call();
 
-    backend.expectOne('/api/me').flush(
-      { type: '/problems/user-3', title: 'Account deactivated', status: 403, ruleId: 'USER-3',
-        detail: 'Your account is deactivated, so you cannot make changes.', traceId: '00-u3' },
-      { status: 403, statusText: 'Forbidden' });
+    backend.expectOne('/api/me').flush(PINNED.deactivatedActor, { status: 403, statusText: 'Forbidden' });
 
     expect(box.problem?.status).toBe(403);
     expect(box.problem?.ruleId).toBe('USER-3');
-    expect(box.problem?.detail).toBe('Your account is deactivated, so you cannot make changes.');
+    expect(box.problem?.detail).toBe("Your account is deactivated, so it can't make changes. Sign in with an active account to continue.");
     expect(box.problem?.violations).toEqual([]);
     expect(TestBed.inject(SessionStore).isSignedIn()).toBe(true);
   });
@@ -86,10 +84,7 @@ describe('errorInterceptor', () => {
   it('USER-1 · a 409 reaches the caller as an ApiProblem, not an HttpErrorResponse', () => {
     const box = call();
 
-    backend.expectOne('/api/me').flush(
-      { type: '/problems/user-1', title: 'Email already used', status: 409, ruleId: 'USER-1',
-        detail: 'maya.chen@example.com is already used by another user. Enter a different email.', traceId: '00-u1' },
-      { status: 409, statusText: 'Conflict' });
+    backend.expectOne('/api/me').flush(PINNED.duplicateEmail, { status: 409, statusText: 'Conflict' });
 
     expect(box.problem?.status).toBe(409);
     expect(box.problem?.ruleId).toBe('USER-1');

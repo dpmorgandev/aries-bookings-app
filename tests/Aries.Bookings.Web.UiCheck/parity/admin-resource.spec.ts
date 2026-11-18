@@ -1,6 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
-import { answer, api, hold, problem, signedInAs } from '../support/app';
+import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { apiResource, futureBookingsOf, page as pageOf, resource, variant } from '../support/fixture';
+import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/admin-resource, F3 regions: resource-form, retire, block. `block` is drawn here but its
@@ -97,9 +98,10 @@ const states: Record<string, Reach> = {
 
   confirm: askToRetireHampstead,
 
-  // Signed in as Admin, the read refused for the role (the API decides, web-architecture C5).
+  // Signed in as Admin, the read refused for the role (the API decides, web-architecture C5), with the API's own role
+  // refusal (api-contract C2.8, F3/10).
   forbidden: async (page) => {
-    await answer(page, readOf(boardRoom.id), 403, problem(403, "You don't have access to this", { ruleId: 'USER-2', detail: 'Resource settings are for admins.' }));
+    await answer(page, readOf(boardRoom.id), 403, roleRefused(`/api/resources/${boardRoom.id}`));
     await open(page, boardRoom.id);
     await expect(form(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
   },
@@ -109,4 +111,34 @@ parityTests(SCREEN, states, { presenceOnly: ['block'] });
 
 test('A11Y-1 · admin-resource · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});
+
+// F3/10 (F3-10.5): the name and seats emptied are caught by the form's shape check before anything is sent, and its
+// summary reads the signed lines of docs/design/screens/admin-resource/violation.html:51-52, word for word, in order.
+test('RES-2 · admin-resource · emptied name and seats read the signed shape messages, in order, and send no PUT', async ({ page }) => {
+  const putsSent: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'PUT' && new URL(request.url()).pathname.startsWith('/api/resources/')) putsSent.push(request.url());
+  });
+  await preparePage(page);
+  await states.violation(page);
+
+  await expect(form(page).locator('.k-error-summary__list li')).toHaveText([
+    'The name is empty. Enter a name for this resource.',
+    'Seats is empty. Enter a whole number of seats, 1 or more.',
+  ]);
+  expect(putsSent, 'PUT /api/resources/{id} requests').toEqual([]);
+});
+
+// F3/10 (F3-10.6): the read refused with the API's real role refusal shows the screen's own signed line
+// (docs/design/screens/admin-resource/forbidden.html:47-48, web-architecture C7), never the API's detail.
+test('USER-2 · admin-resource · forbidden shows its own signed line, not the API detail', async ({ page }) => {
+  await preparePage(page);
+  await states.forbidden(page);
+
+  const alert = form(page).locator('[data-comp^="inline-alert"]');
+  await expect(alert.locator('.k-inline-alert__title')).toHaveText('You don’t have access to this.');
+  await expect(alert.locator('.k-inline-alert__text'))
+    .toHaveText('Resource settings are for admins, and you are signed in as a member. Go back to find to book a room.');
+  await expect(page.locator('main')).not.toContainText(ROLE_REFUSED_DETAIL);
 });

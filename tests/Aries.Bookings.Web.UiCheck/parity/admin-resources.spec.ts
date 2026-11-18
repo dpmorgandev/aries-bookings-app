@@ -1,6 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { page as pageOf, resource, variant } from '../support/fixture';
+import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/admin-resources, F3 regions: resource-table, add-resource (catering-items is F5's). Signed in
@@ -94,9 +95,10 @@ const states: Record<string, Reach> = {
     await expect(addForm(page).locator('[data-comp^="error-summary"]')).toBeVisible();
   },
 
-  // Signed in as Admin, the list read refused for the role (the API decides, web-architecture C5).
+  // Signed in as Admin, the list read refused for the role (the API decides, web-architecture C5), with the API's own
+  // role refusal (api-contract C2.8, F3/10).
   forbidden: async (page) => {
-    await answer(page, resourcesList, 403, problem(403, "You don't have access to this", { ruleId: 'USER-2', detail: 'Only admins can see and change resources.' }));
+    await answer(page, resourcesList, 403, roleRefused('/api/resources'));
     await open(page);
     await expect(table(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
   },
@@ -131,4 +133,27 @@ test('USER-2 · admin-resources · forbidden · Enter on Back to find opens /fin
   await expect(page.locator('[data-region="message"]')).toContainText('There is no page at /find.');
   expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__f3BackToFind'])).toBe('same document');
   expect(listReads.length, 'GET /api/resources reads after Back to find').toBe(1);
+});
+
+// F3/10 (F3-10.3): a duplicate name sent to the real API (no route intercepted) reads the signed words of
+// docs/design/screens/admin-resources/violation.html:50 and :57, word for word, in the summary and on the name field.
+test('RES-1 · admin-resources · a duplicate name through the real API reads the signed words in the summary and on the name field', async ({ page }) => {
+  await preparePage(page);
+  await states.violation(page);
+
+  const signed = 'A resource called Thames already exists. Choose another name.';
+  await expect(addForm(page).locator('.k-error-summary__list li')).toHaveText([signed]);
+  await expect(addForm(page).locator('.k-field__error')).toHaveText([signed]);
+});
+
+// F3/10 (F3-10.6): the list read refused with the API's real role refusal shows the screen's own signed line
+// (docs/design/screens/admin-resources/forbidden.html:45-46, web-architecture C7), never the API's detail.
+test('USER-2 · admin-resources · forbidden shows its own signed line, not the API detail', async ({ page }) => {
+  await preparePage(page);
+  await states.forbidden(page);
+
+  const alert = table(page).locator('[data-comp^="inline-alert"]');
+  await expect(alert.locator('.k-inline-alert__title')).toHaveText('You don’t have access to this.');
+  await expect(alert.locator('.k-inline-alert__text')).toHaveText('Only admins can see and change resources. Go back to find to book a room or car.');
+  await expect(page.locator('main')).not.toContainText(ROLE_REFUSED_DETAIL);
 });

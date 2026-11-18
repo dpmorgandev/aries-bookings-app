@@ -3,7 +3,7 @@ import { FixtureField, ScreenRegion, regionsInScope, screenJson, seed, signedPag
 
 export { regionsInScope };
 
-// e2e C1: the six parity checks between a signed screen (docs/design/screens/<id>) and the built app.
+// e2e C1: the seven parity checks between a signed screen (docs/design/screens/<id>) and the built app.
 
 /** Its own en-GB, Europe/London formatter (e2e C1: never the app's helper). */
 const londonDate = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -66,17 +66,57 @@ async function signedComponents(page: Page, screenId: string, state: string): Pr
   }, signedPage(screenId, state));
 }
 
+/** e2e C1 check 7 (F3/10): the message lines a signed page shows. The trace line is not one. */
+const MESSAGE_LINES = '.k-error-summary__title, .k-error-summary__list li, .k-field__error, .k-inline-alert__title, .k-inline-alert__text';
+
+const normalise = (text: string) => text.replace(/\s+/g, ' ').trim();
+
+/** The signed page's message lines of this state, whitespace-normalised, by the `data-region` they sit in. */
+async function signedMessageLines(page: Page, screenId: string, state: string): Promise<Record<string, string[]>> {
+  const byRegion = await page.evaluate(([html, selector]) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const out: Record<string, string[]> = {};
+    for (const el of doc.querySelectorAll(selector)) {
+      const region = el.closest('[data-region]')?.getAttribute('data-region');
+      if (!region) continue;
+      (out[region] ??= []).push(el.textContent ?? '');
+    }
+    return out;
+  }, [signedPage(screenId, state), MESSAGE_LINES] as const);
+  return Object.fromEntries(Object.entries(byRegion).map(([region, lines]) => [region, lines.map(normalise).filter((l) => l !== '')]));
+}
+
+/**
+ * Whether `line` is an exact sentence of `text` (both whitespace-normalised): it starts `text` or follows a sentence's
+ * end and a space, and it ends `text` or, when the line ends a sentence itself, is followed by a space. So
+ * "Enter a name" is not a sentence of "Enter a name for this resource.". Exported as a seam for the runner's probes.
+ */
+export function hasSentence(text: string, line: string): boolean {
+  if (line === '') return false;
+  const endsSentence = /[.!?…]$/.test(line);
+  for (let at = text.indexOf(line); at !== -1; at = text.indexOf(line, at + 1)) {
+    const end = at + line.length;
+    const startOk = at === 0 || /[.!?…:]\s$/.test(text.slice(Math.max(0, at - 2), at));
+    const endOk = end === text.length || (endsSentence && text[end] === ' ');
+    if (startOk && endOk) return true;
+  }
+  return false;
+}
+
 const regionSelector = (id: string) => `[data-region="${id}"]`;
 
 /**
- * e2e C1, checks 1-6, for one state of one screen at the current viewport:
+ * e2e C1, checks 1-7, for one state of one screen at the current viewport:
  * 1. each in-scope region of the state is exactly one `[data-region]`, in screen.json's order;
  * 2. its `data-req` equals screen.json's `req`;
  * 3. each component the region shows in this state has a `[data-comp]` inside it;
  * 4. regions and components are visible, at least 1×1 px, inside the viewport width (no sideways scroll of the page);
  *    a component in a frame built to scroll sideways is scrolled into view there and lies inside the frame too (F3/6);
  * 5. settled, the region's text is not empty (unless the state is `empty`) and has no placeholder words; images load;
- * 6. each fixture field of the region appears in its text, dates and times in UX-1's form.
+ * 6. each fixture field of the region appears in its text, dates and times in UX-1's form;
+ * 7. each message line of the signed state page (error-summary title and items, field errors, inline-alert titles and
+ *    texts; not the trace line) appears, whitespace-normalised, as an exact sentence in the same region (F3/10).
+ *    The live region is read line by line as it is laid out (`innerText`), so two blocks never run into one sentence.
  */
 export async function expectParity(page: Page, screenId: string, state: string, inScope: readonly string[], options: ParityOptions = {}) {
   const screen = screenJson(screenId);
@@ -105,6 +145,7 @@ export async function expectParity(page: Page, screenId: string, state: string, 
   expect(scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(viewportWidth);
 
   const signed = await signedComponents(page, screenId, state);
+  const signedLines = await signedMessageLines(page, screenId, state);
 
   for (const r of regions) {
     const region = page.locator(regionSelector(r.id));
@@ -137,6 +178,15 @@ export async function expectParity(page: Page, screenId: string, state: string, 
       if (expected === null) continue;
       expect(expected, `${field.source} still reads "${field.text}" in seed.json`).toBe(field.text);
       expect(text, `${r.id} shows ${field.source}`).toContain(expected);
+    }
+
+    // 7. Signed message lines, each an exact sentence of one laid-out line of the live region.
+    const lines = signedLines[r.id] ?? [];
+    if (lines.length > 0) {
+      const live = (await region.innerText()).split(/\n+/).map(normalise).filter((l) => l !== '');
+      for (const line of lines) {
+        expect(live.some((l) => hasSentence(l, line)), `${r.id} shows the signed message line "${line}"`).toBe(true);
+      }
     }
   }
 }

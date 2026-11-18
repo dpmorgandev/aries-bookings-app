@@ -163,3 +163,7 @@
 2026-11-18T22:58:38Z · red-F3/9,10 · dotnet build -warnaserror; dotnet format --verify-no-changes · exit 0 · HEAD 5b7cc63
 2026-11-18T22:58:38Z · red-F3/9,10 · dotnet run --project tests/Aries.Bookings.Services.Tests ( failed: 2 succeeded: 82; F3-9.1, F3-9.2 fail; guards 9.3-9.5 pass ) · exit 2 · HEAD 5b7cc63
 2026-11-18T22:58:38Z · red-F3/9,10 · dotnet run --project tests/Aries.Bookings.Api.Tests ( failed: 18 succeeded: 173; F3-9.1, 9.2, 10.1, 10.2 and tightened C2.8 asserts fail on HEAD's words; 9.4 fails in class order only because HEAD lets 9.1 deactivate Priya ) · exit 2 · HEAD 5b7cc63
+2026-11-18T23:16:23Z · red-F3/8-11 · roles check web-tester (whole tree) · exit 0 · HEAD b75b023
+2026-11-18T23:16:23Z · red-F3/8-11 · npm run build; npm run lint · exit 0 · HEAD b75b023
+2026-11-18T23:16:23Z · red-F3/8-11 · npm test ( 6 failed | 153 passed (159); F3-8.1, 8.2, RES-1 exact body, F3-11.1-11.3 fail; F3-9.6 and the UX-1 retire-dates test pass as guards ) · exit 1 · HEAD b75b023
+2026-11-18T23:16:23Z · red-F3/8-11 · npm run e2e -- --ignore-snapshots ( 16 failed 83 passed; F3-8.3, 10.3, 10.5, 10.6 and check 7 on the violation and forbidden states fail ) · exit 1 · HEAD b75b023

@@ -5,17 +5,38 @@ import { provideRouter } from '@angular/router';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { AdminResource } from './admin-resource';
 
 // UX-2, RES-1, RES-2 on the admin-resource screen (docs/design/screens/admin-resource). The resource is seed.json's
 // Hampstead; the retirement reason is variant retire-res2's. F3's seed has no bookings (they come with F4), so any
-// read of Hampstead's future bookings is answered with an empty page here.
+// read of Hampstead's future bookings is answered with an empty page here, except where a test answers it itself.
+// Every refusal is an api-contract C2.8 row (F3/10), from the one shared constant.
 const hampstead = {
   id: '00000000-0000-4000-8000-200000000004', name: 'Hampstead', type: 'Room', location: 'London office',
   description: 'L3, 4 seats', seats: 4, features: ['Screen'], plate: null, retired: false,
 };
 const reason = 'Floor L3 closing for refurbishment';
 const page = <T>(items: T[]) => ({ items, page: 1, pageSize: 25, totalCount: items.length });
+// Hampstead's two future bookings in seed.json (the two variant retire-res2 lists), as api-contract C9 Booking.
+const hampsteadFuture = [
+  {
+    id: '00000000-0000-4000-8000-400000000819', kind: 'Booking', status: 'Active',
+    resource: { id: hampstead.id, name: 'Hampstead', type: 'Room', seats: 4, plate: null },
+    start: '2026-11-25T09:00:00Z', end: '2026-11-25T10:00:00Z', attendees: 2, title: '1:1', catering: null,
+    bookedFor: { id: '00000000-0000-4000-8000-100000000002', name: 'Sam Okafor' },
+    bookedBy: { id: '00000000-0000-4000-8000-100000000002', name: 'Sam Okafor' },
+    cancelledAt: null, cancelledBy: null, cancelReason: null, createdAt: '2026-11-23T09:13:00Z',
+  },
+  {
+    id: '00000000-0000-4000-8000-400000000830', kind: 'Booking', status: 'Active',
+    resource: { id: hampstead.id, name: 'Hampstead', type: 'Room', seats: 4, plate: null },
+    start: '2026-11-27T14:00:00Z', end: '2026-11-27T15:00:00Z', attendees: 3, title: 'Sprint planning', catering: null,
+    bookedFor: { id: '00000000-0000-4000-8000-100000000005', name: 'Tom Hughes' },
+    bookedBy: { id: '00000000-0000-4000-8000-100000000005', name: 'Tom Hughes' },
+    cancelledAt: null, cancelledBy: null, cancelReason: null, createdAt: '2026-11-20T10:00:00Z',
+  },
+];
 
 const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -50,6 +71,7 @@ describe('AdminResource', () => {
   const retirementUrl = `/api/resources/${hampstead.id}/retirement`;
   const puts = () => backend.match((r) => r.method === 'PUT' && r.url === resourceUrl);
   const retirements = () => backend.match((r) => r.method === 'POST' && r.url === retirementUrl);
+  const bookingReads = () => backend.match((r) => r.method === 'GET' && r.url.startsWith('/api/bookings'));
 
   function mustFind<T>(found: T | null | undefined, what: string): T {
     expect(found, what).toBeTruthy();
@@ -123,7 +145,26 @@ describe('AdminResource', () => {
     saveButton().click();
     await settle();
 
-    expect(puts()[0]?.request.body).toMatchObject({ name: 'Hampstead', seats: 6, location: 'London office', features: ['Screen'] });
+    expect(puts()[0]?.request.body).toStrictEqual({
+      name: 'Hampstead', location: 'London office', description: 'L3, 4 seats', seats: 6, features: ['Screen'], plate: null,
+    });
+  });
+
+  // F3/8 (F3-8.1): api-contract C8.3 pins the PUT body; the type is set on create, so a `type` key is a 400 (C2.6).
+  it('RES-2 · saving Hampstead with 6 seats sends one PUT whose body is exactly the C8.3 fields, with no type', async () => {
+    await answerReads();
+    type(control(region('resource-form'), 'Seats'), '6');
+    await settle();
+
+    saveButton().click();
+    await settle();
+
+    const sent = puts();
+    expect(sent.length, 'PUT /api/resources/{id} requests').toBe(1);
+    expect(Object.keys(sent[0].request.body as object)).not.toContain('type');
+    expect(sent[0].request.body).toStrictEqual({
+      name: 'Hampstead', location: 'London office', description: 'L3, 4 seats', seats: 6, features: ['Screen'], plate: null,
+    });
   });
 
   it('UX-2 · save is disabled and aria-busy while the PUT is in flight, and a double click sends one', async () => {
@@ -147,10 +188,7 @@ describe('AdminResource', () => {
     saveButton().click();
     await settle();
 
-    mustFind(puts()[0], 'the PUT').flush({
-      type: '/problems/res-1', title: 'Name already used', status: 409, ruleId: 'RES-1',
-      detail: 'A resource called Thames already exists. Choose another name.', traceId: '00-res-409',
-    }, { status: 409, statusText: 'Conflict' });
+    mustFind(puts()[0], 'the PUT').flush({ ...PINNED.duplicateName, instance: resourceUrl }, { status: 409, statusText: 'Conflict' });
     await answerReads();
 
     const name = control(region('resource-form'), 'Name');
@@ -204,14 +242,150 @@ describe('AdminResource', () => {
     confirmRetire().click();
     await settle();
 
-    mustFind(retirements()[0], 'the retirement POST').flush({
-      type: '/problems/res-2', title: 'Already retired', status: 409, ruleId: 'RES-2',
-      detail: 'Hampstead is already retired. Nothing changed.', traceId: '00-r2-409',
-    }, { status: 409, statusText: 'Conflict' });
+    mustFind(retirements()[0], 'the retirement POST').flush(PINNED.alreadyRetired, { status: 409, statusText: 'Conflict' });
     await answerReads();
 
-    expect(words(host())).toContain('Hampstead is already retired. Nothing changed.');
+    expect(words(host())).toContain('Hampstead is already retired, so nothing changed. Pick a resource that is still active.');
     expect(retiredTag()).toBeUndefined();
+  });
+
+  // F3/11: the retire preview reads GET /api/bookings (api-contract C8.6, a later node's route; in F3 it answers 404).
+  // A failed read is shown as failed, never as "0 affected"; the API's items and totalCount are shown as sent (C4.3);
+  // and Retire stays reachable after a failed read (David, 2026-11-18).
+  async function startRetiringHampstead() {
+    await answerReads();
+    button(region('resource-form'), /^Retire\b.*Hampstead/).click();
+    await settle();
+  }
+
+  async function failTheFutureBookingsRead() {
+    const reads = bookingReads();
+    expect(reads.length, 'GET /api/bookings requests').toBe(1);
+    reads[0].flush({ title: 'Not Found', status: 404, traceId: '00-f3-11-01' }, { status: 404, statusText: 'Not Found' });
+    await settle();
+  }
+
+  it('RES-2 · a 404 on the future-bookings read shows The future bookings didn’t load, with Try again and the trace ID, never 0 affected', async () => {
+    await startRetiringHampstead();
+    await failTheFutureBookingsRead();
+
+    const retire = mustFind(region('retire'), 'the retire region');
+    expect(words(retire)).not.toContain('0 future bookings affected');
+    expect(words(retire)).not.toContain('Nothing booked would break');
+    const alert = mustFind(retire.querySelector('[role="alert"][data-comp^="inline-alert"]'), 'the inline alert');
+    expect(words(alert.querySelector('.k-inline-alert__title'))).toBe('The future bookings didn’t load.');
+    expect(button(alert, /^Try again$/)).toBeTruthy();
+    expect(words(alert)).toContain('Trace ID 00-f3-11-01');
+  });
+
+  it('RES-2 · retire reads GET /api/bookings once with resourceId and status=Active, and the heading shows the API totalCount', async () => {
+    await startRetiringHampstead();
+
+    const reads = bookingReads();
+    expect(reads.length, 'GET /api/bookings requests').toBe(1);
+    expect(reads[0].request.params.get('resourceId')).toBe(hampstead.id);
+    expect(reads[0].request.params.get('status')).toBe('Active');
+    reads[0].flush({ items: hampsteadFuture, page: 1, pageSize: 100, totalCount: 2 });
+    await settle();
+
+    const list = mustFind(region('retire')?.querySelector('[data-comp^="impact-list"]'), 'the impact list');
+    expect(words(list.querySelector('.k-impact-list__title'))).toBe('2 future bookings on Hampstead');
+    expect(list.querySelectorAll('tbody tr').length).toBe(2);
+  });
+
+  it('UX-1 · the retire impact list shows each future booking as dd/mm/yyyy and 24-hour London time', async () => {
+    await startRetiringHampstead();
+    mustFind(bookingReads()[0], 'the GET /api/bookings').flush({ items: hampsteadFuture, page: 1, pageSize: 100, totalCount: 2 });
+    await settle();
+
+    const rows = [...(region('retire')?.querySelectorAll('[data-comp^="impact-list"] tbody tr') ?? [])].map((tr) => ({
+      date: words(tr.querySelector('.k-impact-list__date')),
+      time: words(tr.querySelector('.k-impact-list__time')),
+      who: words(tr.querySelector('.k-impact-list__who')),
+      title: words(tr.querySelector('.k-impact-list__why')),
+    }));
+    expect(rows).toEqual([
+      { date: '25/11/2026', time: '09:00–10:00', who: 'Sam Okafor', title: '1:1' },
+      { date: '27/11/2026', time: '14:00–15:00', who: 'Tom Hughes', title: 'Sprint planning' },
+    ]);
+  });
+
+  it('RES-2 · after a failed future-bookings read Retire Hampstead stays reachable, its confirm gives no count, and the retirement posts', async () => {
+    await startRetiringHampstead();
+    await failTheFutureBookingsRead();
+    const retire = () => mustFind(region('retire'), 'the retire region');
+    expect(words(retire().querySelector('.k-inline-alert__title')), 'the read is shown as failed').toBe('The future bookings didn’t load.');
+
+    button(retire(), /^Retire\b.*Hampstead/).click();
+    await settle();
+    expect(words(retire().querySelector('#rs-dlg-body'))).toBe('New bookings on Hampstead are refused; its history stays.');
+    type(control(retire(), 'Reason'), reason);
+    await settle();
+    confirmRetire().click();
+    await settle();
+
+    const sent = retirements();
+    expect(sent.length, 'retirement POSTs').toBe(1);
+    expect(sent[0].request.body).toEqual({ reason });
+    sent[0].flush({ resource: { ...hampstead, retired: true }, affectedBookings: [] });
+    await settle();
+    await answerReads({ ...hampstead, retired: true });
+
+    expect(words(retire().querySelector('[data-comp^="success-banner"] .k-success-banner__text')))
+      .toBe('Retired Hampstead. New bookings are refused; its history stays.');
+  });
+});
+
+// F3/8 (F3-8.2): a Car's PUT body is the same C8.3 fields, with its plate and no type. The resource is seed.json's
+// Pool Car 1, saved with the values it loaded with.
+describe('AdminResource · the PUT body of a Car', () => {
+  const poolCar1 = {
+    id: '00000000-0000-4000-8000-200000000007', name: 'Pool Car 1', type: 'Car', location: 'London office',
+    description: '5 seats', seats: 5, features: null, plate: 'AR24 BKA', retired: false,
+  };
+  const poolCar1Url = `/api/resources/${poolCar1.id}`;
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', poolCar1.id);
+    await settle();
+  });
+
+  async function settle() {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  const host = () => fixture.nativeElement as HTMLElement;
+
+  it('RES-2 · saving Pool Car 1 unchanged sends one PUT with exactly name, location, description, seats, features and plate, and no type', async () => {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === poolCar1Url)) read.flush(poolCar1);
+    await settle();
+    const save = host().querySelector<HTMLButtonElement>('[data-region="resource-form"] button[type="submit"]');
+    expect(save, 'the save button').toBeTruthy();
+
+    save?.click();
+    await settle();
+
+    const sent = backend.match((r) => r.method === 'PUT' && r.url === poolCar1Url);
+    expect(sent.length, 'PUT /api/resources/{id} requests').toBe(1);
+    const body = sent[0].request.body as Record<string, unknown>;
+    expect(Object.keys(body).sort()).toEqual(['description', 'features', 'location', 'name', 'plate', 'seats']);
+    expect(body['plate']).toBe('AR24 BKA');
+    expect(body).toMatchObject({ name: 'Pool Car 1', location: 'London office', description: '5 seats', seats: 5 });
   });
 });
 
@@ -224,10 +398,8 @@ describe('AdminResource · the page header back link', () => {
     description: 'L5, 12 seats', seats: 12, features: ['Screen', 'VideoConference', 'Whiteboard'], plate: null, retired: false,
   };
   const boardRoomUrl = `/api/resources/${boardRoom.id}`;
-  const forbidden = {
-    type: '/problems/user-2', title: "You don't have access to this", status: 403,
-    detail: 'Resource settings are for admins.', instance: boardRoomUrl, ruleId: 'USER-2', traceId: '00-design-fixture',
-  };
+  // The API's real role refusal (api-contract C2.8, F3/10).
+  const forbidden = { ...PINNED.roleRefused, instance: boardRoomUrl };
 
   let fixture: ComponentFixture<AdminResource>;
   let backend: HttpTestingController;

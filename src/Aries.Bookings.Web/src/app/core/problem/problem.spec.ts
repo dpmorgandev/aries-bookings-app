@@ -1,7 +1,9 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { PINNED_PROBLEMS as PINNED } from '../../../testing/pinned-problems';
 import { toProblem } from './problem';
 
-// web-architecture C7, testing C9. Bodies are api-contract C2's shapes; the words are the fixture variants'.
+// web-architecture C7, testing C9. Bodies are api-contract C2's shapes; the words are api-contract C2.8's rows
+// (F3/10), from the one shared constant.
 const json = new HttpHeaders({ 'Content-Type': 'application/problem+json' });
 
 function refused(status: number, body: unknown, headers = json): HttpErrorResponse {
@@ -10,77 +12,56 @@ function refused(status: number, body: unknown, headers = json): HttpErrorRespon
 
 describe('toProblem', () => {
   it('USER-1 · a 409 duplicate email keeps its status, ruleId, detail and traceId', () => {
-    const problem = toProblem(refused(409, {
-      type: '/problems/user-1', title: 'Email already used', status: 409,
-      detail: 'maya.chen@example.com is already used by another user. Enter a different email.',
-      instance: '/api/users', ruleId: 'USER-1', traceId: '00-user-409',
-    }));
+    const problem = toProblem(refused(409, PINNED.duplicateEmail));
 
     expect(problem.status).toBe(409);
     expect(problem.ruleId).toBe('USER-1');
     expect(problem.detail).toBe('maya.chen@example.com is already used by another user. Enter a different email.');
-    expect(problem.traceId).toBe('00-user-409');
+    expect(problem.traceId).toBe(PINNED.duplicateEmail.traceId);
   });
 
   it('RES-1 · a 409 duplicate name keeps the detail that names the resource', () => {
-    const problem = toProblem(refused(409, {
-      type: '/problems/res-1', title: 'Name already used', status: 409,
-      detail: 'A resource called Thames already exists. Choose another name.', ruleId: 'RES-1', traceId: '00-res-409',
-    }));
+    const problem = toProblem(refused(409, PINNED.duplicateName));
 
     expect(problem.ruleId).toBe('RES-1');
     expect(problem.detail).toContain('Thames');
   });
 
   it('RES-1 · a 422 keeps every violation in violations[], in order', () => {
-    const problem = toProblem(refused(422, {
-      type: '/problems/res-1', title: 'Resource is not valid', status: 422, detail: '2 rules failed.', ruleId: 'RES-1',
-      violations: [
-        { ruleId: 'RES-1', detail: 'A car needs a plate. Enter the plate, e.g. AR24 BKA.' },
-        { ruleId: 'RES-1', detail: 'Cars have no features. Clear Screen.' },
-      ],
-      traceId: '00-res-422',
-    }));
+    const problem = toProblem(refused(422, PINNED.carAttributes));
 
     expect(problem.status).toBe(422);
+    expect(problem.title).toBe('Rule not met');
     expect(problem.violations).toEqual([
-      { ruleId: 'RES-1', detail: 'A car needs a plate. Enter the plate, e.g. AR24 BKA.' },
-      { ruleId: 'RES-1', detail: 'Cars have no features. Clear Screen.' },
+      { ruleId: 'RES-1', detail: 'A Car has no features, but Screen was given. Remove the features.' },
+      { ruleId: 'RES-1', detail: 'A Car needs a plate. Give its number plate.' },
     ]);
   });
 
   it('RES-1 · a 422 with one violation and no violations[] gets one built from ruleId and detail', () => {
-    const problem = toProblem(refused(422, {
-      type: '/problems/res-1', title: 'Resource is not valid', status: 422, ruleId: 'RES-1',
-      detail: 'A car needs a plate. Enter the plate, e.g. AR24 BKA.', traceId: '00-res-422-one',
-    }));
+    const { type, title, status, ruleId, detail, traceId } = PINNED.carNeedsPlate;
+    const problem = toProblem(refused(422, { type, title, status, ruleId, detail, traceId }));
 
-    expect(problem.violations).toEqual([{ ruleId: 'RES-1', detail: 'A car needs a plate. Enter the plate, e.g. AR24 BKA.' }]);
+    expect(problem.violations).toEqual([{ ruleId: 'RES-1', detail: 'A Car needs a plate. Give its number plate.' }]);
   });
 
   it('USER-3 · a 403 USER-3 (deactivated actor) keeps its detail for the screen to show', () => {
-    const problem = toProblem(refused(403, {
-      type: '/problems/user-3', title: 'Account deactivated', status: 403, ruleId: 'USER-3',
-      detail: 'Your account is deactivated, so you cannot make changes. Ask an admin to reactivate it.', traceId: '00-u3',
-    }));
+    const problem = toProblem(refused(403, PINNED.deactivatedActor));
 
     expect(problem.status).toBe(403);
     expect(problem.ruleId).toBe('USER-3');
-    expect(problem.detail).toBe('Your account is deactivated, so you cannot make changes. Ask an admin to reactivate it.');
+    expect(problem.detail).toBe("Your account is deactivated, so it can't make changes. Sign in with an active account to continue.");
   });
 
   it('RES-2 · a 409 already retired keeps its ruleId and detail', () => {
-    const problem = toProblem(refused(409, {
-      type: '/problems/res-2', title: 'Already retired', status: 409, ruleId: 'RES-2',
-      detail: 'Hampstead is already retired. Nothing changed.', traceId: '00-r2',
-    }));
+    const problem = toProblem(refused(409, PINNED.alreadyRetired));
 
     expect(problem.ruleId).toBe('RES-2');
-    expect(problem.detail).toBe('Hampstead is already retired. Nothing changed.');
+    expect(problem.detail).toBe('Hampstead is already retired, so nothing changed. Pick a resource that is still active.');
   });
 
   it('missing violations, alternatives and errors become empty', () => {
-    const problem = toProblem(refused(409, { title: 'Email already used', status: 409, ruleId: 'USER-1', detail: 'x' }));
+    const problem = toProblem(refused(409, PINNED.duplicateEmail));
 
     expect(problem.violations).toEqual([]);
     expect(problem.alternatives).toEqual([]);

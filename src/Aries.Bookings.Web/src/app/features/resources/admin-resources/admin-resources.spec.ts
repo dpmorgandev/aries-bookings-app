@@ -5,10 +5,12 @@ import { provideRouter } from '@angular/router';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { AdminResources } from './admin-resources';
 
 // UX-2, UX-3, RES-1 on the admin-resources screen (docs/design/screens/admin-resources). Rows are seed.json's nine
-// resources; the new room is variant resource-201 (Richmond), the duplicate resource-409 (Thames).
+// resources; the new room is variant resource-201 (Richmond), the duplicate resource-409 (Thames). Every refusal is an
+// api-contract C2.8 row (F3/10), from the one shared constant.
 const room = (n: number, name: string, description: string, seats: number, features: string[]) => ({
   id: `00000000-0000-4000-8000-20000000000${n}`, name, type: 'Room', location: 'London office', description, seats, features, plate: null, retired: false,
 });
@@ -30,16 +32,10 @@ const richmond = {
   id: '0193b2c3-0000-7000-8000-000000000401', name: 'Richmond', type: 'Room', location: 'London office', description: '',
   seats: 10, features: ['Screen', 'Whiteboard'], plate: null, retired: false,
 };
-const duplicateName = {
-  type: '/problems/res-1', title: 'Name already used', status: 409,
-  detail: 'A resource called Thames already exists. Choose another name.', instance: '/api/resources', ruleId: 'RES-1', traceId: '00-res-409',
-};
+const duplicateName = PINNED.duplicateName;
 const page = <T>(items: T[]) => ({ items, page: 1, pageSize: 25, totalCount: items.length });
-// F3/7: the list read refused for the role, as the signed forbidden page and the UI check's forbidden state have it.
-const forbidden = {
-  type: '/problems/user-2', title: "You don't have access to this", status: 403,
-  detail: 'Only admins can see and change resources.', instance: '/api/resources', ruleId: 'USER-2', traceId: '00-design-fixture',
-};
+// F3/7: the list read refused for the role, with the API's real role refusal (api-contract C2.8, F3/10).
+const forbidden = PINNED.roleRefused;
 
 const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -221,19 +217,12 @@ describe('AdminResources', () => {
     addButton().click();
     await settle();
 
-    mustFind(posts()[0], 'the POST /api/resources').flush({
-      type: '/problems/res-1', title: 'Resource is not valid', status: 422, detail: '2 rules failed.', ruleId: 'RES-1',
-      violations: [
-        { ruleId: 'RES-1', detail: 'Richmond needs a description. Say where it is and what it is for.' },
-        { ruleId: 'RES-1', detail: 'Rooms have no plate. Clear the plate field.' },
-      ],
-      traceId: '00-res-422',
-    }, { status: 422, statusText: 'Unprocessable Entity' });
+    mustFind(posts()[0], 'the POST /api/resources').flush(PINNED.roomAttributes, { status: 422, statusText: 'Unprocessable Entity' });
     await answerListReads(seedResources);
 
     const form = words(region('add-resource'));
-    expect(form).toContain('Richmond needs a description. Say where it is and what it is for.');
-    expect(form).toContain('Rooms have no plate. Clear the plate field.');
+    expect(form).toContain('A Room needs at least 1 seat; none was given. Give its seats as a whole number of 1 or more.');
+    expect(form).toContain('A Room has no plate, but "AR24 BKA" was given. Remove the plate.');
     expect(form).toContain('RES-1');
     expect(words(region('resource-table'))).not.toContain('Richmond');
   });
