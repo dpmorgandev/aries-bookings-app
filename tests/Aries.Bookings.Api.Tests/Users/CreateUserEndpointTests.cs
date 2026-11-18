@@ -81,6 +81,7 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
         Assert.Contains("petra.lind@example.org", Json.String(problem, "detail"), StringComparison.OrdinalIgnoreCase);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("Petra.Lind@Example.org"));
         Assert.Equal(1, await factory.CountUsersWithEmailAsync("petra.lind@example.org", ct));
     }
 
@@ -129,7 +130,8 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var response = await Http.PostAsync(admin.Client, "/api/users", Body("Sofia Brandt", "SOFIA.BRANDT@example.org"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("SOFIA.BRANDT@example.org"));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
 
@@ -142,7 +144,8 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var response = await Http.PostAsync(member.Client, "/api/users", Body("Lena Vogt", "lena.vogt@example.org"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
         Assert.Equal(0, await factory.CountUsersWithEmailAsync("lena.vogt@example.org", ct));
     }
 

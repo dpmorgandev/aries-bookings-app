@@ -168,7 +168,8 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
         var refused = await Http.PostAsync(admin.Client, "/api/users", UserBody("Uma Patel", "UMA.PATEL@example.org"), ct, idempotencyKey: "f3-refused-first-1");
         var corrected = await Http.PostAsync(admin.Client, "/api/users", UserBody("Uma Patel", "uma.patel2@example.org"), ct, idempotencyKey: "f3-refused-first-1");
 
-        await Problem.AssertRuleAsync(refused, HttpStatusCode.Conflict, "USER-1", ct);
+        var problem = await Problem.AssertRuleAsync(refused, HttpStatusCode.Conflict, "USER-1", ct);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("UMA.PATEL@example.org"));
         Assert.Equal(HttpStatusCode.Created, corrected.StatusCode);
         Assert.False(Http.IsReplay(corrected));
         Assert.Equal(1, await factory.CountUsersWithEmailAsync("uma.patel2@example.org", ct));

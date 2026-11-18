@@ -70,7 +70,8 @@ public sealed class AuditSameTransactionTests(ApiFactory factory) : IClassFixtur
         await transaction.CommitAsync(ct);
         var response = await pending;
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("quinn.hart@example.org"));
         Assert.Equal(1, await factory.CountUsersWithEmailAsync("quinn.hart@example.org", ct));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
@@ -112,7 +113,8 @@ public sealed class AuditSameTransactionTests(ApiFactory factory) : IClassFixtur
         await transaction.CommitAsync(ct);
         var response = await pending;
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
+        Problem.AssertWords(problem, SignedWords.NameAlreadyUsedTitle, SignedWords.NameAlreadyUsed("Magnolia"));
         Assert.Equal(1, await factory.CountResourcesNamedAsync("Room", "Magnolia", ct));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }

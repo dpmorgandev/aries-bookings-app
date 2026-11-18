@@ -159,3 +159,7 @@
 2026-11-18T22:13:30Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 2c709d3
 2026-11-18T22:13:31Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 2c709d3
 2026-11-18T22:14:58Z · review-1 · git diff main...HEAD | git patch-id --stable ( 516b7a06e22b2afec5d9a5ca2431e54fb34a8126 ) · exit 0 · HEAD 8bced90
+2026-11-18T22:58:38Z · red-F3/9,10 · roles check api-tester (whole tree) · exit 0 · HEAD 5b7cc63
+2026-11-18T22:58:38Z · red-F3/9,10 · dotnet build -warnaserror; dotnet format --verify-no-changes · exit 0 · HEAD 5b7cc63
+2026-11-18T22:58:38Z · red-F3/9,10 · dotnet run --project tests/Aries.Bookings.Services.Tests ( failed: 2 succeeded: 82; F3-9.1, F3-9.2 fail; guards 9.3-9.5 pass ) · exit 2 · HEAD 5b7cc63
+2026-11-18T22:58:38Z · red-F3/9,10 · dotnet run --project tests/Aries.Bookings.Api.Tests ( failed: 18 succeeded: 173; F3-9.1, 9.2, 10.1, 10.2 and tightened C2.8 asserts fail on HEAD's words; 9.4 fails in class order only because HEAD lets 9.1 deactivate Priya ) · exit 2 · HEAD 5b7cc63

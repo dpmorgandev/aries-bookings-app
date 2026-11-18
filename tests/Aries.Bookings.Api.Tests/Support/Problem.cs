@@ -31,6 +31,21 @@ public static class Problem
         return body;
     }
 
+    /// <summary>Api-contract C2.8: the problem's <c>title</c> and <c>detail</c>, each exactly.</summary>
+    public static void AssertWords(JsonElement problem, string title, string detail)
+    {
+        Assert.Equal(title, Json.String(problem, "title"));
+        Assert.Equal(detail, Json.String(problem, "detail"));
+    }
+
+    /// <summary>A 422's <c>violations[]</c> rule IDs, in order (api-contract C2.4).</summary>
+    public static IReadOnlyList<string?> ViolationRuleIds(JsonElement problem) =>
+        [.. Json.Array(problem, "violations").Select(violation => Json.String(violation, "ruleId"))];
+
+    /// <summary>A 422's <c>violations[]</c> details, in order (api-contract C2.4, C2.8).</summary>
+    public static IReadOnlyList<string?> ViolationDetails(JsonElement problem) =>
+        [.. Json.Array(problem, "violations").Select(violation => Json.String(violation, "detail"))];
+
     /// <summary>API-3: a 400 shape error is a ValidationProblemDetails with <c>errors{}</c> and no <c>ruleId</c>.</summary>
     public static async Task<JsonElement> AssertValidationAsync(HttpResponseMessage response, CancellationToken ct)
     {

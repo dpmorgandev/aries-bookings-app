@@ -77,6 +77,7 @@ public sealed class RetireResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-2", ct);
         Assert.Contains("Old Annexe", Json.String(problem, "detail"), StringComparison.Ordinal);
+        Problem.AssertWords(problem, SignedWords.Conflict, SignedWords.AlreadyRetired("Old Annexe"));
         await ReadBack.AssertResourceAsync(admin.Client, retired, ct);
     }
 
@@ -150,7 +151,8 @@ public sealed class RetireResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PostAsync(admin.Client, RetirementOf(retired.Id), new { reason = "Floor closing" }, ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-2", ct);
+        Problem.AssertWords(problem, SignedWords.Conflict, SignedWords.AlreadyRetired("Disused Loft"));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
 
@@ -164,7 +166,8 @@ public sealed class RetireResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PostAsync(member.Client, RetirementOf(room.Id), new { reason = "Floor closing" }, ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
         await ReadBack.AssertResourceAsync(member.Client, room, ct);
     }
 }

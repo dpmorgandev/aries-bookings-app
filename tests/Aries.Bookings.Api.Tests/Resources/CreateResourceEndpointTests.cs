@@ -88,6 +88,7 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
         Assert.Contains("larch", Json.String(problem, "detail"), StringComparison.OrdinalIgnoreCase);
+        Problem.AssertWords(problem, SignedWords.NameAlreadyUsedTitle, SignedWords.NameAlreadyUsed(" LARCH "));
         Assert.Equal(1, await factory.CountResourcesNamedAsync("Room", "Larch", ct));
     }
 
@@ -117,6 +118,8 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-1", ct);
         Assert.Equal(["RES-1"], ViolationRuleIds(problem));
+        Problem.AssertWords(problem, SignedWords.RuleNotMet, SignedWords.HasNoPlate("Room", "TE26 RMX"));
+        Assert.Equal([SignedWords.HasNoPlate("Room", "TE26 RMX")], Problem.ViolationDetails(problem));
         Assert.Equal(0, await factory.CountResourcesNamedAsync("Room", "Spruce", ct));
     }
 
@@ -132,6 +135,10 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-1", ct);
         Assert.Equal(["RES-1", "RES-1"], ViolationRuleIds(problem));
         Assert.Equal("2 rules failed.", Json.String(problem, "detail"));
+        Problem.AssertWords(problem, SignedWords.RuleNotMet, "2 rules failed.");
+        Assert.Equal(
+            [SignedWords.HasNoFeatures("Car", "Whiteboard"), SignedWords.NeedsAPlate("Car")],
+            Problem.ViolationDetails(problem));
         Assert.Equal(0, await factory.CountResourcesNamedAsync("Car", "Test Van 8", ct));
     }
 
@@ -165,7 +172,8 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PostAsync(admin.Client, "/api/resources", RoomBody("maple"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
+        Problem.AssertWords(problem, SignedWords.NameAlreadyUsedTitle, SignedWords.NameAlreadyUsed("maple"));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
 
@@ -178,7 +186,8 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PostAsync(member.Client, "/api/resources", RoomBody("Willow"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
         Assert.Equal(0, await factory.CountResourcesNamedAsync("Room", "Willow", ct));
     }
 

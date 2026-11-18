@@ -137,4 +137,63 @@ public sealed class UserServiceUpdateTests
         Assert.Equal(ViolationKind.Forbidden, violation.Kind);
         Assert.Equal(0, harness.UnitOfWork.SaveCount);
     }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_changing_their_own_role_from_Admin_to_Member_is_a_USER_1_business_rule_naming_them_and_saves_nothing()
+    {
+        var harness = ServiceHarness.WithUsers(Ines());
+        var details = new UserDetails("Greta Vale", "greta.vale@example.org", Role.Member, IsDriver: false);
+
+        var result = await harness.UserService().UpdateAsync(ServiceHarness.Admin, ServiceHarness.AdminId, details, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        var violation = Assert.Single(result.Violations);
+        Assert.Equal("USER-1", violation.RuleId);
+        Assert.Equal(ViolationKind.BusinessRule, violation.Kind);
+        Assert.Equal("You can't change your own role from Admin to Member, Greta Vale. Ask another admin to change it.", violation.Message);
+        Assert.Equal(Role.Admin, Assert.Single(harness.Users.Committed, user => user.Id == ServiceHarness.AdminId).Role);
+        Assert.Equal(0, harness.UnitOfWork.SaveCount);
+        Assert.Empty(harness.AuditLog.Committed);
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_setting_their_own_driver_flag_and_keeping_Admin_is_allowed_with_one_entry_for_isDriver()
+    {
+        var harness = ServiceHarness.WithUsers(Ines());
+        var details = new UserDetails("Greta Vale", "greta.vale@example.org", Role.Admin, IsDriver: true);
+
+        var result = await harness.UserService().UpdateAsync(ServiceHarness.Admin, ServiceHarness.AdminId, details, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        var stored = Assert.Single(harness.Users.Committed, user => user.Id == ServiceHarness.AdminId);
+        Assert.Equal(Role.Admin, stored.Role);
+        Assert.Contains(User.DriverFlag, stored.Flags);
+        var entry = Assert.Single(harness.AuditLog.Committed);
+        Assert.Equal("user.updated", entry.Action);
+        Assert.Equal(ServiceHarness.AdminId, entry.EntityId);
+        Assert.Equal(ServiceHarness.AdminId, entry.ActorUserId);
+        Assert.Equal([new FieldChange("isDriver", "false", "true")], entry.Changes);
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_changing_another_admins_role_to_Member_is_allowed_with_one_entry_for_role()
+    {
+        var graceId = new Guid("0193b2c0-0000-7000-8000-000000000523");
+        var grace = new UserBuilder().WithId(graceId).WithName("Grace Owusu").WithEmail("grace.owusu@example.org").WithRole(Role.Admin).Build();
+        var harness = ServiceHarness.WithUsers(grace);
+        var details = new UserDetails("Grace Owusu", "grace.owusu@example.org", Role.Member, IsDriver: false);
+
+        var result = await harness.UserService().UpdateAsync(ServiceHarness.Admin, graceId, details, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(Role.Member, Assert.Single(harness.Users.Committed, user => user.Id == graceId).Role);
+        var entry = Assert.Single(harness.AuditLog.Committed);
+        Assert.Equal("user.updated", entry.Action);
+        Assert.Equal(graceId, entry.EntityId);
+        Assert.Equal(ServiceHarness.AdminId, entry.ActorUserId);
+        Assert.Equal([new FieldChange("role", "Admin", "Member")], entry.Changes);
+    }
 }

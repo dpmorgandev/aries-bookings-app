@@ -24,7 +24,8 @@ public sealed class IdempotencyExpiryTests(ApiFactory factory) : IClassFixture<A
         var again = await factory.SignInAgainAs(admin.User);
         var second = await Http.PostAsync(again, "/api/users", body, ct, idempotencyKey: "f3-expiry-1");
 
-        await Problem.AssertRuleAsync(second, HttpStatusCode.Conflict, "USER-1", ct);
+        var problem = await Problem.AssertRuleAsync(second, HttpStatusCode.Conflict, "USER-1", ct);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("bea.lorne@example.org"));
         Assert.False(Http.IsReplay(second));
         Assert.Equal(1, await factory.CountUsersWithEmailAsync("bea.lorne@example.org", ct));
     }

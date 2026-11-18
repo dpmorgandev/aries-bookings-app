@@ -101,4 +101,44 @@ public sealed class UserServiceDeactivateTests
         Assert.True(Assert.Single(harness.Users.Committed, user => user.Id == BenId).IsActive);
         Assert.Equal(0, harness.UnitOfWork.SaveCount);
     }
+
+    [Fact]
+    [Trait("Rule", "USER-3")]
+    public async Task Admin_deactivating_their_own_account_is_a_USER_3_business_rule_naming_them_and_saves_nothing()
+    {
+        var harness = ServiceHarness.WithUsers(Ben());
+
+        var result = await harness.UserService().DeactivateAsync(ServiceHarness.Admin, ServiceHarness.AdminId, "Leaving the company", TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsSuccess);
+        var violation = Assert.Single(result.Violations);
+        Assert.Equal("USER-3", violation.RuleId);
+        Assert.Equal(ViolationKind.BusinessRule, violation.Kind);
+        Assert.Equal("You can't deactivate your own account, Greta Vale. Ask another admin to deactivate it.", violation.Message);
+        Assert.True(Assert.Single(harness.Users.Committed, user => user.Id == ServiceHarness.AdminId).IsActive);
+        Assert.Equal(0, harness.UnitOfWork.SaveCount);
+        Assert.Empty(harness.AuditLog.Committed);
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-3")]
+    public async Task Admin_deactivating_another_admin_is_allowed_and_records_the_reason()
+    {
+        var graceId = new Guid("0193b2c0-0000-7000-8000-000000000533");
+        var grace = new UserBuilder().WithId(graceId).WithName("Grace Owusu").WithEmail("grace.owusu@example.org").WithRole(Role.Admin).Build();
+        var harness = ServiceHarness.WithUsers(grace);
+
+        var result = await harness.UserService().DeactivateAsync(ServiceHarness.Admin, graceId, "Contract ended", TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsSuccess);
+        var stored = Assert.Single(harness.Users.Committed, user => user.Id == graceId);
+        Assert.False(stored.IsActive);
+        Assert.Equal(Role.Admin, stored.Role);
+        var entry = Assert.Single(harness.AuditLog.Committed);
+        Assert.Equal("user.deactivated", entry.Action);
+        Assert.Equal(graceId, entry.EntityId);
+        Assert.Equal(ServiceHarness.AdminId, entry.ActorUserId);
+        Assert.Equal("Contract ended", entry.Reason);
+        Assert.Equal([new FieldChange("active", "true", "false")], entry.Changes);
+    }
 }

@@ -8,13 +8,24 @@ namespace Aries.Bookings.Api.Tests.Users;
 /// <summary>
 /// <c>PUT /api/users/{id}</c> <c>{name, email, role, isDriver}</c> (api-contract C8.2): Admin only; 200 <c>User</c>; 409
 /// USER-1 for another user's email; 404 unknown id. One <c>user.updated</c> AUDIT-1 entry per change, none when refused.
+/// An admin's own change from Admin to Member is 422 USER-1; any other self-edit, and demoting another admin, is 200
+/// (F3/9, C8.2). Runs on the demo seed for the seeded admin Priya Shah; refusal words per C2.8.
 /// </summary>
-public sealed class UpdateUserEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public sealed class UpdateUserEndpointTests(SeededApiFactory factory) : IClassFixture<SeededApiFactory>
 {
     private static readonly Guid UnknownId = new("0193b2c3-0000-7000-8000-000000001399");
 
     private static object Body(string name, string email, string role = "Member", bool isDriver = false) =>
         new { name, email, role, isDriver };
+
+    /// <summary>The admin adds Grace Owusu as an active Admin through <c>POST /api/users</c> (the F3/9 given).</summary>
+    private static async Task<TestUser> AddGraceOwusuAsAdminAsync(SignedInUser admin, CancellationToken ct)
+    {
+        var response = await Http.PostAsync(admin.Client, "/api/users", Body("Grace Owusu", "grace.owusu@example.com", "Admin"), ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var id = Json.Property(await Json.ReadAsync(response, ct), "id").GetGuid();
+        return new TestUserBuilder().WithId(id).WithName("Grace Owusu").WithEmail("grace.owusu@example.com").WithRole(Role.Admin).Build();
+    }
 
     private async Task<TestUser> InsertAsync(int n, string name, string email)
     {
@@ -67,6 +78,7 @@ public sealed class UpdateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
         Assert.Contains("petra.lind@example.org", Json.String(problem, "detail"), StringComparison.OrdinalIgnoreCase);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("Petra.Lind@example.org"));
         await ReadBack.AssertUserAsync(admin.Client, ana, ct);
     }
 
@@ -112,7 +124,8 @@ public sealed class UpdateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var response = await Http.PutAsync(admin.Client, $"/api/users/{dev.Id}", Body("Dev Anand", "elsa.stone@example.org"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "USER-1", ct);
+        Problem.AssertWords(problem, SignedWords.EmailAlreadyUsedTitle, SignedWords.EmailAlreadyUsed("elsa.stone@example.org"));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
 
@@ -125,7 +138,8 @@ public sealed class UpdateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var response = await Http.PutAsync(member.Client, $"/api/users/{member.User.Id}", Body("Promoted Me", member.User.Email, "Admin"), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
     }
 
     [Fact]
@@ -141,5 +155,78 @@ public sealed class UpdateUserEndpointTests(ApiFactory factory) : IClassFixture<
 
         var errors = await Problem.AssertValidationAsync(response, ct);
         Assert.True(Problem.NamesField(errors, "active"), $"Expected an error naming active: {errors}");
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_changing_their_own_role_to_Member_is_422_USER_1_naming_them_and_they_stay_Admin_with_no_entry()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var priya = await factory.SeededAdminAsync();
+        var before = await AuditRows.CountAsync(factory, ct);
+
+        var response = await Http.PutAsync(priya.Client, $"/api/users/{priya.User.Id}", Body("Priya Shah", "priya.shah@example.com", "Member"), ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "USER-1", ct);
+        Assert.Equal(["USER-1"], Problem.ViolationRuleIds(problem));
+        Problem.AssertWords(problem, SignedWords.RuleNotMet, SignedWords.OwnDemotion("Priya Shah"));
+        Assert.Equal([SignedWords.OwnDemotion("Priya Shah")], Problem.ViolationDetails(problem));
+        Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
+        Assert.DoesNotContain(
+            await AuditRows.ForEntityAsync(factory, priya.User.Id, ct), row => row.Action == "user.updated" && row.Records("role"));
+
+        // Read back by hand, not with ReadBack.AssertUserAsync: the driver-flag test in this class may already have set
+        // Priya's isDriver (the order of tests in a class is not fixed), so only that one field is left out.
+        var read = await priya.Client.GetAsync($"/api/users/{priya.User.Id}", ct);
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        var user = await Json.ReadAsync(read, ct);
+        Assert.Equal(priya.User.Id, Json.Property(user, "id").GetGuid());
+        Assert.Equal("Priya Shah", Json.String(user, "name"));
+        Assert.Equal("priya.shah@example.com", Json.String(user, "email"));
+        Assert.Equal("Admin", Json.String(user, "role"));
+        Assert.True(Json.Property(user, "active").GetBoolean());
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_setting_their_own_driver_flag_and_keeping_Admin_is_200_with_one_entry_for_isDriver()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var priya = await factory.SeededAdminAsync();
+        var entriesBefore = await AuditRows.ForEntityAsync(factory, priya.User.Id, ct);
+
+        var response = await Http.PutAsync(priya.Client, $"/api/users/{priya.User.Id}", Body("Priya Shah", "priya.shah@example.com", "Admin", isDriver: true), ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var expected = factory.PriyaShah with { Flags = [User.DemoFlag, "driver"] };
+        ReadBack.AssertUser(await Json.ReadAsync(response, ct), expected);
+        await ReadBack.AssertUserAsync(priya.Client, expected, ct);
+        var added = (await AuditRows.ForEntityAsync(factory, priya.User.Id, ct)).Where(row => entriesBefore.All(old => old.Id != row.Id));
+        var entry = Assert.Single(added);
+        Assert.Equal("user.updated", entry.Action);
+        Assert.Equal(priya.User.Id, entry.ActorUserId);
+        Assert.Equal("Api", entry.Channel);
+        Assert.Equal(factory.Clock.GetUtcNow(), entry.OccurredAt);
+        Assert.Equal("false", entry.Before("isDriver"));
+        Assert.Equal("true", entry.After("isDriver"));
+    }
+
+    [Fact]
+    [Trait("Rule", "USER-1")]
+    public async Task Admin_changing_another_admins_role_to_Member_is_200_with_one_entry_for_role()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var priya = await factory.SeededAdminAsync();
+        var grace = await AddGraceOwusuAsAdminAsync(priya, ct);
+
+        var response = await Http.PutAsync(priya.Client, $"/api/users/{grace.Id}", Body("Grace Owusu", "grace.owusu@example.com", "Member"), ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var expected = grace with { Role = Role.Member };
+        ReadBack.AssertUser(await Json.ReadAsync(response, ct), expected);
+        await ReadBack.AssertUserAsync(priya.Client, expected, ct);
+        var entry = await AuditRows.AssertSingleAsync(factory, grace.Id, "user.updated", "User", priya.User.Id, "Api", ct);
+        Assert.Equal("Admin", entry.Before("role"));
+        Assert.Equal("Member", entry.After("role"));
     }
 }

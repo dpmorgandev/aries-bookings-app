@@ -142,7 +142,8 @@ public sealed class ReadUsersEndpointTests(ApiFactory factory) : IClassFixture<A
 
         var response = await member.Client.GetAsync("/api/users", ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
     }
 
     [Fact]
@@ -154,7 +155,8 @@ public sealed class ReadUsersEndpointTests(ApiFactory factory) : IClassFixture<A
 
         var response = await member.Client.GetAsync($"/api/users/{member.User.Id}", ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
     }
 
     [Fact]

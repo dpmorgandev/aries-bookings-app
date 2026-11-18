@@ -130,6 +130,7 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-1", ct);
         Assert.Contains("cherry", Json.String(problem, "detail"), StringComparison.OrdinalIgnoreCase);
+        Problem.AssertWords(problem, SignedWords.NameAlreadyUsedTitle, SignedWords.NameAlreadyUsed("cherry"));
         await ReadBack.AssertResourceAsync(admin.Client, room, ct);
     }
 
@@ -145,6 +146,8 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-1", ct);
         Assert.Equal(["RES-1"], Json.Array(problem, "violations").Select(violation => Json.String(violation, "ruleId")));
+        Problem.AssertWords(problem, SignedWords.RuleNotMet, SignedWords.HasNoPlate("Room", "TE26 RMX"));
+        Assert.Equal([SignedWords.HasNoPlate("Room", "TE26 RMX")], Problem.ViolationDetails(problem));
         await ReadBack.AssertResourceAsync(admin.Client, room, ct);
     }
 
@@ -191,7 +194,8 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PutAsync(admin.Client, $"/api/resources/{room.Id}", Body(room with { Plate = "TE26 YEW" }), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-1", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-1", ct);
+        Problem.AssertWords(problem, SignedWords.RuleNotMet, SignedWords.HasNoPlate("Room", "TE26 YEW"));
         Assert.Equal(before, await AuditRows.CountAsync(factory, ct));
     }
 
@@ -205,7 +209,8 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await Http.PutAsync(member.Client, $"/api/resources/{room.Id}", Body(room with { Seats = 40 }), ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
         await ReadBack.AssertResourceAsync(member.Client, room, ct);
     }
 }

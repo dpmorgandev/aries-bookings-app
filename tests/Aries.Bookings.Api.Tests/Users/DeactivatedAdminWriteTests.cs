@@ -37,7 +37,8 @@ public sealed class DeactivatedAdminWriteTests(ApiFactory factory) : IClassFixtu
 
     private async Task AssertRefusedWithUser3Async(HttpResponseMessage response, long auditBefore, CancellationToken ct)
     {
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-3", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-3", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.DeactivatedActor);
         Assert.Equal(auditBefore, await AuditRows.CountAsync(factory, ct));
     }
 
