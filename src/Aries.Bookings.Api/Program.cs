@@ -24,6 +24,7 @@ services.AddScoped<IDemoAccountService, DemoAccountService>();
 services.AddScoped<IUserService, UserService>();
 services.AddScoped<IResourceService, ResourceService>();
 
+services.AddDemoAndSeedOptions();
 services.AddAuth();
 services.AddStrictControllers();
 services.AddProblemHandling();

@@ -16,6 +16,14 @@ public static class ApiServiceCollectionExtensions
     private const int SignInPermitsPerMinute = 10;
     private const long MaxRequestBodyBytes = 64 * 1024;
 
+    /// <summary>Sections <c>Demo</c> (C9) and <c>Seed</c> (C10); a missing demo password with seeding on stops the app at boot.</summary>
+    public static IServiceCollection AddDemoAndSeedOptions(this IServiceCollection services)
+    {
+        services.AddOptions<DemoOptions>().BindConfiguration("Demo");
+        services.AddOptions<SeedOptions>().BindConfiguration("Seed").ValidateDataAnnotations().ValidateOnStart();
+        return services;
+    }
+
     /// <summary>API-3 and api-contract C1: strict JSON (no unknown fields, no integer enums, RFC 3339 instants) and strict query strings.</summary>
     public static IServiceCollection AddStrictControllers(this IServiceCollection services)
     {

@@ -1,4 +1,4 @@
-namespace Aries.Bookings.Api.Auth;
+namespace Aries.Bookings.Api.Configuration;
 
 /// <summary>Section <c>Demo</c> (architecture C9): the "sign in as" picker, on in the live app.</summary>
 public sealed class DemoOptions
