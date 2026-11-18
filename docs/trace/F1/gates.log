@@ -23,3 +23,4 @@
 2026-11-17T23:30:32Z · look · assistant clash-{1440,390} after redraw vs kit clash-panel · mismatch: at 1440 clash-panel draws its wide table inside the 24rem side panel and is cut off (kit media query by viewport, not container); 390 stacks and fits; check 2 wants app-shell on a region
 2026-11-17T23:56:12Z · look · assistant clash-1440 after kit booking change vs clash-390 + kit clash-panel stacked · ok: stacked, fits the 24rem panel, no sideways scroll; audit-screens assistant 9/9, audit-kit 11/11; book clash unchanged per designer pixel compare; note for D4: the chat log scrolls, so a static shot shows only its top (alternatives and refused card below)
 2026-11-17T23:59:24Z · gate · D3 re-sign after W3 · David: "sign off"
+2026-11-18T00:09:56Z · decision · W3 round 9 FAIL · David: "Fix P1s now, P2s to D4 (Recommended)" · R1/R6 booking page under success, R2 assistant-change + state change; R3-R5, R7, R8 to D4

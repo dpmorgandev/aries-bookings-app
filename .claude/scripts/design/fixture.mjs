@@ -563,9 +563,21 @@ const variants = {
       proposals: [], uiActions: [{ type: 'navigate', route: '/utilisation', query: { from: iso(FROM), to: iso(TO), type: 'Room' } }],
       citations: half.map((u, i) => ({ ref: `U${i + 1}`, kind: 'UtilisationRow', id: u.resourceId, label: `${u.resourceName}: ${u.bookedHours} of ${u.availableHours} h booked, ${pct(u.seatUtilisation)} of seats used` })) } };
   })(),
-  'assistant-confirmed': { note: 'design-only: the booking the Kew proposal creates is not a seed row; id null', actor: user.Sam.id,
-    response: { proposal: { id: uid(8, 102), status: 'Confirmed' }, booking: { id: null, resourceId: res.Kew.id, start: iso(T0), end: iso(T1), attendees: 6, forUserId: user.Sam.id, status: 'Confirmed', startDisplay: display(T0), endDisplay: display(T1) },
-      uiActions: [{ type: 'openBooking', bookingId: null }] } },
+  'assistant-confirmed': { note: 'design-only: the booking the Kew proposal creates is not a seed row; its design id is outside the seed range. The page under the panel is the booking screen opened on it (openBooking, assistant C7)', actor: user.Sam.id, page: 'booking',
+    response: { proposal: { id: uid(8, 102), status: 'Confirmed' }, booking: { id: uid(4, 901), resourceId: res.Kew.id, title: 'Booked by the assistant', start: iso(T0), end: iso(T1), attendees: 6, forUserId: user.Sam.id, status: 'Confirmed', startDisplay: display(T0), endDisplay: display(T1) },
+      uiActions: [{ type: 'openBooking', bookingId: uid(4, 901) }] } },
+  'assistant-change': (() => {
+    const b = BOOKINGS.find((x) => x.resourceId === res.Hampstead.id && x.forUserId === user.Sam.id && x.start.getTime() === at(2026, 11, 25, 9).getTime());
+    if (!b) problem('assistant-change: Sam\'s Hampstead 25/11 09:00 is not in the seed');
+    const s = at(2026, 11, 25, 14), e = at(2026, 11, 25, 15);
+    if (b && (!free(b.resourceId, s, e, b.id) || allowedFor(res.Hampstead, user.Sam, s, e, b.attendees).length)) problem('assistant-change: the new time is not free and allowed');
+    const d = londonParts(s);
+    return { note: 'AGENT-7, FL-10. ASSUMES: a ChangeBooking summary names the old and new times as "<resource> · <date> <old> → <new> · <n> people" (assistant C5.2 gives only the create form)', actor: user.Sam.id, page: 'my-bookings',
+      message: 'Move my Hampstead on Wednesday to 2pm', turn: { conversationId: uid(8, 110),
+        reply: `I'll move ${res.Hampstead.name}, ${d.wd} ${dateDisplay(s)}, from ${timeDisplay(b?.start)}–${timeDisplay(b?.end)} to ${timeDisplay(s)}–${timeDisplay(e)}, for ${b?.attendees}. Confirm?`,
+        proposals: [{ id: uid(8, 111), kind: 'ChangeBooking', summary: `${res.Hampstead.name} · ${dateDisplay(s)} ${timeDisplay(b?.start)}–${timeDisplay(b?.end)} → ${timeDisplay(s)}–${timeDisplay(e)} · ${b?.attendees} people`, resourceId: res.Hampstead.id, start: iso(s), end: iso(e), attendees: b?.attendees, bookingId: b?.id, status: 'Pending', expiresAt: iso(addMin(NOW, 10)) }],
+        uiActions: [{ type: 'highlightSlot', resourceId: res.Hampstead.id, start: iso(s), end: iso(e), proposalId: uid(8, 111) }], citations: [] } };
+  })(),
   'assistant-refused': (() => {
     const r = res['Pool Car 2'], s = at(2026, 11, 24, 9), e = at(2026, 11, 24, 13);
     return { actor: user.Jordan.id, message: 'Book Pool Car 2 tomorrow 9 to 1 for me and one other', turn: { conversationId: uid(8, 105),
@@ -607,6 +619,9 @@ if (!clashAlts.length) problem('clash-409 has no alternatives');
 if (!variants['retire-res2'].response.affectedBookings.length) problem('retire-res2 has no affected bookings');
 if (!variants['block-res5'].problem.clashingBookings.length) problem('block-res5 has no clashing bookings');
 if (!variants['preview-con11'].response.brokenBookings.length) problem('preview-con11 breaks no bookings');
+// Design-only rows a variant creates (its 201 response), named here so nothing else may cite an unknown id.
+const DESIGN_ONLY = [uid(4, 901)];
+DESIGN_ONLY.forEach((id) => ids.add(id));
 for (const v of Object.values(variants)) JSON.stringify(v).match(/00000000-0000-4000-8000-[1-7][0-9]{11}/g)?.forEach((id) => need(id, 'variants'));
 
 // ---------- write ----------
