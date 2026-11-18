@@ -171,3 +171,4 @@
 2026-11-18T23:20:36Z · green-F3/9,10 · dotnet build -warnaserror · exit 0 · HEAD b4cfdc7
 2026-11-18T23:20:36Z · green-F3/9,10 · dotnet run --project tests/Aries.Bookings.Services.Tests ( succeeded: 84 ) · exit 0 · HEAD b4cfdc7
 2026-11-18T23:20:36Z · green-F3/9,10 · dotnet run --project tests/Aries.Bookings.Api.Tests ( succeeded: 191 ) · exit 0 · HEAD b4cfdc7
+2026-11-18T23:26:09Z · green-F3/8,10,11 · roles check web-builder (whole tree) · exit 0 · HEAD 5d84e47

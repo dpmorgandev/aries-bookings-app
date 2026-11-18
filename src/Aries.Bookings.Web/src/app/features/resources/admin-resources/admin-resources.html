@@ -33,7 +33,7 @@
           <div class="k-inline-alert__body">
             @if (problem.status === 403) {
               <p class="k-inline-alert__title">You don’t have access to this.</p>
-              <p class="k-inline-alert__text">{{ problem.detail }}</p>
+              <p class="k-inline-alert__text">Only admins can see and change resources. Go back to find to book a room or car.</p>
             } @else {
               <p class="k-inline-alert__title">The rooms and cars didn’t load.</p>
               <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>

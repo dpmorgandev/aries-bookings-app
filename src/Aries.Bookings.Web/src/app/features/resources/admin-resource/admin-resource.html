@@ -82,7 +82,7 @@
             <div class="k-inline-alert__body">
               @if (failed.status === 403) {
                 <p class="k-inline-alert__title">You don’t have access to this.</p>
-                <p class="k-inline-alert__text">{{ failed.detail }}</p>
+                <p class="k-inline-alert__text">Resource settings are for admins, and you are signed in as a member. Go back to find to book a room.</p>
               } @else {
                 <p class="k-inline-alert__title">The resource didn’t load.</p>
                 <p class="k-inline-alert__text">The server didn’t answer. Load it again; if it fails again, quote the trace ID.</p>
@@ -242,7 +242,13 @@
                 <ng-container *ngTemplateOutlet="alertIcon" />
                 <div class="k-inline-alert__body">
                   <p class="k-inline-alert__title">The future bookings didn’t load.</p>
-                  <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+                  @if (failed.status === 0 || failed.status >= 500) {
+                    <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+                  } @else if (failed.status === 404) {
+                    <p class="k-inline-alert__text">Not found</p>
+                  } @else if (failed.detail) {
+                    <p class="k-inline-alert__text">{{ failed.detail }}</p>
+                  }
                   @if (failed.traceId) {
                     <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
                   }
@@ -262,7 +268,17 @@
                   <p class="k-impact-list__lede">Nothing booked would break. The change applies to new bookings.</p>
                 </section>
               }
+            } @else {
+              <div class="k-skeleton" data-comp="skeleton · primitive · default">
+                <span class="k-skeleton__label">Loading the future bookings</span>
+                <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+                <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+              </div>
+            }
 
+            <!-- Retire stays reachable when the list did not load (F3/11, David 2026-11-18); the dialog then gives no count. -->
+            @if (retireStep() !== 'done' && (future() || futureProblem())) {
+              @let futureCount = future()?.totalCount ?? 0;
               @if (retireStep() === 'preview') {
                 <div class="s-cluster">
                   <button type="button" class="k-button" data-comp="button · primitive · default" (click)="askForReason()">Retire {{ current.name }}</button>
@@ -271,7 +287,7 @@
                 <dialog class="k-confirm-dialog" open aria-labelledby="rs-dlg-title" aria-describedby="rs-dlg-body"
                   [attr.data-comp]="retirement.busy() ? 'confirm-dialog · pattern · busy' : 'confirm-dialog · pattern · reason-required'">
                   <h2 class="k-confirm-dialog__title" id="rs-dlg-title">Retire {{ current.name }}?</h2>
-                  <p class="k-confirm-dialog__body k-num" id="rs-dlg-body">New bookings on {{ current.name }} are refused; its history stays.{{ bookings.totalCount > 0 ? ' Its ' + bookings.totalCount + ' future bookings stay booked until you cancel them.' : '' }}</p>
+                  <p class="k-confirm-dialog__body k-num" id="rs-dlg-body">New bookings on {{ current.name }} are refused; its history stays.{{ futureCount > 0 ? ' Its ' + futureCount + ' future bookings stay booked until you cancel them.' : '' }}</p>
                   <div class="k-field">
                     <label class="k-field__label" for="rs-dlg-reason">Reason (required)</label>
                     <textarea #reasonField class="k-textarea" id="rs-dlg-reason" name="reason" rows="3" required [formControl]="reason"
@@ -298,12 +314,6 @@
                   </div>
                 </dialog>
               }
-            } @else {
-              <div class="k-skeleton" data-comp="skeleton · primitive · default">
-                <span class="k-skeleton__label">Loading the future bookings</span>
-                <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-                <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-              </div>
             }
           </section>
         }

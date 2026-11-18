@@ -5,7 +5,7 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  AffectedBooking, FutureBookings, ROOM_FEATURES, Resource, ResourceInput, ResourcesService, RoomFeature,
+  AffectedBooking, FutureBookings, ROOM_FEATURES, Resource, ResourceUpdate, ResourcesService, RoomFeature,
 } from '../../../core/api/resources.service';
 import { LondonDatePipe } from '../../../core/time/london-date.pipe';
 import { LondonTimePipe } from '../../../core/time/london-time.pipe';
@@ -13,7 +13,12 @@ import { ApiProblem } from '../../../core/problem/problem';
 import { FieldIssue, fieldIssues, goTo, shapeIssues } from '../../../core/problem/problem-issues';
 import { writeAction } from '../../../core/write/write-action';
 
-const SHAPE_MESSAGES = { name: 'Enter a name', location: 'Enter a location', seats: 'Enter the number of seats' };
+// The name and seats lines are the signed words of docs/design/screens/admin-resource/violation.html:51-52 (F3/10).
+const SHAPE_MESSAGES = {
+  name: 'The name is empty. Enter a name for this resource.',
+  location: 'Enter a location',
+  seats: 'Seats is empty. Enter a whole number of seats, 1 or more.',
+};
 const RESOURCE_RULE_FIELDS = { 'RES-1': 'name' };
 
 /** Where the retire region is: not asked, listing the future bookings, asking for a reason, or done. */
@@ -183,17 +188,18 @@ export class AdminResource {
     });
   }
 
-  private body(): ResourceInput {
+  /** The PUT body (api-contract C8.3): no `type`, which is set on create; the loaded type picks features or a plate. */
+  private body(): ResourceUpdate {
     const { name, location, description, seats, features, plate } = this.form.getRawValue();
     const chosen: RoomFeature[] = ROOM_FEATURES.map((feature) => feature.value).filter((feature) => features[feature]);
+    const type = this.resource()?.type;
     return {
       name: name.trim(),
-      type: this.resource()?.type ?? 'Room',
       location: location.trim(),
       description: description.trim(),
       seats,
-      features: this.resource()?.type === 'Room' ? chosen : [],
-      plate: this.resource()?.type === 'Car' && plate.trim() !== '' ? plate.trim() : null,
+      features: type === 'Room' ? chosen : [],
+      plate: type === 'Car' && plate.trim() !== '' ? plate.trim() : null,
     };
   }
 

@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, map, of, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 import { SessionCache } from '../cache/session-cache';
 import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import { Page } from './page';
@@ -30,15 +30,19 @@ export interface Resource {
   retired: boolean;
 }
 
-/** `POST /api/resources` and `PUT /api/resources/{id}` body. */
-export interface ResourceInput {
+/** `PUT /api/resources/{id}` body (api-contract C8.3): the editable fields. The type is set on create only. */
+export interface ResourceUpdate {
   name: string;
-  type: ResourceType;
   location: string;
   description: string;
   seats: number | null;
   features: RoomFeature[];
   plate: string | null;
+}
+
+/** `POST /api/resources` body (api-contract C8.3). */
+export interface ResourceInput extends ResourceUpdate {
+  type: ResourceType;
 }
 
 /** The part of api-contract C9 `Booking` the retire screen lists. */
@@ -90,7 +94,7 @@ export class ResourcesService {
   }
 
   /** `PUT /api/resources/{id}`. */
-  update(id: string, body: ResourceInput): Observable<Resource> {
+  update(id: string, body: ResourceUpdate): Observable<Resource> {
     return this.http.put<Resource>(`/api/resources/${id}`, body);
   }
 
@@ -99,17 +103,12 @@ export class ResourcesService {
     return this.http.post<ResourceRetirement>(`/api/resources/${id}/retirement`, { reason });
   }
 
-  /** `GET /api/bookings?resourceId=` from now on, cancelled ones left out (api-contract C8.6, the bookings node's
-   * route). Where the API has no bookings route yet (404), the resource has none to list. */
+  /** `GET /api/bookings?resourceId=&status=Active` from now on (api-contract C8.6, the bookings node's route): the
+   * page as the API sends it, its `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
   futureBookings(resourceId: string): Observable<FutureBookings> {
     const from = new Date().toISOString();
-    return this.http.get<Page<AffectedBooking>>('/api/bookings', { params: { resourceId, from, sort: 'start', pageSize: LARGEST_PAGE } }).pipe(
-      map((page) => {
-        const items = page.items.filter((booking) => booking.status !== 'Cancelled');
-        return { items, totalCount: page.totalCount - (page.items.length - items.length) };
-      }),
-      catchError((problem: { status?: number }) =>
-        problem.status === 404 ? of({ items: [], totalCount: 0 }) : throwError(() => problem)),
-    );
+    return this.http.get<Page<AffectedBooking>>('/api/bookings', {
+      params: { resourceId, status: 'Active', from, sort: 'start', pageSize: LARGEST_PAGE },
+    });
   }
 }
