@@ -264,8 +264,13 @@ logs, `main` lock markers, a generic loop breaker. The reviewer checks trailers 
   validate with the verdict or finding schema in orchestration (hand-written checks, no packages), and for a verdict
   check `head_sha` = `git rev-parse HEAD`; invalid → block, asking for the **complete** JSON restated. Valid → write the receipt to traceability's path. After two blocks
   (`stop_hook_active`), let the agent stop; the orchestrator then finds no receipt, and a missing receipt is a FAIL.
-- The orchestrator dispatches producers only on a clean tree (`git status --porcelain` empty), so every
-  uncommitted path at stop belongs to that agent.
+- G1 at stop is attributed. On a producer's first tool call `guard.mjs` records a baseline for its `agent_id`: the
+  tree's top level and a content hash of every path `git status --porcelain` lists. At stop, `stop.mjs` judges only
+  the paths that are new since the baseline or whose hash changed, in the tree the baseline recorded. A path dirty
+  at dispatch and untouched by the agent is never blamed and never asked to be reverted.
+  `node .claude/hooks/lib/roles.mjs check <agent> --since <agent_id>` applies the same rule for the orchestrator's
+  re-check before a commit. A tree may be dirty at dispatch (a retry round's uncommitted work, files the
+  orchestrator wrote); different roles still never run at the same time in one tree.
 
 ### C9. Self-test
 

@@ -132,6 +132,7 @@ docs/trace/
 docs/qa/<node>.md             written: the SIGN-1 QA table (orchestration)
 tools/trace/trace.cs          the tool (C5)
 tools/trace/Directory.Build.props   contains only <Project />, so the root build settings don't apply to the tool
+tools/trace/Directory.Packages.props   sets ManagePackageVersionsCentrally to false, so the root central versions (architecture C12) don't apply and the tool keeps its own `#:package` pin (C5); `dotnet run tools/trace/trace.cs -- <cmd>` works unchanged in the plain form
 .githooks/commit-msg          the trailer check (C3)
 ```
 
