@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "F2/6",
+  "node": "F2",
+  "k": 6,
+  "rules": [
+    "DATA-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "docs/trace/F2/findings/5-evidence.md section B (sign-off, 2026-11-18, main after 16741fb)",
+  "what_failed": "The traceability C5 command `dotnet run tools/trace/trace.cs -- <cmd>` should build the tool and run it. At F2 sign-off on main, `dotnet run tools/trace/trace.cs -- plan-check` failed before running with `tools\\trace\\trace.cs.csproj : error NU1008: The following PackageReference items cannot define a value for Version: YamlDotNet`. Setting the environment variable ManagePackageVersionsCentrally=false gave the same NU1008. Only the global-property form `dotnet run --property:ManagePackageVersionsCentrally=false tools/trace/trace.cs -- plan-check` worked (plan-check: OK, 12 nodes, 60 rules). Every place that names the plain form now fails on main.",
+  "root_cause": "The trace tool is shielded from the root Directory.Build.props but not from the root Directory.Packages.props. The contract only ever asked for the first shield. tools/trace/trace.cs:1 declares `#:package YamlDotNet@18.1.0`, and the SDK turns that into a PackageReference with a Version on the tool's virtual project, tools/trace/trace.cs.csproj. The tool's isolation file tools/trace/Directory.Build.props:1 is `<Project />`. It stops only the Directory.Build.props walk, so the root settings at Directory.Build.props:3-13 don't reach the tool. NuGet imports Directory.Packages.props through a separate upward search from the project directory. Nothing in tools/trace/ stops that search, so it finds the root file F2 added in 16741fb. Directory.Packages.props:4 sets ManagePackageVersionsCentrally to true, and a versioned PackageReference under CPM is NU1008. The environment variable fails because MSBuild lets a property set in a file override one taken from the environment. Only a global property (--property) beats the file, which is why only the evidence's third form worked. The gap is in the contracts. docs/contracts/traceability.md:19 says the tool's only isolation is 'tools/trace/Directory.Build.props   contains only <Project />, so the root build settings don't apply to the tool'. docs/contracts/traceability.md:71 pins the version in the directive. docs/contracts/architecture.md:6 and :186-187 then require a root Directory.Packages.props with central versions. Neither contract says how the two interact, so F0 built exactly what traceability C1 said. F2 added the root props as architecture C1/C12 said, with David's approval, and the clash showed up only when someone ran the tool. No gate caught it in F2's loop. The tool is not in Aries.Bookings.sln, so `dotnet build Aries.Bookings.sln -warnaserror` never builds it, and no F2 gate runs trace.cs. Callers that break at HEAD: CLAUDE.md:50; .claude/skills/feature/SKILL.md:41 (step 0 plan-check) and :136 (sign-off matrix and time); .claude/skills/plan-feature/SKILL.md:16 and :69; .claude/skills/plan-bug/SKILL.md:15 and :84; docs/contracts/planning.md:86; docs/contracts/traceability.md:66 and :74. This is not a brief fault. Neither the F0 tool's brief nor F2's packages work could have known better than the contracts. This is not a repeat of F2 keys 1-5. Also: traceability C4 (docs/contracts/traceability.md:66) and the commit-msg note (.githooks/commit-msg:4) say CI runs `dotnet run tools/trace/trace.cs -- check-commits`, but .github/workflows/ci.yml:12-35 has no such step. CI would otherwise have shown this NU1008 on the first push after 16741fb, and today it checks no trailers at all (ci.yml:12, a separate cause).",
+  "root_cause_kind": "spec",
+  "root_cause_key": "trace-tool-not-shielded-from-root-central-packages",
+  "layer": "harness",
+  "files": [
+    "tools/trace/trace.cs:1",
+    "tools/trace/Directory.Build.props:1",
+    "Directory.Packages.props:4",
+    "Directory.Build.props:3",
+    "docs/contracts/traceability.md:19",
+    "docs/contracts/traceability.md:71",
+    "docs/contracts/traceability.md:74",
+    "docs/contracts/architecture.md:6",
+    "docs/contracts/architecture.md:186",
+    "CLAUDE.md:50",
+    ".claude/skills/feature/SKILL.md:41",
+    ".claude/skills/feature/SKILL.md:136",
+    ".claude/skills/plan-feature/SKILL.md:16",
+    ".claude/skills/plan-feature/SKILL.md:69",
+    ".claude/skills/plan-bug/SKILL.md:15",
+    ".claude/skills/plan-bug/SKILL.md:84",
+    "docs/contracts/planning.md:86",
+    ".githooks/commit-msg:4",
+    ".github/workflows/ci.yml:12"
+  ],
+  "proposed_fix": "Shield the tool from central package management the same way it is already shielded from the root build settings. Keep the plain command form everywhere. (1) Add tools/trace/Directory.Packages.props beside the existing tools/trace/Directory.Build.props, setting ManagePackageVersionsCentrally to false. NuGet's upward search then stops in tools/trace/ and never reaches the root file. Setting false explicitly is better than leaving the file empty, so the intent is visible and survives any SDK default change. Putting the same property in a `#:property` directive in trace.cs also works, because a project-body property overrides the props import. The props file is preferred because it mirrors the existing shield and keeps trace.cs to C5's directives. (2) Leave `#:package YamlDotNet@18.1.0` as it is (traceability C5:71). Do not add YamlDotNet to the root Directory.Packages.props. That would put a harness tool's package on the app's David-approved list (architecture C12) and move the pin away from where C5 says it lives. (3) Do not change the callers to the --property form. Nine call sites would have to learn a workaround, and the next one would forget it. (4) Through the spec route, with David's yes, amend traceability C1 so the layout lists the new file and why. Then run node scripts/extract-contracts.mjs so docs/contracts/traceability.md matches. (5) Add a harness self-test to the suite run by `node --test .claude/hooks/hooks.test.mjs`. It runs the plain `dotnet run tools/trace/trace.cs -- plan-check` from the repo root on a fresh, uncached build and asserts exit 0 and no NU1008. Any later root props change that breaks the tool then fails a gate instead of a sign-off. Make the file and test through /harness-change, since they guard harness commands. The CI check-commits gap in the Also note is a separate finding.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-6.1",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "main with the root Directory.Packages.props unchanged (ManagePackageVersionsCentrally true at line 4, no PackageVersion for YamlDotNet) and tools/trace/trace.cs still declaring `#:package YamlDotNet@18.1.0`, with no cached build of the tool's virtual project",
+      "when": "`dotnet run tools/trace/trace.cs -- plan-check` is run from the repo root, in the plain form with no --property and no environment override",
+      "then": "it exits 0 and prints `plan-check: OK (12 nodes, 60 rules)`, and the output has no NU1008. At HEAD it exits non-zero with `error NU1008 ... YamlDotNet` from tools\\trace\\trace.cs.csproj",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-6.2",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "the fix applied",
+      "when": "`dotnet run tools/trace/trace.cs -- matrix` and then `dotnet run tools/trace/trace.cs -- time` are run from the repo root in the plain form (the /feature sign-off step), and then `dotnet build Aries.Bookings.sln -warnaserror` is run",
+      "then": "both trace commands exit 0 and write docs/trace/requirements-matrix.md and docs/trace/time.md. The solution build still succeeds with central versions on (any src or tests project with a versioned PackageReference still fails NU1008). The root Directory.Packages.props has no YamlDotNet entry",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/traceability.md",
+    "quote": "tools/trace/Directory.Build.props   contains only <Project />, so the root build settings don't apply to the tool",
+    "new_wording": "tools/trace/Directory.Build.props   contains only <Project />, so the root build settings don't apply to the tool\ntools/trace/Directory.Packages.props   sets ManagePackageVersionsCentrally to false, so the root central versions (architecture C12) don't apply and the tool keeps its own `#:package` pin (C5); `dotnet run tools/trace/trace.cs -- <cmd>` works unchanged in the plain form"
+  },
+  "tags": [
+    "harness",
+    "traceability",
+    "trace-tool",
+    "nuget",
+    "central-package-management",
+    "nu1008",
+    "file-based-app",
+    "build-isolation"
+  ],
+  "lesson": "When a root Directory.Packages.props turns on central versions, give every file-based tool with a versioned #:package its own Directory.Packages.props that turns them off, and gate the tool's plain run command."
+}
