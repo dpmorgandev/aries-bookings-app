@@ -17,10 +17,11 @@ public sealed class AuthServiceTests
     [Trait("Rule", "USER-2")]
     public async Task Sign_in_with_the_right_password_returns_the_user()
     {
-        var user = new UserBuilder().WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
+        var password = TestSecrets.NewPassword();
+        var user = new UserBuilder().WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword(password).Build();
         var service = ServiceWith(user);
 
-        var result = await service.SignInAsync("ines.okoro@example.org", "Ines-Pass-77", TestContext.Current.CancellationToken);
+        var result = await service.SignInAsync("ines.okoro@example.org", password, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("Ines Okoro", result.Value.Name);
@@ -30,10 +31,11 @@ public sealed class AuthServiceTests
     [Trait("Rule", "USER-2")]
     public async Task Sign_in_matches_the_email_ignoring_case_and_surrounding_spaces()
     {
-        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
+        var password = TestSecrets.NewPassword();
+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(password).Build();
         var service = ServiceWith(user);
 
-        var result = await service.SignInAsync("  Ines.Okoro@Example.ORG ", "Ines-Pass-77", TestContext.Current.CancellationToken);
+        var result = await service.SignInAsync("  Ines.Okoro@Example.ORG ", password, TestContext.Current.CancellationToken);
 
         Assert.True(result.IsSuccess);
         Assert.Equal("ines.okoro@example.org", result.Value.Email);
@@ -43,10 +45,12 @@ public sealed class AuthServiceTests
     [Trait("Rule", "USER-2")]
     public async Task Sign_in_with_a_wrong_password_is_refused_with_USER_2()
     {
-        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
+        var password = TestSecrets.NewPassword();
+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(password).Build();
         var service = ServiceWith(user);
 
-        var result = await service.SignInAsync("ines.okoro@example.org", "ines-pass-77", TestContext.Current.CancellationToken);
+        // Her own password in the wrong case: TestSecrets always puts in an upper-case letter, so this differs.
+        var result = await service.SignInAsync("ines.okoro@example.org", password.ToLowerInvariant(), TestContext.Current.CancellationToken);
 
         Assert.False(result.IsSuccess);
         var violation = Assert.Single(result.Violations);
@@ -57,12 +61,13 @@ public sealed class AuthServiceTests
     [Trait("Rule", "USER-2")]
     public async Task Sign_in_with_an_unknown_email_is_refused_exactly_like_a_wrong_password()
     {
-        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(TestSecrets.NewPassword()).Build();
         var service = ServiceWith(user);
         var ct = TestContext.Current.CancellationToken;
+        var notHerPassword = TestSecrets.NewPassword();
 
-        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", "Not-Her-Pass-1", ct);
-        var unknownEmail = await service.SignInAsync("nobody.here@example.org", "Not-Her-Pass-1", ct);
+        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", notHerPassword, ct);
+        var unknownEmail = await service.SignInAsync("nobody.here@example.org", notHerPassword, ct);
 
         Assert.False(unknownEmail.IsSuccess);
         Assert.Equal(wrongPassword.Violations, unknownEmail.Violations);
@@ -72,12 +77,13 @@ public sealed class AuthServiceTests
     [Trait("Rule", "USER-2")]
     public async Task Sign_in_of_a_deactivated_user_with_the_right_password_is_refused_exactly_like_a_wrong_password()
     {
-        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Inactive().Build();
+        var password = TestSecrets.NewPassword();
+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(password).Inactive().Build();
         var service = ServiceWith(user);
         var ct = TestContext.Current.CancellationToken;
 
-        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", "Not-Her-Pass-1", ct);
-        var deactivated = await service.SignInAsync("ines.okoro@example.org", "Ines-Pass-77", ct);
+        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", TestSecrets.NewPassword(), ct);
+        var deactivated = await service.SignInAsync("ines.okoro@example.org", password, ct);
 
         Assert.False(deactivated.IsSuccess);
         Assert.Equal(wrongPassword.Violations, deactivated.Violations);

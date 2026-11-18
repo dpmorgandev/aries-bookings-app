@@ -270,7 +270,7 @@
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"not-the-demo-one\" }", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"{{$randomPassword}}\" }", "options": { "raw": { "language": "json" } } },
             "url": { "raw": "{{baseUrl}}/api/sessions", "host": ["{{baseUrl}}"], "path": ["api", "sessions"] }
           }
         },
@@ -293,7 +293,7 @@
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"not-the-demo-one\", \"rememberMe\": true }", "options": { "raw": { "language": "json" } } },
+            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"{{$randomPassword}}\", \"rememberMe\": true }", "options": { "raw": { "language": "json" } } },
             "url": { "raw": "{{baseUrl}}/api/sessions", "host": ["{{baseUrl}}"], "path": ["api", "sessions"] }
           }
         },

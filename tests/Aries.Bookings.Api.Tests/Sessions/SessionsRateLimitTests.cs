@@ -13,7 +13,7 @@ public sealed class SessionsRateLimitTests(ApiFactory factory) : IClassFixture<A
     {
         var ct = TestContext.Current.CancellationToken;
         var client = factory.CreateClient();
-        var attempt = new { email = "nobody.here@example.org", password = "Not-A-Pass-9" };
+        var attempt = new { email = "nobody.here@example.org", password = TestSecrets.NewPassword() };
 
         for (var i = 1; i <= 10; i++)
         {

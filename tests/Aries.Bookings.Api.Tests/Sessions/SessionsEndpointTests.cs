@@ -21,12 +21,12 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
     {
         var ct = TestContext.Current.CancellationToken;
         var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000501"))
-            .WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77")
+            .WithName("Ines Okoro").WithEmail("ines.okoro@example.org")
             .WithRole(Role.Admin).WithFlags("driver").Build();
         await factory.InsertUserAsync(user, ct);
 
         var response = await factory.CreateClient().PostAsJsonAsync(
-            "/api/sessions", new { email = "ines.okoro@example.org", password = "Ines-Pass-77" }, ct);
+            "/api/sessions", new { email = "ines.okoro@example.org", password = user.Password }, ct);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var session = await Json.ReadAsync(response, ct);
@@ -44,11 +44,11 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
     {
         var ct = TestContext.Current.CancellationToken;
         var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000502"))
-            .WithName("Theo Marsh").WithEmail("theo.marsh@example.org").WithPassword("Theo-Pass-12").Build();
+            .WithName("Theo Marsh").WithEmail("theo.marsh@example.org").Build();
         await factory.InsertUserAsync(user, ct);
 
         var response = await factory.CreateClient().PostAsJsonAsync(
-            "/api/sessions", new { email = "  Theo.Marsh@Example.ORG ", password = "Theo-Pass-12" }, ct);
+            "/api/sessions", new { email = "  Theo.Marsh@Example.ORG ", password = user.Password }, ct);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         ReadBack.AssertUser(Json.Property(await Json.ReadAsync(response, ct), "user"), user);
@@ -61,11 +61,12 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
     {
         var ct = TestContext.Current.CancellationToken;
         var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000503"))
-            .WithEmail("wren.adler@example.org").WithPassword("Wren-Pass-30").Build();
+            .WithEmail("wren.adler@example.org").Build();
         await factory.InsertUserAsync(user, ct);
 
+        // Her own password in the wrong case: TestSecrets always puts in an upper-case letter, so this differs.
         var response = await factory.CreateClient().PostAsJsonAsync(
-            "/api/sessions", new { email = "wren.adler@example.org", password = "wren-pass-30" }, ct);
+            "/api/sessions", new { email = "wren.adler@example.org", password = user.Password.ToLowerInvariant() }, ct);
 
         await Problem.AssertRuleAsync(response, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
     }
@@ -76,14 +77,15 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
     {
         var ct = TestContext.Current.CancellationToken;
         var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000504"))
-            .WithEmail("odile.frey@example.org").WithPassword("Odile-Pass-58").Build();
+            .WithEmail("odile.frey@example.org").Build();
         await factory.InsertUserAsync(user, ct);
         var client = factory.CreateClient();
+        var notHerPassword = TestSecrets.NewPassword();
 
         var wrongPassword = await client.PostAsJsonAsync(
-            "/api/sessions", new { email = "odile.frey@example.org", password = "Not-Her-Pass-1" }, ct);
+            "/api/sessions", new { email = "odile.frey@example.org", password = notHerPassword }, ct);
         var unknownEmail = await client.PostAsJsonAsync(
-            "/api/sessions", new { email = "nobody.here@example.org", password = "Not-Her-Pass-1" }, ct);
+            "/api/sessions", new { email = "nobody.here@example.org", password = notHerPassword }, ct);
 
         var wrongBody = await Problem.AssertRuleAsync(wrongPassword, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
         var unknownBody = await Problem.AssertRuleAsync(unknownEmail, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
@@ -97,14 +99,14 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
     {
         var ct = TestContext.Current.CancellationToken;
         var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000505"))
-            .WithEmail("pell.garner@example.org").WithPassword("Pell-Pass-64").Inactive().Build();
+            .WithEmail("pell.garner@example.org").Inactive().Build();
         await factory.InsertUserAsync(user, ct);
         var client = factory.CreateClient();
 
         var wrongPassword = await client.PostAsJsonAsync(
-            "/api/sessions", new { email = "pell.garner@example.org", password = "Not-His-Pass-2" }, ct);
+            "/api/sessions", new { email = "pell.garner@example.org", password = TestSecrets.NewPassword() }, ct);
         var deactivated = await client.PostAsJsonAsync(
-            "/api/sessions", new { email = "pell.garner@example.org", password = "Pell-Pass-64" }, ct);
+            "/api/sessions", new { email = "pell.garner@example.org", password = user.Password }, ct);
 
         var wrongBody = await Problem.AssertRuleAsync(wrongPassword, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
         var deactivatedBody = await Problem.AssertRuleAsync(deactivated, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
@@ -120,7 +122,7 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
 
         var response = await factory.CreateClient().PostAsync(
             "/api/sessions",
-            RawJson("""{"email":"ines.okoro@example.org","password":"Ines-Pass-77","rememberMe":true}"""),
+            RawJson($$"""{"email":"ines.okoro@example.org","password":"{{TestSecrets.NewPassword()}}","rememberMe":true}"""),
             ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);

@@ -92,7 +92,10 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
         Assert.True(exists, $"Table '{table}' does not exist: the migrations did not run at app start (DATA-1).");
     }
 
-    /// <summary>A user unique within this factory (id, name and email from a counter, never random).</summary>
+    /// <summary>
+    /// A user unique within this factory (id, name and email from a counter, never random). Only the password is
+    /// made at run time (<see cref="TestSecrets.NewPassword"/>), so none is written in the repository.
+    /// </summary>
     public TestUser NewUser(Role role, params string[] flags)
     {
         var n = NextNumber();
@@ -100,7 +103,7 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
             .WithId(new Guid($"0193b2c1-0000-7000-8000-{n:x12}"))
             .WithName($"Test {role} {n}")
             .WithEmail($"test.{role.ToString().ToLowerInvariant()}.{n}@example.org")
-            .WithPassword($"Test-{role}-Pass-{n}")
+            .WithPassword(TestSecrets.NewPassword())
             .WithRole(role)
             .WithFlags(flags)
             .Build();

@@ -23,12 +23,12 @@ public sealed class MissingAppConnectionStringApiFactory(PostgresFixture postgre
 
 /// <summary>
 /// F2-2.2 (API-1): the real demo seed (data-model C10) runs at start, so the seeded demo Member and the seeded
-/// resources exist. The demo password is a test-only value; sign-in goes through the demo picker, never a password.
+/// resources exist. The demo password is made at run time; sign-in goes through the demo picker, never a password.
 /// </summary>
 public sealed class SeededApiFactory(PostgresFixture postgres) : ApiFactory(postgres)
 {
-    /// <summary>Not a secret: it protects only the demo accounts of this test run's throwaway database.</summary>
-    public const string TestDemoPassword = "aries-api-tests-only-demo-pass-0001";
+    /// <summary>Made at run time, one per factory: it protects only this test run's throwaway database.</summary>
+    public string TestDemoPassword { get; } = TestSecrets.NewPassword();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
