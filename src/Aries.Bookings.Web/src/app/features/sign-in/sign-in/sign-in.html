@@ -92,7 +92,7 @@
                 <li><a class="k-link" href="#signin-email" (click)="goTo($event, 'signin-email')">Check your email and password, then sign in again</a></li>
               </ul>
             }
-            @if (problem()?.traceId; as traceId) {
+            @if (problem()?.status !== 401 && problem()?.traceId; as traceId) {
               <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ traceId }}</span></p>
             }
           </div>
