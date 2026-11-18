@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "id": "F2/5",
+  "node": "F2",
+  "k": 5,
+  "rules": [
+    "DATA-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "docs/trace/F2/findings/5-evidence.md section A; docs/qa/F2.md 'Note on the QA run' (lines 21-28), 'SPA fallback' (lines 201-207) and 'SPA after restart from artifacts/qa-app' (lines 217-226)",
+  "what_failed": "The /qa step 3 app should serve the API and the Angular SPA the same way the deployed container does. Run exactly as the skill says on 2026-11-18 (QA of F2, HEAD efeae11), it served the API only. GET / answered 401 application/problem+json, and /index.html and /login answered 404 application/problem+json. QA passed only because the orchestrator left the skill's command and restarted the dll from inside artifacts/qa-app. After that, /, /index.html, /login and /book answered 200 text/html.",
+  "root_cause": ".claude/skills/qa/SKILL.md:31 says to run `dotnet artifacts/qa-app/Aries.Bookings.Api.dll` and names no working directory, so it runs from the worktree root where the skill operates (SKILL.md:9). WebApplication takes the process's current directory as its content root, and so its web root is <repo root>/wwwroot, which does not exist. The skill's own copy step puts the SPA in artifacts/qa-app/wwwroot/ (SKILL.md:28-30), so the static-file middleware at src/Aries.Bookings.Api/Program.cs:63-64 and the SPA fallback at Program.cs:74 never see those files. With no index.html in the web root, the fallback adds nothing. / then fell through to authorization and gave 401 USER-2, and /index.html and /login gave 404 (docs/qa/F2.md:201-207). The deployed shape is different. Dockerfile:19 sets `WORKDIR /app`, Dockerfile:15 copies the SPA to /app/wwwroot, and Dockerfile:25 runs `dotnet Aries.Bookings.Api.dll` from that directory, so content root and wwwroot match. That is the layout architecture.md:237 relies on ('Api serves wwwroot with UseStaticFiles and MapFallbackToFile'). The skill does not reproduce that layout. The failure was silent because step 3's only readiness check is `curl -fsS http://localhost:<port>/health` (SKILL.md:33), which an API-only process passes. Nothing in steps 3-8 asks for a check that the SPA is served. No agent brief is involved: /qa runs in the main session (SKILL.md:9), so there is no saved prompt to fault. The app code is not at fault either: the same published output served the SPA once started from its own folder (docs/qa/F2.md:217-226). One forward risk has the same shape. docs/contracts/e2e.md:32-35 describes the UiCheck runner publishing to artifacts/e2e-app and 'starts it once' without naming a working directory. tests/Aries.Bookings.Web.UiCheck does not exist yet, so nothing is broken there today, but whoever builds it will meet the same trap. None of the earlier F2 keys (1-4) is this cause.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "qa-start-app-wrong-content-root-no-spa",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/qa/SKILL.md:9",
+    ".claude/skills/qa/SKILL.md:28",
+    ".claude/skills/qa/SKILL.md:31",
+    ".claude/skills/qa/SKILL.md:33",
+    "Dockerfile:15",
+    "Dockerfile:19",
+    "Dockerfile:25",
+    "src/Aries.Bookings.Api/Program.cs:63",
+    "src/Aries.Bookings.Api/Program.cs:64",
+    "src/Aries.Bookings.Api/Program.cs:74",
+    "docs/contracts/architecture.md:237",
+    "docs/contracts/e2e.md:33",
+    "docs/qa/F2.md:23",
+    "docs/qa/F2.md:201",
+    "docs/qa/F2.md:217"
+  ],
+  "proposed_fix": "Make one /harness-change to .claude/skills/qa/SKILL.md step 3, needing David's yes. (1) Start the published app from inside its own publish folder, as Dockerfile:19 and :25 do: change into artifacts/qa-app and run `dotnet Aries.Bookings.Api.dll` there, in the background, with the same environment variables as now. Passing an explicit content root of artifacts/qa-app on the command line also works. Moving into the folder is preferred because it matches the container. Say in the step why the working directory matters, so a later edit does not undo it. (2) Extend the readiness wait: after /health answers 200, also require GET / to answer 200 with Content-Type text/html and a body containing app-root. If that fails, stop and treat it as a QA failure of the start-up, not something to work around. (3) Make that SPA check a fixed row in every node's QA table. Its result is the status and content type of /, /index.html and one deep link such as /login, so a missing SPA is a visible fail row and never only a note. Change nothing in the app, the Dockerfile or the tests. When the UiCheck runner is first built, its brief should quote this lesson for its artifacts/e2e-app start-up (e2e.md:33-35). Raise the wording with David through the spec route, in case he wants e2e C-text to name the working directory.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-5.1",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "a QA run on a node's synced branch, at the point where step 3 has published src/Aries.Bookings.Api to artifacts/qa-app and copied the web build into artifacts/qa-app/wwwroot/, and a throwaway postgres:17 container is ready on port 5440",
+      "when": "the orchestrator starts the app exactly as the revised step 3 says, on http://localhost:5080 with Seed__Enabled=true and Demo__PickerEnabled=true, and the step's readiness wait runs",
+      "then": "GET /health answers 200, and GET /, GET /index.html and GET /login each answer 200 text/html with app-root in the body, all without leaving the skill's command. GET /api/nothing-here with no token still answers 401 application/problem+json. At HEAD, the step 3 command as written gives / → 401 and /index.html and /login → 404 application/problem+json (docs/qa/F2.md:201-207)",
+      "testable": false,
+      "untestable_reason": "Step 3 is prose in .claude/skills/qa/SKILL.md that the orchestrator carries out by hand. No hook, script or test project implements it, so no failing automated test can be written against it at HEAD. The proof is to rerun /qa step 3 word for word after the /harness-change and record the three curl results."
+    },
+    {
+      "id": "F2-5.2",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "the revised skill, and a published app started so that its content root has no wwwroot (for example, the old command run from the repo root)",
+      "when": "step 3's readiness wait runs",
+      "then": "the wait fails on the GET / check (not 200 text/html) even though /health answers 200. QA stops with a fail row naming the content root, and no 'Step: qa' commit is made",
+      "testable": false,
+      "untestable_reason": "This checks how a prose skill step behaves when the orchestrator follows it. There is no executable harness entry point to test. It is confirmed by a manual dry run during the /harness-change."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "qa",
+    "sign-1",
+    "spa",
+    "static-files",
+    "content-root",
+    "deployment-parity",
+    "web"
+  ],
+  "lesson": "Start a published Aries.Bookings.Api.dll from inside its publish folder, as the Dockerfile does, and check that GET / returns 200 text/html, not only /health."
+}
