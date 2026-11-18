@@ -129,6 +129,18 @@ export async function accessibilityProblems(page: Page, where: string): Promise<
   });
   for (const s of small) found.push(`${where} · target under 24 × 24 px: ${s}`);
 
+  // e2e C1, "a Tab from the top" (F3/5): put the sequential focus starting point back at the start of the document, so
+  // the Tab measures the page and not where the state's last click left focus. A marker that can take focus only by
+  // script goes in first in body, takes focus and is removed; focus falls back to body and the starting point stays
+  // at the top, so the one Tab goes to the first focusable element (or out of a page that has none).
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const start = document.createElement('span');
+    start.tabIndex = -1;
+    document.body.prepend(start);
+    start.focus({ preventScroll: true });
+    start.remove();
+  });
   await page.keyboard.press('Tab');
   const focus = await page.evaluate(() => {
     const el = document.activeElement as HTMLElement | null;

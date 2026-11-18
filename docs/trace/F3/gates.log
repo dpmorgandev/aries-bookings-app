@@ -107,3 +107,5 @@
 2026-11-18T21:03:31Z · red-F3/4 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD b9044b8
 2026-11-18T21:03:42Z · red-F3/4 · dotnet format --verify-no-changes · exit 0 · HEAD b9044b8
 2026-11-18T21:03:49Z · red-F3/4 · F3-4.1 and F3-4.2 fail on detail (xunit xml) · exit 0 · HEAD b9044b8
+2026-11-18T21:09:06Z · green-F3/5-6 · roles check web-tester (whole tree) · exit 0 · HEAD 2210939
+2026-11-18T21:10:10Z · green-F3/5-6 · npm run e2e -- --ignore-snapshots (host): all pass but the 2 F3/4 copy tests and admin-resources axe (forbidden, Back to find) (e2e.json) · exit 0 · HEAD 2210939

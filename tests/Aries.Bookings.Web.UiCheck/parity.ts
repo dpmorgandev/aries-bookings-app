@@ -73,7 +73,8 @@ const regionSelector = (id: string) => `[data-region="${id}"]`;
  * 1. each in-scope region of the state is exactly one `[data-region]`, in screen.json's order;
  * 2. its `data-req` equals screen.json's `req`;
  * 3. each component the region shows in this state has a `[data-comp]` inside it;
- * 4. regions and components are visible, at least 1×1 px, inside the viewport width (no sideways scroll);
+ * 4. regions and components are visible, at least 1×1 px, inside the viewport width (no sideways scroll of the page);
+ *    a component in a frame built to scroll sideways is scrolled into view there and lies inside the frame too (F3/6);
  * 5. settled, the region's text is not empty (unless the state is `empty`) and has no placeholder words; images load;
  * 6. each fixture field of the region appears in its text, dates and times in UX-1's form.
  */
@@ -109,7 +110,7 @@ export async function expectParity(page: Page, screenId: string, state: string, 
     const region = page.locator(regionSelector(r.id));
 
     // 4. Visible, with a box, inside the viewport width.
-    await expectVisibleInside(region, r.id, viewportWidth);
+    await expectVisibleInside(region, r.id, viewportWidth, 'region');
     if (presenceOnly.has(r.id)) continue;
 
     // 2. Tags.
@@ -140,14 +141,46 @@ export async function expectParity(page: Page, screenId: string, state: string, 
   }
 }
 
-/** e2e C1 check 4 for one region or component root. Exported as a seam for the runner's probes (F3/6). */
-export async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: string, viewportWidth: number) {
+/**
+ * e2e C1 check 4 for one region or component root. Exported as a seam for the runner's probes (F3/6).
+ *
+ * A component root whose nearest clipping ancestor (below body) has computed `overflow-x: auto` or `scroll` sits in a
+ * frame built to scroll sideways (the kit's k-data-table at 390): that frame alone is scrolled, just enough to bring
+ * the component into view (no generic scroll-into-view, which would also move an `overflow-x: hidden` box), and the
+ * frame stays where it was scrolled. The frame must lie inside the viewport width, and the component inside both the
+ * frame's box and the viewport width. A component whose nearest clipping ancestor is `hidden` or `clip` cannot be
+ * reached by scrolling and is checked against the viewport alone, as is every region root.
+ */
+export async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: string, viewportWidth: number,
+  kind: 'component' | 'region' = 'component') {
   await expect(locator, `${what} is visible`).toBeVisible();
+  const frame = kind === 'region' ? null : await locator.evaluate((el) => {
+    for (let node = el.parentElement; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      const overflowX = getComputedStyle(node).overflowX;
+      if (overflowX === 'visible') continue;
+      if (overflowX !== 'auto' && overflowX !== 'scroll') return null;
+      const outer = node.getBoundingClientRect();
+      const left = outer.left + node.clientLeft;
+      const right = left + node.clientWidth;
+      const box = el.getBoundingClientRect();
+      const delta = box.left < left ? box.left - left : box.right > right ? Math.min(box.right - right, box.left - left) : 0;
+      if (delta !== 0) node.scrollBy({ left: delta, behavior: 'instant' });
+      const after = node.getBoundingClientRect();
+      return { x: after.left, width: after.width };
+    }
+    return null;
+  });
   const box = await locator.boundingBox();
   expect(box, `${what} has a box`).not.toBeNull();
   if (!box) return;
   expect(box.width, `${what} is at least 1 px wide`).toBeGreaterThanOrEqual(1);
   expect(box.height, `${what} is at least 1 px high`).toBeGreaterThanOrEqual(1);
+  if (frame) {
+    expect(frame.x, `${what}'s scrolling frame starts inside the viewport`).toBeGreaterThanOrEqual(-0.5);
+    expect(frame.x + frame.width, `${what}'s scrolling frame ends inside the viewport width`).toBeLessThanOrEqual(viewportWidth + 0.5);
+    expect(box.x, `${what} starts inside its scrolling frame`).toBeGreaterThanOrEqual(frame.x - 0.5);
+    expect(box.x + box.width, `${what} ends inside its scrolling frame`).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+  }
   expect(box.x, `${what} starts inside the viewport`).toBeGreaterThanOrEqual(-0.5);
   expect(box.x + box.width, `${what} ends inside the viewport width`).toBeLessThanOrEqual(viewportWidth + 0.5);
 }
