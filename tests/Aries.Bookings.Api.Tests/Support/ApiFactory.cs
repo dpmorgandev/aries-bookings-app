@@ -34,8 +34,11 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
 
     protected virtual bool DemoPickerEnabled => true;
 
-    /// <summary><c>ConnectionStrings:Bookings</c> (app traffic). The health tests point it at a closed port.</summary>
-    protected virtual string AppConnectionString => DatabaseConnectionString;
+    /// <summary>
+    /// <c>ConnectionStrings:Bookings</c> (app traffic). The health tests point it at a closed port; null leaves the key
+    /// out of configuration altogether (F2-2.1).
+    /// </summary>
+    protected virtual string? AppConnectionString => DatabaseConnectionString;
 
     public async ValueTask InitializeAsync()
     {
@@ -52,7 +55,11 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
-        builder.UseSetting("ConnectionStrings:Bookings", AppConnectionString);
+        if (AppConnectionString is { } appConnectionString)
+        {
+            builder.UseSetting("ConnectionStrings:Bookings", appConnectionString);
+        }
+
         builder.UseSetting("ConnectionStrings:Migrations", DatabaseConnectionString);
         builder.UseSetting("Auth:SigningKey", TestSigningKey);
         builder.UseSetting("Seed:Enabled", "false");

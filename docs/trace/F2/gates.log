@@ -43,3 +43,5 @@
 2026-11-18T12:19:54Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 415b737
 2026-11-18T12:28:18Z · review · verdicts/1-reviewer.json FAIL (P1 R1-R4), verdicts/1-security.json FAIL (P1 S1); both head_sha = HEAD · FAIL, FAIL-1 · HEAD 91c265d
 2026-11-18T12:28:18Z · review · git diff main...HEAD | git patch-id --stable · 561e4b8f0e764526ff103d647e16da31c8543174 · HEAD 91c265d
+2026-11-18T12:48:16Z · red-reentry (F2/2, F2/3) · scope ok; build exit 0; AppConnectionStringRequiredTests 0/2 pass, LocalDevPortTests 0/2 pass, UnofferedVerbTests 1/1 PASS (F2-2.2 passes on HEAD: behaviour exists, test gap only) · FAIL on F2-2.2, held for David · HEAD df58d14
+2026-11-18T12:50:00Z · red-reentry ruling · David: "Accept it as passing (Recommended)" for F2-2.2 (UnofferedVerbTests passes on HEAD; must still pass at the gates) · PASS · HEAD df58d14
