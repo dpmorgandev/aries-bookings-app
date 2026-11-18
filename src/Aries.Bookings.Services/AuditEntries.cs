@@ -1,0 +1,32 @@
+using Aries.Bookings.Domain.Audit;
+
+namespace Aries.Bookings.Services;
+
+/// <summary>Builds AUDIT-1's entries: who (the actor), when (the use case's <c>now</c>), what, why and how (the channel).</summary>
+internal static class AuditEntries
+{
+    public static AuditEntry For(
+        Actor actor, DateTimeOffset now, AuditTarget target, IReadOnlyList<FieldChange> changes, string? reason = null) =>
+        new(
+            now,
+            actor.UserId,
+            OnBehalfOfUserId: null,
+            actor.Channel,
+            target.Action,
+            target.EntityType,
+            target.EntityId,
+            target.ResourceId,
+            changes,
+            reason,
+            actor.AssistantMessageId);
+
+    /// <summary>A boolean as the text an audit entry shows for it.</summary>
+    public static string Text(bool value) => value ? "true" : "false";
+
+    /// <summary>One change per field whose text differs; for a create <paramref name="before"/> is empty, so every set field shows.</summary>
+    public static IReadOnlyList<FieldChange> Diff(
+        IReadOnlyDictionary<string, string?> before, IReadOnlyDictionary<string, string?> after) =>
+        [.. after
+            .Where(field => before.GetValueOrDefault(field.Key) != field.Value)
+            .Select(field => new FieldChange(field.Key, before.GetValueOrDefault(field.Key), field.Value))];
+}

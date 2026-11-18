@@ -5,6 +5,7 @@ using System.Threading.RateLimiting;
 using Aries.Bookings.Api.Errors;
 using Aries.Bookings.Api.Filters;
 using Aries.Bookings.Api.Serialization;
+using Aries.Bookings.Services;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -14,6 +15,7 @@ namespace Aries.Bookings.Api.Configuration;
 public static class ApiServiceCollectionExtensions
 {
     private const int SignInPermitsPerMinute = 10;
+    private const int DefaultIdempotencyHours = 24;
     private const long MaxRequestBodyBytes = 64 * 1024;
 
     /// <summary>Sections <c>Demo</c> (C9) and <c>Seed</c> (C10); a missing demo password with seeding on stops the app at boot.</summary>
@@ -21,6 +23,20 @@ public static class ApiServiceCollectionExtensions
     {
         services.AddOptions<DemoOptions>().BindConfiguration("Demo");
         services.AddOptions<SeedOptions>().BindConfiguration("Seed").ValidateDataAnnotations().ValidateOnStart();
+        return services;
+    }
+
+    /// <summary><c>Idempotency:Hours</c> (architecture C10, default 24): how long a stored response is replayed; below 1 stops the app at boot.</summary>
+    public static IServiceCollection AddIdempotency(this IServiceCollection services)
+    {
+        services.AddScoped<IIdempotencyService, IdempotencyService>();
+        services.AddSingleton(provider =>
+        {
+            var hours = provider.GetRequiredService<IConfiguration>().GetValue("Idempotency:Hours", DefaultIdempotencyHours);
+            return hours >= 1
+                ? new IdempotencyOptions(hours)
+                : throw new InvalidOperationException($"Idempotency:Hours must be 1 or more, not {hours}.");
+        });
         return services;
     }
 
@@ -50,8 +66,11 @@ public static class ApiServiceCollectionExtensions
         return services;
     }
 
-    /// <summary>Api-contract C3.8: sign-in routes allow 10 a minute per client IP, then 429 with <c>Retry-After</c>.</summary>
-    public static IServiceCollection AddSignInRateLimit(this IServiceCollection services) =>
+    /// <summary>
+    /// Api-contract C3.8: sign-in routes allow 10 a minute per client IP, then 429 with <c>Retry-After</c>. The E2e run
+    /// signs in from one address in every test, so there (only) the limit is lifted.
+    /// </summary>
+    public static IServiceCollection AddSignInRateLimit(this IServiceCollection services, int permitsPerMinute = SignInPermitsPerMinute) =>
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -59,7 +78,7 @@ public static class ApiServiceCollectionExtensions
                 http.Connection.RemoteIpAddress?.ToString() ?? "unknown-client",
                 _ => new FixedWindowRateLimiterOptions
                 {
-                    PermitLimit = SignInPermitsPerMinute,
+                    PermitLimit = permitsPerMinute,
                     Window = TimeSpan.FromMinutes(1),
                     QueueLimit = 0,
                 }));

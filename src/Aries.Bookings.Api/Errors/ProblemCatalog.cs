@@ -13,6 +13,8 @@ internal static class ProblemCatalog
     public const string UnauthenticatedType = "/problems/unauthenticated";
     public const string RateLimitedType = "/problems/rate-limited";
     public const string ConcurrencyType = "/problems/concurrency";
+    public const string IdempotencyKeyReusedType = "/problems/idempotency-key-reused";
+    public const string IdempotencyKeyInProgressType = "/problems/idempotency-key-in-progress";
 
     private static readonly Dictionary<string, string> RuleTitles = new(StringComparer.Ordinal)
     {
@@ -84,6 +86,24 @@ internal static class ProblemCatalog
         Title = "Too many requests",
         Status = StatusCodes.Status429TooManyRequests,
         Detail = detail,
+    };
+
+    /// <summary>Api-contract C11.5: no <c>ruleId</c>, because the refusal is about the header, not a rule.</summary>
+    public static ProblemDetails IdempotencyKeyReused() => new()
+    {
+        Type = IdempotencyKeyReusedType,
+        Title = "Idempotency key reused",
+        Status = StatusCodes.Status422UnprocessableEntity,
+        Detail = "This Idempotency-Key was already used for a different request. Send a new key.",
+    };
+
+    /// <summary>Api-contract C11.6, sent with <c>Retry-After: 2</c>.</summary>
+    public static ProblemDetails IdempotencyKeyInProgress() => new()
+    {
+        Type = IdempotencyKeyInProgressType,
+        Title = "Idempotency key in progress",
+        Status = StatusCodes.Status409Conflict,
+        Detail = "A request with this Idempotency-Key is still running. Wait 2 seconds and send the same request again.",
     };
 
     public static ProblemDetails Concurrency() => new()
