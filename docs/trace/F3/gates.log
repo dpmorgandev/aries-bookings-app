@@ -201,3 +201,5 @@
 2026-11-18T23:41:27Z · review-3 · git diff main...HEAD | git patch-id --stable ( 8f47d889f4eb3a55acc1d4e82c994c7e088b14f1 ) · exit 0 · HEAD dd07425
 2026-11-18T23:52:08Z · red-F3/12 · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD 81f714b
 2026-11-18T23:52:08Z · red-F3/12 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class *OpenApiUsersAndResourcesTests ( failed: 3 succeeded: 4; F3-12.1, 12.2 and the users route table fail; resources table, retirement no-422 and Idempotency-Key guards pass ) · exit 2 · HEAD 81f714b
+2026-11-18T23:53:41Z · green-F3/12 · roles check api-builder; dotnet build -warnaserror · exit 0 · HEAD 905c479
+2026-11-18T23:53:41Z · green-F3/12 · dotnet run --project tests/Aries.Bookings.Api.Tests ( succeeded: 194 ) · exit 0 · HEAD 905c479

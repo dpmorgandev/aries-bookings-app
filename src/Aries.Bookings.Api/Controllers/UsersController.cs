@@ -72,6 +72,7 @@ public sealed class UsersController(IUserService users, HttpActorAccessor actors
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, ProblemCatalog.MediaType)]
     public async Task<IActionResult> Update(Guid id, UserRequest request, CancellationToken ct)
     {
         var result = await users.UpdateAsync(actors.Current, id, ContractMapper.ToDetails(request), ct);
@@ -85,6 +86,7 @@ public sealed class UsersController(IUserService users, HttpActorAccessor actors
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, ProblemCatalog.MediaType)]
     public async Task<IActionResult> Deactivate(Guid id, DeactivationRequest request, CancellationToken ct)
     {
         var result = await users.DeactivateAsync(actors.Current, id, request.Reason, ct);
