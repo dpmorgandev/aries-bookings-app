@@ -1,6 +1,18 @@
 {
   "screens": [
-    "assistant"
+    "sign-in",
+    "find",
+    "book",
+    "my-bookings",
+    "booking",
+    "not-found",
+    "assistant",
+    "activity",
+    "admin-resources",
+    "admin-resource",
+    "admin-users",
+    "admin-bookings",
+    "admin-utilisation"
   ],
   "checks": [
     {
