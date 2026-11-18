@@ -32,6 +32,20 @@ public sealed class OpenApiUsersAndResourcesTests(ApiFactory factory) : IClassFi
         Assert.All(statuses, status => Assert.True(declared.Contains(status), $"{method.ToUpperInvariant()} {path} does not declare {status}."));
     }
 
+    private static JsonElement Responses(JsonElement document, string path, string method) =>
+        Json.Property(Operation(document, path, method), "responses");
+
+    private static void AssertProblemContent(JsonElement document, string path, string method, string status)
+    {
+        var responses = Responses(document, path, method);
+        Assert.True(Json.Has(responses, status), $"{method.ToUpperInvariant()} {path} does not declare {status}.");
+        var response = Json.Property(responses, status);
+        Assert.True(Json.Has(response, "content"), $"{method.ToUpperInvariant()} {path} {status} declares no content.");
+        Assert.True(
+            Json.Has(Json.Property(response, "content"), Problem.MediaType),
+            $"{method.ToUpperInvariant()} {path} {status} does not declare {Problem.MediaType} content.");
+    }
+
     private static bool DeclaresIdempotencyKey(JsonElement document, string path, string method)
     {
         var operation = Operation(document, path, method);
@@ -50,8 +64,8 @@ public sealed class OpenApiUsersAndResourcesTests(ApiFactory factory) : IClassFi
         AssertStatuses(document, "/api/users", "get", "200", "400", "401", "403");
         AssertStatuses(document, "/api/users", "post", "201", "400", "401", "403", "409", "422");
         AssertStatuses(document, "/api/users/{id}", "get", "200", "401", "403", "404");
-        AssertStatuses(document, "/api/users/{id}", "put", "200", "400", "401", "403", "404", "409");
-        AssertStatuses(document, "/api/users/{id}/deactivation", "post", "200", "400", "401", "403", "404", "409");
+        AssertStatuses(document, "/api/users/{id}", "put", "200", "400", "401", "403", "404", "409", "422");
+        AssertStatuses(document, "/api/users/{id}/deactivation", "post", "200", "400", "401", "403", "404", "409", "422");
     }
 
     [Fact]
@@ -66,6 +80,40 @@ public sealed class OpenApiUsersAndResourcesTests(ApiFactory factory) : IClassFi
         AssertStatuses(document, "/api/resources/{id}", "get", "200", "401", "404");
         AssertStatuses(document, "/api/resources/{id}", "put", "200", "400", "401", "403", "404", "409", "422");
         AssertStatuses(document, "/api/resources/{id}/retirement", "post", "200", "400", "401", "403", "404", "409");
+    }
+
+    [Fact]
+    [Trait("Rule", "API-1")]
+    [Trait("Rule", "USER-1")]
+    public async Task OpenApi_declares_PUT_users_id_422_as_problem_json_like_its_409()
+    {
+        var document = await DocumentAsync(TestContext.Current.CancellationToken);
+
+        AssertProblemContent(document, "/api/users/{id}", "put", "409");
+        AssertProblemContent(document, "/api/users/{id}", "put", "422");
+    }
+
+    [Fact]
+    [Trait("Rule", "API-1")]
+    [Trait("Rule", "USER-3")]
+    public async Task OpenApi_declares_POST_users_id_deactivation_422_as_problem_json_like_its_409()
+    {
+        var document = await DocumentAsync(TestContext.Current.CancellationToken);
+
+        AssertProblemContent(document, "/api/users/{id}/deactivation", "post", "409");
+        AssertProblemContent(document, "/api/users/{id}/deactivation", "post", "422");
+    }
+
+    [Fact]
+    [Trait("Rule", "API-1")]
+    [Trait("Rule", "RES-1")]
+    public async Task OpenApi_declares_no_422_on_POST_resources_id_retirement()
+    {
+        var document = await DocumentAsync(TestContext.Current.CancellationToken);
+
+        Assert.False(
+            Json.Has(Responses(document, "/api/resources/{id}/retirement", "post"), "422"),
+            "POST /api/resources/{id}/retirement declares 422, which it never sends.");
     }
 
     [Fact]

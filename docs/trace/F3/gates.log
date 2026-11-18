@@ -199,3 +199,5 @@
 2026-11-18T23:40:39Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD add80de
 2026-11-18T23:41:25Z · sync · git diff main...HEAD | git patch-id --stable ( 6fc5c670af0b073ad7238c203061cb2f2d9b119c, reviewed f930b17c...; without docs/trace, docs/context, requirements.md both 6f9c4c98...; requirements.md same added lines, context moved by main's F10 line ) · differs, review again · HEAD add80de
 2026-11-18T23:41:27Z · review-3 · git diff main...HEAD | git patch-id --stable ( 8f47d889f4eb3a55acc1d4e82c994c7e088b14f1 ) · exit 0 · HEAD dd07425
+2026-11-18T23:52:08Z · red-F3/12 · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD 81f714b
+2026-11-18T23:52:08Z · red-F3/12 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class *OpenApiUsersAndResourcesTests ( failed: 3 succeeded: 4; F3-12.1, 12.2 and the users route table fail; resources table, retirement no-422 and Idempotency-Key guards pass ) · exit 2 · HEAD 81f714b
