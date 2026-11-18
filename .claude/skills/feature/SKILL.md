@@ -66,8 +66,10 @@ Migration owner: the first-started `in_progress` node with `migrations: true`. C
   Postgres integration), the node's Postman folder (names start with the rule ID), throwing stubs. In the same
   commit the orchestrator removes the node's IDs from `tests/rule-coverage.pending.txt`. Gate: scope check;
   `dotnet build Aries.Bookings.sln -warnaserror` exits 0; each new test (from `git diff --name-only HEAD~1`)
-  run with `dotnet test --project <proj> -- --filter-class <class>` and **every one fails** (no `Pass` in its
-  report). One passing on a stub → back to api-tester once (B1). Commit `test(<n>): red api` (`Step: red`).
+  run with `dotnet test --project <proj> -- --filter-class <class>` and **every `Rule`-traited one fails** (no
+  `Pass` in its report). Guards (`Arch`-traited, the untraited coverage and RuleIds checks) run and may pass on
+  stubs that follow the architecture; the red commit body names each passing guard; at g2 all pass (testing C7,
+  C8). A rule test passing on a stub → back to api-tester once (B1). Commit `test(<n>): red api` (`Step: red`).
 - **2b web-tester** (only when the node has `screens`), after 2a's commit: `*.spec.ts`, a parity spec per screen
   for its `regions_in_scope`, the node's e2e journeys, throwing shells. Gate: scope check; `npm run build` exits 0
   in `src/Aries.Bookings.Web`; `npm test` shows the new specs failing. Commit `test(<n>): red web` (`Step: red`).
