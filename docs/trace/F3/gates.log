@@ -95,3 +95,4 @@
 2026-11-18T20:37:28Z · green-F3/2-3 · roles check web-tester (whole tree) · exit 0 · HEAD dc18328
 2026-11-18T20:38:06Z · green-F3/2-3 · UiCheck runner/ + sign-in finding tests on the Docker path (e2e.json) · exit 1 · HEAD dc18328
 2026-11-18T20:40:13Z · green-F3/2-3 · UiCheck full suite on the Docker path, E2E_SHOTS empty (e2e.json) · exit 1 · HEAD dc18328
+2026-11-18T20:40:59Z · g4 · UiCheck full suite, Docker path (76 of 88: finding tests 13/17 [2 expect 200 vs contract 201; 2 error copy], axe focus on 3 admin screens, admin-users table at 390) · exit 1 · HEAD d46a20f
