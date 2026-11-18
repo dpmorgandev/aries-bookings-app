@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "F3/3",
+  "node": "F3",
+  "k": 3,
+  "rules": [
+    "A11Y-1"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 | docs/trace/F3/findings/2-evidence.md, the table row '2 | A snapshot doesn't exist at /work/tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/sign-in-ready-1440-linux.png, writing actual.' and the section 'Also seen'. The command was 'E2E_SHOTS= npx -y -p node@24 npm run e2e' (evidence line 10, and the same in 1-evidence.md:11). The run left tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/ untracked.",
+  "what_failed": "Expected: a g4 gate run, before QA has made any baseline, checks parity and A11Y-1 without taking pixel shots and writes no snapshot file. Actual: the orchestrator set E2E_SHOTS to an empty value so no shots would be taken. 'sign-in · ready' still called toHaveScreenshot at 1440 and 390. Both tests passed every parity check and then failed only because no baseline existed ('writing actual'). The run also wrote an unreviewed baseline into tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/, which is now untracked in the worktree.",
+  "root_cause": "The gate has no defined UiCheck command, so the orchestrator made one up. That made-up command relied on a meaning for an empty E2E_SHOTS that neither the contract nor the runner gives. (1) The contracts conflict for a rule whose only tests are Playwright tests. orchestration C4 g4 (docs/contracts/orchestration.md:65) requires that the node's rules 'have tests and the tests pass'. A11Y-1's only tests are the UiCheck 'A11Y-1 · <screen> · axe' tests. Yet testing C10 (docs/contracts/testing.md:207-208) says 'Parity, journeys and Postman (e2e) run at QA (C11), not as gates.' The gate command in .claude/skills/feature/SKILL.md:98 only greps artifacts/test-results/*.xml. UiCheck writes artifacts/test-results/e2e.json (tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:15), not XML, so that grep can never find A11Y-1. 1-evidence.md:3 shows the orchestrator ran UiCheck for g4 for exactly this reason ('g4 needs the A11Y-1 axe tests, which live only in the UiCheck project'), with a command it composed itself. (2) The contracts already have a no-shot run: 'npm run e2e -- --ignore-snapshots' (docs/contracts/testing.md:50, the web-builder's green step). Nothing names it for a gate. The command used instead was 'E2E_SHOTS='. e2e C1 (docs/contracts/e2e.md:41) gives E2E_SHOTS only the form '<ids>' and no 'none' value. (3) The runner reads an empty value as 'every screen'. tests/Aries.Bookings.Web.UiCheck/parity.ts:159 reads process.env['E2E_SHOTS'], and parity.ts:160's guard 'if (only && …)' treats the empty string as falsy, so shoot() goes on to toHaveScreenshot (parity.ts:161) for every screen. (4) The run wrote the baseline because nothing stops it. playwright.config.ts:6-33 sets no updateSnapshots. Per the evidence's 'writing actual' and the untracked folder, Playwright wrote the missing baseline itself, outside QA. e2e C1 (docs/contracts/e2e.md:45) reserves first baselines for QA's explicit '--update-snapshots=missing'. A correction to F3/2's note: parity.ts:160 alone explains the shots. Whether Docker's '-e E2E_SHOTS' (tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:129) forwards an empty value or drops it, parity.ts reads both as 'every screen'. So e2e.mjs:129 is not part of the cause, and the claim that Windows cannot tell an empty variable from an unset one is unverified and does not matter. One side effect to note, without re-investigating F3/2: e2e.mjs:27 skips Docker when '--ignore-snapshots' is passed, so a gate run in that form reaches the app at http://127.0.0.1:<port>. QA's shot run still goes through Docker, so F3/2 still has to be fixed.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "g4-uicheck-run-undefined-empty-e2e-shots-shoots-all",
+  "layer": "tests",
+  "files": [
+    "docs/contracts/testing.md:207",
+    "docs/contracts/testing.md:208",
+    "docs/contracts/testing.md:50",
+    "docs/contracts/orchestration.md:65",
+    "docs/contracts/e2e.md:41",
+    "docs/contracts/e2e.md:45",
+    ".claude/skills/feature/SKILL.md:98",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:159",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:160",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:161",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:6",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:15",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:27",
+    "docs/trace/F3/findings/1-evidence.md:3"
+  ],
+  "proposed_fix": "Decide the split in the contract, then make the runner enforce it. A gate checks behaviour and takes no shots. QA makes and shows baselines. (a) Contract, as in spec_fix: when a node has screens, g4 runs 'npm run e2e -- --ignore-snapshots' in tests/Aries.Bookings.Web.UiCheck. This is the same command the web-builder already runs at green (testing.md:50). Rule coverage for a node rule then counts passed tests from the xUnit XML and also, by title prefix 'X · ', from artifacts/test-results/web.json and e2e.json, the way the ratchet already does (testing C10a). QA stays as it is: 'E2E_SHOTS=<the node's screens> npm run e2e -- --update-snapshots=missing'. State in e2e C1 that a set-but-empty E2E_SHOTS names no screen and so shoots none. Only an unset E2E_SHOTS (CI on main) shoots every screen with a baseline. (b) Harness, through /harness-change: change g4 in .claude/skills/feature/SKILL.md:98 to name that UiCheck command for nodes with screens, and to read e2e.json and web.json titles as well as the XML. (c) Runner, web-tester then builder: in parity.ts shoot(), tell 'set' apart from 'unset'. A defined but empty or whitespace-only E2E_SHOTS gives an empty screen list, so nothing is shot. Keep 'unset means every screen'. In playwright.config.ts, set updateSnapshots to 'none' by default, so a missing baseline fails without writing a file, and only an explicit '--update-snapshots=missing|changed' (QA, or a ruled baseline change) writes snapshots. (d) Housekeeping, orchestrator: delete the untracked tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/ before QA. A gate made it, nobody reviewed it, and QA's '--update-snapshots=missing' would otherwise keep it as if it were the first baseline. Never stage it.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-3.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the UiCheck Playwright process with E2E_SHOTS set to the empty string (and, separately, to '  '), and no file under tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/",
+      "when": "the parity test 'sign-in · ready · 1440' reaches its state, passes expectParity, and calls shoot(page, 'sign-in', 'ready', 1440)",
+      "then": "no screenshot assertion runs, the test passes, and no file is created under parity/sign-in.spec.ts-snapshots/. With E2E_SHOTS='admin-users', sign-in is likewise not shot. With E2E_SHOTS unset, or set to 'sign-in', the shot is taken. At HEAD the empty value takes the shot, fails with 'A snapshot doesn't exist … writing actual' and writes sign-in-ready-1440-linux.png.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-3.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts at the fixed HEAD, E2E_SHOTS='sign-in', and no baseline for sign-in",
+      "when": "'npx playwright test --grep \"^sign-in · ready · \"' runs with no --update-snapshots option",
+      "then": "both tests fail on the missing snapshot and no file appears under parity/sign-in.spec.ts-snapshots/ (git status --porcelain shows nothing new there). With '--update-snapshots=missing' added, the two *-linux.png files are written. At HEAD the run without the option writes them anyway.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-3.3",
+      "rule_id": "A11Y-1",
+      "effect": "adds",
+      "given": "feature/F3 at the fixed HEAD on the Windows host, with E2E_SHOTS unset and no parity/*-snapshots/ folder for any F3 screen",
+      "when": "the g4 UiCheck command the contract names, 'npm run e2e -- --ignore-snapshots', runs in tests/Aries.Bookings.Web.UiCheck",
+      "then": "no test fails with 'A snapshot doesn't exist', no *-snapshots/ path appears in git status --porcelain, and artifacts/test-results/e2e.json holds an 'A11Y-1 · <screen> · axe' result for each of the node's screens (sign-in, admin-users, admin-resources, admin-resource, not-found). The g4 check reads that result as A11Y-1's test.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/testing.md",
+    "quote": "(e2e) run at QA (C11), not as gates.",
+    "new_wording": "(e2e) run at QA (C11), not as gates, with one exception: for a node with `screens`, g4 (orchestration C4, rule coverage) runs `npm run e2e -- --ignore-snapshots` in `tests/Aries.Bookings.Web.UiCheck` and counts a rule's passed tests from the xUnit XML and, by title prefix `X · `, from `artifacts/test-results/web.json` and `e2e.json` (as C10a does). A gate run takes no pixel shots and writes no snapshot file. Baselines are made only at QA (`E2E_SHOTS=<the node's screens> npm run e2e -- --update-snapshots=missing`, e2e C1), and Playwright never writes a snapshot without an explicit `--update-snapshots`. `E2E_SHOTS` set but empty names no screen and shoots none; only an unset `E2E_SHOTS` (CI on `main`) shoots every screen with a baseline."
+  },
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "gates",
+    "g4",
+    "pixel-baselines",
+    "snapshots",
+    "rule-coverage",
+    "harness",
+    "a11y-1"
+  ],
+  "lesson": "Run the UiCheck at a gate only as `npm run e2e -- --ignore-snapshots`, never make up an E2E_SHOTS value, and let only QA's explicit `--update-snapshots=missing` write a baseline."
+}
