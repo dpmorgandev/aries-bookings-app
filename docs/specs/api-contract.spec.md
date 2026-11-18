@@ -235,7 +235,7 @@ Roles: **Anon**, **Any** (signed in), **Admin**, **Owner/Admin** (the booker, or
 | `POST /api/users` `{name, email, role, isDriver}` (`Idempotency-Key`, C11) | 201 `User`, `Location`; 409 USER-1 |
 | `GET /api/users/{id}` | 200 `User`; 404 |
 | `PUT /api/users/{id}` `{name, email, role, isDriver}` | 200; 409 USER-1 |
-| `POST /api/users/{id}/deactivation` `{reason}` | 200 `User`; 409 USER-3 |
+| `POST /api/users/{id}/deactivation` `{reason}` (required: missing or blank is 400 naming `reason`, as for retirement; David, 2026-11-18) | 200 `User`; 409 USER-3 |
 
 **C8.3 Resources, blocks, catering (RES-1, RES-2, RES-4, RES-5)**
 | Route | Who | Success / errors |
@@ -346,7 +346,8 @@ data and stand as written. C9 adds and sharpens these shapes, each named by the 
 4. **Same key, same request, first one succeeded (2xx):** the stored first response is returned (same status,
    body and `Location`), plus `Idempotent-Replayed: true`. Nothing runs again, so no second write and no 409.
 5. **Same key, different body or route:** 422 `/problems/idempotency-key-reused`, title "Idempotency key reused",
-   detail "This Idempotency-Key was already used for a different request. Send a new key.", no `ruleId`.
+   detail "This Idempotency-Key was already used for a different request. Send a new key.", `ruleId` `API-5`
+   (David, 2026-11-18: every refusal names its rule).
 6. **Same key while the first is still running:** 409 `/problems/idempotency-key-in-progress`, `Retry-After: 2`.
 7. **First one refused (4xx) or failed (5xx):** nothing is stored; the same key may be sent again and the request
    is checked afresh (it wrote nothing the first time).

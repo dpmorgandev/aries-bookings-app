@@ -89,8 +89,9 @@ Import rules (enforced by `no-restricted-imports` in `eslint.config.js`; `npm ru
 - `/sign-in` is public. Every other route has `canActivate: [authGuard]`.
 - Admin-only routes add `canActivate: [roleGuard('Admin')]`: resource admin, constraints admin, user admin,
   utilisation, activity (all users). Members reach search, book, my bookings, their own activity, the assistant.
-- `authGuard`: no live session → redirect to `/sign-in?returnUrl=…`. `roleGuard`: wrong role → redirect to `/` and
-  show "Admins only".
+- `authGuard`: no live session → redirect to `/sign-in?returnUrl=…`. `roleGuard`: wrong role → redirect to
+  `/forbidden?path=<url>`, the not-found screen's forbidden state, whose message names the path (the signed screen
+  and flow FL-1; David, 2026-11-18).
 - **Guards are for the user, not for security.** The API checks every route (401/403). A test proves the API refuses
   a Member token on an Admin route even if the guard is bypassed (testing C6).
 - The nav in `shell/` shows only links the role may use, read from `session.store`.

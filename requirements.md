@@ -318,3 +318,12 @@ constraints, blocks and bookings.
   to voiceover"); budgets accepted with a cut check per node (Q20); e2e split into its own spec (Q21).
 - 2026-11-17 15:45, plan approved (planning C8). David: "approve lets make a start on the build". Per his ruling
   "approve counts for all specs", this also approves all 16 specs. The build starts at F0.
+- 2026-11-18, F3 rulings. David: "0yes to all", taking every recommendation on one screen. (1) The 422
+  `idempotency-key-reused` carries `ruleId` API-5, so every refusal names its rule (api-contract C11.5 now agrees
+  with testing C6). (2) A deactivation reason is required, as the signed screen shows, the same as a retirement
+  (400 naming `reason`). (3) Until F4 seeds bookings, F3's specs answer the retire preview's `GET /api/bookings` from
+  the design fixture; F4 replaces that answer with the real read. (4) A Member on an admin route sees the not-found
+  screen's forbidden state naming the path (web-architecture C5 now says so). (5) Users an admin adds have no
+  password and can't sign in yet; a later node gives them one, and the README says so. (6) Angular kit components
+  and an app shell are not built in F3; they become their own node after F3. (7) The UiCheck packages
+  (@playwright/test 1.65.1, @axe-core/playwright 4.14.0) are added.
