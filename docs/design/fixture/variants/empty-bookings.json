@@ -1,0 +1,10 @@
+{
+  "note": "design-only: a member with no bookings is not in the C10 seed; this is the API page shape for one",
+  "forUser": null,
+  "page": {
+    "items": [],
+    "page": 1,
+    "pageSize": 25,
+    "totalCount": 0
+  }
+}

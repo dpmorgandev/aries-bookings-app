@@ -1,0 +1,20 @@
+<fieldset class="k-catering-addon" data-comp="catering-addon · pattern · invalid" aria-describedby="bk-cat-invalid-error">
+          <legend class="k-catering-addon__legend"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg class="lucide lucide-utensils" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>Catering</legend>
+          <p class="k-catering-addon__rules">Catering: order 24 h ahead · Up to 6 people</p>
+          <p class="k-catering-addon__error" id="bk-cat-invalid-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span><span>Catering needs 24 h notice; this meeting starts in 8 h. Remove the catering or move the meeting.</span><span class="k-rule-chip k-rule-chip--violated">CON-2</span></p>
+          <div class="k-catering-addon__grid">
+            <div class="k-field">
+              <label class="k-field__label" for="bk-cat-invalid-item">Item</label>
+              <div class="k-select"><select class="k-select__input" id="bk-cat-invalid-item" name="cateringItem" aria-invalid="true" aria-describedby="bk-cat-invalid-error"><option value="">No catering</option><option>Coffee and tea</option><option>Breakfast pastries</option><option selected="">Sandwich platter</option><option>Fruit bowl</option><option>Vegan lunch box</option></select><span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="bk-cat-invalid-head">Headcount</label>
+              <input class="k-number-field" id="bk-cat-invalid-head" name="headcount" type="number" min="1" step="1" value="9" aria-describedby="bk-cat-invalid-seats">
+              <p class="k-field__hint k-num" id="bk-cat-invalid-seats">Kew seats 6</p>
+            </div>
+            <div class="k-field k-catering-addon__notes">
+              <label class="k-field__label" for="bk-cat-invalid-notes">Notes</label>
+              <textarea class="k-textarea" id="bk-cat-invalid-notes" name="notes" rows="2"></textarea>
+            </div>
+          </div>
+        </fieldset>

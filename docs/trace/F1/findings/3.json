@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "F1/3",
+  "node": "F1",
+  "k": 3,
+  "rules": [],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "F1 screens W1: audit-screens check 3 failed book/clash; look after W1 (gates.log)",
+  "what_failed": "Expected each kit component's signed variants to be pasteable on screens. book/clash failed check 3 on the signed Thames 6 / 8 alternative rows. Every button snippet was the filled primary, so booking/ready and sign-in had two filled buttons and find had none. 40 snippets carried style=\"\", which check 4 fails.",
+  "root_cause": "audit-kit.mjs wrote one snippet file per id·state, and the last instance overwrote the others. That dropped button plain, danger and quiet (all tagged 'default') and the three Thames 6 / 8 alternative-card rows (5 'default' instances). It also copied the snippets after the screenshot and axe had run, and those leave style=\"\" on inputs. The signed sections were correct.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "snippet-cut-last-instance-wins",
+  "layer": "harness",
+  "files": [
+    ".claude/scripts/design/audit-kit.mjs:173",
+    ".claude/scripts/design/audit-screens.mjs:51"
+  ],
+  "proposed_fix": "audit-kit writes every distinct instance: <state>.html first, then <state>.v2.html… It copies them before the screenshot and axe. audit-screens check 3 accepts a root matching any variant of that id·state. 131 → 154 snippets, 0 style=\"\"; audit-kit 11/11 and W1 audit-screens 9/9 pass.",
+  "different_approach": null,
+  "acceptance": [],
+  "brief_fix": "W2 preamble's snippet index lists the .v<n> variant files.",
+  "spec_fix": null,
+  "tags": ["harness", "design", "kit", "snippets"],
+  "lesson": "When cutting artefacts keyed by name, check the key is unique; a silent overwrite looked like a gap in the signed kit.",
+  "notes": [
+    "The scripts exist only on feature/F1 (written by /design kit setup and kit step 5), so the fix is made there, not via /harness-change on main.",
+    "I first told David these were kit gaps. The signed sections showed otherwise.",
+    "David, 2026-11-17: \"Proceed with recommendations\"."
+  ]
+}

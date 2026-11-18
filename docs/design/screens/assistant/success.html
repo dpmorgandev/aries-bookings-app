@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistant · Booked · Aries bookings</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+<link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+</head>
+<body>
+<div class="k-app-shell" data-comp="app-shell · layout · member">
+          <a class="k-app-shell__skip" href="#main-member">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="true"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Sam Okafor <span class="k-app-shell__role">· Member</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-member" tabindex="-1">
+            <div class="s-stack-loose" data-under="booking">
+              <div class="s-stack">
+<header class="k-page-header" data-comp="page-header · layout · default">
+          <a class="k-link k-page-header__back" href="/bookings"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span>Back to my bookings</a>
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Kew</h1>
+              <span class="k-page-header__fit"><span>6</span><span class="k-page-header__seats">/ 6</span><span class="k-page-header__unit">people / seats</span></span>
+            </div>
+                      </div>
+          <p class="k-page-header__meta k-num">Booked by the assistant · Times are UK time.</p>
+        </header>
+              </div>
+              <section class="s-stack" aria-label="Booking details">
+<article class="k-booking-card" data-comp="booking-card · pattern · upcoming" aria-labelledby="bk-0901">
+          <div class="k-booking-card__when">
+            <p class="k-booking-card__date k-num">Tue 24/11/2026</p>
+            <p class="k-booking-card__time k-num">14:00–15:00</p>
+          </div>
+          <div class="k-booking-card__what">
+            <div class="k-booking-card__head">
+              <h3 class="k-booking-card__name" id="bk-0901"><a class="k-booking-card__link" href="/bookings/00000000-0000-4000-8000-400000000901">Kew</a></h3>
+              <span class="k-booking-card__fit k-num"><span class="k-booking-card__people">6</span><span class="k-booking-card__of">/ 6</span></span><span class="k-booking-card__unit">people / seats</span>
+            </div>
+            <p class="k-booking-card__title">Booked by the assistant</p>
+            <p class="k-booking-card__meta">For Sam Okafor</p>
+          </div>
+          <div class="k-booking-card__status"><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></div>
+        </article>
+              </section>
+              <div class="s-columns">
+              <section class="s-stack" aria-labelledby="chg-title">
+                <h2 class="s-section-title" id="chg-title">Change this booking</h2>
+                <div class="k-num">Change the date, time or people; the change is checked as a new booking. Kew rules: Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 6 people.</div>
+                <form class="s-stack" action="/bookings/00000000-0000-4000-8000-400000000901" method="post" novalidate>
+                  <div class="s-cluster">
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="chg-date">Date</label>
+          <div class="k-date-field" data-comp="date-field · primitive · default">
+            <input class="k-date-field__input" id="chg-date" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" aria-describedby="chg-date-hint">
+            <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+          </div>
+          <p class="k-field__hint" id="chg-date-hint">dd/mm/yyyy</p>
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="chg-start">Start</label>
+          <div class="k-time-field" data-comp="time-field · primitive · default">
+          <input class="k-time-field__input" id="chg-start" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00" aria-describedby="chg-start-hint">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+        </div>
+          <p class="k-field__hint" id="chg-start-hint">HH:mm</p>
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="chg-end">End</label>
+          <div class="k-time-field" data-comp="time-field · primitive · default">
+          <input class="k-time-field__input" id="chg-end" name="end" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="15:00" aria-describedby="chg-end-hint">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+        </div>
+          <p class="k-field__hint" id="chg-end-hint">HH:mm</p>
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="chg-people">People</label>
+          <input class="k-number-field" id="chg-people" aria-describedby="chg-people-hint" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" data-comp="number-field · primitive · default">
+          <p class="k-field__hint k-num" id="chg-people-hint">Kew seats 6</p>
+        </div>
+                  </div>
+                  <div class="s-cluster"><button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Save change</button></div>
+                </form>
+              </section>
+              <div class="s-stack-loose">
+              <section class="s-stack-tight" aria-labelledby="cnl-title">
+                <h2 class="s-section-title" id="cnl-title">Cancel this booking</h2>
+                <p class="k-num">If you cancel, Kew goes back on the board for that time. You confirm first.</p>
+                <div class="s-cluster"><button type="button" class="k-button" data-comp="button · primitive · default">Cancel booking</button></div>
+              </section>
+              <div class="s-cluster">
+                <a class="k-link" href="/api/bookings/00000000-0000-4000-8000-400000000901/invite.ics" download data-comp="link · primitive · default"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span>Download the calendar invite (.ics)</a>
+              </div>
+              <div class="s-cluster">
+                <a class="k-link" href="/activity?booking=00000000-0000-4000-8000-400000000901" data-comp="link · primitive · default"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg></span>See this booking’s history</a>
+              </div>
+              </div>
+              </div>
+            </div>
+          </main>
+<aside class="k-assistant-panel" aria-labelledby="ap-side-title" data-comp="assistant-panel · layout · side (1440)">
+<section class="s-stack-tight" data-region="panel-header" data-req="AGENT-6">
+<div class="k-assistant-panel__head">
+            <h2 class="k-assistant-panel__title" id="ap-side-title"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</h2>
+            <p class="k-assistant-panel__status"><span class="k-num">gpt-6-luna</span></p>
+            <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></span></button>
+          </div>
+</section>
+<div class="k-assistant-panel__body">
+<section class="s-stack" data-region="chat-log" data-req="AGENT-1 AGENT-2 AGENT-5 AUDIT-3">
+<div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · some">
+          <ol class="k-chat-log__list">
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--user">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span>You</p>
+          <p class="k-chat-message__text">Book a room for 6 tomorrow 2–3pm with a screen</p>
+        </div></li>
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</p>
+          <p class="k-chat-message__text">Thames is taken then. Kew is free 14:00–15:00 tomorrow and has a screen. Shall I book it?</p>
+        </div></li>
+          </ol>
+        </div>
+</section>
+<section class="s-stack" data-region="proposal" data-req="AGENT-3 AGENT-4 AGENT-7">
+<article class="k-proposal-card k-proposal-card--confirmed" aria-labelledby="pc-confirmed-sum" data-comp="proposal-card · pattern · confirmed">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status" role="status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Booked</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-confirmed-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span></p>
+          <div class="k-proposal-card__actions"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000901">Open the Kew booking</a></div>
+        </article>
+</section>
+</div>
+<section class="s-stack-tight" data-region="composer" data-req="AGENT-1 AGENT-6 UX-2">
+<div class="k-assistant-panel__foot">
+            <form class="k-assistant-panel__composer" action="#">
+              <div class="k-field">
+                <label class="k-field__label" for="ap-side-msg">Message</label>
+                <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2"></textarea>
+              </div>
+              <div class="k-assistant-panel__send">
+                <p class="k-assistant-panel__hint">Nothing is booked until you confirm.</p>
+                <button type="submit" class="k-button"><span class="k-icon" data-icon="send" aria-hidden="true"><svg class="lucide lucide-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg></span>Send message</button>
+              </div>
+            </form>
+          </div>
+</section>
+</aside>
+</div>
+</body>
+</html>

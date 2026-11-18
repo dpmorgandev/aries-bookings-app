@@ -1,0 +1,244 @@
+{
+  "tokensOnly": false,
+  "checks": [
+    {
+      "check": 1,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 2,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 3,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 4,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 5,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 6,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 7,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 8,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 9,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 10,
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 11,
+      "pass": true,
+      "offending": []
+    }
+  ],
+  "contrast": [
+    {
+      "fg": "--c-text",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 15.73,
+      "pass": true
+    },
+    {
+      "fg": "--c-text",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 14.42,
+      "pass": true
+    },
+    {
+      "fg": "--c-text",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 16.65,
+      "pass": true
+    },
+    {
+      "fg": "--c-text-muted",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 7.52,
+      "pass": true
+    },
+    {
+      "fg": "--c-text-muted",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 6.9,
+      "pass": true
+    },
+    {
+      "fg": "--c-text-muted",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 7.96,
+      "pass": true
+    },
+    {
+      "fg": "--c-primary",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 9.47,
+      "pass": true
+    },
+    {
+      "fg": "--c-primary",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 8.69,
+      "pass": true
+    },
+    {
+      "fg": "--c-primary",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 10.03,
+      "pass": true
+    },
+    {
+      "fg": "--c-danger",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 8.32,
+      "pass": true
+    },
+    {
+      "fg": "--c-danger",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 7.63,
+      "pass": true
+    },
+    {
+      "fg": "--c-danger",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 8.81,
+      "pass": true
+    },
+    {
+      "fg": "--c-success",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 10.24,
+      "pass": true
+    },
+    {
+      "fg": "--c-success",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 9.39,
+      "pass": true
+    },
+    {
+      "fg": "--c-success",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 10.84,
+      "pass": true
+    },
+    {
+      "fg": "--c-warning",
+      "bg": "--c-bg",
+      "min": 4.5,
+      "ratio": 12.61,
+      "pass": true
+    },
+    {
+      "fg": "--c-warning",
+      "bg": "--c-surface",
+      "min": 4.5,
+      "ratio": 11.56,
+      "pass": true
+    },
+    {
+      "fg": "--c-warning",
+      "bg": "--c-surface-sunken",
+      "min": 4.5,
+      "ratio": 13.36,
+      "pass": true
+    },
+    {
+      "fg": "--c-on-primary",
+      "bg": "--c-primary",
+      "min": 4.5,
+      "ratio": 9.33,
+      "pass": true
+    },
+    {
+      "fg": "--c-on-danger",
+      "bg": "--c-danger",
+      "min": 4.5,
+      "ratio": 8.27,
+      "pass": true
+    },
+    {
+      "fg": "--c-border-strong",
+      "bg": "--c-bg",
+      "min": 3,
+      "ratio": 3.74,
+      "pass": true
+    },
+    {
+      "fg": "--c-border-strong",
+      "bg": "--c-surface",
+      "min": 3,
+      "ratio": 3.42,
+      "pass": true
+    },
+    {
+      "fg": "--c-focus",
+      "bg": "--c-bg",
+      "min": 3,
+      "ratio": 13.6,
+      "pass": true
+    },
+    {
+      "fg": "--c-focus",
+      "bg": "--c-surface",
+      "min": 3,
+      "ratio": 12.46,
+      "pass": true
+    },
+    {
+      "fg": "--c-primary",
+      "bg": "--c-bg",
+      "min": 3,
+      "ratio": 9.47,
+      "pass": true
+    },
+    {
+      "fg": "--c-primary",
+      "bg": "--c-surface",
+      "min": 3,
+      "ratio": 8.69,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "bookingId": "00000000-0000-4000-8000-400000000828",
+  "request": {
+    "reason": "Client postponed"
+  },
+  "response": {
+    "bookingId": "00000000-0000-4000-8000-400000000828",
+    "status": "Cancelled",
+    "cancelledByUserId": "00000000-0000-4000-8000-100000000001",
+    "cancellationReason": "Client postponed"
+  }
+}

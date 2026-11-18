@@ -1,0 +1,101 @@
+{
+  "request": {
+    "resourceId": "00000000-0000-4000-8000-200000000002",
+    "start": "2026-11-24T14:00:00Z",
+    "end": "2026-11-24T15:00:00Z",
+    "attendees": 6,
+    "title": "Team workshop",
+    "forUser": "00000000-0000-4000-8000-100000000002",
+    "features": [
+      "Screen"
+    ]
+  },
+  "problem": {
+    "type": "/problems/book-1",
+    "title": "Resource already booked",
+    "status": 409,
+    "detail": "Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.",
+    "instance": "/api/bookings",
+    "ruleId": "BOOK-1",
+    "traceId": "00-design-fixture",
+    "conflict": {
+      "start": "2026-11-24T14:00:00Z",
+      "end": "2026-11-24T15:00:00Z",
+      "bookingId": "00000000-0000-4000-8000-400000000817",
+      "startDisplay": {
+        "date": "24/11/2026",
+        "time": "14:00"
+      },
+      "endDisplay": {
+        "date": "24/11/2026",
+        "time": "15:00"
+      }
+    },
+    "alternatives": [
+      {
+        "kind": "SameResourceOtherTime",
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "resourceName": "Thames",
+        "start": "2026-11-24T13:00:00Z",
+        "end": "2026-11-24T14:00:00Z",
+        "seats": 8,
+        "startDisplay": {
+          "date": "24/11/2026",
+          "time": "13:00"
+        },
+        "endDisplay": {
+          "date": "24/11/2026",
+          "time": "14:00"
+        }
+      },
+      {
+        "kind": "SameResourceOtherTime",
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "resourceName": "Thames",
+        "start": "2026-11-24T15:00:00Z",
+        "end": "2026-11-24T16:00:00Z",
+        "seats": 8,
+        "startDisplay": {
+          "date": "24/11/2026",
+          "time": "15:00"
+        },
+        "endDisplay": {
+          "date": "24/11/2026",
+          "time": "16:00"
+        }
+      },
+      {
+        "kind": "SameResourceOtherTime",
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "resourceName": "Thames",
+        "start": "2026-11-24T12:45:00Z",
+        "end": "2026-11-24T13:45:00Z",
+        "seats": 8,
+        "startDisplay": {
+          "date": "24/11/2026",
+          "time": "12:45"
+        },
+        "endDisplay": {
+          "date": "24/11/2026",
+          "time": "13:45"
+        }
+      },
+      {
+        "kind": "OtherResourceSameTime",
+        "resourceId": "00000000-0000-4000-8000-200000000003",
+        "resourceName": "Kew",
+        "start": "2026-11-24T14:00:00Z",
+        "end": "2026-11-24T15:00:00Z",
+        "seats": 6,
+        "startDisplay": {
+          "date": "24/11/2026",
+          "time": "14:00"
+        },
+        "endDisplay": {
+          "date": "24/11/2026",
+          "time": "15:00"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "bookingId": "00000000-0000-4000-8000-400000000821",
+  "request": {
+    "reason": "Board Room is held for a client visit then. Book Thames instead."
+  },
+  "response": {
+    "bookingId": "00000000-0000-4000-8000-400000000821",
+    "status": "Rejected",
+    "decidedByUserId": "00000000-0000-4000-8000-100000000001",
+    "decisionReason": "Board Room is held for a client visit then. Book Thames instead."
+  }
+}

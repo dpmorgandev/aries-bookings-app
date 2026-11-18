@@ -1,0 +1,638 @@
+{
+  "id": "admin-resource",
+  "route": "/admin/resources/:id",
+  "roles": [
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "error",
+    "busy",
+    "success",
+    "violation",
+    "preview",
+    "confirm",
+    "forbidden"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "success",
+        "violation",
+        "preview",
+        "confirm",
+        "forbidden"
+      ]
+    },
+    {
+      "id": "resource-form",
+      "dataReq": [
+        "RES-1",
+        "RES-2"
+      ],
+      "components": [
+        "field",
+        "text-field",
+        "number-field",
+        "checkbox",
+        "button",
+        "skeleton",
+        "inline-alert",
+        "status-tag",
+        "error-summary"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "success",
+        "violation",
+        "forbidden"
+      ]
+    },
+    {
+      "id": "constraints",
+      "dataReq": [
+        "CON-1",
+        "CON-2",
+        "CON-3",
+        "CON-4",
+        "CON-5",
+        "CON-6",
+        "CON-7",
+        "CON-8",
+        "CON-9"
+      ],
+      "components": [
+        "field",
+        "select",
+        "number-field",
+        "rule-chip",
+        "checkbox",
+        "time-field",
+        "button"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "success",
+        "violation",
+        "preview"
+      ]
+    },
+    {
+      "id": "constraint-preview",
+      "dataReq": [
+        "CON-11"
+      ],
+      "components": [
+        "impact-list",
+        "button"
+      ],
+      "states": [
+        "preview"
+      ]
+    },
+    {
+      "id": "retire",
+      "dataReq": [
+        "RES-2"
+      ],
+      "components": [
+        "impact-list",
+        "confirm-dialog",
+        "success-banner",
+        "button"
+      ],
+      "states": [
+        "preview",
+        "confirm",
+        "busy",
+        "success"
+      ]
+    },
+    {
+      "id": "block",
+      "dataReq": [
+        "RES-5",
+        "UX-1"
+      ],
+      "components": [
+        "field",
+        "date-field",
+        "time-field",
+        "textarea",
+        "button",
+        "impact-list"
+      ],
+      "states": [
+        "ready",
+        "preview",
+        "busy",
+        "success"
+      ]
+    },
+    {
+      "id": "utilisation-summary",
+      "dataReq": [
+        "UTIL-1"
+      ],
+      "components": [
+        "meter",
+        "skeleton"
+      ],
+      "states": [
+        "ready",
+        "loading"
+      ]
+    },
+    {
+      "id": "history-link",
+      "dataReq": [
+        "AUDIT-2"
+      ],
+      "components": [
+        "link"
+      ],
+      "states": [
+        "ready"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-form",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "constraints",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "ready",
+      "region": "block",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-summary",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "history-link",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "busy",
+      "region": "page-header",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "resource-form",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Up to 4 people",
+      "source": "derived.rules[hampstead].CON-5"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "constraints",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "busy",
+      "region": "retire",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "retire",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "busy",
+      "region": "retire",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "block",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "success",
+      "region": "page-header",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Up to 4 people",
+      "source": "derived.rules[hampstead].CON-5"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "success",
+      "region": "constraints",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "success",
+      "region": "retire",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "success",
+      "region": "retire",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "success",
+      "region": "retire",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "success",
+      "region": "block",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "violation",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "violation",
+      "region": "resource-form",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "violation",
+      "region": "constraints",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "preview",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraints",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "preview",
+      "region": "constraint-preview",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "preview",
+      "region": "retire",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "preview",
+      "region": "block",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "preview",
+      "region": "block",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "confirm",
+      "region": "page-header",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "confirm",
+      "region": "retire",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "confirm",
+      "region": "retire",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "confirm",
+      "region": "retire",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    }
+  ]
+}

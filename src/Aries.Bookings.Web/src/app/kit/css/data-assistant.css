@@ -1,0 +1,1604 @@
+/* Aries bookings kit · data-assistant batch (design-system C7, C13).
+   data-table, filter-bar, pagination, meter, ranking-list, hour-bars, activity-entry, demo-picker, chat-log,
+   chat-message, proposal-card, citation-list, inline-alert; the layouts app-shell, page-header, form-with-aside,
+   assistant-panel; and the s-* layout classes (C3: defined only here).
+   dir-e "Seat count": counts in aligned columns, figures in tabular numerals, nothing decorative.
+   Colours only through var(--c-*). States by native attributes and ARIA; variants only where none exists.
+   Uses the forms batch's .k-num, .k-icon, .k-button, .k-link, .k-spinner, .k-rule-chip, .k-status-tag, .k-field,
+   .k-select, .k-date-field and .k-textarea inside its own parts. One breakpoint: 48rem. */
+
+:where(.k-data-table, .k-filter-bar, .k-pagination, .k-meter, .k-ranking-list, .k-hour-bars, .k-activity-entry,
+  .k-demo-picker, .k-chat-log, .k-chat-message, .k-proposal-card, .k-citation-list, .k-inline-alert, .k-app-shell,
+  .k-page-header, .k-form-with-aside, .k-assistant-panel),
+:where(.k-data-table, .k-filter-bar, .k-pagination, .k-meter, .k-ranking-list, .k-hour-bars, .k-activity-entry,
+  .k-demo-picker, .k-chat-log, .k-chat-message, .k-proposal-card, .k-citation-list, .k-inline-alert, .k-app-shell,
+  .k-page-header, .k-form-with-aside, .k-assistant-panel) *,
+:where(.k-data-table, .k-filter-bar, .k-pagination, .k-meter, .k-ranking-list, .k-hour-bars, .k-activity-entry,
+  .k-demo-picker, .k-chat-log, .k-chat-message, .k-proposal-card, .k-citation-list, .k-inline-alert, .k-app-shell,
+  .k-page-header, .k-form-with-aside, .k-assistant-panel) *::before {
+  box-sizing: border-box;
+}
+
+/* =====================================================================================================
+   s-* layout classes: grid, flex, gap and width only. Colour, type and borders come from the components.
+   ===================================================================================================== */
+
+.s-stack {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+  min-width: 0;
+}
+.s-stack-tight {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  min-width: 0;
+}
+.s-stack-loose {
+  display: grid;
+  gap: var(--sp-6);
+  align-content: start;
+  min-width: 0;
+}
+.s-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-width: 0;
+}
+.s-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  min-width: 0;
+}
+.s-columns,
+.s-columns-3 {
+  display: grid;
+  gap: var(--sp-5);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.s-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s-measure {
+  max-width: 46rem;
+}
+.s-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 48rem) {
+  .s-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .s-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* s-page: the frame of a page drawn without app-shell (sign-in, not-found), on the page's main, a direct child
+   of body. The same frame as k-app-shell__main: 75rem wide at most, centred, 24 px gutters at 48rem and up,
+   16 px below. A narrow page puts s-measure inside it; the measure keeps the frame's left edge, as a shell
+   page's content does. */
+body:has(> .s-page) {
+  margin: 0;
+}
+.s-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 75rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+}
+
+/* s-section-title: the title of a region inside main (an h2 under page-header's h1). The one s-* class that
+   sets type (W1 change): one step below k-page-header__title on the scale, no margin, so s-stack's gap is the
+   only space around it. Figures in it take k-num. */
+.s-section-title {
+  margin: 0;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+  .s-page {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+}
+
+/* =====================================================================================================
+   app-shell: skip link, header bar (product, primary nav, Assistant opener, who, sign out), main.
+   The assistant panel, when open, is the shell's last child: a side column at 48rem and up, a sheet below.
+   ===================================================================================================== */
+
+body:has(> .k-app-shell) {
+  margin: 0;
+}
+body > .k-app-shell {
+  min-height: 100vh;
+}
+
+.k-app-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.k-app-shell__skip {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-4);
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--row-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-s);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.k-app-shell__skip:not(:focus) {
+  clip-path: inset(50%);
+}
+.k-app-shell__skip:focus {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.k-app-shell__bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  min-height: 3rem;
+  padding: var(--sp-2) var(--sp-5);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-sunken);
+}
+
+.k-app-shell__product {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--row-h);
+  border-radius: var(--r-s);
+  color: var(--c-text);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.k-app-shell__nav {
+  min-width: 0;
+}
+.k-app-shell__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-app-shell__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--row-h);
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-s);
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.k-app-shell__link:hover {
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.k-app-shell__link[aria-current="page"] {
+  color: var(--c-text);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--c-primary);
+}
+
+.k-app-shell__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  margin-left: auto;
+}
+.k-app-shell__assistant,
+.k-app-shell__signout {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--row-h);
+  margin: 0;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  font-size: var(--fs-2);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.k-app-shell__signout {
+  border-color: transparent;
+  color: var(--c-text-muted);
+}
+.k-app-shell__assistant:hover,
+.k-app-shell__signout:hover {
+  background: var(--c-surface);
+  color: var(--c-text);
+}
+.k-app-shell__assistant[aria-expanded="true"] {
+  border-color: var(--c-primary);
+  background: var(--c-surface);
+}
+.k-app-shell__assistant > .k-icon {
+  color: var(--c-primary);
+}
+.k-app-shell__who {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-1);
+  font-size: var(--fs-2);
+  white-space: nowrap;
+}
+.k-app-shell__role {
+  color: var(--c-text-muted);
+}
+
+.k-app-shell__link:focus-visible,
+.k-app-shell__product:focus-visible,
+.k-app-shell__assistant:focus-visible,
+.k-app-shell__signout:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.k-app-shell__main {
+  grid-column: 1;
+  width: 100%;
+  max-width: 75rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--sp-5) var(--sp-5) var(--sp-7);
+}
+.k-app-shell__main:focus {
+  outline: none;
+}
+.k-app-shell__main:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+@media (min-width: 48rem) {
+  .k-app-shell {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .k-app-shell > .k-assistant-panel {
+    grid-column: 2;
+    grid-row: 2;
+    position: sticky;
+    top: 0;
+    width: 24rem;
+    height: 100vh;
+  }
+}
+
+@media (width < 48rem) {
+  .k-app-shell__bar {
+    padding: var(--sp-2) var(--sp-4);
+    gap: var(--sp-2) var(--sp-3);
+  }
+  .k-app-shell__tools {
+    display: contents;
+  }
+  .k-app-shell__who {
+    margin-left: auto;
+  }
+  .k-app-shell__assistant {
+    order: 2;
+  }
+  .k-app-shell__signout {
+    order: 2;
+    margin-left: auto;
+  }
+  .k-app-shell__nav {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .k-app-shell__link {
+    padding: 0 var(--sp-2);
+  }
+  .k-app-shell__main {
+    padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  }
+  .k-app-shell > .k-assistant-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    width: auto;
+    height: auto;
+  }
+}
+
+/* =====================================================================================================
+   page-header: back link, the title with its fit figure, one primary action, a meta line.
+   ===================================================================================================== */
+
+.k-page-header {
+  display: grid;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.k-page-header__back {
+  justify-self: start;
+  font-size: var(--fs-2);
+}
+.k-page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-5);
+}
+.k-page-header__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  min-width: 0;
+}
+.k-page-header__title {
+  margin: 0;
+  font-size: var(--fs-5);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.k-page-header__fit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-page-header__seats {
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+.k-page-header__unit {
+  margin-left: var(--sp-1);
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+.k-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.k-page-header__meta {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+
+/* =====================================================================================================
+   form-with-aside: regions in screens.json order; the aside (rules) sits right of every other region at
+   48rem and up, spanning their rows; stacked below 48rem, or always with --stacked.
+   ===================================================================================================== */
+
+.k-form-with-aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+@media (min-width: 48rem) {
+  .k-form-with-aside:not(.k-form-with-aside--stacked) {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    grid-template-rows: repeat(9, auto) 1fr;
+    row-gap: 0;
+  }
+  .k-form-with-aside:not(.k-form-with-aside--stacked) > * {
+    grid-column: 1;
+    margin-bottom: var(--sp-5);
+  }
+  .k-form-with-aside:not(.k-form-with-aside--stacked) > .k-form-with-aside__aside {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin-bottom: 0;
+  }
+}
+
+/* =====================================================================================================
+   inline-alert: a failed read (error), the no-key notice and other notes (info). Word, glyph and colour.
+   ===================================================================================================== */
+
+.k-inline-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2) var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-border-strong);
+  border-left-width: 3px;
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+  font-size: var(--fs-2);
+}
+.k-inline-alert > .k-icon {
+  margin-top: 0.125rem;
+}
+.k-inline-alert--error {
+  border-left-color: var(--c-danger);
+}
+.k-inline-alert--error > .k-icon {
+  color: var(--c-danger);
+}
+.k-inline-alert--info {
+  border-left-color: var(--c-info);
+}
+.k-inline-alert--info > .k-icon {
+  color: var(--c-info);
+}
+.k-inline-alert__body {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-inline-alert__title {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.k-inline-alert__text {
+  margin: 0;
+}
+.k-inline-alert__trace {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  overflow-wrap: anywhere;
+}
+.k-inline-alert__action {
+  grid-column: 2;
+  justify-self: start;
+}
+
+/* =====================================================================================================
+   data-table: a real table with caption and scope (PA-14); it may scroll sideways inside its own frame
+   at 390, the page never does (PA-15). Figures right-aligned in tabular numerals.
+   ===================================================================================================== */
+
+.k-data-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+}
+.k-data-table:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.k-data-table__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+}
+.k-data-table__caption {
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
+  caption-side: top;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+  text-align: left;
+}
+.k-data-table__caption strong {
+  color: var(--c-text);
+  font-weight: 600;
+}
+.k-data-table__table th,
+.k-data-table__table td {
+  height: var(--row-h);
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.k-data-table__table :is(th, td):first-child {
+  padding-left: var(--sp-4);
+}
+.k-data-table__table :is(th, td):last-child {
+  padding-right: var(--sp-4);
+}
+.k-data-table__table thead th {
+  border-bottom-color: var(--c-border-strong);
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-data-table__table tbody th {
+  font-weight: 600;
+}
+.k-data-table__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.k-data-table__table .k-data-table__num {
+  text-align: right;
+}
+.k-data-table__muted {
+  color: var(--c-text-muted);
+}
+.k-data-table__table .k-data-table__wrap {
+  min-width: 16rem;
+  max-width: 28rem;
+  padding-top: var(--sp-1);
+  padding-bottom: var(--sp-1);
+  white-space: normal;
+}
+.k-data-table__skeleton {
+  display: block;
+  width: 70%;
+  height: 0.75rem;
+  border-radius: var(--r-s);
+  background: var(--c-border);
+}
+.k-data-table__num > .k-data-table__skeleton {
+  width: 2.5rem;
+  margin-left: auto;
+}
+.k-data-table__table .k-data-table__empty {
+  height: auto;
+  padding: var(--sp-5) var(--sp-4);
+  white-space: normal;
+}
+.k-data-table__empty-text {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-3);
+}
+.k-data-table__empty-text > .k-icon {
+  color: var(--c-text-muted);
+}
+
+/* =====================================================================================================
+   filter-bar: a GET form; the fields, then the applied filters and the count they give.
+   ===================================================================================================== */
+
+.k-filter-bar {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+}
+.k-filter-bar__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  align-items: start;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+.k-filter-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: calc(var(--fs-2) * 1.5 + var(--sp-1));
+}
+.k-filter-bar__applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-2);
+}
+.k-filter-bar__count {
+  margin: 0;
+  font-weight: 600;
+}
+.k-filter-bar__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-filter-bar__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 1.5rem;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-s);
+  font-size: var(--fs-1);
+  white-space: nowrap;
+}
+.k-filter-bar__key {
+  color: var(--c-text-muted);
+}
+.k-filter-bar__clear {
+  margin-left: auto;
+}
+
+/* =====================================================================================================
+   pagination: ?page= links, the current page marked with aria-current, the range in figures.
+   ===================================================================================================== */
+
+.k-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-2);
+}
+.k-pagination__summary {
+  margin: 0;
+  color: var(--c-text-muted);
+}
+.k-pagination__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-pagination__page,
+.k-pagination__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  min-width: var(--row-h);
+  min-height: var(--row-h);
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-s);
+  color: var(--c-text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.k-pagination__step {
+  border-color: var(--c-border-strong);
+  font-weight: 600;
+}
+.k-pagination__page:hover,
+.k-pagination__step[href]:hover {
+  background: var(--c-surface);
+}
+.k-pagination__page:focus-visible,
+.k-pagination__step:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.k-pagination__page[aria-current="page"] {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 600;
+}
+.k-pagination__step[aria-disabled="true"] {
+  border-style: dashed;
+  color: var(--c-text-muted);
+  cursor: not-allowed;
+}
+.k-pagination__gap {
+  min-width: var(--sp-5);
+  color: var(--c-text-muted);
+  text-align: center;
+}
+
+/* =====================================================================================================
+   meter: booked against open hours on an absolute scale (max = the hours), the figure beside it;
+   low and high carry a word and a glyph from the API's least- and most-used lists.
+   ===================================================================================================== */
+
+.k-meter {
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-meter__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+.k-meter__label {
+  font-size: var(--fs-2);
+  font-weight: 500;
+}
+.k-meter__figure {
+  font-size: var(--fs-5);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.k-meter__bar {
+  display: block;
+  width: 100%;
+  height: 0.75rem;
+  margin: 0;
+  border: 1px solid var(--c-border-strong);
+  border-radius: 2px;
+  background: var(--c-surface-sunken);
+}
+.k-meter__bar::-webkit-meter-inner-element {
+  display: block;
+}
+.k-meter__bar::-webkit-meter-bar {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-surface-sunken);
+}
+.k-meter__bar::-webkit-meter-optimum-value,
+.k-meter__bar::-webkit-meter-suboptimum-value,
+.k-meter__bar::-webkit-meter-even-less-good-value {
+  background: var(--c-primary);
+}
+.k-meter__bar::-moz-meter-bar {
+  background: var(--c-primary);
+}
+.k-meter--low .k-meter__bar::-webkit-meter-optimum-value {
+  background: var(--c-warning);
+}
+.k-meter--low .k-meter__bar::-moz-meter-bar {
+  background: var(--c-warning);
+}
+.k-meter--high .k-meter__bar::-webkit-meter-optimum-value {
+  background: var(--c-success);
+}
+.k-meter--high .k-meter__bar::-moz-meter-bar {
+  background: var(--c-success);
+}
+.k-meter__detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-meter__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-meter__tag > .k-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.k-meter--low .k-meter__tag {
+  color: var(--c-warning);
+}
+.k-meter--high .k-meter__tag {
+  color: var(--c-success);
+}
+
+/* =====================================================================================================
+   ranking-list: five rows as a tally, rank, name, booked %, the hours behind it, seats used %.
+   ===================================================================================================== */
+
+.k-ranking-list {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+.k-ranking-list__title {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.k-ranking-list__note {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-ranking-list__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-border-strong);
+}
+.k-ranking-list__item {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) 5rem 7.5rem 6.5rem;
+  align-items: baseline;
+  gap: var(--sp-3);
+  min-height: var(--row-h);
+  padding: var(--sp-1) 0;
+  border-bottom: 1px solid var(--c-border);
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+}
+.k-ranking-list__rank {
+  color: var(--c-text-muted);
+  font-weight: 600;
+  text-align: right;
+}
+.k-ranking-list__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.k-ranking-list__figure,
+.k-ranking-list__hours,
+.k-ranking-list__seats {
+  text-align: right;
+  white-space: nowrap;
+}
+.k-ranking-list__figure {
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+.k-ranking-list__hours,
+.k-ranking-list__seats {
+  color: var(--c-text-muted);
+}
+.k-ranking-list__unit {
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+
+@media (width < 48rem) {
+  .k-ranking-list__item {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .k-ranking-list__hours {
+    grid-column: 2;
+    text-align: left;
+  }
+  .k-ranking-list__seats {
+    grid-column: 3;
+  }
+}
+
+/* =====================================================================================================
+   hour-bars: booked hours by hour (rows) and weekday (columns). One box per booked hour, an outlined
+   box for part of one: an absolute scale, never normalised to its maximum; the figure in every cell.
+   ===================================================================================================== */
+
+.k-hour-bars {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+}
+.k-hour-bars:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.k-hour-bars__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-2);
+  font-variant-numeric: tabular-nums;
+}
+.k-hour-bars__caption {
+  padding: var(--sp-3) var(--sp-4) var(--sp-2);
+  caption-side: top;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+  text-align: left;
+}
+.k-hour-bars__caption strong {
+  color: var(--c-text);
+  font-weight: 600;
+}
+.k-hour-bars__table th,
+.k-hour-bars__table td {
+  height: var(--row-h);
+  padding: 0 var(--sp-3);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.k-hour-bars__table :is(th, td):first-child {
+  padding-left: var(--sp-4);
+}
+.k-hour-bars__table :is(th, td):last-child {
+  padding-right: var(--sp-4);
+}
+.k-hour-bars__table thead th {
+  border-bottom-color: var(--c-border-strong);
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-hour-bars__table tbody th {
+  width: 4.5rem;
+  color: var(--c-text-muted);
+  font-weight: 600;
+}
+.k-hour-bars__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.k-hour-bars__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.k-hour-bars__bar {
+  display: inline-flex;
+  flex: none;
+  gap: 1px;
+  width: calc(17 * 0.375rem);
+}
+.k-hour-bars__unit {
+  width: calc(0.375rem - 1px);
+  height: 0.875rem;
+  background: var(--c-primary);
+}
+.k-hour-bars__unit--part {
+  border: 1px solid var(--c-primary);
+  background: transparent;
+}
+.k-hour-bars__value {
+  min-width: 2.75rem;
+  text-align: right;
+}
+.k-hour-bars__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4) var(--sp-3);
+  border-top: 1px solid var(--c-border);
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-hour-bars__key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.k-hour-bars__key > .k-hour-bars__bar {
+  width: auto;
+}
+
+/* =====================================================================================================
+   activity-entry: one sentence per entry (who, what, when, channel); a native disclosure opens the
+   before → after and the why; assistant entries carry the message that caused them (AUDIT-4).
+   ===================================================================================================== */
+
+.k-activity-entry {
+  border-bottom: 1px solid var(--c-border);
+  font-size: var(--fs-2);
+}
+.k-activity-entry__summary {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto 1.5rem;
+  grid-template-areas: "when what channel chevron";
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  min-height: var(--row-h);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--r-s);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.k-activity-entry__summary::-webkit-details-marker {
+  display: none;
+}
+.k-activity-entry__summary:hover {
+  background: var(--c-surface);
+}
+.k-activity-entry__summary:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.k-activity-entry__when {
+  grid-area: when;
+  color: var(--c-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-activity-entry__what {
+  grid-area: what;
+  display: grid;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+.k-activity-entry__sentence {
+  overflow-wrap: anywhere;
+}
+.k-activity-entry__sentence b {
+  font-weight: 600;
+}
+.k-activity-entry__asked {
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--c-info);
+  color: var(--c-text-muted);
+  overflow-wrap: anywhere;
+}
+.k-activity-entry__channel {
+  grid-area: channel;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 1.5rem;
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-s);
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-activity-entry__channel > .k-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.k-activity-entry--assistant .k-activity-entry__channel {
+  border-color: var(--c-info);
+  color: var(--c-info);
+}
+.k-activity-entry__chevron {
+  grid-area: chevron;
+  justify-self: center;
+  color: var(--c-text-muted);
+  transition: rotate var(--dur-fast) var(--ease);
+}
+.k-activity-entry[open] .k-activity-entry__chevron {
+  rotate: 180deg;
+}
+.k-activity-entry__body {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-2) var(--sp-3) calc(8.5rem + var(--sp-2) + var(--sp-3));
+}
+.k-activity-entry__changes {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+}
+.k-activity-entry__changes > div {
+  display: contents;
+}
+.k-activity-entry__changes dt {
+  color: var(--c-text-muted);
+}
+.k-activity-entry__changes dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.k-activity-entry__before {
+  color: var(--c-text-muted);
+}
+.k-activity-entry__why {
+  margin: 0;
+}
+.k-activity-entry__label {
+  color: var(--c-text-muted);
+}
+
+@media (width < 48rem) {
+  .k-activity-entry__summary {
+    grid-template-columns: minmax(0, 1fr) auto 1.5rem;
+    grid-template-areas:
+      "when channel chevron"
+      "what what what";
+  }
+  .k-activity-entry__body {
+    padding-left: var(--sp-2);
+  }
+}
+
+/* =====================================================================================================
+   demo-picker: two one-click sign-ins (USER-2); the busy one keeps its label, both stop.
+   ===================================================================================================== */
+
+.k-demo-picker {
+  display: grid;
+  gap: var(--sp-3);
+}
+.k-demo-picker__title {
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.k-demo-picker__hint {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-demo-picker__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-demo-picker__choice {
+  justify-content: flex-start;
+  gap: var(--sp-3);
+  width: 100%;
+  min-height: 3.5rem;
+  padding: var(--sp-2) var(--sp-4);
+  text-align: left;
+}
+.k-demo-picker__choice > .k-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.k-demo-picker__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.k-demo-picker__action {
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+.k-demo-picker__who {
+  font-size: var(--fs-2);
+  font-weight: 500;
+  white-space: normal;
+}
+
+/* =====================================================================================================
+   chat-log (role="log") and chat-message: plain text only; who speaks is a word and a glyph.
+   ===================================================================================================== */
+
+.k-chat-log {
+  display: grid;
+  min-width: 0;
+}
+.k-chat-log__list {
+  display: grid;
+  gap: var(--sp-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-chat-log__item {
+  display: grid;
+  min-width: 0;
+}
+.k-chat-log__empty {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-4);
+  border: 1px dashed var(--c-border-strong);
+  border-radius: var(--r-m);
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-chat-log__empty > p {
+  margin: 0;
+}
+.k-chat-log__lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--c-text);
+  font-size: var(--fs-3);
+  font-weight: 600;
+}
+.k-chat-log__lead > .k-icon {
+  color: var(--c-primary);
+}
+
+.k-chat-message {
+  display: grid;
+  gap: var(--sp-1);
+  max-width: 100%;
+  min-width: 0;
+  font-size: var(--fs-2);
+}
+.k-chat-message__who {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.k-chat-message__who > .k-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.k-chat-message__text {
+  margin: 0;
+  font-size: var(--fs-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.k-chat-message--user {
+  justify-self: end;
+  max-width: 88%;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-m);
+  background: var(--c-surface-sunken);
+}
+.k-chat-message--user .k-chat-message__who {
+  justify-self: end;
+}
+.k-chat-message--assistant .k-chat-message__who > .k-icon {
+  color: var(--c-primary);
+}
+.k-chat-message[aria-busy="true"] .k-chat-message__text {
+  color: var(--c-text-muted);
+}
+.k-chat-message__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-2);
+  font-weight: 600;
+}
+.k-chat-message__note > .k-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.k-chat-message--misunderstood .k-chat-message__note {
+  color: var(--c-warning);
+}
+.k-chat-message--refused .k-chat-message__note {
+  color: var(--c-danger);
+}
+.k-chat-message--misunderstood,
+.k-chat-message--refused {
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--c-border-strong);
+}
+.k-chat-message--misunderstood {
+  border-left-color: var(--c-warning);
+}
+.k-chat-message--refused {
+  border-left-color: var(--c-danger);
+}
+
+/* =====================================================================================================
+   proposal-card (AGENT-3): the server's summary, the fit figure, Confirm and Dismiss; the outcome as a word.
+   ===================================================================================================== */
+
+.k-proposal-card {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border: 1px solid var(--c-border-strong);
+  border-left: 3px solid var(--c-primary);
+  border-radius: var(--r-m);
+  background: var(--c-surface-sunken);
+}
+.k-proposal-card--confirmed {
+  border-left-color: var(--c-success);
+}
+.k-proposal-card--declined {
+  border-left-color: var(--c-border-strong);
+}
+.k-proposal-card--refused {
+  border-left-color: var(--c-danger);
+}
+.k-proposal-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+}
+.k-proposal-card__kind {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-proposal-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0;
+  color: var(--c-warning);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.k-proposal-card__status > .k-icon {
+  width: 1rem;
+  height: 1rem;
+}
+.k-proposal-card--confirmed .k-proposal-card__status {
+  color: var(--c-success);
+}
+.k-proposal-card--declined .k-proposal-card__status {
+  color: var(--c-text-muted);
+}
+.k-proposal-card--refused .k-proposal-card__status {
+  color: var(--c-danger);
+}
+.k-proposal-card__summary {
+  margin: 0;
+  font-size: var(--fs-4);
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.k-proposal-card--declined .k-proposal-card__summary {
+  color: var(--c-text-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.k-proposal-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-2);
+}
+.k-proposal-card__fit {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+  color: var(--c-text);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.k-proposal-card__seats {
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+.k-proposal-card__unit {
+  margin-left: var(--sp-1);
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 500;
+}
+.k-proposal-card__reason {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-2);
+}
+.k-proposal-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+/* =====================================================================================================
+   citation-list (AUDIT-3): the entries the answer used, each a link; then the filtered page.
+   ===================================================================================================== */
+
+.k-citation-list {
+  display: grid;
+  gap: var(--sp-2);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-2);
+}
+.k-citation-list__title {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.k-citation-list__list {
+  display: grid;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.k-citation-list__item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.k-citation-list__ref {
+  color: var(--c-text-muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.k-citation-list__link {
+  align-items: baseline;
+  overflow-wrap: anywhere;
+}
+.k-citation-list__link > .k-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  align-self: center;
+}
+.k-citation-list__more {
+  justify-self: start;
+  font-weight: 600;
+}
+
+/* =====================================================================================================
+   assistant-panel: an aside with a head (name, model or Off, close), a scrolling body, a composer.
+   Side column at 48rem and up, full-screen sheet below (placed by app-shell); off hides the composer.
+   ===================================================================================================== */
+
+.k-assistant-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--c-surface);
+  color: var(--c-text);
+  box-shadow: var(--shadow-overlay);
+}
+.k-assistant-panel__head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-3);
+  min-height: 3rem;
+  padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.k-assistant-panel__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  font-size: var(--fs-3);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.k-assistant-panel__title > .k-icon {
+  color: var(--c-primary);
+}
+.k-assistant-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  margin: 0 auto 0 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.k-assistant-panel__status > .k-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+.k-assistant-panel__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--row-h);
+  height: var(--row-h);
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-s);
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease);
+}
+.k-assistant-panel__close:hover {
+  background: var(--c-surface-sunken);
+}
+.k-assistant-panel__close:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+.k-assistant-panel__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--sp-4);
+  min-height: 0;
+  padding: var(--sp-4);
+  overflow-y: auto;
+  scroll-padding-block: var(--sp-4);
+}
+.k-assistant-panel__foot {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  border-top: 1px solid var(--c-border);
+}
+.k-assistant-panel__send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+}
+.k-assistant-panel__hint {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--fs-1);
+}
+.k-assistant-panel__composer {
+  display: grid;
+  gap: var(--sp-2);
+  margin: 0;
+}
+.k-assistant-panel__composer .k-textarea {
+  min-height: calc(var(--row-h) * 2);
+}

@@ -1,0 +1,801 @@
+{
+  "label": "design estimate: the API is the truth",
+  "period": {
+    "from": "2026-10-26T00:00:00Z",
+    "to": "2026-11-23T00:00:00Z",
+    "fromDisplay": "26/10/2026",
+    "toDisplay": "22/11/2026"
+  },
+  "utilisation": [
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000001",
+      "resourceName": "Board Room",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 122.5,
+      "utilisation": 0.557,
+      "seatUtilisation": 0.269,
+      "bookingCount": 63
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000002",
+      "resourceName": "Thames",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 86.5,
+      "utilisation": 0.393,
+      "seatUtilisation": 0.707,
+      "bookingCount": 49
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000003",
+      "resourceName": "Kew",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 70,
+      "utilisation": 0.318,
+      "seatUtilisation": 0.66,
+      "bookingCount": 40
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000004",
+      "resourceName": "Hampstead",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 16,
+      "utilisation": 0.073,
+      "seatUtilisation": 0.703,
+      "bookingCount": 16
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000005",
+      "resourceName": "Focus Pod 1",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 145,
+      "utilisation": 0.659,
+      "seatUtilisation": 0.764,
+      "bookingCount": 95
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000006",
+      "resourceName": "Focus Pod 2",
+      "type": "Room",
+      "availableHours": 220,
+      "bookedHours": 134,
+      "utilisation": 0.609,
+      "seatUtilisation": 0.757,
+      "bookingCount": 95
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000007",
+      "resourceName": "Pool Car 1",
+      "type": "Car",
+      "availableHours": 672,
+      "bookedHours": 39,
+      "utilisation": 0.058,
+      "seatUtilisation": 0.641,
+      "bookingCount": 6
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000008",
+      "resourceName": "Pool Car 2",
+      "type": "Car",
+      "availableHours": 672,
+      "bookedHours": 25,
+      "utilisation": 0.037,
+      "seatUtilisation": 0.672,
+      "bookingCount": 6
+    },
+    {
+      "resourceId": "00000000-0000-4000-8000-200000000009",
+      "resourceName": "Van",
+      "type": "Car",
+      "availableHours": 672,
+      "bookedHours": 8,
+      "utilisation": 0.012,
+      "seatUtilisation": 0.667,
+      "bookingCount": 1
+    }
+  ],
+  "insights": {
+    "mostUsed": [
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000005",
+        "resourceName": "Focus Pod 1",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 145,
+        "utilisation": 0.659,
+        "seatUtilisation": 0.764,
+        "bookingCount": 95
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000006",
+        "resourceName": "Focus Pod 2",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 134,
+        "utilisation": 0.609,
+        "seatUtilisation": 0.757,
+        "bookingCount": 95
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000001",
+        "resourceName": "Board Room",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 122.5,
+        "utilisation": 0.557,
+        "seatUtilisation": 0.269,
+        "bookingCount": 63
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "resourceName": "Thames",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 86.5,
+        "utilisation": 0.393,
+        "seatUtilisation": 0.707,
+        "bookingCount": 49
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000003",
+        "resourceName": "Kew",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 70,
+        "utilisation": 0.318,
+        "seatUtilisation": 0.66,
+        "bookingCount": 40
+      }
+    ],
+    "leastUsed": [
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000004",
+        "resourceName": "Hampstead",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 16,
+        "utilisation": 0.073,
+        "seatUtilisation": 0.703,
+        "bookingCount": 16
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000003",
+        "resourceName": "Kew",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 70,
+        "utilisation": 0.318,
+        "seatUtilisation": 0.66,
+        "bookingCount": 40
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000002",
+        "resourceName": "Thames",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 86.5,
+        "utilisation": 0.393,
+        "seatUtilisation": 0.707,
+        "bookingCount": 49
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000001",
+        "resourceName": "Board Room",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 122.5,
+        "utilisation": 0.557,
+        "seatUtilisation": 0.269,
+        "bookingCount": 63
+      },
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000006",
+        "resourceName": "Focus Pod 2",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 134,
+        "utilisation": 0.609,
+        "seatUtilisation": 0.757,
+        "bookingCount": 95
+      }
+    ],
+    "peakHours": [
+      {
+        "dayOfWeek": 1,
+        "hour": 8,
+        "bookedHours": 4
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 9,
+        "bookedHours": 6.75
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 10,
+        "bookedHours": 11.5
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 11,
+        "bookedHours": 12
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 12,
+        "bookedHours": 12.25
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 13,
+        "bookedHours": 13.25
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 14,
+        "bookedHours": 13.25
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 15,
+        "bookedHours": 12.75
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 16,
+        "bookedHours": 12
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 17,
+        "bookedHours": 10
+      },
+      {
+        "dayOfWeek": 1,
+        "hour": 18,
+        "bookedHours": 5.25
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 8,
+        "bookedHours": 3.75
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 9,
+        "bookedHours": 9.5
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 10,
+        "bookedHours": 12.75
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 11,
+        "bookedHours": 13.75
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 12,
+        "bookedHours": 11.75
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 13,
+        "bookedHours": 11.5
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 14,
+        "bookedHours": 11.75
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 15,
+        "bookedHours": 14.5
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 16,
+        "bookedHours": 14.5
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 17,
+        "bookedHours": 11
+      },
+      {
+        "dayOfWeek": 2,
+        "hour": 18,
+        "bookedHours": 6.25
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 8,
+        "bookedHours": 2
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 9,
+        "bookedHours": 9.25
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 10,
+        "bookedHours": 13.25
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 11,
+        "bookedHours": 15
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 12,
+        "bookedHours": 13.5
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 13,
+        "bookedHours": 10.25
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 14,
+        "bookedHours": 12
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 15,
+        "bookedHours": 14
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 16,
+        "bookedHours": 11.75
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 17,
+        "bookedHours": 7.5
+      },
+      {
+        "dayOfWeek": 3,
+        "hour": 18,
+        "bookedHours": 4.5
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 8,
+        "bookedHours": 4.5
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 9,
+        "bookedHours": 7
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 10,
+        "bookedHours": 12
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 11,
+        "bookedHours": 16.75
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 12,
+        "bookedHours": 13.5
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 13,
+        "bookedHours": 13
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 14,
+        "bookedHours": 12.75
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 15,
+        "bookedHours": 14.75
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 16,
+        "bookedHours": 13.75
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 17,
+        "bookedHours": 10
+      },
+      {
+        "dayOfWeek": 4,
+        "hour": 18,
+        "bookedHours": 3.5
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 8,
+        "bookedHours": 0.75
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 9,
+        "bookedHours": 6.5
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 10,
+        "bookedHours": 9.25
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 11,
+        "bookedHours": 12.75
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 12,
+        "bookedHours": 11.5
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 13,
+        "bookedHours": 10.5
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 14,
+        "bookedHours": 12
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 15,
+        "bookedHours": 13.75
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 16,
+        "bookedHours": 10
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 17,
+        "bookedHours": 13.25
+      },
+      {
+        "dayOfWeek": 5,
+        "hour": 18,
+        "bookedHours": 5.25
+      }
+    ],
+    "halfEmpty": [
+      {
+        "resourceId": "00000000-0000-4000-8000-200000000001",
+        "resourceName": "Board Room",
+        "type": "Room",
+        "availableHours": 220,
+        "bookedHours": 122.5,
+        "utilisation": 0.557,
+        "seatUtilisation": 0.269,
+        "bookingCount": 63
+      }
+    ]
+  },
+  "rules": {
+    "00000000-0000-4000-8000-200000000001": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 4 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 12 people"
+      },
+      {
+        "ruleId": "CON-9",
+        "text": "Needs an admin’s approval"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000002": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 4 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 8 people"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000003": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 4 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 6 people"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000004": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 4 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 4 people"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000005": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 2 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 2 people"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000006": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 2 h"
+      },
+      {
+        "ruleId": "CON-2",
+        "text": "Catering: order 24 h ahead"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-4",
+        "text": "Mon–Fri 08:00–19:00"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 2 people"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000007": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 3 days"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 5 people"
+      },
+      {
+        "ruleId": "CON-6",
+        "text": "Drivers only"
+      },
+      {
+        "ruleId": "CON-7",
+        "text": "30 min turnaround"
+      },
+      {
+        "ruleId": "CON-8",
+        "text": "Up to 2 future car bookings each"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000008": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 3 days"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 5 people"
+      },
+      {
+        "ruleId": "CON-6",
+        "text": "Drivers only"
+      },
+      {
+        "ruleId": "CON-7",
+        "text": "30 min turnaround"
+      },
+      {
+        "ruleId": "CON-8",
+        "text": "Up to 2 future car bookings each"
+      }
+    ],
+    "00000000-0000-4000-8000-200000000009": [
+      {
+        "ruleId": "CON-1",
+        "text": "Max 3 days"
+      },
+      {
+        "ruleId": "CON-3",
+        "text": "Book up to 60 days ahead"
+      },
+      {
+        "ruleId": "CON-5",
+        "text": "Up to 3 people"
+      },
+      {
+        "ruleId": "CON-6",
+        "text": "Drivers only"
+      },
+      {
+        "ruleId": "CON-7",
+        "text": "30 min turnaround"
+      },
+      {
+        "ruleId": "CON-8",
+        "text": "Up to 2 future car bookings each"
+      }
+    ]
+  },
+  "availabilityExample": {
+    "query": {
+      "type": "Room",
+      "start": "2026-11-24T14:00:00Z",
+      "end": "2026-11-24T15:00:00Z",
+      "attendees": 6,
+      "features": [
+        "Screen"
+      ],
+      "forUser": "00000000-0000-4000-8000-100000000002",
+      "startDisplay": {
+        "date": "24/11/2026",
+        "time": "14:00"
+      },
+      "endDisplay": {
+        "date": "24/11/2026",
+        "time": "15:00"
+      }
+    },
+    "results": [
+      {
+        "resource": {
+          "id": "00000000-0000-4000-8000-200000000003",
+          "name": "Kew",
+          "type": "Room",
+          "seats": 6,
+          "features": [
+            "Screen",
+            "Whiteboard"
+          ]
+        },
+        "rules": [
+          {
+            "ruleId": "CON-1",
+            "text": "Max 4 h"
+          },
+          {
+            "ruleId": "CON-2",
+            "text": "Catering: order 24 h ahead"
+          },
+          {
+            "ruleId": "CON-3",
+            "text": "Book up to 60 days ahead"
+          },
+          {
+            "ruleId": "CON-4",
+            "text": "Mon–Fri 08:00–19:00"
+          },
+          {
+            "ruleId": "CON-5",
+            "text": "Up to 6 people"
+          }
+        ],
+        "smallerAlternative": null
+      }
+    ]
+  },
+  "nudge": {
+    "forUser": "00000000-0000-4000-8000-100000000002",
+    "resource": {
+      "id": "00000000-0000-4000-8000-200000000001",
+      "name": "Board Room",
+      "type": "Room",
+      "seats": 12,
+      "features": [
+        "Screen",
+        "VideoConference",
+        "Whiteboard"
+      ]
+    },
+    "attendees": 2,
+    "start": "2026-11-24T10:00:00Z",
+    "end": "2026-11-24T11:00:00Z",
+    "startDisplay": {
+      "date": "24/11/2026",
+      "time": "10:00"
+    },
+    "endDisplay": {
+      "date": "24/11/2026",
+      "time": "11:00"
+    },
+    "suggested": {
+      "id": "00000000-0000-4000-8000-200000000006",
+      "name": "Focus Pod 2",
+      "type": "Room",
+      "seats": 2,
+      "features": []
+    }
+  }
+}

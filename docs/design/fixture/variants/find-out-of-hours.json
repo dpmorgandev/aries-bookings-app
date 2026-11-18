@@ -1,0 +1,22 @@
+{
+  "query": {
+    "type": "Room",
+    "start": "2026-11-24T18:00:00Z",
+    "end": "2026-11-24T20:00:00Z",
+    "attendees": 6,
+    "features": [
+      "Screen"
+    ],
+    "forUser": "00000000-0000-4000-8000-100000000002",
+    "startDisplay": {
+      "date": "24/11/2026",
+      "time": "18:00"
+    },
+    "endDisplay": {
+      "date": "24/11/2026",
+      "time": "20:00"
+    }
+  },
+  "results": [],
+  "roomWindow": "Mon–Fri 08:00–19:00"
+}

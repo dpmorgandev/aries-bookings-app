@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in: email or password not recognised · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <main class="s-page" id="main-sign-in">
+      <div class="s-measure s-stack-loose">
+        <div class="s-stack" data-region="page-header" data-req="">
+          <header class="k-page-header" data-comp="page-header · layout · default">
+            <div class="k-page-header__row">
+              <div class="k-page-header__heading">
+                <h1 class="k-page-header__title">Sign in to Aries bookings</h1>
+              </div>
+            </div>
+          </header>
+        </div>
+        <section class="s-stack" data-region="sign-in-form" data-req="USER-2 USER-3 UX-2" aria-labelledby="signin-form-title">
+          <h2 class="s-section-title" id="signin-form-title">Sign in with email and password</h2>
+          <form class="s-stack" action="/sign-in" method="post" novalidate>
+            <div class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="signin-summary-title" data-comp="error-summary · pattern · one">
+              <h4 class="k-error-summary__title" id="signin-summary-title"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span><span>Email or password not recognised</span></h4>
+              <ul class="k-error-summary__list">
+                <li><a class="k-link" href="#signin-email">Check your email and password, then sign in again</a></li>
+              </ul>
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="signin-email">Email</label>
+              <input class="k-text-field" id="signin-email" name="email" type="email" spellcheck="false" autocomplete="username" value="lucy.evans@example.com" data-comp="text-field · primitive · default">
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="signin-password">Password</label>
+              <input class="k-text-field" id="signin-password" name="password" type="password" autocomplete="current-password" value="" data-comp="text-field · primitive · default">
+            </div>
+            <div class="s-cluster">
+              <button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Sign in with email</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

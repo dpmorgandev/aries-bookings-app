@@ -1,0 +1,610 @@
+{
+  "id": "admin-users",
+  "route": "/admin/users",
+  "roles": [
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "busy",
+    "success",
+    "violation",
+    "confirm",
+    "deactivated"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "busy",
+        "success",
+        "violation",
+        "confirm",
+        "deactivated"
+      ]
+    },
+    {
+      "id": "user-table",
+      "dataReq": [
+        "USER-1",
+        "USER-3",
+        "CON-6",
+        "API-4"
+      ],
+      "components": [
+        "data-table",
+        "button",
+        "status-tag",
+        "skeleton",
+        "empty-state",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "busy",
+        "confirm",
+        "deactivated",
+        "success"
+      ]
+    },
+    {
+      "id": "add-user",
+      "dataReq": [
+        "USER-1",
+        "UX-2"
+      ],
+      "components": [
+        "field",
+        "text-field",
+        "select",
+        "checkbox",
+        "button",
+        "success-banner",
+        "error-summary"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "success",
+        "violation",
+        "empty"
+      ]
+    },
+    {
+      "id": "deactivate",
+      "dataReq": [
+        "USER-3"
+      ],
+      "components": [
+        "confirm-dialog",
+        "success-banner"
+      ],
+      "states": [
+        "confirm",
+        "busy",
+        "deactivated"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "aisha.rahman@example.com",
+      "source": "seed.users[aisha-rahman].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "priya.shah@example.com",
+      "source": "seed.users[priya-shah].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "sam.okafor@example.com",
+      "source": "seed.users[sam-okafor].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "jordan.lee@example.com",
+      "source": "seed.users[jordan-lee].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "tom.hughes@example.com",
+      "source": "seed.users[tom-hughes].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "ben.carter@example.com",
+      "source": "seed.users[ben-carter].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "lucy.evans@example.com",
+      "source": "seed.users[lucy-evans].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "ready",
+      "region": "user-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "aisha.rahman@example.com",
+      "source": "seed.users[aisha-rahman].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "priya.shah@example.com",
+      "source": "seed.users[priya-shah].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "sam.okafor@example.com",
+      "source": "seed.users[sam-okafor].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "jordan.lee@example.com",
+      "source": "seed.users[jordan-lee].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "tom.hughes@example.com",
+      "source": "seed.users[tom-hughes].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "ben.carter@example.com",
+      "source": "seed.users[ben-carter].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "lucy.evans@example.com",
+      "source": "seed.users[lucy-evans].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "busy",
+      "region": "user-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "busy",
+      "region": "deactivate",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "aisha.rahman@example.com",
+      "source": "seed.users[aisha-rahman].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "priya.shah@example.com",
+      "source": "seed.users[priya-shah].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "sam.okafor@example.com",
+      "source": "seed.users[sam-okafor].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "jordan.lee@example.com",
+      "source": "seed.users[jordan-lee].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "tom.hughes@example.com",
+      "source": "seed.users[tom-hughes].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "ben.carter@example.com",
+      "source": "seed.users[ben-carter].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "lucy.evans@example.com",
+      "source": "seed.users[lucy-evans].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "success",
+      "region": "user-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "violation",
+      "region": "add-user",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "aisha.rahman@example.com",
+      "source": "seed.users[aisha-rahman].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "priya.shah@example.com",
+      "source": "seed.users[priya-shah].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "sam.okafor@example.com",
+      "source": "seed.users[sam-okafor].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "jordan.lee@example.com",
+      "source": "seed.users[jordan-lee].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "tom.hughes@example.com",
+      "source": "seed.users[tom-hughes].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "ben.carter@example.com",
+      "source": "seed.users[ben-carter].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "lucy.evans@example.com",
+      "source": "seed.users[lucy-evans].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "confirm",
+      "region": "user-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "confirm",
+      "region": "deactivate",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "aisha.rahman@example.com",
+      "source": "seed.users[aisha-rahman].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "priya.shah@example.com",
+      "source": "seed.users[priya-shah].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "sam.okafor@example.com",
+      "source": "seed.users[sam-okafor].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "jordan.lee@example.com",
+      "source": "seed.users[jordan-lee].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "tom.hughes@example.com",
+      "source": "seed.users[tom-hughes].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "ben.carter@example.com",
+      "source": "seed.users[ben-carter].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "lucy.evans@example.com",
+      "source": "seed.users[lucy-evans].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "maya.chen@example.com",
+      "source": "seed.users[maya-chen].email"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "user-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "deactivated",
+      "region": "deactivate",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    }
+  ]
+}

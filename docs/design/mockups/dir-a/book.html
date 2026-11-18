@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Thames · Aries bookings</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<div class="k-app-shell" data-comp="app-shell · layout · member">
+  <a class="k-app-shell__skip" href="#main">Skip to main content</a>
+  <header class="k-app-shell__bar">
+    <div class="k-app-shell__bar-inner">
+      <a class="k-app-shell__brand" href="/find">Aries bookings</a>
+      <nav class="k-app-shell__nav" aria-label="Main">
+        <ul>
+          <li><a href="/find">Find</a></li>
+          <li><a href="/my-bookings">My bookings</a></li>
+          <li><a href="/activity">Activity</a></li>
+        </ul>
+      </nav>
+      <div class="k-app-shell__user">
+        <span>Sam Okafor</span>
+        <button class="k-button" type="button" data-comp="button · primitive · default">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="k-app-shell__main" id="main" tabindex="-1">
+
+    <div data-region="page-header" data-req="" class="k-page-header" data-comp="page-header · layout · default">
+      <a class="k-link k-link--back" href="/find" data-comp="link · primitive · default"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to find</a>
+      <h1 class="k-page-header__title">Book Thames</h1>
+      <p class="k-page-header__meta">London office · L4 · 8 seats</p>
+    </div>
+
+    <div class="k-form-with-aside" data-comp="form-with-aside · layout · default">
+
+      <section data-region="booking-form" data-req="BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2" class="k-panel" aria-labelledby="form-title">
+        <form class="k-booking-form" action="/book" method="post" novalidate>
+
+          <div class="k-rail">
+            <div class="k-rail__head">
+              <h2 class="k-rail__day" id="form-title">Thames · <span class="k-num">Tue 24/11/2026</span></h2>
+              <p class="k-rail__hours-note">Open <span class="k-num">08:00–19:00</span> · Times are UK time</p>
+            </div>
+            <div class="k-rail__frame">
+              <div class="k-rail__grid">
+                <div class="k-rail__label k-at-1400-1500"><span class="k-rail__label-text"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>Your request <span class="k-num">14:00–15:00</span> clashes</span></div>
+                <div class="k-rail__track" aria-hidden="true"></div>
+                <div class="k-rail__mark k-rail__mark--booked k-at-1400-1500"><span class="k-rail__word">Booked</span></div>
+                <div class="k-rail__mark k-rail__mark--request k-at-1400-1500" aria-hidden="true"></div>
+                <div class="k-rail__hours k-num" aria-hidden="true">
+                  <span class="k-rail__hour">08:00</span>
+                  <span class="k-rail__hour">09:00</span>
+                  <span class="k-rail__hour">10:00</span>
+                  <span class="k-rail__hour">11:00</span>
+                  <span class="k-rail__hour">12:00</span>
+                  <span class="k-rail__hour">13:00</span>
+                  <span class="k-rail__hour">14:00</span>
+                  <span class="k-rail__hour">15:00</span>
+                  <span class="k-rail__hour">16:00</span>
+                  <span class="k-rail__hour">17:00</span>
+                  <span class="k-rail__hour">18:00</span>
+                  <span class="k-rail__hour">19:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="k-rail__legend">
+              <span class="k-rail__key"><span class="k-rail__swatch k-rail__swatch--request" aria-hidden="true"></span>Your request</span>
+              <span class="k-rail__key"><span class="k-rail__swatch k-rail__swatch--booked" aria-hidden="true"></span>Booked</span>
+              <span>Only your request and the clash are marked here.</span>
+            </div>
+          </div>
+
+          <div class="k-booking-form__row">
+            <div class="k-field k-field--date" data-comp="field · pattern · default">
+              <label class="k-field__label" for="f-date">Date</label>
+              <div class="k-date-field" data-comp="date-field · primitive · default">
+                <input class="k-text-field k-num" id="f-date" name="date" type="text" inputmode="numeric" autocomplete="off" value="24/11/2026" aria-describedby="f-date-hint">
+                <button class="k-date-field__open" type="button" aria-label="Open calendar" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="f-date-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="f-start">Start</label>
+              <input class="k-text-field k-num" id="f-start" name="start" type="text" inputmode="numeric" autocomplete="off" value="14:00" aria-describedby="f-time-hint clash-title" data-comp="time-field · primitive · default">
+              <p class="k-field__hint" id="f-time-hint">24-hour, 15-minute steps</p>
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="f-end">End</label>
+              <input class="k-text-field k-num" id="f-end" name="end" type="text" inputmode="numeric" autocomplete="off" value="15:00" aria-describedby="f-time-hint clash-title" data-comp="time-field · primitive · default">
+            </div>
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="f-attendees">People</label>
+              <input class="k-text-field k-num" id="f-attendees" name="attendees" type="number" inputmode="numeric" min="1" value="6" data-comp="number-field · primitive · default">
+            </div>
+          </div>
+
+          <div class="k-booking-form__foot">
+            <div class="k-field" data-comp="field · pattern · default">
+              <label class="k-field__label" for="f-title">Title</label>
+              <input class="k-text-field" id="f-title" name="title" type="text" value="Team workshop" data-comp="text-field · primitive · default">
+            </div>
+            <button class="k-button" type="submit" data-comp="button · primitive · default">Book Thames</button>
+          </div>
+
+        </form>
+      </section>
+
+      <section data-region="rules-panel" data-req="CON-10 CON-6 CON-7 CON-8" class="k-panel k-rules-preview" aria-labelledby="rules-title" data-comp="rules-preview · pattern · default">
+        <h2 class="k-panel__title" id="rules-title">Rules for Thames</h2>
+        <ul class="k-rules-preview__list">
+          <li class="k-rules-preview__rule"><span class="k-num">Max 4 h</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-1</span></li>
+          <li class="k-rules-preview__rule"><span class="k-num">Catering: order 24 h ahead</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-2</span></li>
+          <li class="k-rules-preview__rule"><span class="k-num">Book up to 60 days ahead</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-3</span></li>
+          <li class="k-rules-preview__rule"><span class="k-num">Mon–Fri 08:00–19:00</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-4</span></li>
+          <li class="k-rules-preview__rule"><span class="k-num">Up to 8 people</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-5</span></li>
+        </ul>
+      </section>
+
+      <section data-region="clash-panel" data-req="BOOK-1 BOOK-9" class="k-panel k-clash-panel k-form-with-aside__wide" aria-labelledby="clash-title" tabindex="-1" data-comp="clash-panel · pattern · default">
+        <div class="k-clash-panel__head">
+          <p class="k-clash-panel__status"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>Clash · not booked</p>
+          <h2 class="k-clash-panel__title k-num" id="clash-title">Thames is booked 14:00–15:00 on Tue 24/11/2026</h2>
+          <p class="k-clash-panel__detail">Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.</p>
+        </div>
+
+        <div class="k-clash-panel__group">
+          <h3 class="k-clash-panel__group-title">Thames at another time</h3>
+          <ul class="k-clash-panel__cards">
+
+            <li class="k-alternative-card" data-comp="alternative-card · pattern · default">
+              <div class="k-rail k-rail--mini">
+                <div class="k-rail__frame">
+                  <div class="k-rail__grid">
+                    <div class="k-rail__label k-rail__label--free k-at-1300-1400"><span class="k-rail__label-text"><span class="k-icon" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Free</span></div>
+                    <div class="k-rail__track" aria-hidden="true"></div>
+                    <div class="k-rail__mark k-rail__mark--free k-at-1300-1400" aria-hidden="true"></div>
+                    <div class="k-rail__ends k-num" aria-hidden="true"><span>08:00</span><span>19:00</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="k-alternative-card__body">
+                <p class="k-alternative-card__time k-num">13:00–14:00</p>
+                <p class="k-alternative-card__meta">Thames · <span class="k-num">8</span> seats · <span class="k-num">Tue 24/11/2026</span></p>
+              </div>
+              <div class="k-alternative-card__action">
+                <button class="k-button k-button--primary k-num" type="button" data-comp="button · primitive · default">Book Thames 13:00–14:00</button>
+              </div>
+            </li>
+
+            <li class="k-alternative-card" data-comp="alternative-card · pattern · default">
+              <div class="k-rail k-rail--mini">
+                <div class="k-rail__frame">
+                  <div class="k-rail__grid">
+                    <div class="k-rail__label k-rail__label--free k-at-1500-1600"><span class="k-rail__label-text"><span class="k-icon" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Free</span></div>
+                    <div class="k-rail__track" aria-hidden="true"></div>
+                    <div class="k-rail__mark k-rail__mark--free k-at-1500-1600" aria-hidden="true"></div>
+                    <div class="k-rail__ends k-num" aria-hidden="true"><span>08:00</span><span>19:00</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="k-alternative-card__body">
+                <p class="k-alternative-card__time k-num">15:00–16:00</p>
+                <p class="k-alternative-card__meta">Thames · <span class="k-num">8</span> seats · <span class="k-num">Tue 24/11/2026</span></p>
+              </div>
+              <div class="k-alternative-card__action">
+                <button class="k-button k-num" type="button" data-comp="button · primitive · default">Book Thames 15:00–16:00</button>
+              </div>
+            </li>
+
+            <li class="k-alternative-card" data-comp="alternative-card · pattern · default">
+              <div class="k-rail k-rail--mini">
+                <div class="k-rail__frame">
+                  <div class="k-rail__grid">
+                    <div class="k-rail__label k-rail__label--free k-at-1245-1345"><span class="k-rail__label-text"><span class="k-icon" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Free</span></div>
+                    <div class="k-rail__track" aria-hidden="true"></div>
+                    <div class="k-rail__mark k-rail__mark--free k-at-1245-1345" aria-hidden="true"></div>
+                    <div class="k-rail__ends k-num" aria-hidden="true"><span>08:00</span><span>19:00</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="k-alternative-card__body">
+                <p class="k-alternative-card__time k-num">12:45–13:45</p>
+                <p class="k-alternative-card__meta">Thames · <span class="k-num">8</span> seats · <span class="k-num">Tue 24/11/2026</span></p>
+              </div>
+              <div class="k-alternative-card__action">
+                <button class="k-button k-num" type="button" data-comp="button · primitive · default">Book Thames 12:45–13:45</button>
+              </div>
+            </li>
+
+          </ul>
+        </div>
+
+        <div class="k-clash-panel__group">
+          <h3 class="k-clash-panel__group-title">Another room at <span class="k-num">14:00–15:00</span></h3>
+          <ul class="k-clash-panel__cards">
+
+            <li class="k-alternative-card" data-comp="alternative-card · pattern · default">
+              <div class="k-rail k-rail--mini">
+                <div class="k-rail__frame">
+                  <div class="k-rail__grid">
+                    <div class="k-rail__label k-rail__label--free k-at-1400-1500"><span class="k-rail__label-text"><span class="k-icon" data-icon="check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Free</span></div>
+                    <div class="k-rail__track" aria-hidden="true"></div>
+                    <div class="k-rail__mark k-rail__mark--free k-at-1400-1500" aria-hidden="true"></div>
+                    <div class="k-rail__ends k-num" aria-hidden="true"><span>08:00</span><span>19:00</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="k-alternative-card__body">
+                <p class="k-alternative-card__time k-num">14:00–15:00</p>
+                <p class="k-alternative-card__meta">Kew · <span class="k-num">6</span> seats · <span class="k-num">Tue 24/11/2026</span></p>
+              </div>
+              <div class="k-alternative-card__action">
+                <button class="k-button k-num" type="button" data-comp="button · primitive · default">Book Kew 14:00–15:00</button>
+              </div>
+            </li>
+
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resources · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources" aria-current="page">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">Resources</h1>
+                    </div>
+                  </div>
+                </header>
+              </div>
+              <section class="s-stack" data-region="resource-table" data-req="RES-1 API-4" aria-label="Rooms and cars">
+                <div class="k-data-table" role="region" aria-labelledby="ar-rt-empty-cap" tabindex="0" data-comp="data-table · pattern · empty">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="ar-rt-empty-cap"><strong>Rooms and cars</strong> · none yet</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col" class="k-data-table__num">Seats</th>
+                <th scope="col">Type</th>
+                <th scope="col">Features</th>
+                <th scope="col">Plate</th>
+                <th scope="col">Status</th>
+                <th scope="col">Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="k-data-table__empty" colspan="7"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg class="lucide lucide-door-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span>No rooms or cars yet. Add a room or car below to open it for booking.</p></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+              </section>
+              <div class="s-columns">
+                <section class="s-stack" id="add-resource" data-region="add-resource" data-req="RES-1 UX-2" aria-labelledby="ar-add-title">
+                  <h2 class="s-section-title" id="ar-add-title">Add a resource</h2>
+                  <form class="s-stack" action="/admin/resources" method="post" novalidate>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-name">Name</label>
+                      <input class="k-text-field" id="ar-name" name="name" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
+                    <div class="s-columns">
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-type">Type</label>
+                      <div class="k-select" data-comp="select · primitive · default">
+          <select class="k-select__input" id="ar-type" name="type">
+            <option value="" selected="">Choose a type</option>
+            <option value="Room">Room</option>
+            <option value="Car">Car</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+        </div>
+                    </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-seats">Seats</label>
+                      <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" value="" data-comp="number-field · primitive · default">
+                    </div>
+                    </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-location">Location</label>
+                      <input class="k-text-field" id="ar-location" name="location" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
+                    <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default">
+                      <span class="k-field__label" id="ar-features">Features</span>
+                      <div class="s-cluster">
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__label">Screen</span>
+        </label>
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="VideoConference"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__label">Video conference</span>
+        </label>
+                        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span></span>
+          <span class="k-checkbox__label">Whiteboard</span>
+        </label>
+                      </div>
+                      <p class="k-field__hint" id="ar-features-hint">Rooms only</p>
+                    </div>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-plate">Plate</label>
+                      <input class="k-text-field" id="ar-plate" name="plate" type="text" autocomplete="off" value="" aria-describedby="ar-plate-hint" data-comp="text-field · primitive · default">
+                      <p class="k-field__hint" id="ar-plate-hint">Cars only</p>
+                    </div>
+                    <div class="s-cluster">
+                      <button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default">Add resource</button>
+                    </div>
+                  </form>
+                </section>
+                <section class="s-stack" data-region="catering-items" data-req="RES-4" aria-labelledby="ar-ci-title">
+                  <h2 class="s-section-title" id="ar-ci-title">Catering menu</h2>
+                  <div class="k-data-table" role="region" aria-labelledby="ar-ci-cap" tabindex="0" data-comp="data-table · pattern · empty">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="ar-ci-cap"><strong>Menu items</strong> · none yet</caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="k-data-table__num">Retire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="k-data-table__empty" colspan="3"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg class="lucide lucide-utensils" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg></span>No menu items yet. Add one by name below; bookers can then order it with a room.</p></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+                  <form class="s-stack" action="/admin/catering-items" method="post" novalidate>
+                    <div class="k-field" data-comp="field · pattern · default">
+                      <label class="k-field__label" for="ar-ci-name">New menu item</label>
+                      <input class="k-text-field" id="ar-ci-name" name="name" type="text" autocomplete="off" value="" data-comp="text-field · primitive · default">
+                    </div>
+                    <div class="s-cluster">
+                      <button type="submit" class="k-button" data-comp="button · primitive · default">Add menu item</button>
+                    </div>
+                  </form>
+                </section>
+              </div>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

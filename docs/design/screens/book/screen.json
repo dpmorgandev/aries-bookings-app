@@ -1,0 +1,1094 @@
+{
+  "id": "book",
+  "route": "/book",
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "error",
+    "busy",
+    "violation",
+    "clash",
+    "nudge",
+    "success",
+    "pending",
+    "out-of-hours",
+    "overflow",
+    "invalid"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "violation",
+        "clash",
+        "nudge",
+        "success",
+        "pending",
+        "out-of-hours",
+        "overflow",
+        "invalid"
+      ]
+    },
+    {
+      "id": "error-summary",
+      "dataReq": [
+        "BOOK-3",
+        "API-2"
+      ],
+      "components": [
+        "error-summary",
+        "rule-chip"
+      ],
+      "states": [
+        "violation",
+        "out-of-hours",
+        "overflow",
+        "invalid"
+      ]
+    },
+    {
+      "id": "booking-form",
+      "dataReq": [
+        "BOOK-2",
+        "BOOK-3",
+        "CON-1",
+        "CON-2",
+        "CON-3",
+        "CON-4",
+        "CON-5",
+        "UX-1",
+        "UX-2"
+      ],
+      "components": [
+        "field",
+        "date-field",
+        "time-field",
+        "number-field",
+        "text-field",
+        "button",
+        "skeleton"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "violation",
+        "clash",
+        "nudge",
+        "success",
+        "pending",
+        "out-of-hours",
+        "overflow",
+        "invalid"
+      ]
+    },
+    {
+      "id": "rules-panel",
+      "dataReq": [
+        "CON-10",
+        "CON-6",
+        "CON-7",
+        "CON-8"
+      ],
+      "components": [
+        "rules-preview"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "violation",
+        "clash",
+        "nudge",
+        "pending",
+        "out-of-hours",
+        "overflow",
+        "invalid"
+      ]
+    },
+    {
+      "id": "violation-list",
+      "dataReq": [
+        "BOOK-3",
+        "API-2",
+        "CON-4"
+      ],
+      "components": [
+        "violation-list"
+      ],
+      "states": [
+        "violation",
+        "out-of-hours",
+        "overflow"
+      ]
+    },
+    {
+      "id": "clash-panel",
+      "dataReq": [
+        "BOOK-1",
+        "BOOK-9"
+      ],
+      "components": [
+        "clash-panel",
+        "alternative-card"
+      ],
+      "states": [
+        "clash"
+      ]
+    },
+    {
+      "id": "nudge",
+      "dataReq": [
+        "UTIL-4"
+      ],
+      "components": [
+        "nudge"
+      ],
+      "states": [
+        "nudge"
+      ]
+    },
+    {
+      "id": "catering",
+      "dataReq": [
+        "RES-4",
+        "CON-2",
+        "CON-5"
+      ],
+      "components": [
+        "catering-addon"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "violation",
+        "overflow"
+      ]
+    },
+    {
+      "id": "book-for",
+      "dataReq": [
+        "BOOK-10"
+      ],
+      "components": [
+        "select"
+      ],
+      "states": [
+        "ready",
+        "busy"
+      ]
+    },
+    {
+      "id": "success",
+      "dataReq": [
+        "UX-2",
+        "CON-9"
+      ],
+      "components": [
+        "success-banner",
+        "booking-card"
+      ],
+      "states": [
+        "success",
+        "pending"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "ready",
+      "region": "rules-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "book-for",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "loading",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "error",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "error",
+      "region": "booking-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "busy",
+      "region": "rules-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "busy",
+      "region": "book-for",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "violation",
+      "region": "page-header",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "page-header",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "violation",
+      "region": "error-summary",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "violation",
+      "region": "error-summary",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "booking-form",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Up to 2 future car bookings each",
+      "source": "derived.rules[pool-car-1].CON-8"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "30 min turnaround",
+      "source": "derived.rules[pool-car-1].CON-7"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Up to 5 people",
+      "source": "derived.rules[pool-car-1].CON-5"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "rules-panel",
+      "text": "Max 3 days",
+      "source": "derived.rules[pool-car-1].CON-1"
+    },
+    {
+      "state": "violation",
+      "region": "violation-list",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "violation",
+      "region": "violation-list",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "catering",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "clash",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "booking-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "clash",
+      "region": "rules-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "clash-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "clash-panel",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "nudge",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "nudge",
+      "region": "booking-form",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "nudge",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "nudge",
+      "region": "nudge",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "nudge",
+      "region": "nudge",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "success",
+      "region": "page-header",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "booking-form",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "success",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "success",
+      "region": "success",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "pending",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-form",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "pending",
+      "region": "success",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "pending",
+      "region": "success",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "pending",
+      "region": "success",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "error-summary",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "error-summary",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "booking-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "booking-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "rules-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "violation-list",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "violation-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "page-header",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "error-summary",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "overflow",
+      "region": "error-summary",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-form",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "overflow",
+      "region": "rules-panel",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "violation-list",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "overflow",
+      "region": "violation-list",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "overflow",
+      "region": "catering",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "invalid",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "invalid",
+      "region": "booking-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "invalid",
+      "region": "rules-panel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    }
+  ]
+}

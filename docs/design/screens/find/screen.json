@@ -1,0 +1,352 @@
+{
+  "id": "find",
+  "route": "/find",
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "overflow",
+    "out-of-hours",
+    "nudge",
+    "proposal"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "out-of-hours",
+        "nudge",
+        "proposal"
+      ]
+    },
+    {
+      "id": "search-form",
+      "dataReq": [
+        "RES-3",
+        "UX-1"
+      ],
+      "components": [
+        "filter-bar",
+        "time-field",
+        "number-field",
+        "checkbox"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "out-of-hours",
+        "nudge",
+        "proposal"
+      ]
+    },
+    {
+      "id": "results",
+      "dataReq": [
+        "RES-3",
+        "CON-10",
+        "UTIL-4",
+        "AGENT-4"
+      ],
+      "components": [
+        "resource-card",
+        "availability-strip",
+        "skeleton",
+        "empty-state",
+        "inline-alert",
+        "rule-chip"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "out-of-hours",
+        "nudge",
+        "proposal"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "ready",
+      "region": "results",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Up to 4 people",
+      "source": "derived.rules[hampstead].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Up to 2 people",
+      "source": "derived.rules[focus-pod-1].CON-5"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Max 2 h",
+      "source": "derived.rules[focus-pod-1].CON-1"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "results",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "out-of-hours",
+      "region": "results",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Up to 4 people",
+      "source": "derived.rules[hampstead].CON-5"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Up to 2 people",
+      "source": "derived.rules[focus-pod-1].CON-5"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Max 2 h",
+      "source": "derived.rules[focus-pod-1].CON-1"
+    },
+    {
+      "state": "nudge",
+      "region": "results",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Up to 6 people",
+      "source": "derived.rules[kew].CON-5"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "proposal",
+      "region": "results",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    }
+  ]
+}

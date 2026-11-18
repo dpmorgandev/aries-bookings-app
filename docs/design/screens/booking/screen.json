@@ -1,0 +1,607 @@
+{
+  "id": "booking",
+  "route": "/bookings/:id",
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "error",
+    "busy",
+    "confirm",
+    "violation",
+    "clash",
+    "success",
+    "pending",
+    "cancelled",
+    "released",
+    "forbidden",
+    "already-cancelled"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "confirm",
+        "violation",
+        "clash",
+        "success",
+        "pending",
+        "cancelled",
+        "released",
+        "forbidden",
+        "already-cancelled"
+      ]
+    },
+    {
+      "id": "booking-detail",
+      "dataReq": [
+        "BOOK-6",
+        "RES-4",
+        "AGENT-4",
+        "BOOK-10",
+        "UX-1"
+      ],
+      "components": [
+        "booking-card",
+        "skeleton",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "error",
+        "busy",
+        "confirm",
+        "violation",
+        "clash",
+        "success",
+        "pending",
+        "cancelled",
+        "released",
+        "forbidden",
+        "already-cancelled"
+      ]
+    },
+    {
+      "id": "change-form",
+      "dataReq": [
+        "BOOK-5",
+        "BOOK-3",
+        "BOOK-1",
+        "BOOK-9",
+        "API-2"
+      ],
+      "components": [
+        "field",
+        "date-field",
+        "time-field",
+        "number-field",
+        "button",
+        "violation-list",
+        "clash-panel",
+        "alternative-card"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "violation",
+        "clash",
+        "success"
+      ]
+    },
+    {
+      "id": "cancel",
+      "dataReq": [
+        "BOOK-4",
+        "UX-2"
+      ],
+      "components": [
+        "button",
+        "confirm-dialog"
+      ],
+      "states": [
+        "ready",
+        "confirm",
+        "busy",
+        "cancelled"
+      ]
+    },
+    {
+      "id": "calendar-invite",
+      "dataReq": [
+        "BOOK-8"
+      ],
+      "components": [
+        "link"
+      ],
+      "states": [
+        "ready"
+      ]
+    },
+    {
+      "id": "history-link",
+      "dataReq": [
+        "AUDIT-2"
+      ],
+      "components": [
+        "link"
+      ],
+      "states": [
+        "ready",
+        "cancelled",
+        "released",
+        "already-cancelled"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-detail",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-detail",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-detail",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-detail",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Up to 12 people",
+      "source": "derived.rules[board-room].CON-5"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "change-form",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "ready",
+      "region": "cancel",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "ready",
+      "region": "cancel",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "busy",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-detail",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-detail",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "busy",
+      "region": "change-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "cancel",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "confirm",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-detail",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-detail",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-detail",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-detail",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "confirm",
+      "region": "cancel",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "confirm",
+      "region": "cancel",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "violation",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "violation",
+      "region": "booking-detail",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "violation",
+      "region": "booking-detail",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "violation",
+      "region": "change-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "booking-detail",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "clash",
+      "region": "booking-detail",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "change-form",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "success",
+      "region": "booking-detail",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "success",
+      "region": "booking-detail",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Catering: order 24 h ahead",
+      "source": "derived.rules[board-room].CON-2"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Book up to 60 days ahead",
+      "source": "derived.rules[board-room].CON-3"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Up to 8 people",
+      "source": "derived.rules[thames].CON-5"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Max 4 h",
+      "source": "derived.rules[board-room].CON-1"
+    },
+    {
+      "state": "success",
+      "region": "change-form",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "pending",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-detail",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "pending",
+      "region": "booking-detail",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-detail",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-detail",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-detail",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-detail",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-detail",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "released",
+      "region": "page-header",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-detail",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-detail",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "already-cancelled",
+      "region": "page-header",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "already-cancelled",
+      "region": "booking-detail",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "already-cancelled",
+      "region": "booking-detail",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "already-cancelled",
+      "region": "booking-detail",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "already-cancelled",
+      "region": "booking-detail",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    }
+  ]
+}

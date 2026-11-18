@@ -1,0 +1,30 @@
+1 field to fix
+2 fields to fix
+3 fields to fix
+1 rule stops this booking
+Times are on the quarter hour, e.g. 14:15
+Enter a date as dd/mm/yyyy
+Book up to 60 days ahead
+Page 1 of 34
+Page 2 of 34
+Page 34 of 34
+1–25 of 838
+26–50 of 838
+826–838 of 838
+24 h
+nothing booked
+rooms open
+2 rules stop this booking
+5 rules stop this booking
+5 rules apply
+6 rules apply
+5 rules apply · 2 fail
+5 rules apply · 4 fail
+6 rules apply · 1 fail
+Catering is for room bookings.
+1–25 of 969 entries · page 1 of 39
+51–75 of 151 entries · page 3 of 7
+1–25 of 135 entries · page 1 of 6
+151 entries match
+0 entries match
+Show the last 4 weeks

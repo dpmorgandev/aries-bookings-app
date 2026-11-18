@@ -1,0 +1,552 @@
+{
+  "id": "activity",
+  "route": "/activity",
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "overflow",
+    "member-own"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "member-own"
+      ]
+    },
+    {
+      "id": "filters",
+      "dataReq": [
+        "AUDIT-2",
+        "UX-1"
+      ],
+      "components": [
+        "filter-bar"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "member-own"
+      ]
+    },
+    {
+      "id": "entries",
+      "dataReq": [
+        "AUDIT-1",
+        "AUDIT-2",
+        "AUDIT-4",
+        "API-4"
+      ],
+      "components": [
+        "activity-entry",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "member-own"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "entries",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "entries",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "member-own",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "member-own",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "member-own",
+      "region": "entries",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    }
+  ]
+}

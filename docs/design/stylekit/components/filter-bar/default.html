@@ -1,0 +1,37 @@
+<form class="k-filter-bar" role="search" aria-label="Filter bookings" method="get" action="/admin/bookings" data-comp="filter-bar · pattern · default">
+          <div class="k-filter-bar__fields">
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-resource">Resource</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-default-resource" name="resource"><option selected="">Any resource</option><option>Board Room</option><option>Thames</option><option>Kew</option><option>Hampstead</option><option>Focus Pod 1</option><option>Focus Pod 2</option><option>Pool Car 1</option><option>Pool Car 2</option><option>Van</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-status">Status</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-default-status" name="status"><option selected="">Any status</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option><option>Released</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-from">From</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-default-from" name="from" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-from-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose from date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-default-from-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-to">To</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-default-to" name="to" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-to-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose to date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-default-to-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-filter-bar__actions">
+              <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>Filter bookings</button>
+            </div>
+          </div>
+        </form>

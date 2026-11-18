@@ -1,0 +1,510 @@
+<section aria-labelledby="forms-title" style="display: grid; gap: var(--sp-7); padding: var(--sp-6) var(--sp-5)">
+  <header style="display: grid; gap: var(--sp-2)">
+    <h2 id="forms-title" style="margin: 0; font-size: var(--fs-6); line-height: 1.2; font-weight: 600">Forms</h2>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Primitives, field and error summary: every listed state, each instance tagged <code>data-comp</code>. Hover, focus and visited are pinned with <code>data-sink</code> for the shot only; the app never sets it.</p>
+  </header>
+
+  <section aria-labelledby="forms-button" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-button" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>button</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, hover, focus, disabled, busy</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Variants: plain, <code>k-button--danger</code>, <code>k-button--quiet</code>, and <code>k-button--primary</code>, one per screen state. Busy keeps its colours, adds the spinner and the busy label, and is <code>disabled</code> with <code>aria-busy="true"</code>.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 6)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center">
+          <button type="button" class="k-button" data-comp="button · primitive · default">Approve booking</button>
+          <button type="button" class="k-button k-button--danger" data-comp="button · primitive · default">Cancel booking</button>
+          <button type="button" class="k-button k-button--quiet" data-comp="button · primitive · default">Sign out</button>
+          <button type="button" class="k-button k-button--primary" data-comp="button · primitive · default">Book Thames</button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">hover</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center">
+          <button type="button" class="k-button" data-sink="hover" data-comp="button · primitive · hover">Approve booking</button>
+          <button type="button" class="k-button k-button--danger" data-sink="hover" data-comp="button · primitive · hover">Cancel booking</button>
+          <button type="button" class="k-button k-button--quiet" data-sink="hover" data-comp="button · primitive · hover">Sign out</button>
+          <button type="button" class="k-button k-button--primary" data-sink="hover" data-comp="button · primitive · hover">Book Thames</button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center">
+          <button type="button" class="k-button" data-sink="focus" data-comp="button · primitive · focus">Approve booking</button>
+          <button type="button" class="k-button k-button--danger" data-sink="focus" data-comp="button · primitive · focus">Cancel booking</button>
+          <button type="button" class="k-button k-button--quiet" data-sink="focus" data-comp="button · primitive · focus">Sign out</button>
+          <button type="button" class="k-button k-button--primary" data-sink="focus" data-comp="button · primitive · focus">Book Thames</button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center">
+          <button type="button" class="k-button" disabled data-comp="button · primitive · disabled">Approve booking</button>
+          <button type="button" class="k-button k-button--danger" disabled data-comp="button · primitive · disabled">Cancel booking</button>
+          <button type="button" class="k-button k-button--quiet" disabled data-comp="button · primitive · disabled">Sign out</button>
+          <button type="button" class="k-button k-button--primary" disabled data-comp="button · primitive · disabled">Book Thames</button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">busy</p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center">
+          <button type="button" class="k-button" disabled aria-busy="true" data-comp="button · primitive · busy"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>Approving…</button>
+          <button type="button" class="k-button k-button--danger" disabled aria-busy="true" data-comp="button · primitive · busy"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>Cancelling…</button>
+          <button type="button" class="k-button k-button--primary" disabled aria-busy="true" data-comp="button · primitive · busy"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>Booking…</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-link" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-link" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>link</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, hover, focus, visited</span></h3>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <p style="margin: 0">No bookings yet. <a class="k-link" href="/find" data-comp="link · primitive · default">Find a room</a></p>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">hover</p>
+        <p style="margin: 0">No bookings yet. <a class="k-link" href="/find" data-sink="hover" data-comp="link · primitive · hover">Find a room</a></p>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <p style="margin: 0">No bookings yet. <a class="k-link" href="/find" data-sink="focus" data-comp="link · primitive · focus">Find a room</a></p>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">visited</p>
+        <p style="margin: 0">No bookings yet. <a class="k-link" href="/find" data-sink="visited" data-comp="link · primitive · visited">Find a room</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-text-field" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-text-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>text-field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Invalid is <code>aria-invalid="true"</code>: a 2 px danger edge. The message belongs to the field (below). Disabled has a dashed edge.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-text-default" style="font-size: var(--fs-2); font-weight: 500">Title</label>
+        <input class="k-text-field" id="fm-text-default" name="title" type="text" autocomplete="off" value="Team workshop" data-comp="text-field · primitive · default">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-text-focus" style="font-size: var(--fs-2); font-weight: 500">Title</label>
+        <input class="k-text-field" id="fm-text-focus" name="title" type="text" autocomplete="off" value="Team workshop" data-sink="focus" data-comp="text-field · primitive · focus">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-text-invalid" style="font-size: var(--fs-2); font-weight: 500">Title</label>
+        <input class="k-text-field" id="fm-text-invalid" name="title" type="text" autocomplete="off" value="" aria-invalid="true" data-comp="text-field · primitive · invalid">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-text-disabled" style="font-size: var(--fs-2); font-weight: 500">Title</label>
+        <input class="k-text-field" id="fm-text-disabled" name="title" type="text" autocomplete="off" value="Team workshop" disabled data-comp="text-field · primitive · disabled">
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-number-field" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-number-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>number-field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-number-default" style="font-size: var(--fs-2); font-weight: 500">People</label>
+        <input class="k-number-field" id="fm-number-default" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" data-comp="number-field · primitive · default">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-number-focus" style="font-size: var(--fs-2); font-weight: 500">People</label>
+        <input class="k-number-field" id="fm-number-focus" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" data-sink="focus" data-comp="number-field · primitive · focus">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-number-invalid" style="font-size: var(--fs-2); font-weight: 500">People</label>
+        <input class="k-number-field" id="fm-number-invalid" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="" aria-invalid="true" data-comp="number-field · primitive · invalid">
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-number-disabled" style="font-size: var(--fs-2); font-weight: 500">People</label>
+        <input class="k-number-field" id="fm-number-disabled" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" disabled data-comp="number-field · primitive · disabled">
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-select" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-select" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>select</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">A native select; states sit on <code>k-select__input</code>.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-select-default" style="font-size: var(--fs-2); font-weight: 500">Room</label>
+        <div class="k-select" data-comp="select · primitive · default">
+          <select class="k-select__input" id="fm-select-default" name="resource">
+            <option value="">Choose a room</option>
+            <option>Board Room</option>
+            <option selected>Thames</option>
+            <option>Kew</option>
+            <option>Hampstead</option>
+            <option>Focus Pod 1</option>
+            <option>Focus Pod 2</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-select-focus" style="font-size: var(--fs-2); font-weight: 500">Room</label>
+        <div class="k-select" data-comp="select · primitive · focus">
+          <select class="k-select__input" id="fm-select-focus" name="resource" data-sink="focus">
+            <option value="">Choose a room</option>
+            <option>Board Room</option>
+            <option selected>Thames</option>
+            <option>Kew</option>
+            <option>Hampstead</option>
+            <option>Focus Pod 1</option>
+            <option>Focus Pod 2</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-select-invalid" style="font-size: var(--fs-2); font-weight: 500">Room</label>
+        <div class="k-select" data-comp="select · primitive · invalid">
+          <select class="k-select__input" id="fm-select-invalid" name="resource" aria-invalid="true">
+            <option value="" selected>Choose a room</option>
+            <option>Board Room</option>
+            <option>Thames</option>
+            <option>Kew</option>
+            <option>Hampstead</option>
+            <option>Focus Pod 1</option>
+            <option>Focus Pod 2</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-select-disabled" style="font-size: var(--fs-2); font-weight: 500">Room</label>
+        <div class="k-select" data-comp="select · primitive · disabled">
+          <select class="k-select__input" id="fm-select-disabled" name="resource" disabled>
+            <option value="">Choose a room</option>
+            <option>Board Room</option>
+            <option selected>Thames</option>
+            <option>Kew</option>
+            <option>Hampstead</option>
+            <option>Focus Pod 1</option>
+            <option>Focus Pod 2</option>
+          </select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-checkbox" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-checkbox" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>checkbox</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">A 24 px box; the check glyph shows when it is checked.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label class="k-checkbox" data-comp="checkbox · primitive · default">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen" checked><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></span>
+          <span class="k-checkbox__label">Screen</span>
+        </label>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label class="k-checkbox" data-comp="checkbox · primitive · focus">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard" data-sink="focus"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></span>
+          <span class="k-checkbox__label">Whiteboard</span>
+        </label>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label class="k-checkbox" data-comp="checkbox · primitive · invalid">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Whiteboard" aria-invalid="true"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></span>
+          <span class="k-checkbox__label">Whiteboard</span>
+        </label>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label class="k-checkbox" data-comp="checkbox · primitive · disabled">
+          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" value="Screen" checked disabled><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span></span>
+          <span class="k-checkbox__label">Screen</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-textarea" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-textarea" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>textarea</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-textarea-default" style="font-size: var(--fs-2); font-weight: 500">Reason</label>
+        <textarea class="k-textarea" id="fm-textarea-default" name="reason" rows="3" data-comp="textarea · primitive · default">Meeting moved online</textarea>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-textarea-focus" style="font-size: var(--fs-2); font-weight: 500">Reason</label>
+        <textarea class="k-textarea" id="fm-textarea-focus" name="reason" rows="3" data-sink="focus" data-comp="textarea · primitive · focus">Meeting moved online</textarea>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-textarea-invalid" style="font-size: var(--fs-2); font-weight: 500">Reason</label>
+        <textarea class="k-textarea" id="fm-textarea-invalid" name="reason" rows="3" aria-invalid="true" data-comp="textarea · primitive · invalid"></textarea>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-textarea-disabled" style="font-size: var(--fs-2); font-weight: 500">Reason</label>
+        <textarea class="k-textarea" id="fm-textarea-disabled" name="reason" rows="3" disabled data-comp="textarea · primitive · disabled">Client postponed</textarea>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-date-field" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-date-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>date-field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled, open</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Typed as dd/mm/yyyy whatever the browser locale (C14). The calendar starts on Monday; days before today are closed. Today has an edge, the chosen day is filled.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-date-default" style="font-size: var(--fs-2); font-weight: 500">Date</label>
+        <div class="k-date-field" data-comp="date-field · primitive · default">
+          <input class="k-date-field__input" id="fm-date-default" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026">
+          <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-date-focus" style="font-size: var(--fs-2); font-weight: 500">Date</label>
+        <div class="k-date-field" data-comp="date-field · primitive · focus">
+          <input class="k-date-field__input" id="fm-date-focus" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" data-sink="focus">
+          <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-date-invalid" style="font-size: var(--fs-2); font-weight: 500">Date</label>
+        <div class="k-date-field" data-comp="date-field · primitive · invalid">
+          <input class="k-date-field__input" id="fm-date-invalid" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="31/02/2027" aria-invalid="true">
+          <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-date-disabled" style="font-size: var(--fs-2); font-weight: 500">Date</label>
+        <div class="k-date-field" data-comp="date-field · primitive · disabled">
+          <input class="k-date-field__input" id="fm-date-disabled" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" disabled>
+          <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false" disabled><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; grid-column: 1 / -1; width: min(100%, calc(var(--sp-8) * 4)); min-height: calc(var(--sp-8) * 7)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">open</p>
+        <label for="fm-date-open" style="font-size: var(--fs-2); font-weight: 500">Date</label>
+        <div class="k-date-field" data-comp="date-field · primitive · open">
+          <input class="k-date-field__input" id="fm-date-open" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026">
+          <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="true" aria-controls="fm-date-open-cal"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+          <div class="k-date-field__calendar" id="fm-date-open-cal" role="dialog" aria-label="Choose date">
+            <div class="k-date-field__head">
+              <button type="button" class="k-date-field__step" aria-label="Previous month" disabled><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span></button>
+              <p class="k-date-field__month k-num" id="fm-date-open-month">November 2026</p>
+              <button type="button" class="k-date-field__step" aria-label="Next month"><span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></button>
+            </div>
+            <table class="k-date-field__grid" role="grid" aria-labelledby="fm-date-open-month">
+              <thead><tr><th scope="col">Mon</th><th scope="col">Tue</th><th scope="col">Wed</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col">Sat</th><th scope="col">Sun</th></tr></thead>
+              <tbody>
+                <tr><td></td><td></td><td></td><td></td><td></td><td></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sun 01/11/2026">1</button></td></tr>
+                <tr><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Mon 02/11/2026">2</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Tue 03/11/2026">3</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Wed 04/11/2026">4</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Thu 05/11/2026">5</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Fri 06/11/2026">6</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sat 07/11/2026">7</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sun 08/11/2026">8</button></td></tr>
+                <tr><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Mon 09/11/2026">9</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Tue 10/11/2026">10</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Wed 11/11/2026">11</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Thu 12/11/2026">12</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Fri 13/11/2026">13</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sat 14/11/2026">14</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sun 15/11/2026">15</button></td></tr>
+                <tr><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Mon 16/11/2026">16</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Tue 17/11/2026">17</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Wed 18/11/2026">18</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Thu 19/11/2026">19</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Fri 20/11/2026">20</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sat 21/11/2026">21</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" disabled aria-label="Sun 22/11/2026">22</button></td></tr>
+                <tr><td><button type="button" class="k-date-field__day" tabindex="-1" aria-current="date" aria-label="Mon 23/11/2026">23</button></td><td aria-selected="true"><button type="button" class="k-date-field__day" tabindex="0" aria-label="Tue 24/11/2026">24</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Wed 25/11/2026">25</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Thu 26/11/2026">26</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Fri 27/11/2026">27</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Sat 28/11/2026">28</button></td><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Sun 29/11/2026">29</button></td></tr>
+                <tr><td><button type="button" class="k-date-field__day" tabindex="-1" aria-label="Mon 30/11/2026">30</button></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+              </tbody>
+            </table>
+            <p class="k-date-field__foot">Book up to 60 days ahead. Days before today are closed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-time-field" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-time-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>time-field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">24-hour HH:mm on the quarter hour (C14); typing 1400 or 14:00 is accepted.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <label for="fm-time-default" style="font-size: var(--fs-2); font-weight: 500">Start</label>
+        <div class="k-time-field" data-comp="time-field · primitive · default">
+          <input class="k-time-field__input" id="fm-time-default" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus</p>
+        <label for="fm-time-focus" style="font-size: var(--fs-2); font-weight: 500">Start</label>
+        <div class="k-time-field" data-comp="time-field · primitive · focus">
+          <input class="k-time-field__input" id="fm-time-focus" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00" data-sink="focus">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <label for="fm-time-invalid" style="font-size: var(--fs-2); font-weight: 500">Start</label>
+        <div class="k-time-field" data-comp="time-field · primitive · invalid">
+          <input class="k-time-field__input" id="fm-time-invalid" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:20" aria-invalid="true">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <label for="fm-time-disabled" style="font-size: var(--fs-2); font-weight: 500">Start</label>
+        <div class="k-time-field" data-comp="time-field · primitive · disabled">
+          <input class="k-time-field__input" id="fm-time-disabled" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00" disabled>
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-field" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">pattern · default, invalid, disabled</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Label, control, hint, error. The hint and the error are linked with <code>aria-describedby</code>; the error says what is wrong and how to fix it, with a glyph.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="fm-field-default">Date</label>
+          <div class="k-date-field" data-comp="date-field · primitive · default">
+            <input class="k-date-field__input" id="fm-field-default" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" aria-describedby="fm-field-default-hint">
+            <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+          </div>
+          <p class="k-field__hint" id="fm-field-default-hint">dd/mm/yyyy</p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">invalid</p>
+        <div class="k-field" data-comp="field · pattern · invalid">
+          <label class="k-field__label" for="fm-field-invalid">Date</label>
+          <div class="k-date-field" data-comp="date-field · primitive · invalid">
+            <input class="k-date-field__input" id="fm-field-invalid" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="31/02/2027" aria-invalid="true" aria-describedby="fm-field-invalid-hint fm-field-invalid-error">
+            <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+          </div>
+          <p class="k-field__hint" id="fm-field-invalid-hint">dd/mm/yyyy</p>
+          <p class="k-field__error" id="fm-field-invalid-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>Enter a date as dd/mm/yyyy</p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">disabled</p>
+        <div class="k-field" data-comp="field · pattern · disabled">
+          <label class="k-field__label" for="fm-field-disabled">Date</label>
+          <div class="k-date-field" data-comp="date-field · primitive · disabled">
+            <input class="k-date-field__input" id="fm-field-disabled" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" disabled aria-describedby="fm-field-disabled-hint">
+            <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false" disabled><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+          </div>
+          <p class="k-field__hint" id="fm-field-disabled-hint">dd/mm/yyyy</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-error-summary" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-error-summary" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>error-summary</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">pattern · one, many</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Takes focus after a failed submit (<code>tabindex="-1"</code>); each line links to its field.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 5)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">one</p>
+        <div class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="fm-summary-one-title" data-comp="error-summary · pattern · one">
+          <h4 class="k-error-summary__title" id="fm-summary-one-title"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span><span><span class="k-num">1</span> field to fix</span></h4>
+          <ul class="k-error-summary__list">
+            <li><a class="k-link" href="#fm-field-invalid">Enter a date as dd/mm/yyyy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">many</p>
+        <div class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="fm-summary-many-title" data-comp="error-summary · pattern · many">
+          <h4 class="k-error-summary__title" id="fm-summary-many-title"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span><span><span class="k-num">3</span> fields to fix</span></h4>
+          <ul class="k-error-summary__list">
+            <li><a class="k-link" href="#fm-date-invalid">Enter a date as dd/mm/yyyy</a></li>
+            <li><a class="k-link" href="#fm-time-invalid">Times are on the quarter hour, e.g. 14:15</a></li>
+            <li><a class="k-link" href="#fm-number-invalid">Enter the number of people</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-status-tag" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-status-tag" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>status-tag</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · confirmed, pending, cancelled, released, block, retired, deactivated</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">A word, a glyph and a colour, never colour alone. One <code>k-status-tag--&lt;state&gt;</code> per state.</p>
+    <div style="display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 2)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">confirmed</p>
+        <span class="k-status-tag k-status-tag--confirmed" data-comp="status-tag · primitive · confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">pending</p>
+        <span class="k-status-tag k-status-tag--pending" data-comp="status-tag · primitive · pending"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span>Pending</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">cancelled</p>
+        <span class="k-status-tag k-status-tag--cancelled" data-comp="status-tag · primitive · cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">released</p>
+        <span class="k-status-tag k-status-tag--released" data-comp="status-tag · primitive · released"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Released</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">block</p>
+        <span class="k-status-tag k-status-tag--block" data-comp="status-tag · primitive · block"><span class="k-icon" data-icon="lock" aria-hidden="true"><svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span>Block</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">retired</p>
+        <span class="k-status-tag k-status-tag--retired" data-comp="status-tag · primitive · retired"><span class="k-icon" data-icon="archive" aria-hidden="true"><svg class="lucide lucide-archive" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></span>Retired</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; justify-items: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">deactivated</p>
+        <span class="k-status-tag k-status-tag--deactivated" data-comp="status-tag · primitive · deactivated"><span class="k-icon" data-icon="user-x" aria-hidden="true"><svg class="lucide lucide-user-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="17" x2="22" y1="8" y2="13" /><line x1="22" x2="17" y1="8" y2="13" /></svg></span>Deactivated</span>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-rule-chip" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-rule-chip" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>rule-chip</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, violated</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">The rule in words first, then its ID. Violated adds a glyph and the danger edge.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2)"><span class="k-num">Mon–Fri 08:00–19:00</span><span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-4</span></p>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">violated</p>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2)"><span>Max 4 h</span><span class="k-rule-chip k-rule-chip--violated" data-comp="rule-chip · primitive · violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>CON-1</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="forms-loading" style="display: grid; gap: var(--sp-3)">
+    <h3 id="forms-loading" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>spinner</code>, <code>skeleton</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default</span></h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">The spinner is the one thing that loops; under reduced motion it is a still glyph and the label still says what is happening. The skeleton draws the region's shape while it loads, does not move, and keeps the region's size; the region carries <code>aria-busy="true"</code>.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 5)), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">spinner · default</p>
+        <span class="k-spinner" role="status" data-comp="spinner · primitive · default"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span>Loading</span>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">skeleton · default</p>
+        <div aria-busy="true">
+          <div class="k-skeleton" data-comp="skeleton · primitive · default">
+            <span class="k-skeleton__label">Loading</span>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

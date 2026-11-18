@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Booking Thames · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+<div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+<div class="s-stack" data-region="page-header" data-req="">
+<header class="k-page-header" data-comp="page-header · layout · default">
+          <a class="k-link k-page-header__back" href="/find"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg></span>Back to results</a>
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Thames</h1>
+              <span class="k-page-header__fit"><span>6</span><span class="k-page-header__seats">/ 8</span><span class="k-page-header__unit">people / seats</span></span>
+            </div>
+          </div>
+          <p class="k-page-header__meta k-num">Room · London office · L4 · Times are UK time.</p>
+        </header>
+</div>
+<div class="k-form-with-aside" data-comp="form-with-aside · layout · default">
+<section data-region="booking-form" data-req="BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2" aria-label="Request">
+<form class="s-stack" id="bk-form" action="/book" method="post" novalidate>
+<div class="s-columns-3">
+<div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="bk-date">Date</label>
+          <div class="k-date-field" data-comp="date-field · primitive · default">
+            <input class="k-date-field__input" id="bk-date" name="date" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="24/11/2026" aria-describedby="bk-date-hint">
+            <button type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+          </div>
+          <p class="k-field__hint" id="bk-date-hint">dd/mm/yyyy</p>
+        </div>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="bk-start">Start</label>
+<div class="k-time-field" data-comp="time-field · primitive · default">
+          <input class="k-time-field__input" id="bk-start" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+        </div>
+</div>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="bk-end">End</label>
+<div class="k-time-field" data-comp="time-field · primitive · default">
+          <input class="k-time-field__input" id="bk-end" name="end" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="15:00">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+        </div>
+</div>
+</div>
+<div class="s-columns">
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="bk-people">People</label>
+<input class="k-number-field" id="bk-people" name="attendees" type="number" inputmode="numeric" min="1" step="1" value="6" data-comp="number-field · primitive · default">
+</div>
+<div class="k-field" data-comp="field · pattern · default">
+<label class="k-field__label" for="bk-title">Title</label>
+<input class="k-text-field" id="bk-title" name="title" type="text" autocomplete="off" value="Team workshop" data-comp="text-field · primitive · default">
+</div>
+</div>
+<div class="s-cluster">
+<button type="submit" class="k-button k-button--primary" disabled="" aria-busy="true" data-comp="button · primitive · busy"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></span></span>Booking…</button>
+</div>
+</form>
+</section>
+<section class="k-form-with-aside__aside">
+<div class="s-stack" data-region="rules-panel" data-req="CON-10 CON-6 CON-7 CON-8">
+<section class="k-rules-preview" data-comp="rules-preview · pattern · default" aria-labelledby="bk-rules">
+          <h2 class="k-rules-preview__title" id="bk-rules">Rules for Thames</h2>
+          <p class="k-rules-preview__count k-num">5 rules apply</p>
+          <ul class="k-rules-preview__list">
+<li class="k-rules-preview__item"><span class="k-rules-preview__text">Max 4 h</span><span class="k-rule-chip">CON-1</span></li>
+<li class="k-rules-preview__item"><span class="k-rules-preview__text">Catering: order 24 h ahead</span><span class="k-rule-chip">CON-2</span></li>
+<li class="k-rules-preview__item"><span class="k-rules-preview__text">Book up to 60 days ahead</span><span class="k-rule-chip">CON-3</span></li>
+<li class="k-rules-preview__item"><span class="k-rules-preview__text">Mon–Fri 08:00–19:00</span><span class="k-rule-chip">CON-4</span></li>
+<li class="k-rules-preview__item"><span class="k-rules-preview__text">Up to 8 people</span><span class="k-rule-chip">CON-5</span></li>
+</ul>
+        </section>
+</div>
+</section>
+<section data-region="catering" data-req="RES-4 CON-2 CON-5" aria-label="Catering">
+<fieldset class="k-catering-addon" data-comp="catering-addon · pattern · default">
+          <legend class="k-catering-addon__legend"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg class="lucide lucide-utensils" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>Catering</legend>
+          <p class="k-catering-addon__rules">Catering: order 24 h ahead · Up to 8 people</p>
+          <div class="k-catering-addon__grid">
+            <div class="k-field">
+              <label class="k-field__label" for="bk-cat-item">Item</label>
+              <div class="k-select"><select class="k-select__input" id="bk-cat-item" name="cateringItem"><option value="" selected="">No catering</option><option>Coffee and tea</option><option>Breakfast pastries</option><option>Sandwich platter</option><option>Fruit bowl</option><option>Vegan lunch box</option></select><span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span></div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="bk-cat-head">Headcount</label>
+              <input class="k-number-field" id="bk-cat-head" name="headcount" type="number" min="1" step="1" value="" aria-describedby="bk-cat-seats">
+              <p class="k-field__hint k-num" id="bk-cat-seats">Thames seats 8</p>
+            </div>
+            <div class="k-field k-catering-addon__notes">
+              <label class="k-field__label" for="bk-cat-notes">Notes</label>
+              <textarea class="k-textarea" id="bk-cat-notes" name="notes" rows="2"></textarea>
+            </div>
+          </div>
+        </fieldset>
+</section>
+<section data-region="book-for" data-req="BOOK-10" aria-label="Book for">
+<div class="s-stack-tight">
+<label for="bk-for">Book for</label>
+<div class="k-select" data-comp="select · primitive · default">
+          <select class="k-select__input" id="bk-for" name="forUser" form="bk-form">
+<option>Priya Shah</option>
+<option selected="">Sam Okafor</option>
+<option>Maya Chen</option>
+<option>Jordan Lee</option>
+<option>Tom Hughes</option>
+<option>Aisha Rahman</option>
+<option>Ben Carter</option>
+</select>
+          <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+        </div>
+</div>
+</section>
+</div>
+</div>
+          </main>
+        </div>
+  </body>
+</html>

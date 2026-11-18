@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>All bookings · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings" aria-current="page">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">All bookings</h1>
+                    </div>
+                  </div>
+                  <p class="k-page-header__meta">Every booking, cancelled ones included, with who cancelled them and why. Times are UK time.</p>
+                </header>
+              </div>
+              <section class="s-stack" data-region="filters" data-req="UTIL-2 UX-1" aria-label="Filters">
+                <form class="k-filter-bar" role="search" aria-label="Filter bookings" method="get" action="/admin/bookings" data-comp="filter-bar · pattern · default">
+                  <div class="k-filter-bar__fields">
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-resource">Resource</label>
+                      <div class="k-select">
+                        <select class="k-select__input" id="fb-default-resource" name="resource"><option selected="">Any resource</option><option>Board Room</option><option>Thames</option><option>Kew</option><option>Hampstead</option><option>Focus Pod 1</option><option>Focus Pod 2</option><option>Pool Car 1</option><option>Pool Car 2</option><option>Van</option></select>
+                        <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-user">User</label>
+                      <div class="k-select">
+                        <select class="k-select__input" id="fb-default-user" name="user"><option selected="">Anyone</option><option>Priya Shah</option><option>Sam Okafor</option><option>Maya Chen</option><option>Jordan Lee</option><option>Tom Hughes</option><option>Aisha Rahman</option><option>Ben Carter</option><option>Lucy Evans</option></select>
+                        <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-type">Type</label>
+                      <div class="k-select">
+                        <select class="k-select__input" id="fb-default-type" name="type"><option selected="">Any type</option><option>Room</option><option>Car</option></select>
+                        <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-status">Status</label>
+                      <div class="k-select">
+                        <select class="k-select__input" id="fb-default-status" name="status"><option selected="">Any status</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option><option>Released</option></select>
+                        <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+                      </div>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-from">From</label>
+                      <div class="k-date-field">
+                        <input class="k-date-field__input" id="fb-default-from" name="from" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-from-hint">
+                        <button type="button" class="k-date-field__open" aria-label="Choose from date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+                      </div>
+                      <p class="k-field__hint" id="fb-default-from-hint">dd/mm/yyyy</p>
+                    </div>
+                    <div class="k-field">
+                      <label class="k-field__label" for="fb-default-to">To</label>
+                      <div class="k-date-field">
+                        <input class="k-date-field__input" id="fb-default-to" name="to" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-to-hint">
+                        <button type="button" class="k-date-field__open" aria-label="Choose to date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+                      </div>
+                      <p class="k-field__hint" id="fb-default-to-hint">dd/mm/yyyy</p>
+                    </div>
+                    <div class="k-filter-bar__actions">
+                      <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>Filter bookings</button>
+                    </div>
+                  </div>
+                </form>
+              </section>
+              <section class="s-stack" data-region="booking-table" data-req="UTIL-2 BOOK-4 API-4" aria-label="Bookings">
+                <div class="k-data-table" role="region" aria-labelledby="ab-bt-overflow-cap" tabindex="0" data-comp="data-table · pattern · overflow">
+                  <table class="k-data-table__table">
+                    <caption class="k-data-table__caption" id="ab-bt-overflow-cap"><strong>All bookings</strong> · by start, oldest first · <span class="k-num">60</span> a page · cancelled bookings keep who cancelled them and why; — means not cancelled</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Resource</th>
+                        <th scope="col">Date</th>
+                        <th scope="col">Time</th>
+                        <th scope="col" class="k-data-table__num">People / seats</th>
+                        <th scope="col">For</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Cancelled by</th>
+                        <th scope="col">Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000014">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>08:00–10:00</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Priya Shah</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000023">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>09:15–10:15</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000003">Board Room</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>09:45–11:45</td>
+                        <td class="k-data-table__num">2 / 12</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000018">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>10:00–11:00</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000008">Thames</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>10:15–11:45</td>
+                        <td class="k-data-table__num">3 / 8</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000020">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>10:15–12:15</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000015">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>11:00–13:00</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000005">Board Room</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>12:15–13:15</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Priya Shah</td>
+                        <td>Client postponed</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000007">Thames</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>12:30–14:30</td>
+                        <td class="k-data-table__num">3 / 8</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Aisha Rahman</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000011">Kew</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>12:30–13:30</td>
+                        <td class="k-data-table__num">6 / 6</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000021">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>12:30–13:30</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000002">Board Room</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>13:15–15:15</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000019">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>13:30–14:30</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000024">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>13:30–14:30</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000025">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>14:30–15:30</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000006">Thames</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>14:45–15:45</td>
+                        <td class="k-data-table__num">6 / 8</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Sam Okafor</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000016">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>14:45–15:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000001">Board Room</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>15:15–17:15</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000010">Kew</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>15:30–17:00</td>
+                        <td class="k-data-table__num">4 / 6</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000013">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>15:45–17:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Sam Okafor</td>
+                        <td>Client postponed</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000022">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>15:45–17:45</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000009">Thames</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>16:45–18:45</td>
+                        <td class="k-data-table__num">7 / 8</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000012">Kew</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>17:00–18:00</td>
+                        <td class="k-data-table__num">5 / 6</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000004">Board Room</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>17:45–18:45</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000026">Focus Pod 2</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>17:45–18:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Lucy Evans</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000017">Focus Pod 1</a></th>
+                        <td>Mon 28/09/2026</td>
+                        <td>18:00–19:00</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000037">Focus Pod 1</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>08:15–09:45</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000041">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>08:15–09:15</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000027">Board Room</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>09:15–13:15</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000035">Focus Pod 1</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>10:00–12:00</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Priya Shah</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000039">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>10:30–12:30</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000029">Thames</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>11:45–15:45</td>
+                        <td class="k-data-table__num">8 / 8</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000042">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>12:45–13:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000036">Focus Pod 1</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>13:15–14:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000030">Kew</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>13:45–15:45</td>
+                        <td class="k-data-table__num">6 / 6</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000038">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>14:15–15:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000033">Focus Pod 1</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>14:45–16:45</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000032">Hampstead</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>15:00–16:30</td>
+                        <td class="k-data-table__num">2 / 4</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000028">Board Room</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>15:15–17:15</td>
+                        <td class="k-data-table__num">3 / 12</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Maya Chen</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000040">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>15:45–17:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Lucy Evans</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000034">Focus Pod 1</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>16:45–18:45</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000031">Kew</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>17:00–18:30</td>
+                        <td class="k-data-table__num">4 / 6</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000043">Focus Pod 2</a></th>
+                        <td>Tue 29/09/2026</td>
+                        <td>17:30–19:00</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000054">Focus Pod 1</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>08:15–10:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000059">Focus Pod 2</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>09:00–11:00</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000044">Board Room</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>10:30–14:30</td>
+                        <td class="k-data-table__num">4 / 12</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000047">Thames</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>10:30–14:30</td>
+                        <td class="k-data-table__num">3 / 8</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000049">Kew</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>10:45–11:45</td>
+                        <td class="k-data-table__num">6 / 6</td>
+                        <td>Aisha Rahman</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000055">Focus Pod 1</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>11:00–13:00</td>
+                        <td class="k-data-table__num">2 / 2</td>
+                        <td>Ben Carter</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000787">Pool Car 2</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>11:00–13:00</td>
+                        <td class="k-data-table__num">4 / 5</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000058">Focus Pod 2</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>11:15–12:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Jordan Lee</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000061">Focus Pod 2</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>12:45–14:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000050">Kew</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>13:15–14:15</td>
+                        <td class="k-data-table__num">2 / 6</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span></td>
+                        <td>Priya Shah</td>
+                        <td>Meeting moved online</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000057">Focus Pod 1</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>13:15–15:15</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000051">Kew</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>14:15–16:15</td>
+                        <td class="k-data-table__num">4 / 6</td>
+                        <td>Priya Shah</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000048">Thames</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>14:30–15:30</td>
+                        <td class="k-data-table__num">3 / 8</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000060">Focus Pod 2</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>14:45–15:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Tom Hughes</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000053">Focus Pod 1</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>15:15–16:45</td>
+                        <td class="k-data-table__num">1 / 2</td>
+                        <td>Maya Chen</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000045">Board Room</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>15:30–18:30</td>
+                        <td class="k-data-table__num">4 / 12</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                      <tr>
+                        <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000046">Thames</a></th>
+                        <td>Wed 30/09/2026</td>
+                        <td>16:30–17:30</td>
+                        <td class="k-data-table__num">7 / 8</td>
+                        <td>Sam Okafor</td>
+                        <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Confirmed</span></td>
+                        <td class="k-data-table__muted">—</td>
+                        <td class="k-data-table__muted">—</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · first">
+                  <p class="k-pagination__summary k-num">1–60 of 838 bookings · page 1 of 14</p>
+                  <ul class="k-pagination__list">
+                    <li><a class="k-pagination__step" role="link" aria-disabled="true"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></span>Previous</a></li>
+                    <li><a class="k-pagination__page" href="?page=1&amp;pageSize=60" aria-current="page" aria-label="Page 1">1</a></li>
+                    <li><a class="k-pagination__page" href="?page=2&amp;pageSize=60" aria-label="Page 2">2</a></li>
+                    <li class="k-pagination__gap" aria-hidden="true">…</li>
+                    <li><a class="k-pagination__page" href="?page=14&amp;pageSize=60" aria-label="Page 14">14</a></li>
+                    <li><a class="k-pagination__step" href="?page=2&amp;pageSize=60" rel="next">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span></a></li>
+                  </ul>
+                </nav>
+              </section>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

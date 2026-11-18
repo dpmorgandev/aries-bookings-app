@@ -1,0 +1,22 @@
+{
+  "request": {
+    "name": "Thames",
+    "typeCode": "Room",
+    "location": "London office",
+    "floor": "L2",
+    "seats": 8,
+    "features": [
+      "Screen"
+    ],
+    "plate": null
+  },
+  "problem": {
+    "type": "/problems/res-1",
+    "title": "Name already used",
+    "status": 409,
+    "detail": "A resource called Thames already exists. Choose another name.",
+    "instance": "/api/resources",
+    "ruleId": "RES-1",
+    "traceId": "00-design-fixture"
+  }
+}

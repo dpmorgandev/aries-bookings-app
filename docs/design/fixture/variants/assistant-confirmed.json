@@ -1,0 +1,35 @@
+{
+  "note": "design-only: the booking the Kew proposal creates is not a seed row; its design id is outside the seed range. The page under the panel is the booking screen opened on it (openBooking, assistant C7)",
+  "actor": "00000000-0000-4000-8000-100000000002",
+  "page": "booking",
+  "response": {
+    "proposal": {
+      "id": "00000000-0000-4000-8000-800000000102",
+      "status": "Confirmed"
+    },
+    "booking": {
+      "id": "00000000-0000-4000-8000-400000000901",
+      "resourceId": "00000000-0000-4000-8000-200000000003",
+      "title": "Booked by the assistant",
+      "start": "2026-11-24T14:00:00Z",
+      "end": "2026-11-24T15:00:00Z",
+      "attendees": 6,
+      "forUserId": "00000000-0000-4000-8000-100000000002",
+      "status": "Confirmed",
+      "startDisplay": {
+        "date": "24/11/2026",
+        "time": "14:00"
+      },
+      "endDisplay": {
+        "date": "24/11/2026",
+        "time": "15:00"
+      }
+    },
+    "uiActions": [
+      {
+        "type": "openBooking",
+        "bookingId": "00000000-0000-4000-8000-400000000901"
+      }
+    ]
+  }
+}

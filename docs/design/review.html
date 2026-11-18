@@ -1,0 +1,254 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>F1 screens review</title>
+<style>body{background:#121314;color:#ebeced;font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px}a{color:#f4aa4a}
+img{max-width:100%;border:1px solid #2b2d30}.pair{display:grid;grid-template-columns:3fr 1fr;gap:16px;align-items:start}
+table{border-collapse:collapse}td,th{border-bottom:1px solid #2b2d30;padding:4px 8px;text-align:left}.bad{color:#ff8aa0}</style></head><body>
+<h1>F1 screens review</h1>
+<h2>Still failing</h2><p>None.</p>
+<h2>Design-review verdicts</h2><ul><li>member: PASS</li><li>admin: FAIL</li><li>assistant: PASS</li></ul>
+<h2>Requirements</h2><table><tr><th>AGENT-1</th><td>assistant · chat-log, assistant · composer</td></tr><tr><th>AGENT-2</th><td>assistant · chat-log</td></tr><tr><th>AGENT-3</th><td>assistant · proposal</td></tr><tr><th>AGENT-4</th><td>find · results, booking · booking-detail, assistant · proposal, assistant · citations</td></tr><tr><th>AGENT-5</th><td>assistant · chat-log, admin-utilisation · ask-assistant</td></tr><tr><th>AGENT-6</th><td>assistant · panel-header, assistant · composer</td></tr><tr><th>AGENT-7</th><td>assistant · proposal</td></tr><tr><th>API-2</th><td>book · error-summary, book · violation-list, booking · change-form</td></tr><tr><th>API-4</th><td>my-bookings · booking-list, activity · entries, admin-resources · resource-table, admin-users · user-table, admin-bookings · booking-table</td></tr><tr><th>AUDIT-1</th><td>activity · entries</td></tr><tr><th>AUDIT-2</th><td>booking · history-link, activity · filters, activity · entries, admin-resource · history-link</td></tr><tr><th>AUDIT-3</th><td>assistant · chat-log, assistant · citations</td></tr><tr><th>AUDIT-4</th><td>activity · entries</td></tr><tr><th>BOOK-1</th><td>book · clash-panel, booking · change-form</td></tr><tr><th>BOOK-10</th><td>book · book-for, booking · booking-detail</td></tr><tr><th>BOOK-2</th><td>book · booking-form</td></tr><tr><th>BOOK-3</th><td>book · error-summary, book · booking-form, book · violation-list, booking · change-form</td></tr><tr><th>BOOK-4</th><td>my-bookings · booking-list, booking · cancel, admin-bookings · booking-table, admin-bookings · cancel-any</td></tr><tr><th>BOOK-5</th><td>booking · change-form</td></tr><tr><th>BOOK-6</th><td>my-bookings · booking-list, booking · booking-detail</td></tr><tr><th>BOOK-7</th><td>my-bookings · check-in</td></tr><tr><th>BOOK-8</th><td>booking · calendar-invite</td></tr><tr><th>BOOK-9</th><td>book · clash-panel, booking · change-form</td></tr><tr><th>CON-1</th><td>book · booking-form, admin-resource · constraints</td></tr><tr><th>CON-10</th><td>find · results, book · rules-panel</td></tr><tr><th>CON-11</th><td>admin-resource · constraint-preview</td></tr><tr><th>CON-2</th><td>book · booking-form, book · catering, admin-resource · constraints</td></tr><tr><th>CON-3</th><td>book · booking-form, admin-resource · constraints</td></tr><tr><th>CON-4</th><td>book · booking-form, book · violation-list, admin-resource · constraints</td></tr><tr><th>CON-5</th><td>book · booking-form, book · catering, admin-resource · constraints</td></tr><tr><th>CON-6</th><td>book · rules-panel, admin-resource · constraints, admin-users · user-table</td></tr><tr><th>CON-7</th><td>book · rules-panel, admin-resource · constraints</td></tr><tr><th>CON-8</th><td>book · rules-panel, admin-resource · constraints</td></tr><tr><th>CON-9</th><td>book · success, my-bookings · booking-list, admin-resource · constraints, admin-bookings · approvals</td></tr><tr><th>RES-1</th><td>admin-resources · resource-table, admin-resources · add-resource, admin-resource · resource-form</td></tr><tr><th>RES-2</th><td>admin-resource · resource-form, admin-resource · retire</td></tr><tr><th>RES-3</th><td>find · search-form, find · results</td></tr><tr><th>RES-4</th><td>book · catering, booking · booking-detail, admin-resources · catering-items</td></tr><tr><th>RES-5</th><td>admin-resource · block</td></tr><tr><th>USER-1</th><td>admin-users · user-table, admin-users · add-user</td></tr><tr><th>USER-2</th><td>sign-in · demo-picker, sign-in · sign-in-form, not-found · message</td></tr><tr><th>USER-3</th><td>sign-in · sign-in-form, admin-users · user-table, admin-users · deactivate</td></tr><tr><th>UTIL-1</th><td>admin-resource · utilisation-summary, admin-utilisation · period-filter, admin-utilisation · utilisation-table</td></tr><tr><th>UTIL-2</th><td>admin-bookings · filters, admin-bookings · booking-table</td></tr><tr><th>UTIL-3</th><td>admin-utilisation · insights</td></tr><tr><th>UTIL-4</th><td>find · results, book · nudge, admin-utilisation · utilisation-table, admin-utilisation · insights</td></tr><tr><th>UX-1</th><td>find · search-form, book · booking-form, my-bookings · booking-list, booking · booking-detail, activity · filters, admin-resource · block, admin-bookings · filters, admin-utilisation · period-filter</td></tr><tr><th>UX-2</th><td>sign-in · sign-in-form, book · booking-form, book · success, booking · cancel, assistant · composer, admin-resources · add-resource, admin-users · add-user</td></tr></table>
+<h2>Reference</h2><img src="mockups/shots/dir-e-book-1440.png" alt="dir-e canary mockup" loading="lazy">
+<div class="pair"><img src="stylekit/_shots/sink-1440.png" alt="sink 1440" loading="lazy"><img src="stylekit/_shots/sink-390.png" alt="sink 390" loading="lazy"></div>
+<table><tr><th>Pair</th><th>Ratio</th><th>Needs</th></tr><tr><td>--c-text on --c-bg</td><td>15.73</td><td>4.5</td></tr><tr><td>--c-text on --c-surface</td><td>14.42</td><td>4.5</td></tr><tr><td>--c-text on --c-surface-sunken</td><td>16.65</td><td>4.5</td></tr><tr><td>--c-text-muted on --c-bg</td><td>7.52</td><td>4.5</td></tr><tr><td>--c-text-muted on --c-surface</td><td>6.9</td><td>4.5</td></tr><tr><td>--c-text-muted on --c-surface-sunken</td><td>7.96</td><td>4.5</td></tr><tr><td>--c-primary on --c-bg</td><td>9.47</td><td>4.5</td></tr><tr><td>--c-primary on --c-surface</td><td>8.69</td><td>4.5</td></tr><tr><td>--c-primary on --c-surface-sunken</td><td>10.03</td><td>4.5</td></tr><tr><td>--c-danger on --c-bg</td><td>8.32</td><td>4.5</td></tr><tr><td>--c-danger on --c-surface</td><td>7.63</td><td>4.5</td></tr><tr><td>--c-danger on --c-surface-sunken</td><td>8.81</td><td>4.5</td></tr><tr><td>--c-success on --c-bg</td><td>10.24</td><td>4.5</td></tr><tr><td>--c-success on --c-surface</td><td>9.39</td><td>4.5</td></tr><tr><td>--c-success on --c-surface-sunken</td><td>10.84</td><td>4.5</td></tr><tr><td>--c-warning on --c-bg</td><td>12.61</td><td>4.5</td></tr><tr><td>--c-warning on --c-surface</td><td>11.56</td><td>4.5</td></tr><tr><td>--c-warning on --c-surface-sunken</td><td>13.36</td><td>4.5</td></tr><tr><td>--c-on-primary on --c-primary</td><td>9.33</td><td>4.5</td></tr><tr><td>--c-on-danger on --c-danger</td><td>8.27</td><td>4.5</td></tr><tr><td>--c-border-strong on --c-bg</td><td>3.74</td><td>3</td></tr><tr><td>--c-border-strong on --c-surface</td><td>3.42</td><td>3</td></tr><tr><td>--c-focus on --c-bg</td><td>13.6</td><td>3</td></tr><tr><td>--c-focus on --c-surface</td><td>12.46</td><td>3</td></tr><tr><td>--c-primary on --c-bg</td><td>9.47</td><td>3</td></tr><tr><td>--c-primary on --c-surface</td><td>8.69</td><td>3</td></tr></table>
+<h2 id="sign-in">Sign in <small>/sign-in · member · pass</small></h2>
+<h3>ready · <a href="screens/sign-in/ready.html">page</a></h3>
+<p>page-header · demo-picker (USER-2) · sign-in-form (USER-2 USER-3 UX-2)</p>
+<div class="pair"><img src="screens/sign-in/_shots/ready-1440.png" alt="sign-in ready 1440" loading="lazy"><img src="screens/sign-in/_shots/ready-390.png" alt="sign-in ready 390" loading="lazy"></div><h3>busy · <a href="screens/sign-in/busy.html">page</a></h3>
+<p>page-header · demo-picker (USER-2) · sign-in-form (USER-2 USER-3 UX-2)</p>
+<div class="pair"><img src="screens/sign-in/_shots/busy-1440.png" alt="sign-in busy 1440" loading="lazy"><img src="screens/sign-in/_shots/busy-390.png" alt="sign-in busy 390" loading="lazy"></div><h3>error · <a href="screens/sign-in/error.html">page</a></h3>
+<p>page-header · sign-in-form (USER-2 USER-3 UX-2)</p>
+<div class="pair"><img src="screens/sign-in/_shots/error-1440.png" alt="sign-in error 1440" loading="lazy"><img src="screens/sign-in/_shots/error-390.png" alt="sign-in error 390" loading="lazy"></div><h3>deactivated · <a href="screens/sign-in/deactivated.html">page</a></h3>
+<p>page-header · sign-in-form (USER-2 USER-3 UX-2)</p>
+<div class="pair"><img src="screens/sign-in/_shots/deactivated-1440.png" alt="sign-in deactivated 1440" loading="lazy"><img src="screens/sign-in/_shots/deactivated-390.png" alt="sign-in deactivated 390" loading="lazy"></div>
+<h2 id="not-found">Not found <small>/** · member · pass</small></h2>
+<h3>empty · <a href="screens/not-found/empty.html">page</a></h3>
+<p>page-header · message (USER-2)</p>
+<div class="pair"><img src="screens/not-found/_shots/empty-1440.png" alt="not-found empty 1440" loading="lazy"><img src="screens/not-found/_shots/empty-390.png" alt="not-found empty 390" loading="lazy"></div><h3>forbidden · <a href="screens/not-found/forbidden.html">page</a></h3>
+<p>page-header · message (USER-2)</p>
+<div class="pair"><img src="screens/not-found/_shots/forbidden-1440.png" alt="not-found forbidden 1440" loading="lazy"><img src="screens/not-found/_shots/forbidden-390.png" alt="not-found forbidden 390" loading="lazy"></div>
+<h2 id="find">Find <small>/find · member · pass</small></h2>
+<h3>ready · <a href="screens/find/ready.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/ready-1440.png" alt="find ready 1440" loading="lazy"><img src="screens/find/_shots/ready-390.png" alt="find ready 390" loading="lazy"></div><h3>loading · <a href="screens/find/loading.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/loading-1440.png" alt="find loading 1440" loading="lazy"><img src="screens/find/_shots/loading-390.png" alt="find loading 390" loading="lazy"></div><h3>empty · <a href="screens/find/empty.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/empty-1440.png" alt="find empty 1440" loading="lazy"><img src="screens/find/_shots/empty-390.png" alt="find empty 390" loading="lazy"></div><h3>error · <a href="screens/find/error.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/error-1440.png" alt="find error 1440" loading="lazy"><img src="screens/find/_shots/error-390.png" alt="find error 390" loading="lazy"></div><h3>overflow · <a href="screens/find/overflow.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/overflow-1440.png" alt="find overflow 1440" loading="lazy"><img src="screens/find/_shots/overflow-390.png" alt="find overflow 390" loading="lazy"></div><h3>out-of-hours · <a href="screens/find/out-of-hours.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/out-of-hours-1440.png" alt="find out-of-hours 1440" loading="lazy"><img src="screens/find/_shots/out-of-hours-390.png" alt="find out-of-hours 390" loading="lazy"></div><h3>nudge · <a href="screens/find/nudge.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/nudge-1440.png" alt="find nudge 1440" loading="lazy"><img src="screens/find/_shots/nudge-390.png" alt="find nudge 390" loading="lazy"></div><h3>proposal · <a href="screens/find/proposal.html">page</a></h3>
+<p>page-header · search-form (RES-3 UX-1) · results (RES-3 CON-10 UTIL-4 AGENT-4)</p>
+<div class="pair"><img src="screens/find/_shots/proposal-1440.png" alt="find proposal 1440" loading="lazy"><img src="screens/find/_shots/proposal-390.png" alt="find proposal 390" loading="lazy"></div>
+<h2 id="book">Book <small>/book · member · pass</small></h2>
+<h3>ready · <a href="screens/book/ready.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · catering (RES-4 CON-2 CON-5) · book-for (BOOK-10)</p>
+<div class="pair"><img src="screens/book/_shots/ready-1440.png" alt="book ready 1440" loading="lazy"><img src="screens/book/_shots/ready-390.png" alt="book ready 390" loading="lazy"></div><h3>loading · <a href="screens/book/loading.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2)</p>
+<div class="pair"><img src="screens/book/_shots/loading-1440.png" alt="book loading 1440" loading="lazy"><img src="screens/book/_shots/loading-390.png" alt="book loading 390" loading="lazy"></div><h3>error · <a href="screens/book/error.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2)</p>
+<div class="pair"><img src="screens/book/_shots/error-1440.png" alt="book error 1440" loading="lazy"><img src="screens/book/_shots/error-390.png" alt="book error 390" loading="lazy"></div><h3>busy · <a href="screens/book/busy.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · catering (RES-4 CON-2 CON-5) · book-for (BOOK-10)</p>
+<div class="pair"><img src="screens/book/_shots/busy-1440.png" alt="book busy 1440" loading="lazy"><img src="screens/book/_shots/busy-390.png" alt="book busy 390" loading="lazy"></div><h3>violation · <a href="screens/book/violation.html">page</a></h3>
+<p>page-header · error-summary (BOOK-3 API-2) · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · violation-list (BOOK-3 API-2 CON-4) · catering (RES-4 CON-2 CON-5)</p>
+<div class="pair"><img src="screens/book/_shots/violation-1440.png" alt="book violation 1440" loading="lazy"><img src="screens/book/_shots/violation-390.png" alt="book violation 390" loading="lazy"></div><h3>clash · <a href="screens/book/clash.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · clash-panel (BOOK-1 BOOK-9)</p>
+<div class="pair"><img src="screens/book/_shots/clash-1440.png" alt="book clash 1440" loading="lazy"><img src="screens/book/_shots/clash-390.png" alt="book clash 390" loading="lazy"></div><h3>nudge · <a href="screens/book/nudge.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · nudge (UTIL-4)</p>
+<div class="pair"><img src="screens/book/_shots/nudge-1440.png" alt="book nudge 1440" loading="lazy"><img src="screens/book/_shots/nudge-390.png" alt="book nudge 390" loading="lazy"></div><h3>success · <a href="screens/book/success.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · success (UX-2 CON-9)</p>
+<div class="pair"><img src="screens/book/_shots/success-1440.png" alt="book success 1440" loading="lazy"><img src="screens/book/_shots/success-390.png" alt="book success 390" loading="lazy"></div><h3>pending · <a href="screens/book/pending.html">page</a></h3>
+<p>page-header · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · success (UX-2 CON-9)</p>
+<div class="pair"><img src="screens/book/_shots/pending-1440.png" alt="book pending 1440" loading="lazy"><img src="screens/book/_shots/pending-390.png" alt="book pending 390" loading="lazy"></div><h3>out-of-hours · <a href="screens/book/out-of-hours.html">page</a></h3>
+<p>page-header · error-summary (BOOK-3 API-2) · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · violation-list (BOOK-3 API-2 CON-4)</p>
+<div class="pair"><img src="screens/book/_shots/out-of-hours-1440.png" alt="book out-of-hours 1440" loading="lazy"><img src="screens/book/_shots/out-of-hours-390.png" alt="book out-of-hours 390" loading="lazy"></div><h3>overflow · <a href="screens/book/overflow.html">page</a></h3>
+<p>page-header · error-summary (BOOK-3 API-2) · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8) · violation-list (BOOK-3 API-2 CON-4) · catering (RES-4 CON-2 CON-5)</p>
+<div class="pair"><img src="screens/book/_shots/overflow-1440.png" alt="book overflow 1440" loading="lazy"><img src="screens/book/_shots/overflow-390.png" alt="book overflow 390" loading="lazy"></div><h3>invalid · <a href="screens/book/invalid.html">page</a></h3>
+<p>page-header · error-summary (BOOK-3 API-2) · booking-form (BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2) · rules-panel (CON-10 CON-6 CON-7 CON-8)</p>
+<div class="pair"><img src="screens/book/_shots/invalid-1440.png" alt="book invalid 1440" loading="lazy"><img src="screens/book/_shots/invalid-390.png" alt="book invalid 390" loading="lazy"></div>
+<h2 id="my-bookings">My bookings <small>/bookings · member · pass</small></h2>
+<h3>ready · <a href="screens/my-bookings/ready.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1) · check-in (BOOK-7)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/ready-1440.png" alt="my-bookings ready 1440" loading="lazy"><img src="screens/my-bookings/_shots/ready-390.png" alt="my-bookings ready 390" loading="lazy"></div><h3>loading · <a href="screens/my-bookings/loading.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/loading-1440.png" alt="my-bookings loading 1440" loading="lazy"><img src="screens/my-bookings/_shots/loading-390.png" alt="my-bookings loading 390" loading="lazy"></div><h3>empty · <a href="screens/my-bookings/empty.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/empty-1440.png" alt="my-bookings empty 1440" loading="lazy"><img src="screens/my-bookings/_shots/empty-390.png" alt="my-bookings empty 390" loading="lazy"></div><h3>error · <a href="screens/my-bookings/error.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/error-1440.png" alt="my-bookings error 1440" loading="lazy"><img src="screens/my-bookings/_shots/error-390.png" alt="my-bookings error 390" loading="lazy"></div><h3>overflow · <a href="screens/my-bookings/overflow.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/overflow-1440.png" alt="my-bookings overflow 1440" loading="lazy"><img src="screens/my-bookings/_shots/overflow-390.png" alt="my-bookings overflow 390" loading="lazy"></div><h3>busy · <a href="screens/my-bookings/busy.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1) · check-in (BOOK-7)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/busy-1440.png" alt="my-bookings busy 1440" loading="lazy"><img src="screens/my-bookings/_shots/busy-390.png" alt="my-bookings busy 390" loading="lazy"></div><h3>pending · <a href="screens/my-bookings/pending.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/pending-1440.png" alt="my-bookings pending 1440" loading="lazy"><img src="screens/my-bookings/_shots/pending-390.png" alt="my-bookings pending 390" loading="lazy"></div><h3>cancelled · <a href="screens/my-bookings/cancelled.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/cancelled-1440.png" alt="my-bookings cancelled 1440" loading="lazy"><img src="screens/my-bookings/_shots/cancelled-390.png" alt="my-bookings cancelled 390" loading="lazy"></div><h3>released · <a href="screens/my-bookings/released.html">page</a></h3>
+<p>page-header · booking-list (BOOK-6 BOOK-4 CON-9 API-4 UX-1) · check-in (BOOK-7)</p>
+<div class="pair"><img src="screens/my-bookings/_shots/released-1440.png" alt="my-bookings released 1440" loading="lazy"><img src="screens/my-bookings/_shots/released-390.png" alt="my-bookings released 390" loading="lazy"></div>
+<h2 id="booking">Booking <small>/bookings/:id · member · pass</small></h2>
+<h3>ready · <a href="screens/booking/ready.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · change-form (BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2) · cancel (BOOK-4 UX-2) · calendar-invite (BOOK-8) · history-link (AUDIT-2)</p>
+<div class="pair"><img src="screens/booking/_shots/ready-1440.png" alt="booking ready 1440" loading="lazy"><img src="screens/booking/_shots/ready-390.png" alt="booking ready 390" loading="lazy"></div><h3>loading · <a href="screens/booking/loading.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1)</p>
+<div class="pair"><img src="screens/booking/_shots/loading-1440.png" alt="booking loading 1440" loading="lazy"><img src="screens/booking/_shots/loading-390.png" alt="booking loading 390" loading="lazy"></div><h3>error · <a href="screens/booking/error.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1)</p>
+<div class="pair"><img src="screens/booking/_shots/error-1440.png" alt="booking error 1440" loading="lazy"><img src="screens/booking/_shots/error-390.png" alt="booking error 390" loading="lazy"></div><h3>busy · <a href="screens/booking/busy.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · change-form (BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2) · cancel (BOOK-4 UX-2)</p>
+<div class="pair"><img src="screens/booking/_shots/busy-1440.png" alt="booking busy 1440" loading="lazy"><img src="screens/booking/_shots/busy-390.png" alt="booking busy 390" loading="lazy"></div><h3>confirm · <a href="screens/booking/confirm.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · cancel (BOOK-4 UX-2)</p>
+<div class="pair"><img src="screens/booking/_shots/confirm-1440.png" alt="booking confirm 1440" loading="lazy"><img src="screens/booking/_shots/confirm-390.png" alt="booking confirm 390" loading="lazy"></div><h3>violation · <a href="screens/booking/violation.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · change-form (BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2)</p>
+<div class="pair"><img src="screens/booking/_shots/violation-1440.png" alt="booking violation 1440" loading="lazy"><img src="screens/booking/_shots/violation-390.png" alt="booking violation 390" loading="lazy"></div><h3>clash · <a href="screens/booking/clash.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · change-form (BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2)</p>
+<div class="pair"><img src="screens/booking/_shots/clash-1440.png" alt="booking clash 1440" loading="lazy"><img src="screens/booking/_shots/clash-390.png" alt="booking clash 390" loading="lazy"></div><h3>success · <a href="screens/booking/success.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · change-form (BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2)</p>
+<div class="pair"><img src="screens/booking/_shots/success-1440.png" alt="booking success 1440" loading="lazy"><img src="screens/booking/_shots/success-390.png" alt="booking success 390" loading="lazy"></div><h3>pending · <a href="screens/booking/pending.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1)</p>
+<div class="pair"><img src="screens/booking/_shots/pending-1440.png" alt="booking pending 1440" loading="lazy"><img src="screens/booking/_shots/pending-390.png" alt="booking pending 390" loading="lazy"></div><h3>cancelled · <a href="screens/booking/cancelled.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · cancel (BOOK-4 UX-2) · history-link (AUDIT-2)</p>
+<div class="pair"><img src="screens/booking/_shots/cancelled-1440.png" alt="booking cancelled 1440" loading="lazy"><img src="screens/booking/_shots/cancelled-390.png" alt="booking cancelled 390" loading="lazy"></div><h3>released · <a href="screens/booking/released.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · history-link (AUDIT-2)</p>
+<div class="pair"><img src="screens/booking/_shots/released-1440.png" alt="booking released 1440" loading="lazy"><img src="screens/booking/_shots/released-390.png" alt="booking released 390" loading="lazy"></div><h3>forbidden · <a href="screens/booking/forbidden.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1)</p>
+<div class="pair"><img src="screens/booking/_shots/forbidden-1440.png" alt="booking forbidden 1440" loading="lazy"><img src="screens/booking/_shots/forbidden-390.png" alt="booking forbidden 390" loading="lazy"></div><h3>already-cancelled · <a href="screens/booking/already-cancelled.html">page</a></h3>
+<p>page-header · booking-detail (BOOK-6 RES-4 AGENT-4 BOOK-10 UX-1) · history-link (AUDIT-2)</p>
+<div class="pair"><img src="screens/booking/_shots/already-cancelled-1440.png" alt="booking already-cancelled 1440" loading="lazy"><img src="screens/booking/_shots/already-cancelled-390.png" alt="booking already-cancelled 390" loading="lazy"></div>
+<h2 id="assistant">Assistant <small>null · assistant · pass</small></h2>
+<h3>ready · <a href="screens/assistant/ready.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/ready-1440.png" alt="assistant ready 1440" loading="lazy"><img src="screens/assistant/_shots/ready-390.png" alt="assistant ready 390" loading="lazy"></div><h3>thinking · <a href="screens/assistant/thinking.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/thinking-1440.png" alt="assistant thinking 1440" loading="lazy"><img src="screens/assistant/_shots/thinking-390.png" alt="assistant thinking 390" loading="lazy"></div><h3>answer · <a href="screens/assistant/answer.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · citations (AUDIT-3 AGENT-4) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/answer-1440.png" alt="assistant answer 1440" loading="lazy"><img src="screens/assistant/_shots/answer-390.png" alt="assistant answer 390" loading="lazy"></div><h3>proposal · <a href="screens/assistant/proposal.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/proposal-1440.png" alt="assistant proposal 1440" loading="lazy"><img src="screens/assistant/_shots/proposal-390.png" alt="assistant proposal 390" loading="lazy"></div><h3>change · <a href="screens/assistant/change.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/change-1440.png" alt="assistant change 1440" loading="lazy"><img src="screens/assistant/_shots/change-390.png" alt="assistant change 390" loading="lazy"></div><h3>misunderstood · <a href="screens/assistant/misunderstood.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/misunderstood-1440.png" alt="assistant misunderstood 1440" loading="lazy"><img src="screens/assistant/_shots/misunderstood-390.png" alt="assistant misunderstood 390" loading="lazy"></div><h3>busy · <a href="screens/assistant/busy.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/busy-1440.png" alt="assistant busy 1440" loading="lazy"><img src="screens/assistant/_shots/busy-390.png" alt="assistant busy 390" loading="lazy"></div><h3>success · <a href="screens/assistant/success.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/success-1440.png" alt="assistant success 1440" loading="lazy"><img src="screens/assistant/_shots/success-390.png" alt="assistant success 390" loading="lazy"></div><h3>violation · <a href="screens/assistant/violation.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/violation-1440.png" alt="assistant violation 1440" loading="lazy"><img src="screens/assistant/_shots/violation-390.png" alt="assistant violation 390" loading="lazy"></div><h3>clash · <a href="screens/assistant/clash.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · proposal (AGENT-3 AGENT-4 AGENT-7) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/clash-1440.png" alt="assistant clash 1440" loading="lazy"><img src="screens/assistant/_shots/clash-390.png" alt="assistant clash 390" loading="lazy"></div><h3>error · <a href="screens/assistant/error.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/error-1440.png" alt="assistant error 1440" loading="lazy"><img src="screens/assistant/_shots/error-390.png" alt="assistant error 390" loading="lazy"></div><h3>no-key · <a href="screens/assistant/no-key.html">page</a></h3>
+<p>panel-header (AGENT-6) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/no-key-1440.png" alt="assistant no-key 1440" loading="lazy"><img src="screens/assistant/_shots/no-key-390.png" alt="assistant no-key 390" loading="lazy"></div><h3>member-own · <a href="screens/assistant/member-own.html">page</a></h3>
+<p>panel-header (AGENT-6) · chat-log (AGENT-1 AGENT-2 AGENT-5 AUDIT-3) · citations (AUDIT-3 AGENT-4) · composer (AGENT-1 AGENT-6 UX-2)</p>
+<div class="pair"><img src="screens/assistant/_shots/member-own-1440.png" alt="assistant member-own 1440" loading="lazy"><img src="screens/assistant/_shots/member-own-390.png" alt="assistant member-own 390" loading="lazy"></div>
+<h2 id="admin-users">Users <small>/admin/users · admin · pass</small></h2>
+<h3>ready · <a href="screens/admin-users/ready.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · add-user (USER-1 UX-2)</p>
+<div class="pair"><img src="screens/admin-users/_shots/ready-1440.png" alt="admin-users ready 1440" loading="lazy"><img src="screens/admin-users/_shots/ready-390.png" alt="admin-users ready 390" loading="lazy"></div><h3>loading · <a href="screens/admin-users/loading.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4)</p>
+<div class="pair"><img src="screens/admin-users/_shots/loading-1440.png" alt="admin-users loading 1440" loading="lazy"><img src="screens/admin-users/_shots/loading-390.png" alt="admin-users loading 390" loading="lazy"></div><h3>empty · <a href="screens/admin-users/empty.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · add-user (USER-1 UX-2)</p>
+<div class="pair"><img src="screens/admin-users/_shots/empty-1440.png" alt="admin-users empty 1440" loading="lazy"><img src="screens/admin-users/_shots/empty-390.png" alt="admin-users empty 390" loading="lazy"></div><h3>error · <a href="screens/admin-users/error.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4)</p>
+<div class="pair"><img src="screens/admin-users/_shots/error-1440.png" alt="admin-users error 1440" loading="lazy"><img src="screens/admin-users/_shots/error-390.png" alt="admin-users error 390" loading="lazy"></div><h3>busy · <a href="screens/admin-users/busy.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · add-user (USER-1 UX-2) · deactivate (USER-3)</p>
+<div class="pair"><img src="screens/admin-users/_shots/busy-1440.png" alt="admin-users busy 1440" loading="lazy"><img src="screens/admin-users/_shots/busy-390.png" alt="admin-users busy 390" loading="lazy"></div><h3>success · <a href="screens/admin-users/success.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · add-user (USER-1 UX-2)</p>
+<div class="pair"><img src="screens/admin-users/_shots/success-1440.png" alt="admin-users success 1440" loading="lazy"><img src="screens/admin-users/_shots/success-390.png" alt="admin-users success 390" loading="lazy"></div><h3>violation · <a href="screens/admin-users/violation.html">page</a></h3>
+<p>page-header · add-user (USER-1 UX-2)</p>
+<div class="pair"><img src="screens/admin-users/_shots/violation-1440.png" alt="admin-users violation 1440" loading="lazy"><img src="screens/admin-users/_shots/violation-390.png" alt="admin-users violation 390" loading="lazy"></div><h3>confirm · <a href="screens/admin-users/confirm.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · deactivate (USER-3)</p>
+<div class="pair"><img src="screens/admin-users/_shots/confirm-1440.png" alt="admin-users confirm 1440" loading="lazy"><img src="screens/admin-users/_shots/confirm-390.png" alt="admin-users confirm 390" loading="lazy"></div><h3>deactivated · <a href="screens/admin-users/deactivated.html">page</a></h3>
+<p>page-header · user-table (USER-1 USER-3 CON-6 API-4) · deactivate (USER-3)</p>
+<div class="pair"><img src="screens/admin-users/_shots/deactivated-1440.png" alt="admin-users deactivated 1440" loading="lazy"><img src="screens/admin-users/_shots/deactivated-390.png" alt="admin-users deactivated 390" loading="lazy"></div>
+<h2 id="admin-resources">Resources <small>/admin/resources · admin · pass</small></h2>
+<h3>ready · <a href="screens/admin-resources/ready.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4) · add-resource (RES-1 UX-2) · catering-items (RES-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/ready-1440.png" alt="admin-resources ready 1440" loading="lazy"><img src="screens/admin-resources/_shots/ready-390.png" alt="admin-resources ready 390" loading="lazy"></div><h3>loading · <a href="screens/admin-resources/loading.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/loading-1440.png" alt="admin-resources loading 1440" loading="lazy"><img src="screens/admin-resources/_shots/loading-390.png" alt="admin-resources loading 390" loading="lazy"></div><h3>empty · <a href="screens/admin-resources/empty.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4) · add-resource (RES-1 UX-2) · catering-items (RES-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/empty-1440.png" alt="admin-resources empty 1440" loading="lazy"><img src="screens/admin-resources/_shots/empty-390.png" alt="admin-resources empty 390" loading="lazy"></div><h3>error · <a href="screens/admin-resources/error.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/error-1440.png" alt="admin-resources error 1440" loading="lazy"><img src="screens/admin-resources/_shots/error-390.png" alt="admin-resources error 390" loading="lazy"></div><h3>overflow · <a href="screens/admin-resources/overflow.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/overflow-1440.png" alt="admin-resources overflow 1440" loading="lazy"><img src="screens/admin-resources/_shots/overflow-390.png" alt="admin-resources overflow 390" loading="lazy"></div><h3>busy · <a href="screens/admin-resources/busy.html">page</a></h3>
+<p>page-header · add-resource (RES-1 UX-2) · catering-items (RES-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/busy-1440.png" alt="admin-resources busy 1440" loading="lazy"><img src="screens/admin-resources/_shots/busy-390.png" alt="admin-resources busy 390" loading="lazy"></div><h3>success · <a href="screens/admin-resources/success.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4) · add-resource (RES-1 UX-2) · catering-items (RES-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/success-1440.png" alt="admin-resources success 1440" loading="lazy"><img src="screens/admin-resources/_shots/success-390.png" alt="admin-resources success 390" loading="lazy"></div><h3>violation · <a href="screens/admin-resources/violation.html">page</a></h3>
+<p>page-header · add-resource (RES-1 UX-2)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/violation-1440.png" alt="admin-resources violation 1440" loading="lazy"><img src="screens/admin-resources/_shots/violation-390.png" alt="admin-resources violation 390" loading="lazy"></div><h3>forbidden · <a href="screens/admin-resources/forbidden.html">page</a></h3>
+<p>page-header · resource-table (RES-1 API-4)</p>
+<div class="pair"><img src="screens/admin-resources/_shots/forbidden-1440.png" alt="admin-resources forbidden 1440" loading="lazy"><img src="screens/admin-resources/_shots/forbidden-390.png" alt="admin-resources forbidden 390" loading="lazy"></div>
+<h2 id="admin-resource">Resource <small>/admin/resources/:id · admin · pass</small></h2>
+<h3>ready · <a href="screens/admin-resource/ready.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2) · constraints (CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9) · block (RES-5 UX-1) · utilisation-summary (UTIL-1) · history-link (AUDIT-2)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/ready-1440.png" alt="admin-resource ready 1440" loading="lazy"><img src="screens/admin-resource/_shots/ready-390.png" alt="admin-resource ready 390" loading="lazy"></div><h3>loading · <a href="screens/admin-resource/loading.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2) · utilisation-summary (UTIL-1)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/loading-1440.png" alt="admin-resource loading 1440" loading="lazy"><img src="screens/admin-resource/_shots/loading-390.png" alt="admin-resource loading 390" loading="lazy"></div><h3>error · <a href="screens/admin-resource/error.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/error-1440.png" alt="admin-resource error 1440" loading="lazy"><img src="screens/admin-resource/_shots/error-390.png" alt="admin-resource error 390" loading="lazy"></div><h3>busy · <a href="screens/admin-resource/busy.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2) · constraints (CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9) · retire (RES-2) · block (RES-5 UX-1)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/busy-1440.png" alt="admin-resource busy 1440" loading="lazy"><img src="screens/admin-resource/_shots/busy-390.png" alt="admin-resource busy 390" loading="lazy"></div><h3>success · <a href="screens/admin-resource/success.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2) · constraints (CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9) · retire (RES-2) · block (RES-5 UX-1)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/success-1440.png" alt="admin-resource success 1440" loading="lazy"><img src="screens/admin-resource/_shots/success-390.png" alt="admin-resource success 390" loading="lazy"></div><h3>violation · <a href="screens/admin-resource/violation.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2) · constraints (CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/violation-1440.png" alt="admin-resource violation 1440" loading="lazy"><img src="screens/admin-resource/_shots/violation-390.png" alt="admin-resource violation 390" loading="lazy"></div><h3>preview · <a href="screens/admin-resource/preview.html">page</a></h3>
+<p>page-header · constraints (CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9) · constraint-preview (CON-11) · retire (RES-2) · block (RES-5 UX-1)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/preview-1440.png" alt="admin-resource preview 1440" loading="lazy"><img src="screens/admin-resource/_shots/preview-390.png" alt="admin-resource preview 390" loading="lazy"></div><h3>confirm · <a href="screens/admin-resource/confirm.html">page</a></h3>
+<p>page-header · retire (RES-2)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/confirm-1440.png" alt="admin-resource confirm 1440" loading="lazy"><img src="screens/admin-resource/_shots/confirm-390.png" alt="admin-resource confirm 390" loading="lazy"></div><h3>forbidden · <a href="screens/admin-resource/forbidden.html">page</a></h3>
+<p>page-header · resource-form (RES-1 RES-2)</p>
+<div class="pair"><img src="screens/admin-resource/_shots/forbidden-1440.png" alt="admin-resource forbidden 1440" loading="lazy"><img src="screens/admin-resource/_shots/forbidden-390.png" alt="admin-resource forbidden 390" loading="lazy"></div>
+<h2 id="admin-bookings">All bookings <small>/admin/bookings · admin · pass</small></h2>
+<h3>ready · <a href="screens/admin-bookings/ready.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/ready-1440.png" alt="admin-bookings ready 1440" loading="lazy"><img src="screens/admin-bookings/_shots/ready-390.png" alt="admin-bookings ready 390" loading="lazy"></div><h3>loading · <a href="screens/admin-bookings/loading.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/loading-1440.png" alt="admin-bookings loading 1440" loading="lazy"><img src="screens/admin-bookings/_shots/loading-390.png" alt="admin-bookings loading 390" loading="lazy"></div><h3>empty · <a href="screens/admin-bookings/empty.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/empty-1440.png" alt="admin-bookings empty 1440" loading="lazy"><img src="screens/admin-bookings/_shots/empty-390.png" alt="admin-bookings empty 390" loading="lazy"></div><h3>error · <a href="screens/admin-bookings/error.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/error-1440.png" alt="admin-bookings error 1440" loading="lazy"><img src="screens/admin-bookings/_shots/error-390.png" alt="admin-bookings error 390" loading="lazy"></div><h3>overflow · <a href="screens/admin-bookings/overflow.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/overflow-1440.png" alt="admin-bookings overflow 1440" loading="lazy"><img src="screens/admin-bookings/_shots/overflow-390.png" alt="admin-bookings overflow 390" loading="lazy"></div><h3>busy · <a href="screens/admin-bookings/busy.html">page</a></h3>
+<p>page-header · booking-table (UTIL-2 BOOK-4 API-4) · cancel-any (BOOK-4) · approvals (CON-9)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/busy-1440.png" alt="admin-bookings busy 1440" loading="lazy"><img src="screens/admin-bookings/_shots/busy-390.png" alt="admin-bookings busy 390" loading="lazy"></div><h3>confirm · <a href="screens/admin-bookings/confirm.html">page</a></h3>
+<p>page-header · booking-table (UTIL-2 BOOK-4 API-4) · cancel-any (BOOK-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/confirm-1440.png" alt="admin-bookings confirm 1440" loading="lazy"><img src="screens/admin-bookings/_shots/confirm-390.png" alt="admin-bookings confirm 390" loading="lazy"></div><h3>pending · <a href="screens/admin-bookings/pending.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4) · approvals (CON-9)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/pending-1440.png" alt="admin-bookings pending 1440" loading="lazy"><img src="screens/admin-bookings/_shots/pending-390.png" alt="admin-bookings pending 390" loading="lazy"></div><h3>cancelled · <a href="screens/admin-bookings/cancelled.html">page</a></h3>
+<p>page-header · filters (UTIL-2 UX-1) · booking-table (UTIL-2 BOOK-4 API-4) · cancel-any (BOOK-4)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/cancelled-1440.png" alt="admin-bookings cancelled 1440" loading="lazy"><img src="screens/admin-bookings/_shots/cancelled-390.png" alt="admin-bookings cancelled 390" loading="lazy"></div><h3>reject · <a href="screens/admin-bookings/reject.html">page</a></h3>
+<p>page-header · booking-table (UTIL-2 BOOK-4 API-4) · approvals (CON-9)</p>
+<div class="pair"><img src="screens/admin-bookings/_shots/reject-1440.png" alt="admin-bookings reject 1440" loading="lazy"><img src="screens/admin-bookings/_shots/reject-390.png" alt="admin-bookings reject 390" loading="lazy"></div>
+<h2 id="admin-utilisation">Utilisation <small>/admin/utilisation · admin · pass</small></h2>
+<h3>ready · <a href="screens/admin-utilisation/ready.html">page</a></h3>
+<p>page-header · period-filter (UTIL-1 UX-1) · utilisation-table (UTIL-1 UTIL-4) · insights (UTIL-3 UTIL-4) · ask-assistant (AGENT-5)</p>
+<div class="pair"><img src="screens/admin-utilisation/_shots/ready-1440.png" alt="admin-utilisation ready 1440" loading="lazy"><img src="screens/admin-utilisation/_shots/ready-390.png" alt="admin-utilisation ready 390" loading="lazy"></div><h3>loading · <a href="screens/admin-utilisation/loading.html">page</a></h3>
+<p>page-header · period-filter (UTIL-1 UX-1) · utilisation-table (UTIL-1 UTIL-4) · insights (UTIL-3 UTIL-4)</p>
+<div class="pair"><img src="screens/admin-utilisation/_shots/loading-1440.png" alt="admin-utilisation loading 1440" loading="lazy"><img src="screens/admin-utilisation/_shots/loading-390.png" alt="admin-utilisation loading 390" loading="lazy"></div><h3>empty · <a href="screens/admin-utilisation/empty.html">page</a></h3>
+<p>page-header · period-filter (UTIL-1 UX-1) · utilisation-table (UTIL-1 UTIL-4) · insights (UTIL-3 UTIL-4)</p>
+<div class="pair"><img src="screens/admin-utilisation/_shots/empty-1440.png" alt="admin-utilisation empty 1440" loading="lazy"><img src="screens/admin-utilisation/_shots/empty-390.png" alt="admin-utilisation empty 390" loading="lazy"></div><h3>error · <a href="screens/admin-utilisation/error.html">page</a></h3>
+<p>page-header · period-filter (UTIL-1 UX-1) · utilisation-table (UTIL-1 UTIL-4)</p>
+<div class="pair"><img src="screens/admin-utilisation/_shots/error-1440.png" alt="admin-utilisation error 1440" loading="lazy"><img src="screens/admin-utilisation/_shots/error-390.png" alt="admin-utilisation error 390" loading="lazy"></div>
+<h2 id="activity">Activity <small>/activity · admin · pass</small></h2>
+<h3>ready · <a href="screens/activity/ready.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/ready-1440.png" alt="activity ready 1440" loading="lazy"><img src="screens/activity/_shots/ready-390.png" alt="activity ready 390" loading="lazy"></div><h3>loading · <a href="screens/activity/loading.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/loading-1440.png" alt="activity loading 1440" loading="lazy"><img src="screens/activity/_shots/loading-390.png" alt="activity loading 390" loading="lazy"></div><h3>empty · <a href="screens/activity/empty.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/empty-1440.png" alt="activity empty 1440" loading="lazy"><img src="screens/activity/_shots/empty-390.png" alt="activity empty 390" loading="lazy"></div><h3>error · <a href="screens/activity/error.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/error-1440.png" alt="activity error 1440" loading="lazy"><img src="screens/activity/_shots/error-390.png" alt="activity error 390" loading="lazy"></div><h3>overflow · <a href="screens/activity/overflow.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/overflow-1440.png" alt="activity overflow 1440" loading="lazy"><img src="screens/activity/_shots/overflow-390.png" alt="activity overflow 390" loading="lazy"></div><h3>member-own · <a href="screens/activity/member-own.html">page</a></h3>
+<p>page-header · filters (AUDIT-2 UX-1) · entries (AUDIT-1 AUDIT-2 AUDIT-4 API-4)</p>
+<div class="pair"><img src="screens/activity/_shots/member-own-1440.png" alt="activity member-own 1440" loading="lazy"><img src="screens/activity/_shots/member-own-390.png" alt="activity member-own 390" loading="lazy"></div>
+</body></html>

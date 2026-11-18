@@ -1,0 +1,1687 @@
+<section aria-labelledby="da-title" style="display: grid; gap: var(--sp-7); padding: var(--sp-6) var(--sp-5)">
+  <header style="display: grid; gap: var(--sp-2)">
+    <h2 id="da-title" style="margin: 0; font-size: var(--fs-6); line-height: 1.2; font-weight: 600">Data, assistant and layouts</h2>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">dir-e, Seat count. Every name and figure from the design fixture; derived figures are a design estimate, the API is the truth. Primitives nested inside an instance carry no <code>data-comp</code>; their snippets come from the forms batch.</p>
+  </header>
+
+  <section aria-labelledby="da-data-table" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-data-table" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">data-table</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default, loading, empty, overflow. A real table with caption and scope. It scrolls sideways inside its own frame at 390; the page never does.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>data-table · pattern · default</code></p>
+        <div class="k-data-table" role="region" aria-labelledby="dt-default-cap" tabindex="0" data-comp="data-table · pattern · default">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="dt-default-cap"><strong>Utilisation by resource</strong> · <span class="k-num">26/10/2026–22/11/2026</span> · booked hours against open hours, and seats used</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="k-data-table__num">Seats</th>
+                <th scope="col" class="k-data-table__num">Booked h</th>
+                <th scope="col" class="k-data-table__num">Open h</th>
+                <th scope="col" class="k-data-table__num">Booked</th>
+                <th scope="col" class="k-data-table__num">Seats used</th>
+                <th scope="col" class="k-data-table__num">Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000001">Board Room</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">12</td>
+                <td class="k-data-table__num">122.5</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>56%</strong></td>
+                <td class="k-data-table__num"><strong>27%</strong></td>
+                <td class="k-data-table__num">63</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000002">Thames</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">8</td>
+                <td class="k-data-table__num">86.5</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>39%</strong></td>
+                <td class="k-data-table__num"><strong>71%</strong></td>
+                <td class="k-data-table__num">49</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000003">Kew</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">6</td>
+                <td class="k-data-table__num">70</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>32%</strong></td>
+                <td class="k-data-table__num"><strong>66%</strong></td>
+                <td class="k-data-table__num">40</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000004">Hampstead</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">4</td>
+                <td class="k-data-table__num">16</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>7%</strong></td>
+                <td class="k-data-table__num"><strong>70%</strong></td>
+                <td class="k-data-table__num">16</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000005">Focus Pod 1</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__num">145</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>66%</strong></td>
+                <td class="k-data-table__num"><strong>76%</strong></td>
+                <td class="k-data-table__num">95</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000006">Focus Pod 2</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__num">134</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>61%</strong></td>
+                <td class="k-data-table__num"><strong>76%</strong></td>
+                <td class="k-data-table__num">95</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000007">Pool Car 1</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__num">39</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>6%</strong></td>
+                <td class="k-data-table__num"><strong>64%</strong></td>
+                <td class="k-data-table__num">6</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000008">Pool Car 2</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__num">25</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>4%</strong></td>
+                <td class="k-data-table__num"><strong>67%</strong></td>
+                <td class="k-data-table__num">6</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000009">Van</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">3</td>
+                <td class="k-data-table__num">8</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>1%</strong></td>
+                <td class="k-data-table__num"><strong>67%</strong></td>
+                <td class="k-data-table__num">1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>data-table · pattern · loading</code></p>
+        <div class="k-data-table" role="region" aria-labelledby="dt-loading-cap" aria-busy="true" tabindex="0" data-comp="data-table · pattern · loading">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="dt-loading-cap"><strong>Utilisation by resource</strong> · <span class="k-num">26/10/2026–22/11/2026</span><span class="s-sr-only"> · Loading</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="k-data-table__num">Seats</th>
+                <th scope="col" class="k-data-table__num">Booked h</th>
+                <th scope="col" class="k-data-table__num">Open h</th>
+                <th scope="col" class="k-data-table__num">Booked</th>
+                <th scope="col" class="k-data-table__num">Seats used</th>
+                <th scope="col" class="k-data-table__num">Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                <td><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                <td><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                <td><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                <td><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                <td><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>data-table · pattern · empty</code></p>
+        <div class="k-data-table" role="region" aria-labelledby="dt-empty-cap" tabindex="0" data-comp="data-table · pattern · empty">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="dt-empty-cap"><strong>All bookings</strong> · <span class="k-num">0</span> match</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col" class="k-data-table__num">People / seats</th>
+                <th scope="col">For</th>
+                <th scope="col">Title</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="k-data-table__empty" colspan="7"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>No bookings match these filters. Clear a filter or widen the dates.</p></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>data-table · pattern · overflow</code></p>
+        <div class="k-data-table" role="region" aria-labelledby="dt-overflow-cap" tabindex="0" data-comp="data-table · pattern · overflow">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="dt-overflow-cap"><strong>All bookings</strong> · <span class="k-num">60</span> of <span class="k-num">837</span> · Times are UK time</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">Date</th>
+                <th scope="col">Time</th>
+                <th scope="col" class="k-data-table__num">People / seats</th>
+                <th scope="col">For</th>
+                <th scope="col">Title</th>
+                <th scope="col">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000777">Focus Pod 1</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>11:30–12:30</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Priya Shah</td>
+                <td class="k-data-table__wrap">Design review</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000778">Focus Pod 1</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>14:30–16:30</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Aisha Rahman</td>
+                <td class="k-data-table__wrap">Supplier meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000779">Focus Pod 1</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>09:30–11:30</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Team stand-up</td>
+                <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000780">Focus Pod 1</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>17:15–18:15</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Priya Shah</td>
+                <td class="k-data-table__wrap">Team stand-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000781">Focus Pod 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>10:30–12:30</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Jordan Lee</td>
+                <td class="k-data-table__wrap">Retrospective</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000782">Focus Pod 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>14:15–15:15</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Retrospective</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000783">Focus Pod 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>16:45–18:45</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Ben Carter</td>
+                <td class="k-data-table__wrap">Workshop</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000784">Focus Pod 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>15:30–16:30</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Client call</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000785">Focus Pod 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>13:00–14:00</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Retrospective</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000786">Pool Car 1</a></th>
+                <td>Fri 02/10/2026</td>
+                <td>10:30–18:30</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000787">Pool Car 2</a></th>
+                <td>Wed 30/09/2026</td>
+                <td>11:00–13:00</td>
+                <td class="k-data-table__num">4 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000788">Pool Car 2</a></th>
+                <td>Thu 01/10/2026</td>
+                <td>11:45–19:45</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000789">Pool Car 1</a></th>
+                <td>Thu 08/10/2026</td>
+                <td>12:00–17:00</td>
+                <td class="k-data-table__num">1 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000790">Pool Car 1</a></th>
+                <td>Thu 08/10/2026</td>
+                <td>08:15–10:15</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000791">Pool Car 2</a></th>
+                <td>Fri 09/10/2026</td>
+                <td>12:45–14:45</td>
+                <td class="k-data-table__num">4 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000792">Pool Car 2</a></th>
+                <td>Thu 08/10/2026</td>
+                <td>12:00–18:00</td>
+                <td class="k-data-table__num">2 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000793">Pool Car 2</a></th>
+                <td>Mon 05/10/2026</td>
+                <td>11:45–16:45</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000794">Van</a></th>
+                <td>Fri 09/10/2026</td>
+                <td>11:15–14:15</td>
+                <td class="k-data-table__num">2 / 3</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000795">Pool Car 1</a></th>
+                <td>Mon 12/10/2026</td>
+                <td>08:30–11:30</td>
+                <td class="k-data-table__num">1 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Site visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000796">Pool Car 2</a></th>
+                <td>Tue 13/10/2026</td>
+                <td>08:30–16:30</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000797">Pool Car 1</a></th>
+                <td>Tue 20/10/2026</td>
+                <td>12:45–16:45</td>
+                <td class="k-data-table__num">4 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000798">Pool Car 1</a></th>
+                <td>Mon 19/10/2026</td>
+                <td>10:45–13:45</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000799">Pool Car 1</a></th>
+                <td>Thu 22/10/2026</td>
+                <td>10:30–12:30</td>
+                <td class="k-data-table__num">4 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000800">Pool Car 2</a></th>
+                <td>Thu 22/10/2026</td>
+                <td>10:00–13:00</td>
+                <td class="k-data-table__num">1 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000801">Pool Car 2</a></th>
+                <td>Wed 21/10/2026</td>
+                <td>11:15–14:15</td>
+                <td class="k-data-table__num">1 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Site visit</td>
+                <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000802">Pool Car 2</a></th>
+                <td>Tue 20/10/2026</td>
+                <td>10:15–17:15</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000803">Pool Car 1</a></th>
+                <td>Wed 28/10/2026</td>
+                <td>10:15–16:15</td>
+                <td class="k-data-table__num">1 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000804">Pool Car 2</a></th>
+                <td>Tue 27/10/2026</td>
+                <td>09:00–13:00</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000805">Pool Car 1</a></th>
+                <td>Tue 03/11/2026</td>
+                <td>12:30–19:30</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000806">Pool Car 2</a></th>
+                <td>Wed 04/11/2026</td>
+                <td>10:30–14:30</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000807">Pool Car 2</a></th>
+                <td>Thu 05/11/2026</td>
+                <td>10:15–13:15</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000808">Van</a></th>
+                <td>Tue 03/11/2026</td>
+                <td>09:30–17:30</td>
+                <td class="k-data-table__num">2 / 3</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000809">Pool Car 1</a></th>
+                <td>Tue 10/11/2026</td>
+                <td>09:00–16:00</td>
+                <td class="k-data-table__num">2 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Site visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000810">Pool Car 2</a></th>
+                <td>Fri 13/11/2026</td>
+                <td>09:45–14:45</td>
+                <td class="k-data-table__num">2 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000811">Pool Car 1</a></th>
+                <td>Wed 18/11/2026</td>
+                <td>12:30–15:30</td>
+                <td class="k-data-table__num">2 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000812">Pool Car 1</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>08:45–16:45</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000813">Pool Car 1</a></th>
+                <td>Mon 16/11/2026</td>
+                <td>08:00–16:00</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Client visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000814">Pool Car 2</a></th>
+                <td>Thu 19/11/2026</td>
+                <td>12:00–17:00</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Site visit</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000815">Pool Car 2</a></th>
+                <td>Wed 18/11/2026</td>
+                <td>10:00–14:00</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Supplier run</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000816">Pool Car 2</a></th>
+                <td>Fri 20/11/2026</td>
+                <td>11:15–19:15</td>
+                <td class="k-data-table__num">5 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Airport pick-up</td>
+                <td><span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Cancelled</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000817">Thames</a></th>
+                <td>Tue 24/11/2026</td>
+                <td>14:00–15:00</td>
+                <td class="k-data-table__num">5 / 8</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Client call</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000819">Hampstead</a></th>
+                <td>Wed 25/11/2026</td>
+                <td>09:00–10:00</td>
+                <td class="k-data-table__num">2 / 4</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">1:1</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000820">Board Room</a></th>
+                <td>Thu 03/12/2026</td>
+                <td>10:00–12:00</td>
+                <td class="k-data-table__num">10 / 12</td>
+                <td>Jordan Lee</td>
+                <td class="k-data-table__wrap">Board meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000821">Board Room</a></th>
+                <td>Thu 26/11/2026</td>
+                <td>14:00–16:00</td>
+                <td class="k-data-table__num">9 / 12</td>
+                <td>Aisha Rahman</td>
+                <td class="k-data-table__wrap">Design review</td>
+                <td><span class="k-status-tag k-status-tag--pending"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span>Pending</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000822">Board Room</a></th>
+                <td>Fri 27/11/2026</td>
+                <td>09:00–12:30</td>
+                <td class="k-data-table__num">11 / 12</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Quarterly planning and cross-team dependency review with the London, Manchester and Edinburgh delivery leads</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000823">Thames</a></th>
+                <td>Tue 24/11/2026</td>
+                <td>10:00–11:00</td>
+                <td class="k-data-table__num">4 / 8</td>
+                <td>Jordan Lee</td>
+                <td class="k-data-table__wrap">Supplier meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000824">Kew</a></th>
+                <td>Tue 24/11/2026</td>
+                <td>11:00–12:30</td>
+                <td class="k-data-table__num">5 / 6</td>
+                <td>Ben Carter</td>
+                <td class="k-data-table__wrap">Design review</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000825">Focus Pod 1</a></th>
+                <td>Tue 24/11/2026</td>
+                <td>09:00–11:00</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">1:1</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000826">Board Room</a></th>
+                <td>Tue 24/11/2026</td>
+                <td>13:00–16:00</td>
+                <td class="k-data-table__num">3 / 12</td>
+                <td>Priya Shah</td>
+                <td class="k-data-table__wrap">Supplier meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000827">Focus Pod 2</a></th>
+                <td>Wed 25/11/2026</td>
+                <td>14:00–15:00</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Aisha Rahman</td>
+                <td class="k-data-table__wrap">Team stand-up</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000828">Thames</a></th>
+                <td>Wed 25/11/2026</td>
+                <td>15:00–17:00</td>
+                <td class="k-data-table__num">6 / 8</td>
+                <td>Ben Carter</td>
+                <td class="k-data-table__wrap">Supplier meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000829">Kew</a></th>
+                <td>Thu 26/11/2026</td>
+                <td>10:00–11:00</td>
+                <td class="k-data-table__num">4 / 6</td>
+                <td>Jordan Lee</td>
+                <td class="k-data-table__wrap">Retrospective</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000830">Hampstead</a></th>
+                <td>Fri 27/11/2026</td>
+                <td>14:00–15:00</td>
+                <td class="k-data-table__num">3 / 4</td>
+                <td>Tom Hughes</td>
+                <td class="k-data-table__wrap">Sprint planning</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000831">Thames</a></th>
+                <td>Mon 30/11/2026</td>
+                <td>10:00–14:00</td>
+                <td class="k-data-table__num">7 / 8</td>
+                <td>Aisha Rahman</td>
+                <td class="k-data-table__wrap">Client call</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000832">Focus Pod 1</a></th>
+                <td>Tue 01/12/2026</td>
+                <td>11:00–12:00</td>
+                <td class="k-data-table__num">2 / 2</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Interview</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000833">Board Room</a></th>
+                <td>Wed 02/12/2026</td>
+                <td>14:00–15:00</td>
+                <td class="k-data-table__num">2 / 12</td>
+                <td>Ben Carter</td>
+                <td class="k-data-table__wrap">Client call</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000834">Thames</a></th>
+                <td>Thu 03/12/2026</td>
+                <td>14:00–15:00</td>
+                <td class="k-data-table__num">5 / 8</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Budget review</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000835">Focus Pod 2</a></th>
+                <td>Fri 04/12/2026</td>
+                <td>09:00–10:30</td>
+                <td class="k-data-table__num">1 / 2</td>
+                <td>Jordan Lee</td>
+                <td class="k-data-table__wrap">Supplier meeting</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000836">Pool Car 1</a></th>
+                <td>Wed 25/11/2026</td>
+                <td>09:00–15:00</td>
+                <td class="k-data-table__num">2 / 5</td>
+                <td>Sam Okafor</td>
+                <td class="k-data-table__wrap">Budget review</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/bookings/00000000-0000-4000-8000-400000000837">Pool Car 2</a></th>
+                <td>Thu 26/11/2026</td>
+                <td>08:00–12:00</td>
+                <td class="k-data-table__num">3 / 5</td>
+                <td>Maya Chen</td>
+                <td class="k-data-table__wrap">Interview</td>
+                <td><span class="k-status-tag k-status-tag--confirmed"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Confirmed</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-filter-bar" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-filter-bar" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">filter-bar</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default, applied. A GET form. Applied shows what is set and the count it gives.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>filter-bar · pattern · default</code></p>
+        <form class="k-filter-bar" role="search" aria-label="Filter bookings" method="get" action="/admin/bookings" data-comp="filter-bar · pattern · default">
+          <div class="k-filter-bar__fields">
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-resource">Resource</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-default-resource" name="resource"><option selected>Any resource</option><option>Board Room</option><option>Thames</option><option>Kew</option><option>Hampstead</option><option>Focus Pod 1</option><option>Focus Pod 2</option><option>Pool Car 1</option><option>Pool Car 2</option><option>Van</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-status">Status</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-default-status" name="status"><option selected>Any status</option><option>Confirmed</option><option>Pending</option><option>Cancelled</option><option>Released</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-from">From</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-default-from" name="from" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-from-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose from date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-default-from-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-default-to">To</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-default-to" name="to" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="" aria-describedby="fb-default-to-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose to date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-default-to-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-filter-bar__actions">
+              <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>Filter bookings</button>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>filter-bar · pattern · applied</code></p>
+        <form class="k-filter-bar" role="search" aria-label="Filter bookings" method="get" action="/admin/bookings" data-comp="filter-bar · pattern · applied">
+          <div class="k-filter-bar__fields">
+            <div class="k-field">
+              <label class="k-field__label" for="fb-applied-resource">Resource</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-applied-resource" name="resource"><option>Any resource</option><option selected>Board Room</option><option>Thames</option><option>Kew</option><option>Hampstead</option><option>Focus Pod 1</option><option>Focus Pod 2</option><option>Pool Car 1</option><option>Pool Car 2</option><option>Van</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-applied-status">Status</label>
+              <div class="k-select">
+                <select class="k-select__input" id="fb-applied-status" name="status"><option>Any status</option><option>Confirmed</option><option>Pending</option><option selected>Cancelled</option><option>Released</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+              </div>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-applied-from">From</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-applied-from" name="from" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="26/10/2026" aria-describedby="fb-applied-from-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose from date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-applied-from-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="fb-applied-to">To</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="fb-applied-to" name="to" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="22/11/2026" aria-describedby="fb-applied-to-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose to date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="fb-applied-to-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-filter-bar__actions">
+              <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>Filter bookings</button>
+            </div>
+          </div>
+          <div class="k-filter-bar__applied">
+            <p class="k-filter-bar__count" role="status"><span class="k-num">5</span> bookings match</p>
+            <ul class="k-filter-bar__chips" aria-label="Filters applied">
+              <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Resource</span> Board Room</li>
+              <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Status</span> Cancelled</li>
+              <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Dates</span> 26/10/2026–22/11/2026</li>
+            </ul>
+            <a class="k-link k-filter-bar__clear" href="/admin/bookings">Clear filters</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-pagination" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-pagination" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">pagination</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · first, middle, last. ?page= links, 25 a page.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>pagination · pattern · first</code></p>
+        <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · first">
+          <p class="k-pagination__summary k-num">1–25 of 837 bookings · page 1 of 34</p>
+          <ul class="k-pagination__list">
+            <li><a class="k-pagination__step" role="link" aria-disabled="true"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span>Previous</a></li>
+            <li><a class="k-pagination__page" href="?page=1" aria-current="page" aria-label="Page 1">1</a></li>
+            <li><a class="k-pagination__page" href="?page=2" aria-label="Page 2">2</a></li>
+            <li class="k-pagination__gap" aria-hidden="true">…</li>
+            <li><a class="k-pagination__page" href="?page=34" aria-label="Page 34">34</a></li>
+            <li><a class="k-pagination__step" href="?page=2" rel="next">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>pagination · pattern · middle</code></p>
+        <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · middle">
+          <p class="k-pagination__summary k-num">26–50 of 837 bookings · page 2 of 34</p>
+          <ul class="k-pagination__list">
+            <li><a class="k-pagination__step" href="?page=1" rel="prev"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span>Previous</a></li>
+            <li><a class="k-pagination__page" href="?page=1" aria-label="Page 1">1</a></li>
+            <li><a class="k-pagination__page" href="?page=2" aria-current="page" aria-label="Page 2">2</a></li>
+            <li><a class="k-pagination__page" href="?page=3" aria-label="Page 3">3</a></li>
+            <li class="k-pagination__gap" aria-hidden="true">…</li>
+            <li><a class="k-pagination__page" href="?page=34" aria-label="Page 34">34</a></li>
+            <li><a class="k-pagination__step" href="?page=3" rel="next">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>pagination · pattern · last</code></p>
+        <nav class="k-pagination" aria-label="Pages" data-comp="pagination · pattern · last">
+          <p class="k-pagination__summary k-num">826–837 of 837 bookings · page 34 of 34</p>
+          <ul class="k-pagination__list">
+            <li><a class="k-pagination__step" href="?page=33" rel="prev"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span>Previous</a></li>
+            <li><a class="k-pagination__page" href="?page=1" aria-label="Page 1">1</a></li>
+            <li class="k-pagination__gap" aria-hidden="true">…</li>
+            <li><a class="k-pagination__page" href="?page=33" aria-label="Page 33">33</a></li>
+            <li><a class="k-pagination__page" href="?page=34" aria-current="page" aria-label="Page 34">34</a></li>
+            <li><a class="k-pagination__step" role="link" aria-disabled="true">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></a></li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-meter" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-meter" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">meter</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default, low, high. A native meter whose max is the open hours, an absolute scale. Low and high are the API’s least- and most-used lists, said in words.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>meter · pattern · default</code></p>
+        <div class="k-meter" data-comp="meter · pattern · default">
+          <div class="k-meter__head">
+            <span class="k-meter__label" id="mt-default">Thames · booked</span>
+            <span class="k-meter__figure k-num">39%</span>
+          </div>
+          <meter class="k-meter__bar" aria-labelledby="mt-default" min="0" max="220" value="86.5">86.5 of 220 h</meter>
+          <p class="k-meter__detail k-num"><span>86.5 of 220 open hours · 71% of seats used</span></p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>meter · pattern · low</code></p>
+        <div class="k-meter k-meter--low" data-comp="meter · pattern · low">
+          <div class="k-meter__head">
+            <span class="k-meter__label" id="mt-low">Hampstead · booked</span>
+            <span class="k-meter__figure k-num">7%</span>
+          </div>
+          <meter class="k-meter__bar" aria-labelledby="mt-low" min="0" max="220" value="16">16 of 220 h</meter>
+          <p class="k-meter__detail k-num"><span>16 of 220 open hours · 70% of seats used</span><span class="k-meter__tag"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Least used</span></p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>meter · pattern · high</code></p>
+        <div class="k-meter k-meter--high" data-comp="meter · pattern · high">
+          <div class="k-meter__head">
+            <span class="k-meter__label" id="mt-high">Focus Pod 1 · booked</span>
+            <span class="k-meter__figure k-num">66%</span>
+          </div>
+          <meter class="k-meter__bar" aria-labelledby="mt-high" min="0" max="220" value="145">145 of 220 h</meter>
+          <p class="k-meter__detail k-num"><span>145 of 220 open hours · 76% of seats used</span><span class="k-meter__tag"><span class="k-icon" data-icon="users" aria-hidden="true"><svg class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>Most used</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-ranking-list" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-ranking-list" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">ranking-list</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default. Five rows; the hours and seats behind each ratio.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>ranking-list · pattern · default</code></p>
+        <section class="k-ranking-list" aria-labelledby="rk-default-title" data-comp="ranking-list · pattern · default">
+          <h3 class="k-ranking-list__title" id="rk-default-title">Most used</h3>
+          <p class="k-ranking-list__note k-num">Booked hours ÷ open hours, 26/10/2026–22/11/2026</p>
+          <ol class="k-ranking-list__list">
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">1</span>
+              <span class="k-ranking-list__name">Focus Pod 1</span>
+              <span class="k-ranking-list__figure">66% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">145 / 220 h</span>
+              <span class="k-ranking-list__seats">76% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">2</span>
+              <span class="k-ranking-list__name">Focus Pod 2</span>
+              <span class="k-ranking-list__figure">61% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">134 / 220 h</span>
+              <span class="k-ranking-list__seats">76% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">3</span>
+              <span class="k-ranking-list__name">Board Room</span>
+              <span class="k-ranking-list__figure">56% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">122.5 / 220 h</span>
+              <span class="k-ranking-list__seats">27% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">4</span>
+              <span class="k-ranking-list__name">Thames</span>
+              <span class="k-ranking-list__figure">39% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">86.5 / 220 h</span>
+              <span class="k-ranking-list__seats">71% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">5</span>
+              <span class="k-ranking-list__name">Kew</span>
+              <span class="k-ranking-list__figure">32% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">70 / 220 h</span>
+              <span class="k-ranking-list__seats">66% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-hour-bars" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-hour-bars" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">hour-bars</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default. The chart is its own table of values: one box per booked hour, the figure in every cell.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>hour-bars · pattern · default</code></p>
+        <div class="k-hour-bars" role="region" aria-labelledby="hb-default-cap" tabindex="0" data-comp="hour-bars · pattern · default">
+          <table class="k-hour-bars__table">
+            <caption class="k-hour-bars__caption" id="hb-default-cap"><strong>Booked hours by hour and weekday</strong> · <span class="k-num">26/10/2026–22/11/2026</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Hour</th>
+                <th scope="col">Mon</th>
+                <th scope="col">Tue</th>
+                <th scope="col">Wed</th>
+                <th scope="col">Thu</th>
+                <th scope="col">Fri</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">08:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">4</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">3.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">2</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">4.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">0.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">09:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">7</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">10:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.25</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">11:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">15</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">16.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">12:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">13:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">10.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">13</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">10.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">14:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">15:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">14</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">16:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">17:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">11</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">7.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">18:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">5.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">4.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">3.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">5.25</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="k-hour-bars__legend"><span class="k-hour-bars__key"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span></span>One box is one booked hour</span><span class="k-hour-bars__key"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span>An outlined box is part of one</span><span>Each row is the hour starting then. Times are UK time.</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-activity-entry" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-activity-entry" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">activity-entry</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default, expanded, assistant. A native disclosure; expanded is its open attribute. Assistant entries show the message that caused them.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>activity-entry · pattern · default</code></p>
+        <details class="k-activity-entry" data-comp="activity-entry · pattern · default">
+          <summary class="k-activity-entry__summary">
+            <time class="k-activity-entry__when" datetime="2026-11-23T09:30:00Z">23/11/2026 09:30</time>
+            <span class="k-activity-entry__what">
+              <span class="k-activity-entry__sentence">Priya Shah booked <b>Board Room</b> <span class="k-num">03/12/2026 10:00–12:00</span> for Jordan Lee</span>
+            </span>
+            <span class="k-activity-entry__channel"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>UI</span>
+            <span class="k-activity-entry__chevron"><span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></span>
+          </summary>
+          <div class="k-activity-entry__body">
+            <dl class="k-activity-entry__changes"><div><dt>Start</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → 03/12/2026 10:00</dd></div><div><dt>End</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → 03/12/2026 12:00</dd></div><div><dt>Status</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → Confirmed</dd></div></dl>
+            <p class="k-activity-entry__why"><span class="k-activity-entry__label">Why:</span> <span aria-hidden="true">—</span><span class="s-sr-only">none</span> no reason recorded</p>
+          </div>
+        </details>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>activity-entry · pattern · expanded</code></p>
+        <details class="k-activity-entry" open data-comp="activity-entry · pattern · expanded">
+          <summary class="k-activity-entry__summary">
+            <time class="k-activity-entry__when" datetime="2026-09-28T07:15:00Z">28/09/2026 08:15</time>
+            <span class="k-activity-entry__what">
+              <span class="k-activity-entry__sentence">Priya Shah cancelled <b>Board Room</b> <span class="k-num">28/09/2026 12:15–13:15</span> for Ben Carter</span>
+            </span>
+            <span class="k-activity-entry__channel"><span class="k-icon" data-icon="shield" aria-hidden="true"><svg class="lucide lucide-shield" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></span>System</span>
+            <span class="k-activity-entry__chevron"><span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></span>
+          </summary>
+          <div class="k-activity-entry__body">
+            <dl class="k-activity-entry__changes"><div><dt>Status</dt><dd><span class="k-activity-entry__before">Confirmed</span> → Cancelled</dd></div></dl>
+            <p class="k-activity-entry__why"><span class="k-activity-entry__label">Why:</span> Client postponed</p>
+          </div>
+        </details>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>activity-entry · pattern · assistant</code></p>
+        <details class="k-activity-entry k-activity-entry--assistant" data-comp="activity-entry · pattern · assistant">
+          <summary class="k-activity-entry__summary">
+            <time class="k-activity-entry__when" datetime="2026-11-23T09:13:00Z">23/11/2026 09:13</time>
+            <span class="k-activity-entry__what">
+              <span class="k-activity-entry__sentence">Sam Okafor booked <b>Hampstead</b> <span class="k-num">25/11/2026 09:00–10:00</span></span>
+              <span class="k-activity-entry__asked">Asked: “Book Hampstead for me and Ben on Wednesday at 9 for an hour”</span>
+            </span>
+            <span class="k-activity-entry__channel"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</span>
+            <span class="k-activity-entry__chevron"><span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span></span>
+          </summary>
+          <div class="k-activity-entry__body">
+            <dl class="k-activity-entry__changes"><div><dt>Start</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → 25/11/2026 09:00</dd></div><div><dt>End</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → 25/11/2026 10:00</dd></div><div><dt>Status</dt><dd><span class="k-activity-entry__before"><span aria-hidden="true">—</span><span class="s-sr-only">none</span></span> → Confirmed</dd></div></dl>
+            <p class="k-activity-entry__why"><span class="k-activity-entry__label">Why:</span> <span aria-hidden="true">—</span><span class="s-sr-only">none</span> no reason recorded</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-demo-picker" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-demo-picker" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">demo-picker</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default, busy. One click signs in (USER-2). Busy: both disabled, the chosen one aria-busy with its label.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>demo-picker · pattern · default</code></p>
+        <section class="k-demo-picker" aria-labelledby="dp-default-title" data-comp="demo-picker · pattern · default">
+          <h2 class="k-demo-picker__title" id="dp-default-title">Demo accounts</h2>
+          <p class="k-demo-picker__hint">One click signs you in. No password needed.</p>
+          <ul class="k-demo-picker__list">
+            <li><button type="button" class="k-button k-button--primary k-demo-picker__choice"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Member</span><span class="k-demo-picker__who">Sam Okafor</span></span></button></li>
+            <li><button type="button" class="k-button k-demo-picker__choice"><span class="k-icon" data-icon="shield" aria-hidden="true"><svg class="lucide lucide-shield" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Admin</span><span class="k-demo-picker__who">Priya Shah</span></span></button></li>
+          </ul>
+        </section>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>demo-picker · pattern · busy</code></p>
+        <section class="k-demo-picker" aria-labelledby="dp-busy-title" data-comp="demo-picker · pattern · busy">
+          <h2 class="k-demo-picker__title" id="dp-busy-title">Demo accounts</h2>
+          <p class="k-demo-picker__hint">One click signs you in. No password needed.</p>
+          <ul class="k-demo-picker__list">
+            <li><button type="button" class="k-button k-button--primary k-demo-picker__choice" disabled aria-busy="true"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Signing in…</span><span class="k-demo-picker__who">Sam Okafor</span></span></button></li>
+            <li><button type="button" class="k-button k-demo-picker__choice" disabled><span class="k-icon" data-icon="shield" aria-hidden="true"><svg class="lucide lucide-shield" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /></svg></span><span class="k-demo-picker__text"><span class="k-demo-picker__action">Sign in as Admin</span><span class="k-demo-picker__who">Priya Shah</span></span></button></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-chat-log" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-chat-log" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">chat-log</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · empty, some. role="log"; plain text only.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-log · pattern · empty</code></p>
+        <div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · empty">
+          <div class="k-chat-log__empty">
+            <p class="k-chat-log__lead"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Ask for a room, a car, or what changed.</p>
+            <p>I find a free slot and show it as a proposal. Nothing is booked until you confirm it.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-log · pattern · some</code></p>
+        <div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · some">
+          <ol class="k-chat-log__list">
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--user">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>You</p>
+          <p class="k-chat-message__text">Book a room for 6 tomorrow 2–3pm with a screen</p>
+        </div></li>
+            <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__text">Thames is taken then. Kew is free 14:00–15:00 tomorrow and has a screen. Shall I book it?</p>
+        </div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-chat-message" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-chat-message" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">chat-message</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · user, assistant, thinking, misunderstood, refused. Who speaks is a word and a glyph.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-message · pattern · user</code></p>
+        <div class="k-chat-message k-chat-message--user" data-comp="chat-message · pattern · user">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>You</p>
+          <p class="k-chat-message__text">Book a room for 6 tomorrow 2–3pm with a screen</p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-message · pattern · assistant</code></p>
+        <div class="k-chat-message k-chat-message--assistant" data-comp="chat-message · pattern · assistant">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__text">Thames is taken then. Kew is free 14:00–15:00 tomorrow and has a screen. Shall I book it?</p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-message · pattern · thinking</code></p>
+        <div class="k-chat-message k-chat-message--assistant" aria-busy="true" data-comp="chat-message · pattern · thinking">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__note"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span><span class="k-chat-message__text">Thinking…</span></p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-message · pattern · misunderstood</code></p>
+        <div class="k-chat-message k-chat-message--assistant k-chat-message--misunderstood" data-comp="chat-message · pattern · misunderstood">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__note"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>Needs more detail</p>
+          <p class="k-chat-message__text">I’m not sure what “the usual” means. Which room or car, which day, and what time?</p>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>chat-message · pattern · refused</code></p>
+        <div class="k-chat-message k-chat-message--assistant k-chat-message--refused" data-comp="chat-message · pattern · refused">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__note"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Refused by a rule <span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>CON-1</span></p>
+          <p class="k-chat-message__text">5 h asked; Thames allows at most 4 h. Shorten the booking or pick another room.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-proposal-card" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-proposal-card" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">proposal-card</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · proposed, confirming, confirmed, declined, refused. The server’s summary and the fit figure, then Confirm and Dismiss. Nothing is booked from chat text.</p>
+    <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>proposal-card · pattern · proposed</code></p>
+        <article class="k-proposal-card" aria-labelledby="pc-proposed-sum" data-comp="proposal-card · pattern · proposed">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span>Waiting for you</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-proposed-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span><span class="k-num">Open until 10:10</span></p>
+          <div class="k-proposal-card__actions"><button type="button" class="k-button k-button--primary"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Confirm booking</button><button type="button" class="k-button">Dismiss</button></div>
+        </article>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>proposal-card · pattern · confirming</code></p>
+        <article class="k-proposal-card" aria-labelledby="pc-confirming-sum" data-comp="proposal-card · pattern · confirming">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span>Waiting for you</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-confirming-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span><span class="k-num">Open until 10:10</span></p>
+          <div class="k-proposal-card__actions"><button type="button" class="k-button k-button--primary" disabled aria-busy="true"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>Confirming…</button><button type="button" class="k-button" disabled>Dismiss</button></div>
+        </article>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>proposal-card · pattern · confirmed</code></p>
+        <article class="k-proposal-card k-proposal-card--confirmed" aria-labelledby="pc-confirmed-sum" data-comp="proposal-card · pattern · confirmed">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status" role="status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>Booked</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-confirmed-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span></p>
+          <div class="k-proposal-card__actions"><a class="k-link" href="/bookings">Open in my bookings</a></div>
+        </article>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>proposal-card · pattern · declined</code></p>
+        <article class="k-proposal-card k-proposal-card--declined" aria-labelledby="pc-declined-sum" data-comp="proposal-card · pattern · declined">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Dismissed</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-declined-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span></p>
+          
+        </article>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>proposal-card · pattern · refused</code></p>
+        <article class="k-proposal-card k-proposal-card--refused" aria-labelledby="pc-refused-sum" data-comp="proposal-card · pattern · refused">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status" role="status"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>Refused</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="pc-refused-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span></p>
+          <p class="k-proposal-card__reason">This proposal is no longer open. Ask again for a fresh one. <span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>AGENT-3</span></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-citation-list" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-citation-list" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">citation-list</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · default. The entries an answer used, then the filtered page (AUDIT-3).</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>citation-list · pattern · default</code></p>
+        <section class="k-citation-list" aria-labelledby="cl-default-title" data-comp="citation-list · pattern · default">
+          <h3 class="k-citation-list__title" id="cl-default-title">Sources · <span class="k-num">3</span> entries</h3>
+          <ol class="k-citation-list__list">
+            <li class="k-citation-list__item"><span class="k-citation-list__ref">[1]</span><a class="k-link k-citation-list__link" href="/activity?entry=966"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span><span class="k-num">23/11/2026 09:13 · Sam Okafor booked Hampstead · Assistant</span></a></li>
+            <li class="k-citation-list__item"><span class="k-citation-list__ref">[2]</span><a class="k-link k-citation-list__link" href="/activity?entry=967"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span><span class="k-num">23/11/2026 09:30 · Priya Shah booked Board Room for Jordan Lee · UI</span></a></li>
+            <li class="k-citation-list__item"><span class="k-citation-list__ref">[3]</span><a class="k-link k-citation-list__link" href="/activity?entry=968"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span><span class="k-num">23/11/2026 09:30 · Priya Shah ordered catering for Board Room · UI</span></a></li>
+          </ol>
+          <a class="k-link k-citation-list__more" href="/activity?from=2026-11-23">Open these entries in Activity</a>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-inline-alert" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-inline-alert" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">inline-alert</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">pattern · error, info. A failed read, the no-key notice, a 403 line.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>inline-alert · pattern · error</code></p>
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The bookings didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">00-design-fixture</span></p>
+          </div>
+          <button type="button" class="k-button k-inline-alert__action">Try again</button>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>inline-alert · pattern · info</code></p>
+        <div class="k-inline-alert k-inline-alert--info" role="status" data-comp="inline-alert · pattern · info">
+          <span class="k-icon" data-icon="info" aria-hidden="true"><svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">Assistant off</p>
+            <p class="k-inline-alert__text">The assistant is off because no OpenAI key is set. Everything else works.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-app-shell" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-app-shell" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">app-shell</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">layout · member, admin. Skip link, header, the role’s primary nav, the Assistant opener, main. An open assistant-panel is its last child.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>app-shell · layout · member</code></p>
+        <div class="k-app-shell" data-comp="app-shell · layout · member">
+          <a class="k-app-shell__skip" href="#main-member">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find" aria-current="page">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Sam Okafor <span class="k-app-shell__role">· Member</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-member" tabindex="-1">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><h1 class="k-page-header__title">Find</h1></div></div>
+              <p class="k-page-header__meta k-num">Times are UK time.</p>
+            </header>
+          </main>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>app-shell · layout · admin</code></p>
+        <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation" aria-current="page">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><h1 class="k-page-header__title">Utilisation</h1></div></div>
+              <p class="k-page-header__meta k-num">26/10/2026–22/11/2026 · Times are UK time.</p>
+            </header>
+          </main>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-page-header" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-page-header" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">page-header</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">layout · default. Back link, the title with its fit figure, one primary action, the meta line.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>page-header · layout · default</code></p>
+        <header class="k-page-header" data-comp="page-header · layout · default">
+          <a class="k-link k-page-header__back" href="/bookings"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to my bookings</a>
+          <div class="k-page-header__row">
+            <div class="k-page-header__heading">
+              <h1 class="k-page-header__title">Hampstead</h1>
+              <span class="k-page-header__fit"><span>2</span><span class="k-page-header__seats">/ 4</span><span class="k-page-header__unit">people / seats</span></span>
+            </div>
+            <div class="k-page-header__actions"><button type="button" class="k-button k-button--primary">Change booking</button></div>
+          </div>
+          <p class="k-page-header__meta k-num">1:1 · Wed 25/11/2026 · 09:00–10:00 · Times are UK time.</p>
+        </header>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-form-with-aside" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-form-with-aside" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">form-with-aside</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">layout · default, stacked. Regions in screens.json order; the aside sits right of the others at 48rem and up. Stacked keeps one column at any width, for beside the open assistant.</p>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>form-with-aside · layout · default</code></p>
+        <div class="k-form-with-aside" data-comp="form-with-aside · layout · default">
+          <section aria-label="Request">
+            Book Thames · <span class="k-num">Tue 24/11/2026 · 14:00–15:00 · 6 / 8 people / seats</span>
+          </section>
+          <section class="k-form-with-aside__aside" aria-label="Rules for Thames">
+            <span class="k-num">Rules for Thames: Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 8 people</span>
+          </section>
+          <section aria-label="Result">
+            Times are UK time.
+          </section>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>form-with-aside · layout · stacked</code></p>
+        <div class="k-form-with-aside k-form-with-aside--stacked" data-comp="form-with-aside · layout · stacked">
+          <section aria-label="Request">
+            Book Thames · <span class="k-num">Tue 24/11/2026 · 14:00–15:00 · 6 / 8 people / seats</span>
+          </section>
+          <section class="k-form-with-aside__aside" aria-label="Rules for Thames">
+            <span class="k-num">Rules for Thames: Max 4 h · Catering: order 24 h ahead · Book up to 60 days ahead · Mon–Fri 08:00–19:00 · Up to 8 people</span>
+          </section>
+          <section aria-label="Result">
+            Times are UK time.
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="da-assistant-panel" style="display: grid; gap: var(--sp-3); min-width: 0">
+    <h3 id="da-assistant-panel" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">assistant-panel</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">layout · side (1440), sheet (390), off. An aside. Inside app-shell it is a 24rem column at 48rem and up and a full-screen sheet below; here each sits in a frame of that size. Off: no key, no composer (AGENT-6).</p>
+    <div style="display: flex; flex-wrap: wrap; gap: var(--sp-5); align-items: start">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; width: min(100%, 24rem); height: 46rem; grid-template-rows: auto minmax(0, 1fr)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>assistant-panel · layout · side (1440)</code></p>
+        <aside class="k-assistant-panel" aria-labelledby="ap-side-title" data-comp="assistant-panel · layout · side (1440)">
+          <div class="k-assistant-panel__head">
+            <h2 class="k-assistant-panel__title" id="ap-side-title"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</h2>
+            <p class="k-assistant-panel__status"><span class="k-num">gpt-6-luna</span></p>
+            <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span></button>
+          </div>
+          <div class="k-assistant-panel__body">
+            <div class="k-chat-log" role="log" aria-label="Conversation with the assistant">
+              <ol class="k-chat-log__list">
+                <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--user">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>You</p>
+          <p class="k-chat-message__text">Book a room for 6 tomorrow 2–3pm with a screen</p>
+        </div></li>
+                <li class="k-chat-log__item"><div class="k-chat-message k-chat-message--assistant">
+          <p class="k-chat-message__who"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</p>
+          <p class="k-chat-message__text">Thames is taken then. Kew is free 14:00–15:00 tomorrow and has a screen. Shall I book it?</p>
+        </div></li>
+              </ol>
+            </div>
+        <article class="k-proposal-card" aria-labelledby="ap-side-sum">
+          <div class="k-proposal-card__head">
+            <p class="k-proposal-card__kind">New booking</p>
+            <p class="k-proposal-card__status"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg></span>Waiting for you</p>
+          </div>
+          <p class="k-proposal-card__summary k-num" id="ap-side-sum">Kew · 24/11/2026 14:00–15:00 · 6 people</p>
+          <p class="k-proposal-card__facts"><span class="k-proposal-card__fit"><span>6</span><span class="k-proposal-card__seats">/ 6</span><span class="k-proposal-card__unit">people / seats</span></span><span class="k-num">Open until 10:10</span></p>
+          <div class="k-proposal-card__actions"><button type="button" class="k-button k-button--primary"><span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>Confirm booking</button><button type="button" class="k-button">Dismiss</button></div>
+        </article>
+          </div>
+          <div class="k-assistant-panel__foot">
+            <form class="k-assistant-panel__composer" action="#">
+              <div class="k-field">
+                <label class="k-field__label" for="ap-side-msg">Message</label>
+                <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2"></textarea>
+              </div>
+              <div class="k-assistant-panel__send">
+                <p class="k-assistant-panel__hint">Nothing is booked until you confirm.</p>
+                <button type="submit" class="k-button"><span class="k-icon" data-icon="send" aria-hidden="true"><svg class="lucide lucide-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></svg></span>Send message</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; width: min(100%, 24.375rem); height: 34rem; grid-template-rows: auto minmax(0, 1fr)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>assistant-panel · layout · sheet (390)</code></p>
+        <aside class="k-assistant-panel" aria-labelledby="ap-sheet-title" data-comp="assistant-panel · layout · sheet (390)">
+          <div class="k-assistant-panel__head">
+            <h2 class="k-assistant-panel__title" id="ap-sheet-title"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</h2>
+            <p class="k-assistant-panel__status"><span class="k-num">gpt-6-luna</span></p>
+            <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span></button>
+          </div>
+          <div class="k-assistant-panel__body">
+            <div class="k-chat-log" role="log" aria-label="Conversation with the assistant">
+              <div class="k-chat-log__empty">
+            <p class="k-chat-log__lead"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Ask for a room, a car, or what changed.</p>
+            <p>I find a free slot and show it as a proposal. Nothing is booked until you confirm it.</p>
+          </div>
+            </div>
+          </div>
+          <div class="k-assistant-panel__foot">
+            <form class="k-assistant-panel__composer" action="#">
+              <div class="k-field">
+                <label class="k-field__label" for="ap-sheet-msg">Message</label>
+                <textarea class="k-textarea" id="ap-sheet-msg" name="message" rows="2"></textarea>
+              </div>
+              <div class="k-assistant-panel__send">
+                <p class="k-assistant-panel__hint">Nothing is booked until you confirm.</p>
+                <button type="submit" class="k-button"><span class="k-icon" data-icon="send" aria-hidden="true"><svg class="lucide lucide-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></svg></span>Send message</button>
+              </div>
+            </form>
+          </div>
+        </aside>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; width: min(100%, 24rem); height: 22rem; grid-template-rows: auto minmax(0, 1fr)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>assistant-panel · layout · off</code></p>
+        <aside class="k-assistant-panel" aria-labelledby="ap-off-title" data-comp="assistant-panel · layout · off">
+          <div class="k-assistant-panel__head">
+            <h2 class="k-assistant-panel__title" id="ap-off-title"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>Assistant</h2>
+            <p class="k-assistant-panel__status"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Off</p>
+            <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span></button>
+          </div>
+          <div class="k-assistant-panel__body">
+            <div class="k-inline-alert k-inline-alert--info" role="status">
+              <span class="k-icon" data-icon="info" aria-hidden="true"><svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">Assistant off</p>
+            <p class="k-inline-alert__text">The assistant is off because no OpenAI key is set. Everything else works.</p>
+          </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="da-s" style="display: grid; gap: var(--sp-3)">
+    <h3 id="da-s" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600">Layout classes</h3>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">The only classes a screen may put outside a component: grid, flex, gap and width only.</p>
+    <dl style="display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); margin: 0; font-size: var(--fs-2)">
+      <dt><code>s-stack</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a column of blocks, 16 px apart</dd>
+      <dt><code>s-stack-tight</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a column, 8 px apart</dd>
+      <dt><code>s-stack-loose</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a column, 32 px apart</dd>
+      <dt><code>s-cluster</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a wrapping row, 8 px by 12 px apart</dd>
+      <dt><code>s-split</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a wrapping row pushed to both ends</dd>
+      <dt><code>s-columns</code></dt><dd style="margin: 0; color: var(--c-text-muted)">two columns at 48rem and up, one below</dd>
+      <dt><code>s-columns-3</code></dt><dd style="margin: 0; color: var(--c-text-muted)">three columns at 48rem and up, one below</dd>
+      <dt><code>s-list</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a list with no bullets or indent</dd>
+      <dt><code>s-measure</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a text column at most 46rem wide</dd>
+      <dt><code>s-sr-only</code></dt><dd style="margin: 0; color: var(--c-text-muted)">visually hidden, still read out</dd>
+      <dt><code>s-page</code></dt><dd style="margin: 0; color: var(--c-text-muted)">the frame of a page without app-shell, on its main (a child of body): 75rem at most, centred, the shell’s gutters; a narrow page holds s-measure inside it</dd>
+      <dt><code>s-section-title</code></dt><dd style="margin: 0; color: var(--c-text-muted)">a region’s h2 under the page’s h1: 20 px, one step below the page title, no margin; figures in k-num</dd>
+    </dl>
+    <div style="display: grid; gap: var(--sp-5); min-width: 0">
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>s-page</code> holding <code>s-measure s-stack-loose</code> · sign-in (on a screen <code>s-page</code> is the class of main, a child of body)</p>
+        <div class="s-page">
+          <div class="s-measure s-stack-loose">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><p class="k-page-header__title">Sign in to Aries bookings</p></div></div>
+            </header>
+            <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">Demo accounts: Sam Okafor · Member, Priya Shah · Admin. One click signs you in. No password needed.</p>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; gap: var(--sp-2); min-width: 0; border: 1px solid var(--c-border-strong)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1)"><code>s-section-title</code> under <code>k-page-header__title</code> · my-bookings (on a screen the title is the h1 and each region title an h2; here they sit under this section’s h3)</p>
+        <div class="s-page">
+          <div class="s-stack-loose">
+            <header class="k-page-header">
+              <div class="k-page-header__row"><div class="k-page-header__heading"><p class="k-page-header__title">My bookings</p></div></div>
+              <p class="k-page-header__meta">For Sam Okafor · Times are UK time.</p>
+            </header>
+            <div class="s-columns">
+              <section class="s-stack" aria-labelledby="st-upcoming">
+                <h4 class="s-section-title" id="st-upcoming">Upcoming · <span class="k-num">3</span></h4>
+                <p style="margin: 0; font-size: var(--fs-2)" class="k-num">Hampstead · Wed 25/11/2026 · 09:00–10:00</p>
+              </section>
+              <section class="s-stack" aria-labelledby="st-check-in">
+                <h4 class="s-section-title" id="st-check-in">Check in</h4>
+                <p style="margin: 0; font-size: var(--fs-2)" class="k-num">Hampstead · Wed 25/11/2026 · 09:00–10:00. Not checked in yet.</p>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</section>

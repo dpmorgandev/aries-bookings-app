@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "F1/7",
+  "node": "F1",
+  "k": 7,
+  "rules": [
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-7",
+    "AUDIT-3",
+    "BOOK-1"
+  ],
+  "status": "fixed",
+  "source": "look",
+  "source_ref": "docs/trace/F1/gates.log (look at the assistant wave) and the designer's reply to docs/trace/F1/prompts/59-designer.md",
+  "what_failed": "Expected audit-screens to exit 0 on the assistant wave. Check 3 failed 120 times: app-shell and every component of the page drawn under the panel were 'not in the screen's components'. The clash state had no variant, so the designer assembled a Thames proposal itself, and could not draw FL-10's alternatives. The answer and member-own replies cited [1], where the assistant contract gives refs U1 and A1.",
+  "root_cause": "The D1 assistant entry left out app-shell (every other screen lists it), clash-panel and alternative-card. audit-screens check 3 had no rule for the page that screens C2 says is drawn under the panel. The fixture had no assistant clash variant, and its citation refs did not follow assistant C2's ref form.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "screens-catalogue-and-fixture-gaps-w3",
+  "layer": "design",
+  "files": [
+    "docs/design/screens.json",
+    ".claude/scripts/design/fixture.mjs",
+    ".claude/scripts/design/audit-screens.mjs",
+    "src/Aries.Bookings.Web/src/app/kit/css/booking.css"
+  ],
+  "proposed_fix": "D1 amendment, approved by David: the assistant entry gains app-shell, clash-panel and alternative-card (chat-log region too, showing problem.alternatives[]) and data variants/assistant-clash; the fixture gains assistant-clash (Sam's Thames proposal whose confirmation returns clash-409's problem) and cites [U1] and [A1]; audit check 3 checks components inside a data-under=\"<screen>\" element against that screen's entry. Then one redraw of clash, answer and member-own, and data-under on every state.",
+  "different_approach": null,
+  "acceptance": [],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "design",
+    "screens",
+    "catalogue",
+    "fixture",
+    "audit"
+  ],
+  "lesson": "The third wave with the same gap (F1/5, F1/6): check the catalogue entry and the fixture against every state before the wave, including the shell and the page under an overlay.",
+  "notes": [
+    "The assistant contract's navigate route is /utilisation while the shell links /admin/utilisation: a contract question for the assistant node, kept on the D4 list.",
+    "David, 2026-11-17: \"Amend + audit allowance (Recommended)\".",
+    "After the redraw: check 2 wanted app-shell on a region; placed on panel-header (as other screens place it on their first region).",
+    "After the redraw: clash-panel picks its layout by viewport, so at 1440 it overflowed the side panel. Kit change to booking.css (prompt 61); David, 2026-11-17: \"Fix kit, re-sign D3 (Recommended)\"."
+  ]
+}

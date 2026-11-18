@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Utilisation · Aries bookings</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/tokens.css">
+    <link rel="stylesheet" href="../../../../src/Aries.Bookings.Web/src/app/kit/kit.css">
+  </head>
+  <body>
+    <div class="k-app-shell" data-comp="app-shell · layout · admin">
+          <a class="k-app-shell__skip" href="#main-admin">Skip to main content</a>
+          <header class="k-app-shell__bar">
+            <a class="k-app-shell__product" href="/find">Aries bookings</a>
+            <nav class="k-app-shell__nav" aria-label="Primary">
+              <ul class="k-app-shell__links">
+                <li><a class="k-app-shell__link" href="/find">Find</a></li>
+                <li><a class="k-app-shell__link" href="/bookings">My bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/bookings">All bookings</a></li>
+                <li><a class="k-app-shell__link" href="/admin/resources">Resources</a></li>
+                <li><a class="k-app-shell__link" href="/admin/users">Users</a></li>
+                <li><a class="k-app-shell__link" href="/admin/utilisation" aria-current="page">Utilisation</a></li>
+                <li><a class="k-app-shell__link" href="/activity">Activity</a></li>
+              </ul>
+            </nav>
+            <div class="k-app-shell__tools">
+              <button type="button" class="k-app-shell__assistant" aria-expanded="false"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Assistant</button>
+              <span class="k-app-shell__who">Priya Shah <span class="k-app-shell__role">· Admin</span></span>
+              <button type="button" class="k-app-shell__signout"><span class="k-icon" data-icon="log-out" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path></svg></span>Sign out</button>
+            </div>
+          </header>
+          <main class="k-app-shell__main" id="main-admin" tabindex="-1">
+            <div class="s-stack-loose">
+              <div class="s-stack" data-region="page-header" data-req="">
+                <header class="k-page-header" data-comp="page-header · layout · default">
+                  <div class="k-page-header__row">
+                    <div class="k-page-header__heading">
+                      <h1 class="k-page-header__title">Utilisation</h1>
+                    </div>
+                  </div>
+                  <p class="k-page-header__meta k-num">26/10/2026–22/11/2026 · Times are UK time.</p>
+                </header>
+              </div>
+              <section class="s-stack" data-region="period-filter" data-req="UTIL-1 UX-1">
+                <form class="k-filter-bar" role="search" aria-label="Choose the period" method="get" action="/admin/utilisation" data-comp="filter-bar · pattern · default">
+          <div class="k-filter-bar__fields">
+            <div class="k-field">
+              <label class="k-field__label" for="au-from">From</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="au-from" name="from" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="26/10/2026" aria-describedby="au-from-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose from date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="au-from-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="au-to">To</label>
+              <div class="k-date-field">
+                <input class="k-date-field__input" id="au-to" name="to" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/yyyy" value="22/11/2026" aria-describedby="au-to-hint">
+                <button type="button" class="k-date-field__open" aria-label="Choose to date" aria-haspopup="dialog" aria-expanded="false"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+              </div>
+              <p class="k-field__hint" id="au-to-hint">dd/mm/yyyy</p>
+            </div>
+            <div class="k-field">
+              <label class="k-field__label" for="au-type">Type</label>
+              <div class="k-select">
+                <select class="k-select__input" id="au-type" name="type"><option value="" selected="">Any type</option><option value="Room">Room</option><option value="Car">Car</option></select>
+                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg class="lucide lucide-chevron-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></span>
+              </div>
+            </div>
+            <div class="k-filter-bar__actions">
+              <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></span>Change period</button>
+            </div>
+          </div>
+        </form>
+              </section>
+              <section class="s-stack" data-region="utilisation-table" data-req="UTIL-1 UTIL-4">
+                <div class="k-data-table" role="region" aria-labelledby="au-table-cap" tabindex="0" data-comp="data-table · pattern · default">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="au-table-cap"><strong>Utilisation by resource</strong> · <span class="k-num">26/10/2026–22/11/2026</span> · booked hours against open hours (rooms Mon–Fri 08:00–19:00, cars 24 h), and seats used</caption>
+            <thead>
+              <tr>
+                <th scope="col">Resource</th>
+                <th scope="col">Type</th>
+                <th scope="col" class="k-data-table__num">Seats</th>
+                <th scope="col" class="k-data-table__num">Booked h</th>
+                <th scope="col" class="k-data-table__num">Open h</th>
+                <th scope="col" class="k-data-table__num">Booked</th>
+                <th scope="col" class="k-data-table__num">Seats used</th>
+                <th scope="col" class="k-data-table__num">Bookings</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000001">Board Room</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">12</td>
+                <td class="k-data-table__num">122.5</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>56%</strong></td>
+                <td class="k-data-table__num"><strong>27%</strong></td>
+                <td class="k-data-table__num">63</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000002">Thames</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">8</td>
+                <td class="k-data-table__num">86.5</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>39%</strong></td>
+                <td class="k-data-table__num"><strong>71%</strong></td>
+                <td class="k-data-table__num">49</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000003">Kew</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">6</td>
+                <td class="k-data-table__num">70</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>32%</strong></td>
+                <td class="k-data-table__num"><strong>66%</strong></td>
+                <td class="k-data-table__num">40</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000004">Hampstead</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">4</td>
+                <td class="k-data-table__num">16</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>7%</strong></td>
+                <td class="k-data-table__num"><strong>70%</strong></td>
+                <td class="k-data-table__num">16</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000005">Focus Pod 1</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__num">145</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>66%</strong></td>
+                <td class="k-data-table__num"><strong>76%</strong></td>
+                <td class="k-data-table__num">95</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000006">Focus Pod 2</a></th>
+                <td class="k-data-table__muted">Room</td>
+                <td class="k-data-table__num">2</td>
+                <td class="k-data-table__num">134</td>
+                <td class="k-data-table__num">220</td>
+                <td class="k-data-table__num"><strong>61%</strong></td>
+                <td class="k-data-table__num"><strong>76%</strong></td>
+                <td class="k-data-table__num">95</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000007">Pool Car 1</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__num">39</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>6%</strong></td>
+                <td class="k-data-table__num"><strong>64%</strong></td>
+                <td class="k-data-table__num">6</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000008">Pool Car 2</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">5</td>
+                <td class="k-data-table__num">25</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>4%</strong></td>
+                <td class="k-data-table__num"><strong>67%</strong></td>
+                <td class="k-data-table__num">6</td>
+              </tr>
+              <tr>
+                <th scope="row"><a class="k-link" href="/admin/resources/00000000-0000-4000-8000-200000000009">Van</a></th>
+                <td class="k-data-table__muted">Car</td>
+                <td class="k-data-table__num">3</td>
+                <td class="k-data-table__num">8</td>
+                <td class="k-data-table__num">672</td>
+                <td class="k-data-table__num"><strong>1%</strong></td>
+                <td class="k-data-table__num"><strong>67%</strong></td>
+                <td class="k-data-table__num">1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+              </section>
+              <section class="s-stack-loose" data-region="insights" data-req="UTIL-3 UTIL-4" aria-labelledby="au-insights-title">
+                <h2 class="s-section-title" id="au-insights-title">Room insights</h2>
+                <div class="s-measure">
+                <section class="k-ranking-list" aria-labelledby="au-rk-half-title" data-comp="ranking-list · pattern · default">
+          <h3 class="k-ranking-list__title" id="au-rk-half-title">Booked, half empty</h3>
+          <p class="k-ranking-list__note k-num">Booked half their open hours or more, with under half the seats used · <span class="k-num">26/10/2026–22/11/2026</span></p>
+          <ol class="k-ranking-list__list">
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">1</span>
+              <span class="k-ranking-list__name">Board Room</span>
+              <span class="k-ranking-list__figure">56% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">122.5 / 220 h</span>
+              <span class="k-ranking-list__seats">27% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+          </ol>
+        </section>
+                </div>
+                <div class="s-columns">
+                <section class="k-ranking-list" aria-labelledby="au-rk-most-title" data-comp="ranking-list · pattern · default">
+          <h3 class="k-ranking-list__title" id="au-rk-most-title">Most used</h3>
+          <p class="k-ranking-list__note k-num">Booked hours ÷ open hours · <span class="k-num">26/10/2026–22/11/2026</span></p>
+          <ol class="k-ranking-list__list">
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">1</span>
+              <span class="k-ranking-list__name">Focus Pod 1</span>
+              <span class="k-ranking-list__figure">66% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">145 / 220 h</span>
+              <span class="k-ranking-list__seats">76% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">2</span>
+              <span class="k-ranking-list__name">Focus Pod 2</span>
+              <span class="k-ranking-list__figure">61% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">134 / 220 h</span>
+              <span class="k-ranking-list__seats">76% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">3</span>
+              <span class="k-ranking-list__name">Board Room</span>
+              <span class="k-ranking-list__figure">56% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">122.5 / 220 h</span>
+              <span class="k-ranking-list__seats">27% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">4</span>
+              <span class="k-ranking-list__name">Thames</span>
+              <span class="k-ranking-list__figure">39% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">86.5 / 220 h</span>
+              <span class="k-ranking-list__seats">71% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">5</span>
+              <span class="k-ranking-list__name">Kew</span>
+              <span class="k-ranking-list__figure">32% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">70 / 220 h</span>
+              <span class="k-ranking-list__seats">66% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+          </ol>
+        </section>
+                <section class="k-ranking-list" aria-labelledby="au-rk-least-title" data-comp="ranking-list · pattern · default">
+          <h3 class="k-ranking-list__title" id="au-rk-least-title">Least used</h3>
+          <p class="k-ranking-list__note k-num">Booked hours ÷ open hours · <span class="k-num">26/10/2026–22/11/2026</span></p>
+          <ol class="k-ranking-list__list">
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">1</span>
+              <span class="k-ranking-list__name">Hampstead</span>
+              <span class="k-ranking-list__figure">7% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">16 / 220 h</span>
+              <span class="k-ranking-list__seats">70% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">2</span>
+              <span class="k-ranking-list__name">Kew</span>
+              <span class="k-ranking-list__figure">32% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">70 / 220 h</span>
+              <span class="k-ranking-list__seats">66% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">3</span>
+              <span class="k-ranking-list__name">Thames</span>
+              <span class="k-ranking-list__figure">39% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">86.5 / 220 h</span>
+              <span class="k-ranking-list__seats">71% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">4</span>
+              <span class="k-ranking-list__name">Board Room</span>
+              <span class="k-ranking-list__figure">56% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">122.5 / 220 h</span>
+              <span class="k-ranking-list__seats">27% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+            <li class="k-ranking-list__item">
+              <span class="k-ranking-list__rank">5</span>
+              <span class="k-ranking-list__name">Focus Pod 2</span>
+              <span class="k-ranking-list__figure">61% <span class="k-ranking-list__unit">booked</span></span>
+              <span class="k-ranking-list__hours">134 / 220 h</span>
+              <span class="k-ranking-list__seats">76% <span class="k-ranking-list__unit">seats used</span></span>
+            </li>
+          </ol>
+        </section>
+                </div>
+                <div class="k-hour-bars" role="region" aria-labelledby="au-hb-cap" tabindex="0" data-comp="hour-bars · pattern · default">
+          <table class="k-hour-bars__table">
+            <caption class="k-hour-bars__caption" id="au-hb-cap"><strong>Booked room hours by hour and weekday</strong> · <span class="k-num">26/10/2026–22/11/2026</span></caption>
+            <thead>
+              <tr>
+                <th scope="col">Hour</th>
+                <th scope="col">Mon</th>
+                <th scope="col">Tue</th>
+                <th scope="col">Wed</th>
+                <th scope="col">Thu</th>
+                <th scope="col">Fri</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">08:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">4</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">3.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">2</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">4.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">0.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">09:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">7</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">10:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">9.25</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">11:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">15</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">16.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">12:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">13:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">10.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">13</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">10.5</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">14:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">15:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">12.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">14</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">16:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">12</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">14.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">11.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.75</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">17:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">11</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">7.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span></span><span class="k-hour-bars__value">10</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">13.25</span></span></td>
+              </tr>
+              <tr>
+                <th scope="row">18:00</th>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">5.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">6.25</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">4.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">3.5</span></span></td>
+                <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit"></span><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span><span class="k-hour-bars__value">5.25</span></span></td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="k-hour-bars__legend"><span class="k-hour-bars__key"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit"></span></span>One box is one booked hour</span><span class="k-hour-bars__key"><span class="k-hour-bars__bar" aria-hidden="true"><span class="k-hour-bars__unit k-hour-bars__unit--part"></span></span>An outlined box is part of one</span><span>Each row is the hour starting then.</span></p>
+        </div>
+              </section>
+              <section class="s-cluster" data-region="ask-assistant" data-req="AGENT-5">
+                <button type="button" class="k-button" data-comp="button · primitive · default"><span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect><path d="M2 14h2"></path><path d="M20 14h2"></path><path d="M15 13v2"></path><path d="M9 13v2"></path></svg></span>Ask the assistant about this period</button>
+              </section>
+            </div>
+          </main>
+        </div>
+  </body>
+</html>

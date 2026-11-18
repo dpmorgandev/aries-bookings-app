@@ -1,0 +1,29 @@
+{
+  "actor": "00000000-0000-4000-8000-100000000001",
+  "page": "admin-utilisation",
+  "message": "Which rooms sit half empty?",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000104",
+    "reply": "Board Room [U1] was booked 56% of its open hours but used 27% of its seats, 26/10/2026–22/11/2026.",
+    "proposals": [],
+    "uiActions": [
+      {
+        "type": "navigate",
+        "route": "/utilisation",
+        "query": {
+          "from": "2026-10-26T00:00:00Z",
+          "to": "2026-11-23T00:00:00Z",
+          "type": "Room"
+        }
+      }
+    ],
+    "citations": [
+      {
+        "ref": "U1",
+        "kind": "UtilisationRow",
+        "id": "00000000-0000-4000-8000-200000000001",
+        "label": "Board Room: 122.5 of 220 h booked, 27% of seats used"
+      }
+    ]
+  }
+}

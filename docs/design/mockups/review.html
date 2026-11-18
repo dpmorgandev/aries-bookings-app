@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gate D2: five directions</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 24px; background: #111; color: #eee; font: 16px/1.5 system-ui, sans-serif; }
+  .dir { border-top: 1px solid #444; padding: 16px 0 32px; }
+  .shots { display: grid; grid-template-columns: 3fr 1fr 3fr 1fr; gap: 12px; align-items: start; }
+  figure { margin: 0; } img { width: 100%; height: auto; border: 1px solid #333; }
+  figcaption { font-size: 14px; color: #aaa; }
+  @media (max-width: 48rem) { .shots { grid-template-columns: 1fr 1fr; } }
+</style></head><body>
+<h1>Gate D2: pick one direction</h1>
+<p>Five directions × book (clash state) × 1440. Click a shot for full size.</p>
+
+  <section class="dir">
+    <h2>dir-a · Day rail</h2>
+    <p><strong>Idea:</strong> Time is the shape of every answer, so each slot, clash and alternative is placed on the resource's open day and the member sees where the free hour is instead of reading about it.</p>
+    <p><strong>Proposition:</strong> I can see on the day where my slot clashes and where the free hour is.</p>
+    <p><strong>Excludes:</strong> no drag-to-book and nothing draggable on the rail: it is read-only, booking is by click or typing (PA-13) · no booked time told by colour alone: booked spans are hatched and carry the word Booked (CP-4, CI-2, PA-10) · no buffer drawn as booked time (DT-27) · no week or month calendar on book: one day, the request's day, only</p>
+    <div class="shots"><figure><a href="shots/dir-a-book-1440.png"><img src="shots/dir-a-book-1440.png" alt="dir-a book at 1440 px" loading="lazy"></a><figcaption>book · 1440</figcaption></figure></div>
+  </section>
+  <section class="dir">
+    <h2>dir-b · Rule margin</h2>
+    <p><strong>Idea:</strong> Every outcome is a rule, so the interface names the rule that applies, in words and by its ID, before the member books and at the moment one refuses.</p>
+    <p><strong>Proposition:</strong> It tells me the rules before I book, and the exact rule when it says no.</p>
+    <p><strong>Excludes:</strong> no refusal without its rule in words and its ID as a chip (PA-9, DT-21) · no rules behind a tooltip or a question-mark icon: they are printed beside the form (CI-10, DT-12) · no fix text written by the screen: the server's detail is shown as sent (DT-21) · no pass ticks against rules: the screen only marks the rules the server named</p>
+    <div class="shots"><figure><a href="shots/dir-b-book-1440.png"><img src="shots/dir-b-book-1440.png" alt="dir-b book at 1440 px" loading="lazy"></a><figcaption>book · 1440</figcaption></figure></div>
+  </section>
+  <section class="dir">
+    <h2>dir-c · Answer first</h2>
+    <p><strong>Idea:</strong> A refusal is only the start of the answer, so the next bookable option is louder than the problem, one click away, and differs from the request only where it must.</p>
+    <p><strong>Proposition:</strong> When my room's taken it hands me one that's free, and one click books it.</p>
+    <p><strong>Excludes:</strong> no dead end: a clash never shows without its alternatives, or a plain line saying there are none and the form still open (DT-20, PA-2) · no replacement booked for the member: they choose (CP-5, CI-16) · no dialog for the clash: it is answered in place on the page · no alternative target under 24 by 24 px, and none crowded against the next (PA-3)</p>
+    <div class="shots"><figure><a href="shots/dir-c-book-1440.png"><img src="shots/dir-c-book-1440.png" alt="dir-c book at 1440 px" loading="lazy"></a><figcaption>book · 1440</figcaption></figure></div>
+  </section>
+  <section class="dir">
+    <h2>dir-d · Draft and receipt</h2>
+    <p><strong>Idea:</strong> A write is a two-step promise, so the interface shows plainly what will be written and then only what the server confirmed, for the form and the assistant alike.</p>
+    <p><strong>Proposition:</strong> Nothing's booked until I say so, and I always know whether it went through.</p>
+    <p><strong>Excludes:</strong> no Booked state before the server confirms: busy shows Booking… on a disabled control, never an optimistic row (DT-45) · no write from the assistant without a proposal card and Confirm (DT-39, PA-20, CI-27) · no outcome that vanishes: the result stays on the page as a status message, not a timed toast (PA-17) · no cleared form after a refusal: the member's details stay so a slot can be swapped (PA-21, PA-22) · no link told apart by colour alone: links are underlined (PA-10)</p>
+    <div class="shots"><figure><a href="shots/dir-d-book-1440.png"><img src="shots/dir-d-book-1440.png" alt="dir-d book at 1440 px" loading="lazy"></a><figcaption>book · 1440</figcaption></figure></div>
+  </section>
+  <section class="dir">
+    <h2>dir-e · Seat count</h2>
+    <p><strong>Idea:</strong> Fit matters as much as free, so people against seats is a figure beside every resource and the right-sized choice is the obvious one.</p>
+    <p><strong>Proposition:</strong> It shows me how many seats I'd fill before I pick a room.</p>
+    <p><strong>Excludes:</strong> no shade without its figure beside it, and no scale normalised to its own maximum (CI-20, CI-22) · no chart without the table of its values (PA-16) · no ratio without the hours or seats behind it, and a null shown as a dash with its reason (DT-33) · no cards around table rows: alternatives are rows with columns</p>
+    <div class="shots"><figure><a href="shots/dir-e-book-1440.png"><img src="shots/dir-e-book-1440.png" alt="dir-e book at 1440 px" loading="lazy"></a><figcaption>book · 1440</figcaption></figure></div>
+  </section>
+</body></html>

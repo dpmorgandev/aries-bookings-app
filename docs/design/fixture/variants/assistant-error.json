@@ -1,0 +1,11 @@
+{
+  "problem": {
+    "type": "/problems/assistant-unavailable",
+    "title": "Assistant unavailable",
+    "status": 503,
+    "detail": "The assistant couldn’t reach OpenAI just now; the rest of the app works.",
+    "instance": "/api/assistant/conversations/00000000-0000-4000-8000-800000000101/messages",
+    "ruleId": "AGENT-6",
+    "traceId": "00-design-fixture"
+  }
+}

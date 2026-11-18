@@ -251,7 +251,11 @@ Availability is read-only free/busy; drag-to-book is out (OUT-5). `book` is the 
   all violations), `clash` (409 with alternatives), `nudge`, `success`, `confirm` (a dialog open), `preview`
   (CON-11, RES-2, RES-5 impact list), `pending`, `cancelled`, `released` (BOOK-7), `out-of-hours` (CON-4),
   `forbidden`, `deactivated`, `no-key`, `thinking`, `proposal`, `answer`, `misunderstood` (the assistant asks
-  again), `member-own`. A new state is added here first, with a one-line meaning.
+  again), `member-own`, `invalid` (400: a field's shape is wrong; the field and the error summary say how to fix
+  it), `already-cancelled` (409 BOOK-4: the booking was cancelled before, shown as an inline alert; F1/5), `reject` (CON-9:
+  the rejection dialog open, its reason required; F1/6), `change` (AGENT-7: the assistant's proposal to move or
+  cancel an existing booking, naming the booking and its old and new times; F1/8). A new
+  state is added here first, with a one-line meaning.
 - **`could: true`** marks a region carrying only COULD IDs (BOOK-7, BOOK-8, BOOK-10, CON-9, CON-11, AGENT-7). If
   the cut order removes a feature, its region is deleted and its IDs move to `notOnScreens` with reason
   `cut (requirements §4 cut order)`; no other region changes.

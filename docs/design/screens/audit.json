@@ -1,0 +1,89 @@
+{
+  "screens": [
+    "sign-in",
+    "find",
+    "book",
+    "my-bookings",
+    "booking",
+    "not-found",
+    "assistant",
+    "activity",
+    "admin-resources",
+    "admin-resource",
+    "admin-users",
+    "admin-bookings",
+    "admin-utilisation"
+  ],
+  "checks": [
+    {
+      "check": 1,
+      "name": "tags",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 2,
+      "name": "states",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 3,
+      "name": "consistency",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 4,
+      "name": "hygiene",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 5,
+      "name": "render",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 6,
+      "name": "honesty",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 7,
+      "name": "busy",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 8,
+      "name": "inputs",
+      "pass": true,
+      "offending": []
+    },
+    {
+      "check": 9,
+      "name": "check.mjs",
+      "pass": true,
+      "offending": []
+    }
+  ],
+  "attempts": {
+    "sign-in": 0,
+    "find": 0,
+    "not-found": 0,
+    "my-bookings": 0,
+    "book": 0,
+    "booking": 0,
+    "activity": 0,
+    "admin-resources": 0,
+    "admin-users": 0,
+    "admin-bookings": 0,
+    "admin-utilisation": 0,
+    "admin-resource": 0,
+    "assistant": 0
+  },
+  "failing": {}
+}

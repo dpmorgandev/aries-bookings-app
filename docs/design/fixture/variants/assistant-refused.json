@@ -1,0 +1,41 @@
+{
+  "actor": "00000000-0000-4000-8000-100000000004",
+  "message": "Book Pool Car 2 tomorrow 9 to 1 for me and one other",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000105",
+    "reply": "I'll book Pool Car 2, 24/11/2026, 09:00–13:00, for 2. Confirm?",
+    "proposals": [
+      {
+        "id": "00000000-0000-4000-8000-800000000106",
+        "kind": "CreateBooking",
+        "summary": "Pool Car 2 · 24/11/2026 09:00–13:00 · 2 people",
+        "resourceId": "00000000-0000-4000-8000-200000000008",
+        "start": "2026-11-24T09:00:00Z",
+        "end": "2026-11-24T13:00:00Z",
+        "attendees": 2,
+        "bookingId": null,
+        "status": "Pending",
+        "expiresAt": "2026-11-23T10:10:00Z"
+      }
+    ],
+    "uiActions": [],
+    "citations": []
+  },
+  "confirmation": {
+    "problem": {
+      "type": "/problems/con-6",
+      "title": "Drivers only",
+      "status": 422,
+      "detail": "1 rule failed.",
+      "instance": "/api/assistant/proposals/00000000-0000-4000-8000-800000000106/confirmation",
+      "ruleId": "CON-6",
+      "traceId": "00-design-fixture",
+      "violations": [
+        {
+          "ruleId": "CON-6",
+          "detail": "Pool Car 2 can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room."
+        }
+      ]
+    }
+  }
+}

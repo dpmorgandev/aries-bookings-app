@@ -1,0 +1,29 @@
+{
+  "actor": "00000000-0000-4000-8000-100000000002",
+  "page": "my-bookings",
+  "message": "What did I cancel last week?",
+  "turn": {
+    "conversationId": "00000000-0000-4000-8000-800000000107",
+    "reply": "You cancelled 1 booking last week: Focus Pod 1, 18/11/2026 09:15–11:15 — 'Meeting moved online' [A1].",
+    "proposals": [],
+    "uiActions": [
+      {
+        "type": "navigate",
+        "route": "/activity",
+        "query": {
+          "action": "booking.cancelled",
+          "from": "2026-11-16T00:00:00Z",
+          "to": "2026-11-23T00:00:00Z"
+        }
+      }
+    ],
+    "citations": [
+      {
+        "ref": "A1",
+        "kind": "ActivityEntry",
+        "id": 933,
+        "label": "Sam Okafor cancelled Focus Pod 1, 18/11/2026 09:15–11:15 — 'Meeting moved online'"
+      }
+    ]
+  }
+}

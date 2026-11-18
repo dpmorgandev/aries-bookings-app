@@ -70,9 +70,9 @@ nodes:
   parallel_safe: true
   migrations: false
   budget: 10h
-  status: pending
+  status: done
   attempts: 0
-  signed_off: null
+  signed_off: {on: '2026-11-18T00:39:37+00:00', words: Sign off}
   cut: []
   acceptance: ['research: 4 parallel researchers (competitor teardown; component inventory; patterns and accessibility; data
       shapes and every domain state), cited entries in docs/design/research/, one design-review over the batch', 'D1: David

@@ -1,0 +1,15 @@
+{
+  "bookingId": "00000000-0000-4000-8000-400000000820",
+  "request": {
+    "reason": null
+  },
+  "problem": {
+    "type": "/problems/book-4",
+    "title": "Booking already cancelled",
+    "status": 409,
+    "detail": "This booking was already cancelled, so nothing changed.",
+    "instance": "/api/bookings/00000000-0000-4000-8000-400000000820/cancellation",
+    "ruleId": "BOOK-4",
+    "traceId": "00-design-fixture"
+  }
+}

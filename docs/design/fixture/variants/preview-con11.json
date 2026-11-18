@@ -1,0 +1,41 @@
+{
+  "request": {
+    "scope": "Room",
+    "change": {
+      "kind": "MaxDuration",
+      "from": 240,
+      "to": 120
+    }
+  },
+  "response": {
+    "brokenBookings": [
+      {
+        "bookingId": "00000000-0000-4000-8000-400000000822",
+        "violations": [
+          {
+            "ruleId": "CON-1",
+            "detail": "3.5 h booked; rooms would allow at most 2 h."
+          }
+        ]
+      },
+      {
+        "bookingId": "00000000-0000-4000-8000-400000000826",
+        "violations": [
+          {
+            "ruleId": "CON-1",
+            "detail": "3 h booked; rooms would allow at most 2 h."
+          }
+        ]
+      },
+      {
+        "bookingId": "00000000-0000-4000-8000-400000000831",
+        "violations": [
+          {
+            "ruleId": "CON-1",
+            "detail": "4 h booked; rooms would allow at most 2 h."
+          }
+        ]
+      }
+    ]
+  }
+}
