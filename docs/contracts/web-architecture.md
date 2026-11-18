@@ -173,6 +173,9 @@ const save = writeAction((key) => this.bookings.create(body, key)); // in the co
     One click, no re-typing (BOOK-9).
   - **400** → each `errors{}` entry next to its form field (keys are JSON paths). **403** → `detail`, or "You don't
     have access to this". **404** → "Not found". **429** → "Too many tries, wait N s" from `Retry-After`.
+  - **401 on sign-in** (`POST /api/sessions`) → the sign-in error summary: `detail` as its title ("Email or password
+    not recognised", api-contract C3.5) and the screen's own line "Check your email and password, then sign in
+    again". No `traceId`: a refused sign-in is an expected answer, not a bug report (F3/4).
   - Any other status → a banner with the `traceId`, so a bug report can name the request.
 - A screen never invents an error message for a rule. The words come from the API.
 

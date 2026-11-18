@@ -73,7 +73,11 @@ No `alternatives` here: CON-1 is not in C2.5's list, because another slot or res
 4. No or bad token → **401** `/problems/unauthenticated`, `ruleId: "USER-2"`. Wrong role → **403**
    `/problems/user-2`, `ruleId: "USER-2"`. (The 401/403 come from the JWT handler's challenge/forbid; a
    `JwtBearerEvents` hook writes them as problem details.)
-5. Deactivated user (USER-3): sign-in → 401, the same body as a wrong password (no account probing). A token
+5. Deactivated user (USER-3): sign-in → 401, the same body as a wrong password (no account probing). For an unknown
+   email, a wrong password and a deactivated user alike, the body is `/problems/unauthenticated`, `ruleId: "USER-2"`,
+   `detail: "Email or password not recognised"`, the signed sign-in screen's summary title, word for word. The
+   how-to-fix line ("Check your email and password, then sign in again") is the screen's own list item, so the detail
+   does not repeat it (F3/4). A token
    issued before deactivation still reads, but every write use case re-loads the actor and refuses with 403
    `ruleId: "USER-3"` (Services, not a middleware).
 6. Channel (AUDIT-1): the Angular app sends `X-Client: web` on every call → `Channel.Ui`; without it, `Channel.Api`

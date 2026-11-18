@@ -7,7 +7,7 @@
     "USER-2",
     "USER-3"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "gate",
   "source_ref": "g4 | docs/trace/F3/findings/4-evidence.md (UiCheck Docker run at d46a20f, tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:127 and :137, 'Expected pattern: /not recognised/i')",
   "what_failed": "Expected: after a wrong password, and after a deactivated user signs in with the right password, the sign-in error summary shows the signed screens' words 'Email or password not recognised' (docs/design/screens/sign-in/error.html:27, deactivated.html:27). Actual: each case sends one POST /api/sessions and gets 401 (both correct), but the summary reads 'The email or password is wrong. Check both and try again.', then 'Check your email and password, then sign in again', then 'Trace ID 00-49ce…-00'. Both F3-2.3 e2e tests fail on /not recognised/i.",

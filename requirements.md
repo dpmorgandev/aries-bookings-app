@@ -332,3 +332,10 @@ constraints, blocks and bookings.
   as secure), and the run stops at once naming the origin when a page reports isSecureContext false (adds F3-2.4,
   A11Y-1). (2) testing C10: for a node with screens, g4 runs `npm run e2e -- --ignore-snapshots`; a gate takes no
   shots and writes no snapshot; baselines only at QA; an empty E2E_SHOTS shoots none (adds F3-3.3, A11Y-1).
+- 2026-11-18, F3 findings 4 and 6 and the F3/2 mechanism. David: "yes to all", on one screen. (1) e2e C1: the Docker
+  path forwards 127.0.0.1:<port> in the container to the app on the host, so the browser is on loopback (the
+  Chromium switch has no effect in the image). (2) api-contract C3.5: a refused sign-in (unknown email, wrong
+  password, deactivated) answers detail "Email or password not recognised", the signed screen's words. (2b)
+  web-architecture C7: a sign-in 401 shows those words and the screen's line, with no traceId. (3) e2e C1 check 4: a
+  component inside a sideways-scrolling frame (k-data-table at 390) is checked inside that frame after scrolling it
+  into view; the page itself still may not scroll sideways (changes F3-6.1, F3-6.2, USER-3 admin-users at 390).
