@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F3",
+  "round": 3,
+  "head_sha": "dd074254c1cd1193b5dec4b75ada366d3bd12982",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ActorChecks.cs",
+      "line": 12,
+      "what": "Write guard reloads the actor only for IsActive. An admin demoted to Member by another admin keeps the Admin role claim, and so admin write access, until the token expires (8 h).",
+      "why": "F3 adds the role-change path (PUT /api/users/{id}). USER-2 says a route's role comes from the token, so this is by design, not a P1. Hardening: also compare the stored role in ForbiddenWriteAsync, or accept the 8 h window and say so."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API6:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/IdempotencyService.cs",
+      "line": 37,
+      "what": "An abandoned reservation (older than 2 min, no answer) is replaced with an unconditional update. Two concurrent retries can both get Reserved and both run the write.",
+      "why": "API-5 and CON-8 say a retry must never write twice. F3's creates are backstopped by the unique email and (type, name) indexes, so nothing duplicates now. Booking creates in F4 have no such backstop. Make the take-over conditional on the stale row."
+    }
+  ],
+  "notes": [
+    "API7 Out: no outbound HTTP call or client-supplied URL in the diff.",
+    "API10 Out: no assistant adapter or tool handler (F7).",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07 Out: F3 is not the assistant node.",
+    "API1 In and checked: every {id:guid} route (users Get, Update, Deactivate; resources Get, Update, Retire) goes through Services. User routes are admin-only at class level. Resource writes carry Authorize(Roles = Admin) and Services reloads the actor (USER-3). GET /api/resources/{id} is open to any role, as api-contract C8 says, so a Member can read a retired resource by id. Resource data is not sensitive.",
+    "API2 In and checked: sign-in gives one 401 message for an unknown email, a wrong password and a deactivated user. An admin-created user's empty hash fails verification, so the account can't sign in. The demo sign-in needs the demo flag, which admin-created users never get. The Program.cs fallback policy is unchanged and the only AllowAnonymous routes are the allowed ones. Minor hardening: an unknown email skips the password hash, so response time could reveal it. This predates F3.",
+    "API3 In and checked: all bodies are DTO records in Api/Contracts. UnmappedMemberHandling.Disallow is on, so role-less or unknown fields such as active, passwordHash or id give 400. UserRequest has no password or active. UpdateResourceRequest has no type. Responses are UserResponse and ResourceResponse only, with no hash or token. Audit field sets exclude the password hash.",
+    "API4 In and checked: list endpoints use pageSize Range(1,100); the request body limit is 64 KB; the user search escapes LIKE wildcards. No new rate limit is required by the contract beyond sign-in.",
+    "API6 In and checked: Idempotency-Key is scoped to (user, key). The hash covers method, path and body, so a reused key with another body or route gives 422. A key shape check runs before any reservation. A failed first request releases its key, and the filter runs after authorisation and model validation. The store uses ExecuteSqlInterpolated with parameters and ON CONFLICT DO NOTHING on the primary key.",
+    "API8 In and checked: no AddCors; Cache-Control no-store on /api; Clock:FixedNow, Assistant:Model=Scripted and ScriptPath are refused outside E2e; the sign-in limit is lifted only in E2e. Problem bodies carry the catalogue text only, no exception text.",
+    "API9 In and checked: all new routes are under /api with ProducesResponseType attributes and covered by the OpenApiUsersAndResourcesTests file in the diff. No debug or test-only routes.",
+    "Always: no raw SQL with request data (the only interpolated SQL is the parameterised idempotency insert; the migration SQL is constants and creates the audit_entries append-only triggers, a plus for AUDIT-1). No secrets in the diff: test keys are test-only or generated at run time by e2e.mjs, and docker-compose reads env vars. Web: no innerHTML or bypassSecurityTrust, localStorage appears only in specs that assert it is unused, session storage is the single aries.session key, and the Authorization header is added only in auth.interceptor.ts and only for /api/. The [href] bindings are '#' plus a server-supplied field name, which Angular sanitises. The sign-in returnUrl accepts only same-app paths. The only http URLs are SVG xmlns strings. No package or reference changes."
+  ]
+}

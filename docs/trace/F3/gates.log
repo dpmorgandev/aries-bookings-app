@@ -198,3 +198,4 @@
 2026-11-18T23:40:39Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD add80de
 2026-11-18T23:40:39Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD add80de
 2026-11-18T23:41:25Z · sync · git diff main...HEAD | git patch-id --stable ( 6fc5c670af0b073ad7238c203061cb2f2d9b119c, reviewed f930b17c...; without docs/trace, docs/context, requirements.md both 6f9c4c98...; requirements.md same added lines, context moved by main's F10 line ) · differs, review again · HEAD add80de
+2026-11-18T23:41:27Z · review-3 · git diff main...HEAD | git patch-id --stable ( 8f47d889f4eb3a55acc1d4e82c994c7e088b14f1 ) · exit 0 · HEAD dd07425
