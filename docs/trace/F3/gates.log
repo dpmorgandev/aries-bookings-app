@@ -185,3 +185,16 @@
 2026-11-18T23:28:33Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD a5b8ef6
 2026-11-18T23:28:34Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD a5b8ef6
 2026-11-18T23:28:55Z · review-2 · git diff main...HEAD | git patch-id --stable ( f930b17ccbf2f857c7709ffa7986937142265ea0 ) · exit 0 · HEAD 532d87c
+2026-11-18T23:38:24Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD add80de
+2026-11-18T23:38:39Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD add80de
+2026-11-18T23:38:44Z · g1 · npm run lint (node@24) · exit 0 · HEAD add80de
+2026-11-18T23:38:49Z · g1 · npm run build (node@24) · exit 0 · HEAD add80de
+2026-11-18T23:38:53Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 41 ) · exit 0 · HEAD add80de
+2026-11-18T23:38:57Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 84 ) · exit 0 · HEAD add80de
+2026-11-18T23:39:01Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 16 ) · exit 0 · HEAD add80de
+2026-11-18T23:39:11Z · g2 · npm test -- --reporters=json (node@24) ( Tests  159 passed (159) ) · exit 0 · HEAD add80de
+2026-11-18T23:39:25Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 191 ) · exit 0 · HEAD add80de
+2026-11-18T23:40:38Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (58.0s) ) · exit 0 · HEAD add80de
+2026-11-18T23:40:39Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD add80de
+2026-11-18T23:40:39Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD add80de
+2026-11-18T23:41:25Z · sync · git diff main...HEAD | git patch-id --stable ( 6fc5c670af0b073ad7238c203061cb2f2d9b119c, reviewed f930b17c...; without docs/trace, docs/context, requirements.md both 6f9c4c98...; requirements.md same added lines, context moved by main's F10 line ) · differs, review again · HEAD add80de
