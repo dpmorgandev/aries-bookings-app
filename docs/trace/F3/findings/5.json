@@ -6,7 +6,7 @@
   "rules": [
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Expected: the A11Y-1 axe tests of admin-users, admin-resources and admin-resource pass, where one Tab shows a visible 2 px focus outline. What happened: each test reported 'focus: nothing took focus' after one Tab. The failing states are admin-users busy, success and deactivated; admin-resource busy and success; admin-resources busy, success and forbidden; all at 1440 and 390. Axe found no violations and no target was under 24 px.",

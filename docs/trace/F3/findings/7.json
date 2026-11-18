@@ -7,7 +7,7 @@
     "A11Y-1",
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Expected: the test 'A11Y-1 · admin-resources · axe' passes in every state, and in each state one Tab from the top of the document lands on an element that shows a visible 2 px outline. What happened: in the forbidden state only, at 1440 and 390, the test reported 'admin-resources · forbidden · <width> · focus: nothing took focus'. All other states passed, and 91 of 92 e2e tests passed.",

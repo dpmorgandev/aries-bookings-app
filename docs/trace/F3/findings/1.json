@@ -7,7 +7,7 @@
     "USER-2",
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 | docs/trace/F3/findings/1-evidence.md (first UiCheck run at 64927a1: 71 failed, console 'Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"text/html\"' for /main-3CVKGYSW.js)",
   "what_failed": "Expected: with the published app serving the Angular build from artifacts/e2e-app/wwwroot, GET /sign-in loads index.html, the browser loads /main-3CVKGYSW.js as JavaScript, Angular boots and renders [data-region=\"demo-picker\"], and the 66 parity tests and 5 A11Y-1 axe tests run. Actual: all 71 failed. The picker never rendered: 9 failed on the missing locator, 62 timed out or closed inside signInThroughPicker at support/app.ts:34-41. In the 11 consoles captured, the bundle /main-3CVKGYSW.js was answered as text/html, although the file is in wwwroot.",

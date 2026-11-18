@@ -8,7 +8,7 @@
     "USER-3",
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 | docs/trace/F3/findings/6-evidence.md: 'admin-users · ready · 390 / Error: user-table › button ends inside the viewport width / Expected: <= 390.5 / Received: 665 / at parity.ts:151'; busy, confirm and deactivated fail on 'user-table › button starts inside the viewport' (x = -73). Command: 'E2E_SHOTS= npx -y -p node@24 node scripts/e2e.mjs' at HEAD d46a20f.",
   "what_failed": "Expected: the admin-users parity tests pass at 390, as they do at 1440 and as admin-resources' table does at 390. The built table matches the signed 390 pages. Actual: five admin-users states at 390 (ready, busy, success, confirm, deactivated) fail e2e C1 check 4 for 'user-table › button'. In ready and success the first button's right edge is at 665 px against a 390 px viewport. In busy, confirm and deactivated its left edge is at x = -73.",

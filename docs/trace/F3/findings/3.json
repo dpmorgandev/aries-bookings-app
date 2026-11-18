@@ -6,7 +6,7 @@
   "rules": [
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 | docs/trace/F3/findings/2-evidence.md, the table row '2 | A snapshot doesn't exist at /work/tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/sign-in-ready-1440-linux.png, writing actual.' and the section 'Also seen'. The command was 'E2E_SHOTS= npx -y -p node@24 npm run e2e' (evidence line 10, and the same in 1-evidence.md:11). The run left tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/ untracked.",
   "what_failed": "Expected: a g4 gate run, before QA has made any baseline, checks parity and A11Y-1 without taking pixel shots and writes no snapshot file. Actual: the orchestrator set E2E_SHOTS to an empty value so no shots would be taken. 'sign-in · ready' still called toHaveScreenshot at 1440 and 390. Both tests passed every parity check and then failed only because no baseline existed ('writing actual'). The run also wrote an unreviewed baseline into tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts-snapshots/, which is now untracked in the worktree.",
