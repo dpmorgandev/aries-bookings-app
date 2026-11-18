@@ -2,9 +2,9 @@
   "schema_version": 1,
   "agent": "reviewer",
   "node": "F1",
-  "round": 9,
-  "head_sha": "744c285daeab823d75e314205ea8601fb57ac436",
-  "verdict": "FAIL",
+  "round": 10,
+  "head_sha": "3c4e56decbe132c5e50875c91957663ed1180cfa",
+  "verdict": "PASS",
   "rules_checked": [
     "AGENT-6",
     "AGENT-1",
@@ -19,92 +19,56 @@
     "BOOK-1",
     "BOOK-9"
   ],
-  "rules_missing": [
-    "AGENT-7"
-  ],
+  "rules_missing": [],
   "findings": [
     {
       "id": "R1",
-      "rule_id": "AGENT-4",
-      "severity": "P1",
-      "file": "docs/design/screens/assistant/success.html",
-      "line": 121,
-      "what": "success: the find page under the panel says Kew is 'Free 14:00–15:00', '1 room free' (l.97) and offers 'Book Kew, 6 seats' (l.125). Beside it the card says Kew 14:00–15:00 is Booked (l.159-161).",
-      "why": "Facts check (screens C4): the page contradicts assistant-confirmed, the variant it draws. Its response is a Confirmed booking plus openBooking, which assistant C7 says opens the booking card. The main session's look named this at gates.log:22 and it is still there at HEAD. The variant names no page and gives bookingId null, so this is a fixture gap that should have been named, not drawn as stale."
+      "rule_id": "AGENT-7",
+      "severity": "P2",
+      "file": "docs/design/screens/assistant/change.html",
+      "line": 246,
+      "what": "change: only FL-10 step 1 is drawn. No page shows a confirmed move opening booking 819 at 14:00–15:00, a Dismiss outcome, a CancelBooking proposal, or a move that clashes (steps 2–4).",
+      "why": "Coverage check (design-review 4). The screen owns FL-10, and the change state's own meaning (ui-research C6, F1/8) is 'move or cancel'. This is P2, not P1, because AGENT-7 is now visible on a page (the W1 precedent). It still falls short of F1/8's lesson: 'a flow a screen owns needs a variant for every step'."
     },
     {
       "id": "R2",
-      "rule_id": "AGENT-7",
-      "severity": "P1",
-      "file": "docs/design/screens/assistant/proposal.html",
-      "line": 159,
-      "what": "FL-10 steps 1-3 are on no page: no change or cancel proposal naming a booking with old and new times, no Dismiss outcome. Every card is 'New booking'; clash draws a new booking, not a move.",
-      "why": "Coverage check (design-review 4): the screen owns FL-10 (screens.json assistant.flows). AGENT-7 shows only as a data-req tag; no page shows the assistant moving or cancelling anything. In W1 a missing step was P2 because its req still showed as rule text. Here nothing shows the req. Root cause: no variant holds a ChangeBooking or CancelBooking proposal."
+      "rule_id": "AGENT-4",
+      "severity": "P2",
+      "file": "docs/design/screens/assistant/change.html",
+      "line": 30,
+      "what": "change: the page under is my-bookings and nothing on it follows the agent. Booking 819 is drawn exactly as on my-bookings/ready, with no mark that it is the one being moved.",
+      "why": "Facts and coverage. Assistant C7 says a passing change proposal emits openBooking, which opens the booking card. FL-10 says 'Screens: assistant → booking'. Screens C1 lists find, booking, admin-utilisation and activity as the pages under. assistant-change gives only highlightSlot and page my-bookings. That is a fixture gap. The look named only that highlightSlot can't be drawn (gates.log:27), not this C7 mismatch."
     },
     {
       "id": "R3",
-      "rule_id": "AGENT-3",
+      "rule_id": "AGENT-7",
       "severity": "P2",
-      "file": "docs/design/screens/assistant/proposal.html",
-      "line": 164,
-      "what": "proposal and busy (busy.html:164): the second proposal button is a bare 'Dismiss' with no object. The Confirm button beside it names its object ('Confirm booking').",
-      "why": "Voice check (design-system C9: buttons start with a verb and name the object; the W1 lesson in the wave preamble). P2 because the signed kit snippet proposal-card/proposed and assistant C5.3 both say 'Dismiss'. That conflict is David's to settle at D4."
+      "file": "docs/design/screens/assistant/change.html",
+      "line": 249,
+      "what": "change: kind label 'Move booking' (l.249) and button 'Confirm change' (l.254) are in no kit snippet, variant or fixed copy. The kit has only 'New booking' and 'Confirm booking'.",
+      "why": "Facts check: every label traces to the fixture, the kit or the fixed-copy list. Both words meet C9 (verb plus object). The main session's look named them for D4 (gates.log:27). This is a kit gap with no ChangeBooking or CancelBooking wording, not an invented fact."
     },
     {
       "id": "R4",
-      "rule_id": "AGENT-3",
+      "rule_id": "AGENT-7",
       "severity": "P2",
-      "file": "docs/design/screens/assistant/clash.html",
-      "line": 220,
-      "what": "clash (and violation.html:164): after a failed confirmation (409/422) the card's status reads 'Refused', the kit's word for an expired AGENT-3 proposal.",
-      "why": "Facts check: assistant C5.4 says a confirmation rule failure leaves the proposal 'Failed'. Prompt 60 says a 409 is a clash, not a rule refusal. No variant gives the post-confirmation proposal status, and the kit has no failed state."
-    },
-    {
-      "id": "R5",
-      "rule_id": "AGENT-2",
-      "severity": "P2",
-      "file": "docs/design/screens/assistant/violation.html",
-      "line": 152,
-      "what": "violation: a second 'Assistant' bubble carries the API's CON-6 detail (l.155). No assistant turn in assistant-refused says it; the variant holds it only as the problem's words.",
-      "why": "Facts check (the task asks where a page states copy as the assistant's words that no variant holds). Assistant C5.6 sends the confirmation outcome to the model only with the next user turn, so the assistant has not said this. The words themselves match the variant and are quoted once."
-    },
-    {
-      "id": "R6",
-      "rule_id": "AGENT-4",
-      "severity": "P2",
-      "file": "docs/design/screens/assistant/success.html",
-      "line": 163,
-      "what": "success: the confirmed card links 'Open in my bookings' to /bookings (the list). FL-9 step 3 asks for success with a link to the booking itself.",
-      "why": "Coverage check: FL-9 step 3. assistant-confirmed gives booking id null and openBooking null, so no link to the booking can be drawn. This is a fixture gap to name, the same cause as R1."
-    },
-    {
-      "id": "R7",
-      "rule_id": "AUDIT-3",
-      "severity": "P2",
-      "file": "docs/design/screens/assistant/member-own.html",
-      "line": 237,
-      "what": "FL-19 step 3 not drawn as written: member-own asks 'What did I cancel last week?', so no page shows a member asking about others and getting only their own. Step 1 not drawn.",
-      "why": "Coverage check: the screen owns FL-19. Step 1 (an admin asking who cancelled the Board Room) is on no page. Step 2 (the filtered Activity link, l.252) and the cited entry [A1] are drawn and trace to seed activity 933 and booking 740. The gap comes from the variant's message, not from the drawing."
-    },
-    {
-      "id": "R8",
-      "rule_id": "AUDIT-3",
-      "severity": "P2",
-      "file": "docs/design/screens/assistant/member-own.html",
-      "line": 250,
-      "what": "member-own: the [A1] citation links to /activity?entry=933. answer.html:428 links [U1] with a resourceId query param that no contract names.",
-      "why": "Assistant C7.2: each ref links to its entry at /activity?entryId=, or to its utilisation row. The kit's citation-list snippet also uses ?entry=, so this is a kit/contract mismatch to settle at D4. It is not visible copy."
+      "file": "docs/design/screens/assistant/change.html",
+      "line": 252,
+      "what": "change: the proposal region shows proposal.bookingId (amended screens.json), but the card has no link or reference to booking 819; only the summary words name it.",
+      "why": "Coverage of the region's 'shows' (ui-research C6). Screens C8's api-map needs a visible place for each 'shows' item. FL-10 step 1 is met by the summary, so this is P2. Compare success.html:146, which links the booking it names."
     }
   ],
   "notes": [
-    "head_sha: the prompt gave 8d99fd8, but the stop hook says HEAD is 744c285 ('design(F1): W3 review prompt', a prompt-only commit after 8d99fd8). This verdict uses HEAD. The review read the design files, which that commit does not touch.",
-    "I checked all 12 pages. Each listed state has its page and there are no extra pages. The regions on each page are exactly those screens.json gives that state, in order, with matching data-req: no-key = panel-header + composer; answer and member-own add citations; proposal, busy, success, violation and clash add proposal. chat-log is on every state except no-key. audit.json is 9/9.",
-    "Page under the panel: ready, thinking, misunderstood, error, no-key, violation, clash and success use find/ready. proposal and busy use find/proposal, with the highlighted Kew card and 'Proposed by the assistant: 14:00–15:00' (AGENT-4 highlightSlot). answer uses admin-utilisation/ready and member-own uses my-bookings/ready. data-comp positions match the W1/W2 pages line for line. Region tags on the page under were removed, as data-under requires.",
-    "Shell user matches the actor: Priya Shah · Admin on answer (actor U1), Jordan Lee · Member on violation (actor U4), Sam Okafor elsewhere (assistant-confirmed, assistant-clash and assistant-member-own name U2; proposal, misunderstood, no-key and error name no actor).",
-    "Facts traced word for word: proposal, misunderstood, answer ([U1], label, 56%/27% = derived 0.557/0.269), member-own ([A1]), refused (summary, 2 / 5 seats, CON-6 detail; Jordan has no driver flag in seed, so CON-6 really fails), and clash (assistant-clash reply; the 409 detail appears once; four alternatives with seats 8, 8, 8, 6 as clash-409). no-key panelText and error detail match their variants, curly apostrophes included. 'Open until 10:10' = expiresAt 10:10Z (GMT).",
-    "States: busy shows 'Confirming…' disabled with aria-busy, the same verb as 'Confirm booking'. thinking shows the thinking message with aria-busy and 'Sending…' on the busy send button. error is an inline-alert with 'Send message again'. no-key uses the off snippet and hides the input (AGENT-6). There is exactly one primary button per state.",
-    "Not findings, for D4: (a) every page pastes assistant-panel 'side (1440)'. The 'sheet (390)' snippet is never used, because one file serves both widths. The 390 shots render it as a full sheet, but a parity spec keyed on data-comp will only ever see 'side'. (b) violation's page under is find with Sam's room search while Jordan asks for a car; assistant-refused names no page. (c) The proposal reply 'Shall I book it?' and the misunderstood reply are the fixture's words, a little off C9's 'I'll book…, Confirm?' register. (d) 'Sources · 1 entry' labels a utilisation row (kit wording). (e) /utilisation versus the shell's /admin/utilisation is already on the D4 list (F1/7). (f) panel-header lists app-shell and assistant-panel, which sit around the region rather than inside it, as page-header does on other screens; the audit accepts it.",
-    "The F1/7 lesson was applied: refs U1/A1, data-under on every state, and assistant-clash drawn as given, with the clash-panel stacked inside the side panel at 1440 (clash-1440.png). The success page-under mismatch from the same look (gates.log:22) was left as it was (R1).",
-    "The chat log scrolls inside the panel, so I read the HTML for everything below each shot's fold. I looked at three shots: clash-1440, clash-390 and success-1440."
+    "head_sha: the prompt gave 932deb9, but HEAD of feature/F1 is 3c4e56d ('design(F1): W3 round 10 review prompt', committed after 932deb9). This verdict uses HEAD, as round 9 did. I read every design file at HEAD.",
+    "R1 (round 9): FIXED. success.html:30 now sets data-under=\"booking\". Lines 36–57 draw the Kew booking from assistant-confirmed: Tue 24/11/2026 14:00–15:00, 6 / 6, 'Booked by the assistant', For Sam Okafor, Confirmed. Line 63 holds Kew's CON-10 text, which matches derived.json for resource …003 word for word. The form is prefilled 24/11/2026, 14:00, 15:00, 6. Nothing on the page under says Kew is free; the free-Kew line is only in the earlier chat turn (l.133), which is history.",
+    "R6 (round 9): FIXED. success.html:146 links 'Open the Kew booking' to /bookings/00000000-0000-4000-8000-400000000901, the booking id and openBooking id in assistant-confirmed.",
+    "R2 (round 9): PARTLY FIXED. The new change.html draws FL-10 step 1 word for word from assistant-change: the message (l.237), the reply (l.241, in C9's 'I'll …, Confirm?' form) and the summary 'Hampstead · 25/11/2026 09:00–10:00 → 14:00–15:00 · 2 people' (l.252). The page also shows 2 / 4 seats, 'Open until 10:10' (= expiresAt 10:10Z, GMT), Confirm and Dismiss. AGENT-7 is therefore visible and leaves rules_missing. Steps 2–4 are still missing (R1 above).",
+    "Seed check for change: booking 819 is Hampstead (…004), Wed 25/11/2026 09:00–10:00Z, Sam, 2 attendees, title 1:1, channel Assistant. No seed booking on Hampstead overlaps 25/11 14:00–15:00, so the move is really free. The page under matches my-bookings/ready.html line for line, with its region tags removed.",
+    "R3, R4, R5, R7, R8 (sent to D4) are not made worse. change.html:254 repeats the bare 'Dismiss' exactly as proposal.html:164 does. No new 'Refused' or second-assistant-bubble pattern was added. Citation links on answer and member-own are unchanged.",
+    "States: all 13 listed states have a page and there are no extra pages. Each page holds exactly the regions screens.json gives that state, in order, with matching data-req. change = panel-header, chat-log, proposal, composer. audit.json is 9/9 for the assistant.",
+    "Facts traced again on the unchanged pages: proposal, busy, misunderstood, error, no-key, answer, member-own, violation (assistant-refused) and clash (assistant-clash: the 409 detail, and four alternatives with 8, 8, 8 and 6 seats, as in clash-409). Shell users match each actor.",
+    "For David at D4, not findings (taste or look): change.html has two filled buttons. One is 'Check in to Focus Pod 1' on the page under (l.217), the other 'Confirm change' in the panel (l.254). page-directions says the assistant's primary action is Confirm, and the look named this (gates.log:27). The composer hint 'Nothing is booked until you confirm.' is kit copy and reads a little off on a move.",
+    "R2 above (the change page under versus assistant C7 openBooking) should be settled before screen.json is generated at D4. Otherwise the parity spec will expect my-bookings while the server sends openBooking.",
+    "I viewed these shots: change-1440 and success-1440. For the rest of each chat log, below the fold, I read the HTML."
   ]
 }
