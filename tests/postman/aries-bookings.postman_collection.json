@@ -261,6 +261,7 @@
                   "pm.test('status 401', () => pm.response.to.have.status(401));",
                   "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
                   "pm.test('type /problems/unauthenticated', () => pm.expect(pm.response.json().type).to.eql('/problems/unauthenticated'));",
+                  "pm.test('detail Email or password not recognised (C3.5)', () => pm.expect(pm.response.json().detail).to.eql('Email or password not recognised'));",
                   "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
                 ]
               }
