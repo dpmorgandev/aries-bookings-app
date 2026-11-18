@@ -327,3 +327,8 @@ constraints, blocks and bookings.
   password and can't sign in yet; a later node gives them one, and the README says so. (6) Angular kit components
   and an app shell are not built in F3; they become their own node after F3. (7) The UiCheck packages
   (@playwright/test 1.65.1, @axe-core/playwright 4.14.0) are added.
+- 2026-11-18, F3 findings 2 and 3. David: "proceed with the fixes", on the screen asking yes to all. (1) e2e C1: the
+  UI check's browser sees the app as a secure context on the Docker path too (Chromium treats the BASE_URL origin
+  as secure), and the run stops at once naming the origin when a page reports isSecureContext false (adds F3-2.4,
+  A11Y-1). (2) testing C10: for a node with screens, g4 runs `npm run e2e -- --ignore-snapshots`; a gate takes no
+  shots and writes no snapshot; baselines only at QA; an empty E2E_SHOTS shoots none (adds F3-3.3, A11Y-1).

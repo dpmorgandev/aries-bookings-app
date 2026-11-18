@@ -8,7 +8,7 @@
     "USER-3",
     "A11Y-1"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "gate",
   "source_ref": "g4 | docs/trace/F3/findings/2-evidence.md (second UiCheck run at ee977f2, after the F3/1 fix: 71 failed. Console: 'TypeError: crypto.randomUUID is not a function at Object.run (http://host.docker.internal:59271/main-3CVKGYSW.js) at e.signInAs'. No POST /api/demo-sessions was sent.)",
   "what_failed": "Expected: with the sign-in page now rendering, clicking 'Sign in as Admin' or 'Sign in as Member' in the demo picker sends POST /api/demo-sessions and writes sessionStorage['aries.session']. Then the 66 parity tests and the 5 A11Y-1 axe tests reach their states. Actual: the click does nothing. The page throws 'TypeError: crypto.randomUUID is not a function', no write request goes out, no session is stored, and all 71 tests fail. Playwright runs in mcr.microsoft.com/playwright:v1.65.1-noble and reaches the app at http://host.docker.internal:<port>.",

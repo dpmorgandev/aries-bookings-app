@@ -42,6 +42,11 @@ Never `ng serve`.
 - **Linux only.** Shots run inside `mcr.microsoft.com/playwright:v1.65.1-noble`, locally through Docker
   (`BASE_URL=http://host.docker.internal:<port>`, the app on the host) and in CI as the job's container, so fonts and
   anti-aliasing match. Baselines live where Playwright puts them, `parity/<screen>.spec.ts-snapshots/*-linux.png`.
+- **Secure context (F3/2).** The browser must see the app's origin as a secure context, as CI on 127.0.0.1 and live
+  over HTTPS do. On the Docker path Chromium is launched with
+  `--unsafely-treat-insecure-origin-as-secure=<BASE_URL origin>`, so secure-context APIs such as
+  `crypto.randomUUID()` (web-architecture C5a) behave as they do in CI and on live. The run stops at once, naming
+  the origin, if a page of the app reports `isSecureContext` false.
 - **First baseline** for a screen is made at the node's QA (`--update-snapshots=missing`) and shown in the QA table
   next to the signed mockup shot; David's "sign off" accepts it.
 - **A changed baseline** needs David's `baseline: <screen>` in the terminal. The orchestrator adds
