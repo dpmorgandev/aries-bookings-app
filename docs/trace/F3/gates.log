@@ -109,3 +109,16 @@
 2026-11-18T21:03:49Z · red-F3/4 · F3-4.1 and F3-4.2 fail on detail (xunit xml) · exit 0 · HEAD b9044b8
 2026-11-18T21:09:06Z · green-F3/5-6 · roles check web-tester (whole tree) · exit 0 · HEAD 2210939
 2026-11-18T21:10:10Z · green-F3/5-6 · npm run e2e -- --ignore-snapshots (host): all pass but the 2 F3/4 copy tests and admin-resources axe (forbidden, Back to find) (e2e.json) · exit 0 · HEAD 2210939
+2026-11-18T21:11:59Z · green-F3/4 · roles check api-builder (whole tree) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:01Z · green-F3/4 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD d2639ab
+2026-11-18T21:12:03Z · green-F3/4 · dotnet run --project tests/Aries.Bookings.Domain.Tests ( total: 41  failed: 0 ) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:05Z · green-F3/4 · dotnet run --project tests/Aries.Bookings.Services.Tests ( total: 79  failed: 0 ) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:08Z · green-F3/4 · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total: 16  failed: 0 ) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:18Z · green-F3/4 · dotnet run --project tests/Aries.Bookings.Api.Tests ( total: 182  failed: 0 ) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:18Z · green-F3/4 · rule USER-1: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:18Z · green-F3/4 · rule USER-3: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:18Z · green-F3/4 · rule RES-1: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:19Z · green-F3/4 · rule RES-2: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:19Z · green-F3/4 · rule AUDIT-1: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:19Z · green-F3/4 · rule API-5: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
+2026-11-18T21:12:19Z · green-F3/4 · rule USER-2: its tests pass (xunit xml) · exit 0 · HEAD d2639ab
