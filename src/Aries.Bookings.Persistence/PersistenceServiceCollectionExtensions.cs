@@ -25,14 +25,18 @@ public static class PersistenceServiceCollectionExtensions
 
     /// <summary>
     /// Start-up (architecture C11): migrates on the direct connection, seeds an empty database when a demo password
-    /// is given, and sweeps expired idempotency keys. The app does not listen until this returns.
+    /// is given, and sweeps expired idempotency keys. The app does not listen until this returns. Both connection
+    /// strings are required here (architecture C10): a missing one stops the app at boot, not at first use.
     /// </summary>
     public static async Task MigrateDatabaseAsync(
         this IServiceProvider services, string? seedDemoPassword, CancellationToken ct)
     {
+        var configuration = services.GetRequiredService<IConfiguration>();
+        _ = ConnectionString(configuration, "Bookings");
+        var migrationsConnection = ConnectionString(configuration, "Migrations");
         var clock = services.GetRequiredService<TimeProvider>();
         var options = new DbContextOptionsBuilder<BookingsDbContext>();
-        Configure(options, ConnectionString(services.GetRequiredService<IConfiguration>(), "Migrations"));
+        Configure(options, migrationsConnection);
         if (seedDemoPassword is not null)
         {
             var hasher = services.GetRequiredService<IPasswordHasher>();
@@ -47,8 +51,9 @@ public static class PersistenceServiceCollectionExtensions
     }
 
     private static string ConnectionString(IConfiguration configuration, string name) =>
-        configuration.GetConnectionString(name)
-        ?? throw new InvalidOperationException($"ConnectionStrings:{name} is not set. Set it as an environment variable or a user secret.");
+        configuration.GetConnectionString(name) is { Length: > 0 } value
+            ? value
+            : throw new InvalidOperationException($"ConnectionStrings:{name} is not set. Set it as an environment variable or a user secret.");
 
     internal static void Configure(DbContextOptionsBuilder options, string connectionString) =>
         options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
