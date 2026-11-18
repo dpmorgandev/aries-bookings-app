@@ -1,0 +1,143 @@
+// `npm run e2e [-- <playwright test options>]` (e2e C1): build the web app once, publish the API once with that build
+// in its wwwroot, start it once (E2e environment, demo seed on, the clock fixed at the design now, a fresh database),
+// run every parity spec, axe test and journey against it, then stop it. Never `ng serve`.
+//
+// Database: E2E_DATABASE (a connection string to a Postgres server without `Database=`, e.g. CI's postgres:17
+// service) gets a new database for this run; without it a throwaway postgres:17 container is started through Docker.
+// Shots are Linux only: off Linux, Playwright runs inside mcr.microsoft.com/playwright:v1.65.1-noble against the app
+// on the host, unless the run ignores snapshots (`-- --ignore-snapshots`) or E2E_DOCKER=0.
+// Secrets (the signing key, the seed accounts' shared password, the database password) are made at random for the
+// run and live only in the child processes' environments.
+import { spawn, spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs';
+import net from 'node:net';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DESIGN_NOW = '2026-11-23T10:00:00Z';
+const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.1-noble';
+
+const uiCheck = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const repo = path.resolve(uiCheck, '..', '..');
+const web = path.join(repo, 'src', 'Aries.Bookings.Web');
+const appDir = path.join(repo, 'artifacts', 'e2e-app');
+const playwrightArgs = process.argv.slice(2);
+const onWindows = process.platform === 'win32';
+const inDocker = process.platform !== 'linux' && process.env.E2E_DOCKER !== '0' && !playwrightArgs.includes('--ignore-snapshots');
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const secret = (bytes) => randomBytes(bytes).toString('base64url');
+const shellQuote = (arg) => (/[\s"^&|<>]/.test(arg) ? `"${arg.replace(/"/g, '\\"')}"` : arg);
+
+/** Runs a command to completion; npm and npx need a shell on Windows. */
+function run(command, args, options = {}) {
+  const useShell = onWindows && ['npm', 'npx'].includes(command);
+  const result = spawnSync(command, useShell ? args.map(shellQuote) : args, { stdio: 'inherit', shell: useShell, ...options });
+  if (result.error) throw result.error;
+  return result.status ?? 1;
+}
+
+function must(command, args, options) {
+  const status = run(command, args, options);
+  if (status !== 0) throw new Error(`${command} ${args.join(' ')} exited ${status}`);
+}
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.unref();
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+async function freshDatabase() {
+  const name = `e2e_${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`;
+  if (process.env.E2E_DATABASE) {
+    return { connection: `${process.env.E2E_DATABASE.replace(/;?\s*$/, '')};Database=${name}`, stop: () => undefined };
+  }
+  const dbSecret = secret(18);
+  const started = spawnSync('docker', ['run', '-d', '--rm', '-e', `POSTGRES_PASSWORD=${dbSecret}`, '-p', '127.0.0.1::5432', 'postgres:17'], { encoding: 'utf8' });
+  if (started.status !== 0) throw new Error(`could not start postgres:17 through Docker (is it running?): ${started.stderr}`);
+  const id = started.stdout.trim();
+  const stop = () => spawnSync('docker', ['stop', id], { stdio: 'ignore' });
+  const mapped = spawnSync('docker', ['port', id, '5432/tcp'], { encoding: 'utf8' }).stdout.trim().split(/\r?\n/)[0];
+  const port = mapped.split(':').pop();
+  // The image's first start runs a socket-only server, then restarts; TCP answers only once the real one is up.
+  for (let i = 0; ; i++) {
+    if (spawnSync('docker', ['exec', id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'], { stdio: 'ignore' }).status === 0) break;
+    if (i > 60) { stop(); throw new Error('postgres:17 did not become ready in 60 s'); }
+    await sleep(1000);
+  }
+  const connection = ['Host=127.0.0.1', `Port=${port}`, `Database=${name}`, 'Username=postgres'].join(';');
+  return { connection: `${connection};Password=${dbSecret}`, stop };
+}
+
+async function waitForHealth(url, app, timeoutMs) {
+  const until = Date.now() + timeoutMs;
+  while (Date.now() < until) {
+    if (app.exitCode !== null) throw new Error(`the app exited with ${app.exitCode} before /health answered`);
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {
+      // not listening yet
+    }
+    await sleep(500);
+  }
+  throw new Error(`${url} did not answer 200 in ${timeoutMs / 1000} s`);
+}
+
+async function main() {
+  if (process.env.E2E_SKIP_BUILD !== '1') {
+    must('npm', ['run', 'build'], { cwd: web });
+    fs.rmSync(appDir, { recursive: true, force: true });
+    must('dotnet', ['publish', path.join(repo, 'src', 'Aries.Bookings.Api'), '-c', 'Release', '-o', appDir]);
+    fs.cpSync(path.join(web, 'dist', 'aries-bookings-web', 'browser'), path.join(appDir, 'wwwroot'), { recursive: true });
+  }
+
+  const db = await freshDatabase();
+  const port = await freePort();
+  const seedSecret = secret(18);
+  const appEnv = {
+    ...process.env,
+    ASPNETCORE_ENVIRONMENT: 'E2e',
+    ASPNETCORE_URLS: `http://${inDocker ? '0.0.0.0' : '127.0.0.1'}:${port}`,
+    ConnectionStrings__Bookings: db.connection,
+    ConnectionStrings__Migrations: db.connection,
+    Seed__Enabled: 'true',
+    Demo__PickerEnabled: 'true',
+    Clock__FixedNow: DESIGN_NOW,
+  };
+  appEnv.Auth__SigningKey = secret(48);
+  appEnv.Seed__DemoPassword = seedSecret;
+
+  const app = spawn('dotnet', [path.join(appDir, 'Aries.Bookings.Api.dll')], { cwd: appDir, env: appEnv, stdio: ['ignore', 'inherit', 'inherit'] });
+  let status = 1;
+  try {
+    await waitForHealth(`http://127.0.0.1:${port}/health`, app, 180_000);
+    const testEnv = { ...process.env, BASE_URL: inDocker ? `http://host.docker.internal:${port}` : `http://127.0.0.1:${port}` };
+    testEnv.E2E_SEED_PASSWORD = seedSecret;
+    status = inDocker
+      ? run('docker', [
+          'run', '--rm', '--ipc=host', '--add-host=host.docker.internal:host-gateway',
+          '-v', `${repo}:/work`, '-w', '/work/tests/Aries.Bookings.Web.UiCheck',
+          '-e', 'BASE_URL', '-e', 'E2E_SEED_PASSWORD', '-e', 'E2E_SHOTS', '-e', 'CI',
+          PLAYWRIGHT_IMAGE, 'npx', 'playwright', 'test', ...playwrightArgs,
+        ], { env: testEnv })
+      : run('npx', ['playwright', 'test', ...playwrightArgs], { cwd: uiCheck, env: testEnv });
+  } finally {
+    app.kill();
+    db.stop();
+  }
+  process.exitCode = status;
+}
+
+main().catch((err) => {
+  console.error(`e2e: ${err.message}`);
+  process.exitCode = 1;
+});

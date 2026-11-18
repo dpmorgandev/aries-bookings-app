@@ -1,0 +1,109 @@
+import { Page, expect, test } from '@playwright/test';
+import { answer, api, hold, problem, signedInAs } from '../support/app';
+import { page as pageOf, resource, variant } from '../support/fixture';
+import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
+
+// docs/design/screens/admin-resources, F3 regions: resource-table, add-resource (catering-items is F5's). Signed in
+// as the seed's Admin. The 201 of success is answered with variant resource-201 so the shared database keeps the
+// seed's nine resources for every other test; the 409 of violation (resource-409) comes from the real API.
+const SCREEN = 'admin-resources';
+
+interface ResourceVariant {
+  request: { name: string; typeCode: string; location: string; seats: number; features: string[] };
+  response: { name: string; typeCode: string; location: string; seats: number; features: string[]; plate: string | null; isRetired: boolean };
+}
+const added = variant<ResourceVariant>('resource-201');
+const duplicate = variant<ResourceVariant>('resource-409');
+
+const resourcesList = api('GET', '/api/resources');
+const createResource = api('POST', '/api/resources');
+
+const table = (page: Page) => page.locator('[data-region="resource-table"]');
+const addForm = (page: Page) => page.locator('[data-region="add-resource"]');
+
+const FEATURE_LABEL: Record<string, string> = { Screen: 'Screen', VideoConference: 'Video conference', Whiteboard: 'Whiteboard' };
+
+async function open(page: Page) {
+  await signedInAs(page, 'Admin');
+  await page.goto('/admin/resources');
+}
+
+async function openReady(page: Page) {
+  await open(page);
+  await expect(table(page)).toContainText(resource('van').plate ?? '');
+}
+
+async function fillRoom(page: Page, room: ResourceVariant['request']) {
+  await addForm(page).getByLabel('Name').fill(room.name);
+  await addForm(page).getByLabel('Type').selectOption({ label: room.typeCode });
+  await addForm(page).getByLabel('Seats').fill(String(room.seats));
+  await addForm(page).getByLabel('Location').fill(room.location);
+  for (const feature of room.features) await addForm(page).getByLabel(FEATURE_LABEL[feature]).check();
+}
+
+const addButton = (page: Page) => addForm(page).getByRole('button', { name: 'Add resource' });
+
+const states: Record<string, Reach> = {
+  ready: openReady,
+
+  loading: async (page) => {
+    const list = await hold(page, resourcesList);
+    await open(page);
+    await list.sent;
+  },
+
+  empty: async (page) => {
+    await answer(page, resourcesList, 200, pageOf([]));
+    await open(page);
+    await expect(table(page)).toContainText('No rooms or cars yet');
+  },
+
+  error: async (page) => {
+    await answer(page, resourcesList, 500, problem(500, 'Something went wrong'));
+    await open(page);
+    await expect(table(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
+  },
+
+  // The signed overflow page holds the same nine rows as ready; the variant is the table's wrapping at width.
+  overflow: openReady,
+
+  busy: async (page) => {
+    const create = await hold(page, createResource);
+    await openReady(page);
+    await fillRoom(page, added.request);
+    await addButton(page).click();
+    await create.sent;
+  },
+
+  success: async (page) => {
+    await answer(page, createResource, 201, {
+      id: '0193b2c3-0000-7000-8000-000000000401', name: added.response.name, type: added.response.typeCode,
+      location: added.response.location, description: '', seats: added.response.seats, features: added.response.features,
+      plate: added.response.plate, retired: added.response.isRetired,
+    });
+    await openReady(page);
+    await fillRoom(page, added.request);
+    await addButton(page).click();
+    await expect(addForm(page).locator('[data-comp^="success-banner"]')).toBeVisible();
+  },
+
+  violation: async (page) => {
+    await openReady(page);
+    await fillRoom(page, duplicate.request);
+    await addButton(page).click();
+    await expect(addForm(page).locator('[data-comp^="error-summary"]')).toBeVisible();
+  },
+
+  // Signed in as Admin, the list read refused for the role (the API decides, web-architecture C5).
+  forbidden: async (page) => {
+    await answer(page, resourcesList, 403, problem(403, "You don't have access to this", { ruleId: 'USER-2', detail: 'Only admins can see and change resources.' }));
+    await open(page);
+    await expect(table(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
+  },
+};
+
+parityTests(SCREEN, states);
+
+test('A11Y-1 · admin-resources · axe', async ({ context }) => {
+  expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});

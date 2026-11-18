@@ -6,3 +6,14 @@
 2026-11-18T16:14:23Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD c42ada1
 2026-11-18T16:14:53Z · red-api · every new Rule-traited test fails (xunit xml) · exit 0 · HEAD c42ada1
 2026-11-18T16:15:04Z · red-api · roles check api-tester (whole tree; only hit tests/rule-coverage.pending.txt = the orchestrator's own red-step edit) · exit 0 · HEAD c42ada1
+2026-11-18T16:49:39Z · red-web · roles check web-tester (whole tree) · exit 0 · HEAD 9ff436d
+2026-11-18T16:49:51Z · red-web · every new rule-titled spec fails (vitest json) · exit 1 · HEAD 9ff436d
+2026-11-18T16:49:55Z · red-web · Architecture.Tests (rule coverage, guards) · exit 0 · HEAD 9ff436d
+2026-11-18T16:49:56Z · red · red gate: every node rule ID found (missing UX-2 UX-3 A11Y-1) · exit 1 · HEAD 9ff436d
+2026-11-18T16:50:36Z · red-web · every new rule-titled spec fails (vitest json) · exit 0 · HEAD 9ff436d
+2026-11-18T16:50:37Z · red · red gate: every node rule ID found in tests and web specs · exit 0 · HEAD 9ff436d
+2026-11-18T16:50:49Z · red-web · npm run build · exit 0 · HEAD 9ff436d
+2026-11-18T16:50:54Z · red-web · npm run lint · exit 0 · HEAD 9ff436d
+2026-11-18T16:51:03Z · red-web · every new rule-titled spec fails (vitest json) · exit 0 · HEAD 9ff436d
+2026-11-18T16:51:04Z · red · red gate: every node rule ID found in tests and web specs · exit 0 · HEAD 9ff436d
+2026-11-18T16:51:04Z · red-web · roles check web-tester (whole tree; ran before the orchestrator's pending-list edit) · exit 0 · HEAD 9ff436d
