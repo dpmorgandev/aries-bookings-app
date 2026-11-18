@@ -14,7 +14,11 @@ openai_api_key[[:space:]]*[=:][[:space:]]*["']?[a-z0-9_-]{8,}
 ghp_[a-z0-9]{20,}
 github_pat_[a-z0-9_]{20,}
 -----begin [a-z ]*private key-----
+# Passwords: a connection-string or env value, a quoted literal after = or :, a YAML/env bare value after :
+# (placeholders ${...}, empty values, key names alone and identifiers on the right do not match)
 password=["']?[a-z0-9_!#%^&*+-]
+(^|[^/a-z0-9-])[a-z_]*password[a-z_]*["']?[[:space:]]*[=:][[:space:]]*["'][^"'$ {][^"']{3,}["']
+(^|[^/a-z0-9-])[a-z_]*password[a-z_]*:[[:space:]]+[a-z0-9_!#%^&*+-][^[:space:]]{3,}[[:space:]]*$
 
 # Email addresses
 [a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}
