@@ -60,3 +60,14 @@
 2026-11-18T13:54:48Z · g4 · rule traits in artifacts/test-results/*.xml, none Fail · exit 0 · HEAD 8287469
 2026-11-18T13:54:48Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 8287469
 2026-11-18T14:00:31Z · review round 2 · verdicts/2-reviewer.json PASS, verdicts/2-security.json PASS · patch-id bb8096dd837ad72af302c46fb5427da5baadd9a3 · exit 0 · HEAD f739f26
+2026-11-18T14:01:15Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD efeae11
+2026-11-18T14:01:25Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD efeae11
+2026-11-18T14:01:30Z · g1 · npm run lint (node@24) · exit 0 · HEAD efeae11
+2026-11-18T14:01:34Z · g1 · npm run build (node@24) · exit 0 · HEAD efeae11
+2026-11-18T14:01:38Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 9/ total: 9) · exit 0 · HEAD efeae11
+2026-11-18T14:01:41Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 16/ total: 16) · exit 0 · HEAD efeae11
+2026-11-18T14:01:46Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 16/ total: 16) · exit 0 · HEAD efeae11
+2026-11-18T14:01:51Z · g2 · npm test -- --reporters=json (node@24) · exit 0 · HEAD efeae11
+2026-11-18T14:02:05Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 74/ total: 74) · exit 0 · HEAD efeae11
+2026-11-18T14:02:05Z · g4 · rule traits in artifacts/test-results/*.xml, none Fail · exit 0 · HEAD efeae11
+2026-11-18T14:02:05Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD efeae11
