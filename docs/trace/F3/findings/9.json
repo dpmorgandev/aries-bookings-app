@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "id": "F3/9",
+  "node": "F3",
+  "k": 9,
+  "rules": [
+    "USER-3",
+    "USER-1"
+  ],
+  "status": "waiting",
+  "source": "david",
+  "source_ref": "\"admin cannot deactivate or demote themselves they can to another admin\"",
+  "what_failed": "David wants two things refused: an admin deactivating their own account, and an admin changing their own role from Admin to Member. Today both succeed. POST /api/users/{own id}/deactivation returns 200 and the admin is deactivated. PUT /api/users/{own id} with role Member returns 200 and the admin is demoted. Security verdict 1's last note says the same: an admin can do this even when they are the last admin, which locks everyone out of admin access, and the contracts do not forbid it.",
+  "root_cause": "The contract never states this rule, so nothing in the code enforces it. The users route table in docs/contracts/api-contract.md:154-155 lists only '409 USER-1' for PUT /api/users/{id} and '409 USER-3' for POST /api/users/{id}/deactivation. There is no refusal for an admin acting on their own account. The code follows the contract. UserService.DeactivateAsync (src/Aries.Bookings.Services/UserService.cs:84-108) loads the target (line 92) and calls user.Deactivate() (line 98) without ever comparing id with actor.UserId. User.Deactivate (src/Aries.Bookings.Domain/Users/User.cs:56-61) refuses only a user who is already inactive (409). UserService.UpdateAsync (UserService.cs:52-82) passes details.Role straight into User.Update (User.cs:52-53) with no check on the actor's own role. The signed screen has the same gap. docs/design/screens/admin-users/ready.html:64 shows 'Deactivate Priya Shah' on the row of Priya Shah, the only seeded Admin and the demo admin (docs/contracts/data-model.md:164), and admin-users/screen.json:8-18 has no state for this refusal. So no signed page shows the refusal or its words. The screen has no role control: role is read-only text (src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:95), and the driver-flag toggle sends the row's current role back unchanged (admin-users.ts:55). Demotion can only happen through the API. A refused deactivation already shows inside the dialog through the generic inline alert (admin-users.html:222-224, admin-users.ts:152), with title 'Rule not met' for a 422 (src/Aries.Bookings.Api/Errors/ProblemCatalog.cs:43) and the API's detail as the text.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "admin-self-deactivation-and-self-demotion-unrefused",
+  "layer": "services",
+  "files": [
+    "docs/contracts/api-contract.md:154",
+    "docs/contracts/api-contract.md:155",
+    "docs/contracts/api-contract.md:103",
+    "src/Aries.Bookings.Services/UserService.cs:72",
+    "src/Aries.Bookings.Services/UserService.cs:98",
+    "src/Aries.Bookings.Domain/Users/User.cs:52",
+    "src/Aries.Bookings.Domain/Users/User.cs:56",
+    "src/Aries.Bookings.Api/Errors/ProblemCatalog.cs:43",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:222",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.ts:55",
+    "docs/design/screens/admin-users/ready.html:64",
+    "docs/design/screens/admin-users/screen.json:8"
+  ],
+  "proposed_fix": "1. Contract first. Add the rule to the users routes in api-contract C8.2, as spec_fix gives it, and name both self-refusals in the C4 422 row ('USER-3 own deactivation, USER-1 own demotion'). Then run extract-contracts so docs/contracts matches the spec. Use 422 BusinessRule. 403 does not fit: C3.4-C3.5 already use 403 to mean wrong role (USER-2) or a deactivated actor (USER-3). 409 does not fit either: nothing is in a conflicting state. 422 is C4's place for 'every other numbered rule'. 2. Services. In UserService.DeactivateAsync, after the 404 check (lines 92-96) and before the domain call (line 98), return a 422 USER-3 failure when id equals actor.UserId. Use the detail words in spec_fix, with the user's own name filled in. In UserService.UpdateAsync, after the 409 duplicate-email check (lines 67-70) and before User.Update (line 72), return a 422 USER-1 failure only when id equals actor.UserId, the stored role is Admin and details.Role is Member. Any other self-update must still pass, such as Priya changing her own name or driver flag while keeping role Admin; the screen's driver toggle sends exactly that body (admin-users.ts:55). Write no audit entry and do not call SaveChangesAsync on a refusal. Use RuleIds constants and leave out an inline rule-ID string. An admin acting on a different admin is unchanged. Because every admin write needs an active admin, and no admin can deactivate or demote themselves, the last active admin can no longer be removed. That covers the lockout in the security note without a separate count. 3. Tests. Services unit tests go in tests/Aries.Bookings.Services.Tests/Users/UserServiceDeactivateTests.cs and UserServiceUpdateTests.cs. API tests against real Postgres go in tests/Aries.Bookings.Api.Tests/Users/DeactivateUserEndpointTests.cs and UpdateUserEndpointTests.cs, tagged Rule=USER-3 and Rule=USER-1. 4. Web. No code change is needed. The deactivation dialog already shows a server refusal through its inline alert (admin-users.html:222-224) and keeps the row as it was until the server confirms (UX-2). No signed admin-users page shows this refusal, so the only words are the API detail pinned in the contract plus the catalog title 'Rule not met'. Do not add screen copy and do not hide the 'Deactivate Priya Shah' button: the signed ready.html:64 shows it, and changing that would need a re-signed screen. Criteria 9.3-9.5 already pass at HEAD. They mark the edge of the new rule so the fix cannot refuse too much.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-9.1",
+      "rule_id": "USER-3",
+      "effect": "adds",
+      "given": "The seeded admin Priya Shah (Admin, active) is signed in",
+      "when": "she sends POST /api/users/{Priya Shah's id}/deactivation with body {\"reason\": \"Leaving the company\"}",
+      "then": "the response is 422 with type /problems/user-3, ruleId USER-3, violations[0].ruleId USER-3 and detail \"You can't deactivate your own account, Priya Shah. Ask another admin to deactivate it.\". GET /api/users/{Priya Shah's id} still shows active true. She can still sign in. No user.deactivated audit entry is written.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-9.2",
+      "rule_id": "USER-1",
+      "effect": "adds",
+      "given": "The seeded admin Priya Shah (Admin, active) is signed in",
+      "when": "she sends PUT /api/users/{Priya Shah's id} with {\"name\": \"Priya Shah\", \"email\": \"priya.shah@example.com\", \"role\": \"Member\", \"isDriver\": false}",
+      "then": "the response is 422 with type /problems/user-1, ruleId USER-1, violations[0].ruleId USER-1 and detail \"You can't change your own role from Admin to Member, Priya Shah. Ask another admin to change it.\". GET /api/users/{Priya Shah's id} still shows role Admin. No user.updated audit entry is written.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-9.3",
+      "rule_id": "USER-1",
+      "effect": "adds",
+      "given": "The seeded admin Priya Shah (Admin, active, not a driver) is signed in",
+      "when": "she sends PUT /api/users/{Priya Shah's id} with {\"name\": \"Priya Shah\", \"email\": \"priya.shah@example.com\", \"role\": \"Admin\", \"isDriver\": true}, the same body the screen's 'Set driver flag for Priya Shah' button sends",
+      "then": "the response is 200 with role Admin and isDriver true, and one user.updated audit entry records isDriver false to true. Her own edits that keep role Admin are not refused.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-9.4",
+      "rule_id": "USER-3",
+      "effect": "adds",
+      "given": "Priya Shah is signed in, and she has added Grace Owusu (grace.owusu@example.com) with role Admin, who is active",
+      "when": "Priya sends POST /api/users/{Grace Owusu's id}/deactivation with {\"reason\": \"Contract ended\"}",
+      "then": "the response is 200 with active false, and one user.deactivated audit entry has actor Priya Shah, active true to false and reason \"Contract ended\"",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-9.5",
+      "rule_id": "USER-1",
+      "effect": "adds",
+      "given": "Priya Shah is signed in, and Grace Owusu (grace.owusu@example.com) is an active Admin",
+      "when": "Priya sends PUT /api/users/{Grace Owusu's id} with {\"name\": \"Grace Owusu\", \"email\": \"grace.owusu@example.com\", \"role\": \"Member\", \"isDriver\": false}",
+      "then": "the response is 200 with role Member, and one user.updated audit entry records role Admin to Member with actor Priya Shah",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-9.6",
+      "rule_id": "USER-3",
+      "effect": "adds",
+      "given": "The admin-users screen at /admin/users is open, signed in as Priya Shah, and the API answers her own deactivation with 422 ruleId USER-3, title 'Rule not met' and detail \"You can't deactivate your own account, Priya Shah. Ask another admin to deactivate it.\"",
+      "when": "she clicks 'Deactivate Priya Shah', enters the reason 'Leaving the company' and clicks the dialog's 'Deactivate Priya Shah' button",
+      "then": "the dialog stays open and shows an error inline alert (role alert) with 'Rule not met' and that detail word for word. Her row still says Active. No 'Deactivated' success banner appears. The dialog's buttons are enabled again.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "| `PUT /api/users/{id}` `{name, email, role, isDriver}` | 200; 409 USER-1 |\n| `POST /api/users/{id}/deactivation` `{reason}` (required: missing or blank is 400 naming `reason`, as for retirement; David, 2026-11-18) | 200 `User`; 409 USER-3 |",
+    "new_wording": "| `PUT /api/users/{id}` `{name, email, role, isDriver}` | 200; 409 USER-1; 422 USER-1 when `{id}` is the signed-in admin and the role changes from Admin to Member, detail \"You can't change your own role from Admin to Member, {name}. Ask another admin to change it.\" Any other change to your own account (name, email, driver flag, role kept Admin) is 200, and an admin may change another admin's role (David, 2026-11-18) |\n| `POST /api/users/{id}/deactivation` `{reason}` (required: missing or blank is 400 naming `reason`, as for retirement; David, 2026-11-18) | 200 `User`; 409 USER-3; 422 USER-3 when `{id}` is the signed-in admin's own account, detail \"You can't deactivate your own account, {name}. Ask another admin to deactivate it.\" An admin may deactivate another admin (David, 2026-11-18) |"
+  },
+  "tags": [
+    "services",
+    "api",
+    "user-1",
+    "user-3",
+    "self-action",
+    "admin-lockout",
+    "contract-gap",
+    "david-change"
+  ],
+  "lesson": "Refuse an admin's write on their own account that removes their admin access (deactivation, Admin to Member) with 422 in Services by comparing the target id with actor.UserId, and pin the detail words in the contract."
+}

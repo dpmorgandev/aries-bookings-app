@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "F3/11",
+  "node": "F3",
+  "k": 11,
+  "rules": [
+    "RES-2"
+  ],
+  "status": "waiting",
+  "source": "reviewer",
+  "source_ref": "R4 (P1) | docs/trace/F3/verdicts/1-reviewer.json; the Also line in docs/trace/F3/findings/8.json",
+  "what_failed": "Expected: when an admin clicks Retire on a resource, the retire region lists that resource's future bookings and shows how many there are, using the number the API sends (RES-2, web-architecture C4.3). If that read fails, the screen says so. What happened (found by reading the code; I have no run tool): ResourcesService.futureBookings turns any 404 from GET /api/bookings into an empty page. It also drops cancelled bookings in the browser and works out totalCount itself. F3 builds no bookings route, so in the live F3 app the read always gets a 404. As a result, every retire preview says '0 future bookings affected. Nothing booked would break.' even though the list was never read. The Vitest and the UiCheck tests both answer that read with a 200, so neither one ever sees the 404 path.",
+  "root_cause": "I confirm F3/8's reading: the cause is the brief. The builder's brief told it to hide the failure: 'The retire region's preview lists a resource's future bookings, but GET /api/bookings is F4's. The spec answers GET /api/bookings?resourceId=<id>; make that read, and show an empty list when it 404s' (docs/trace/F3/prompts/04-web-builder.md:55-56). That instruction goes against web-architecture C7 (docs/contracts/web-architecture.md:166-175: the error interceptor rethrows every error, and a 404 is shown as 'Not found'). It also goes against two lines in the builder's own Never list: 'never hide a problem the API returned' (.claude/agents/web-builder.md:62) and 'Never compute ... a figure in the browser' (:63). C6 shows when turning a 404 into something harmless is allowed. The contract names that case itself: 'If demo-accounts returns 404 the picker is hidden' (web-architecture.md:145). Nothing in the contracts names such a case for bookings. The builder followed the brief word for word. resources.service.ts:102-103 writes the brief's line down as intent ('Where the API has no bookings route yet (404), the resource has none to list'), and :111-112 does it with catchError, mapping 404 to {items: [], totalCount: 0}. The 404 is live in F3. There is no bookings controller (src/Aries.Bookings.Api/Controllers holds Demo, Me, Sessions, Users and Resources only), and the SPA fallback leaves /api paths alone (src/Aries.Bookings.Api/Program.cs:83), so UseStatusCodePages (:71) answers 404. The empty page then reaches admin-resource.html:259-262, which shows '0 future bookings affected' and 'Nothing booked would break'. The honest branch already exists at admin-resource.html:240-251 ('The future bookings didn’t load.', Try again), but the catchError means it is never reached. The brief gave no query either. It did not point to C8.6's status filter (api-contract.md:192), and it did not say that the number shown is the API's totalCount (web-architecture.md:72-75). C8.6 says the list 'Includes cancelled', so the builder filtered cancelled bookings out and recounted in the browser (resources.service.ts:108-109). That breaks C4.3. data-model.md:26 already defines status Active as Pending plus Confirmed, which is exactly the set a retirement affects. The brief also did not say what F3 should do when this read cannot succeed. The Retire button sits only inside the 'loaded' branch (admin-resource.html:266-269). So once a failed read shows honestly, an admin could not retire from the UI in F3 at all. The signed retire region draws no error state (docs/design/screens/admin-resource/screen.json:108-124: preview, confirm, busy, success), so keeping Retire available after a failed read is new behaviour. Neither test path shows any of this. admin-resource.spec.ts:84 answers every bookings read with a 200 empty page, and tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:24-25 answers it with a 200 from the fixture. Correction to R4's third point: sending 'from' as an instant does not break a contract. C1.3 (api-contract.md:10-11) accepts an RFC 3339 instant with an offset, and C1.4 (:12-13) applies YYYY-MM-DD office dates only to history, activity and utilisation. Whether a bookings 'from' is an instant or an office date, and which clock decides 'future', belongs to C8.6, which F4 builds. I file no separate finding for it here. F4's brief should settle it.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "retire-preview-reads-unbuilt-bookings-route-404-as-empty",
+  "layer": "web",
+  "files": [
+    "docs/trace/F3/prompts/04-web-builder.md:55",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:102",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:108",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:111",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:240",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:259",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:266",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:274",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:84",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:25",
+    "docs/contracts/web-architecture.md:72",
+    "docs/contracts/web-architecture.md:145",
+    "docs/contracts/web-architecture.md:166",
+    "docs/contracts/api-contract.md:192",
+    "docs/contracts/data-model.md:26",
+    "docs/design/screens/admin-resource/screen.json:108",
+    "src/Aries.Bookings.Api/Program.cs:83",
+    ".claude/agents/web-builder.md:62"
+  ],
+  "proposed_fix": "1. In ResourcesService.futureBookings, remove the catchError that turns a 404 into an empty page. Every error, 404 included, goes back to the screen as the ApiProblem from C7, so the retire region shows its existing alert ('The future bookings didn’t load.', Try again, trace ID). That alert's line 'The server didn’t answer' is false for a 4xx. For a 4xx, show the problem the way C7 does (404 shows 'Not found'), and keep the generic line only for status 0 and 5xx. Fix the doc comment at :102-103 to match. 2. Ask the API for the right set instead of filtering in the browser. Add status=Active to the query (data-model C2: Active means Pending plus Confirmed). Remove the client-side filter and the recount at :108-109, and show the page's items and totalCount exactly as the API sends them (C4.3). Keep resourceId, sort=start and pageSize. Leave 'from' as it is in F3; F4 settles its format when it builds C8.6. 3. Keep Retire reachable after a failed read. In F3, GET /api/bookings always answers 404, so with step 1 alone an admin could not retire from the UI (RES-2). Show the 'Retire <name>' button under the error alert as well. When the list did not load, the confirm dialog says only 'New bookings on <name> are refused; its history stays.' and makes no claim about how many bookings there are. After retiring, the success state lists the API's own affectedBookings, as it already does. This step adds a control to a state the signed screen does not draw, so it needs David's yes (B5). 4. Tests: add Vitest cases for a 404 and for the status=Active query (the criteria below). Check that the parity spec's GET /api/bookings intercept still matches once status is in the query. 5. Brief: see brief_fix. Before passing a tester's note on to a builder, check it against the contracts and against the builder's Never list.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-11.1",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "the admin-resource screen in Vitest for seed Room Hampstead (id 00000000-0000-4000-8000-200000000004), loaded through GET /api/resources/{id}",
+      "when": "'Retire Hampstead' is clicked in the resource-form region, and the GET /api/bookings request it sends is answered 404 with application/problem+json {title: 'Not Found', status: 404, traceId: '00-f3-11-01'}",
+      "then": "the retire region shows a role=alert inline alert titled 'The future bookings didn’t load.' with a 'Try again' button and 'Trace ID 00-f3-11-01'. The region's text contains neither '0 future bookings affected' nor 'Nothing booked would break'. At HEAD the region shows '0 future bookings affected'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-11.2",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "the admin-resource screen in Vitest for Hampstead (id 00000000-0000-4000-8000-200000000004), loaded",
+      "when": "'Retire Hampstead' is clicked",
+      "then": "exactly one GET /api/bookings is sent, and its query has resourceId=00000000-0000-4000-8000-200000000004 and status=Active. When that request is answered {items: [an Active booking 'Design review' for Sam Okafor, start 2026-11-24T10:00:00Z, end 2026-11-24T11:00:00Z; an Active booking 'Client call' for Tom Hughes, start 2026-11-25T14:00:00Z, end 2026-11-25T15:00:00Z], page: 1, pageSize: 100, totalCount: 2}, the retire heading reads '2 future bookings on Hampstead' and the impact list has exactly those two rows, as dated 24/11/2026 10:00–11:00 and 25/11/2026 14:00–15:00 London time. At HEAD the query has no status parameter.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-11.3",
+      "rule_id": "RES-2",
+      "effect": "adds",
+      "given": "the admin-resource screen in Vitest for Hampstead, with 'Retire Hampstead' clicked and GET /api/bookings answered 404 as in F3-11.1",
+      "when": "the 'Retire Hampstead' button in the retire region is clicked, the Reason is filled with 'Floor L3 closing for refurbishment', and the dialog's 'Retire Hampstead' button is clicked",
+      "then": "the confirm dialog's body reads 'New bookings on Hampstead are refused; its history stays.' with no sentence giving a number of future bookings. Exactly one POST /api/resources/00000000-0000-4000-8000-200000000004/retirement is sent with body {reason: 'Floor L3 closing for refurbishment'}. When it is answered 200 {resource: Hampstead with retired: true, affectedBookings: []}, the success banner reads 'Retired Hampstead. New bookings are refused; its history stays.' At HEAD the retire region has no 'Retire Hampstead' button after a failed read.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F3/prompts/04-web-builder.md",
+    "what_was_missing": "Lines 55-56 told the builder to 'show an empty list when it 404s'. That orders the builder to hide a failed read, against web-architecture C7 and the builder's own Never list (web-builder.md:62-63). The note should have said four things. First, GET /api/bookings is F4's route, so in F3 it always answers 404, and a 404 is a failed read: show the retire region's error alert (C7), never '0 future bookings affected'. Second, ask C8.6 for status=Active (data-model C2: Pending plus Confirmed) and show the API's items and totalCount as sent, with no filter or recount in the browser (C4.3). Third, keep 'Retire <name>' reachable after a failed read so RES-2 still works in F3. That is a state the signed screen does not draw, so put it to David. Fourth, leave the format of 'from' to F4. The note came from the web tester ('for you to check against the specs, not to take on trust'). The orchestrator should have checked it against C7 and the Never list before passing it on, not left that check to the builder."
+  },
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "res-2",
+    "retire-preview",
+    "error-handling",
+    "catcherror",
+    "c7",
+    "c4-3",
+    "cross-node-dependency",
+    "bookings-route",
+    "brief"
+  ],
+  "lesson": "Never tell a builder to turn a failed read (a 404 from a route a later node builds included) into an empty result; show the error, take counts from the API, and keep the write reachable."
+}
