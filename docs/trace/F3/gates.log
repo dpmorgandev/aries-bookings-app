@@ -158,3 +158,4 @@
 2026-11-18T22:13:30Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 93 passed (52.9s) ) · exit 0 · HEAD 2c709d3
 2026-11-18T22:13:30Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 2c709d3
 2026-11-18T22:13:31Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 2c709d3
+2026-11-18T22:14:58Z · review-1 · git diff main...HEAD | git patch-id --stable ( 516b7a06e22b2afec5d9a5ca2431e54fb34a8126 ) · exit 0 · HEAD 8bced90

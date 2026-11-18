@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F3",
+  "round": 1,
+  "head_sha": "8bced905a738fab6a91fbea28b6d16f39dbf5da6",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ActorChecks.cs",
+      "line": 12,
+      "what": "Write use cases re-check only IsActive. An admin demoted to Member keeps the Admin claim in an unexpired token, so the admin writes still pass [Authorize(Roles)].",
+      "why": "Hardening only. Architecture C8 asks only for the USER-3 reload, so no contract item is broken. Re-checking the stored role would close the window of up to Auth:TokenHours."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/AuthService.cs",
+      "line": 11,
+      "what": "An unknown or deactivated email skips the password hash check (short-circuit), so its response is faster than a wrong password for a real user. This lets a caller probe which accounts exist.",
+      "why": "Same 401 body for all cases is met. A timing difference still leaks account existence; the sign-in rate limit slows it. Hardening only."
+    }
+  ],
+  "notes": [
+    "API1:2023 In. Every {id:guid} route in UsersController and ResourcesController loads the object in Services. Admin-only writes sit behind [Authorize(Roles = \"Admin\")] (class level on UsersController, per action on ResourcesController). There is no per-owner data in F3. Resource GET by id returns a retired resource to a Member; the contract's C8.3 hide-retired note is on the list route only, so I did not raise it.",
+    "API2:2023 In. AllowAnonymous appears only on the sign-in and demo controllers, OpenAPI/docs, health and the SPA fallback. Sign-in gives one message for an unknown email, wrong password and deactivated user. The token and secrets stay out of the diff; the SecretRedactor list is extended.",
+    "API3:2023 In. Request bodies are the Api/Contracts records (UserRequest, CreateResourceRequest, UpdateResourceRequest, RetirementRequest, DeactivationRequest). They carry no password, active flag, id or role beyond the enum. UnmappedMemberHandling.Disallow makes an unknown field a 400. Responses go through ContractMapper to UserResponse and ResourceResponse, with no hash or token.",
+    "API4:2023 In. Lists are paged (pageSize at most 100, Range-validated) and Kestrel's body limit is 64 KB. The user search escapes LIKE wildcards. Idempotency rows are per user, expire after 24 h, and are purged on each reserve.",
+    "API5:2023 In. Admin gating is on every F3 write and on the user list and get. The Angular guards are not relied on. See S1 for hardening.",
+    "API6:2023 In. Idempotency-Key is scoped to (user, key). It is hashed over method, path and the canonical body, so a changed body is 422 and a changed user gets a separate key space. The filter runs after authorization and model validation. A refused first request releases its key. The reservation insert is atomic (ON CONFLICT DO NOTHING). The only interpolated SQL is the parameterised insert (ExecuteSqlInterpolated); there is no string-built SQL.",
+    "API8:2023 In. There is no AddCors or UseCors. Cache-Control: no-store is set on /api. Clock:FixedNow and the assistant script keys are refused outside E2e. The unexpected-exception handler is unchanged and redacts. The e2e scripts make the signing key, seed password and database password at random per run and keep them in child-process environments.",
+    "API9:2023 In. The new routes are controller actions under /api with ProducesResponseType metadata, so they appear in OpenAPI. There are no debug or test-only routes.",
+    "API7:2023 Out. The diff adds no outbound HTTP call and no route that takes a URL.",
+    "API10:2023 Out. F3 has no assistant adapter, tool handler or third-party API consumption.",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07 Out. F3 is not the assistant node and touches no assistant code.",
+    "AUDIT-1 related: the audit_entries migration adds append-only triggers (UPDATE, DELETE, TRUNCATE) and a channel CHECK constraint. Entries are staged on the same context as the change and written by one SaveChanges, so the write and its entry commit together.",
+    "Web: no innerHTML, bypassSecurityTrust, localStorage, document.cookie, eval or new Function in the added web code. Free text (names, reasons) renders only through {{ }}. The only absolute URLs are SVG xmlns attributes. The bearer header is added only in auth.interceptor.ts and only for /api/ URLs. sign-in.ts rejects protocol-relative and external returnUrl values. The session cache is cleared on sign-out and on 401. No secrets or keys under src/Aries.Bookings.Web.",
+    "Secrets and packages: no sk-, ghp_, github_pat_, PEM header, connection-string password or signing-key literal in src. No package or project reference change seen in the diff.",
+    "Not raised: an admin can deactivate or demote themselves, including the last admin, which would lock admin access out. The contracts do not forbid it, so I note it for David instead of raising a finding."
+  ]
+}

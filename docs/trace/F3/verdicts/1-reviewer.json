@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F3",
+  "round": 1,
+  "head_sha": "8bced905a738fab6a91fbea28b6d16f39dbf5da6",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "USER-1",
+    "USER-3",
+    "RES-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "UX-3",
+    "API-5",
+    "A11Y-1",
+    "USER-2",
+    "UX-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "RES-2",
+      "severity": "P0",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.ts",
+      "line": 191,
+      "what": "Save resource sends type in the PUT body. UpdateResourceRequest has no Type and the JSON options use UnmappedMemberHandling.Disallow, so every edit from the screen gets a 400.",
+      "why": "RES-2: admins edit resources. The signed admin-resource screen can't save an edit against the real API. The Vitest 'RES-1 · save puts the edited fields' (admin-resource.spec.ts:126) uses toMatchObject, so it passes on a body the API refuses. No UiCheck test saves an edit."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Services/UserService.cs",
+      "line": 138,
+      "what": "The duplicate-email 409 detail differs from the signed admin-users violation page ('maya.chen@example.com is already used by another user. Enter a different email.').",
+      "why": "Lesson F3/4 was not applied. The API sends 'A user with the email … already exists. Use a different email, or edit that user instead.' A detail a signed screen shows word for word must be pinned in api-contract and sent as is. The web shows the API detail verbatim (C7), so the live page differs from the signed page. Parity only passes because the email is a substring of both."
+    },
+    {
+      "id": "R3",
+      "rule_id": "RES-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 159,
+      "what": "The duplicate-name 409 detail differs from the signed admin-resources violation page ('A resource called Thames already exists. Choose another name.').",
+      "why": "Lesson F3/4 was not applied. The API sends 'A Room named \"Thames\" already exists. Use a different name, or edit that Room instead.' The detail is not pinned in api-contract or sent word for word, so the violation state shown live won't match the signed page."
+    },
+    {
+      "id": "R4",
+      "rule_id": "RES-2",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts",
+      "line": 104,
+      "what": "futureBookings filters out cancelled bookings and recomputes totalCount in the browser. It sends from as a browser-clock ISO instant and turns any 404 into '0 future bookings affected'.",
+      "why": "web-architecture C4.3: the UI computes no numbers, the API does. api-contract C1.4: from is a YYYY-MM-DD office date. code-quality: a catchError that hides a problem is not allowed. The retire preview can tell an admin nothing is affected when the read failed."
+    },
+    {
+      "id": "R5",
+      "rule_id": "UX-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 38,
+      "what": "The retire impact list shows booking dates and times, but no 'UX-1 · ' Vitest or UiCheck test checks that they read dd/mm/yyyy and 24-hour under the en-US browser.",
+      "why": "The dispatch says UX-1 is touched and asks for web specs where F3 screens show it. The retire region's fixture fields hold names only, and the only UX-1 tests are the london-time unit tests, so the F3 screen's date display is unproven."
+    },
+    {
+      "id": "R6",
+      "rule_id": "USER-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts",
+      "line": 152,
+      "what": "Web unit tests mock problem bodies with words the API never sends: RES-1 and RES-2 409s here, in problem.spec.ts and admin-resources.spec.ts, and USER-1 and USER-3 in admin-users.spec.ts.",
+      "why": "Lesson F3/4: mock the web's unit tests with the API's real problem body, not invented words. As written, the tests can't catch R2 or R3."
+    },
+    {
+      "id": "R7",
+      "rule_id": "USER-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UserService.cs",
+      "line": 12,
+      "what": "A second public constructor passes null! for the audit log and unit of work, with TimeProvider.System, only so F2's tests compile. ResourceService.cs:16 does the same.",
+      "why": "code-quality slop list: production code that exists only for tests is speculative generality. A write through either constructor throws a NullReferenceException, a null path hidden in the Services layer."
+    },
+    {
+      "id": "R8",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/UserRepository.cs",
+      "line": 49,
+      "what": "Add reads the clock again for created_at (ResourceRepository.cs:57 too), instead of using the use case's single now.",
+      "why": "architecture C6: a use case reads GetUtcNow once and passes now down. In production the row's created_at can differ from the audit entry's occurred_at."
+    },
+    {
+      "id": "R9",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/runner/runner.spec.ts",
+      "line": 74,
+      "what": "Harness plumbing tests (E2E_SHOTS filtering, the snapshot policy, the secure-origin switch, the session wait) carry 'A11Y-1 · ' and 'USER-2 · ' titles though they prove neither rule.",
+      "why": "tdd: plumbing tests carry no rule. These titles inflate the per-rule ratchet."
+    },
+    {
+      "id": "R10",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 70,
+      "what": "On a 404 the screen renders a region 'message' with data-req USER-2. The signed admin-resource screen.json has no such region and no not-found state.",
+      "why": "web-architecture C4.1 and screens: data-region and data-req must match the signed screen.json. This region is borrowed from the not-found screen."
+    },
+    {
+      "id": "R11",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Program.cs",
+      "line": 32,
+      "what": "In the E2e environment the sign-in rate limit is lifted to 1000 a minute. This environment-only behaviour is not among architecture C10's listed test-only settings.",
+      "why": "api-contract C3.8 fixes 10 a minute. Test-only behaviour should be named in architecture C10, as Clock:FixedNow is."
+    },
+    {
+      "id": "R12",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/ResourceRetirementResponse.cs",
+      "line": 4,
+      "what": "AffectedBookings is typed IReadOnlyList<object>, so the OpenAPI document gives it no Booking schema.",
+      "why": "api-contract C8.3 and C9: the retirement answers {resource, affectedBookings: Booking[]}, and C7 says the document lists the shapes."
+    },
+    {
+      "id": "R13",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 42,
+      "what": "Create checks the unknown type (a 422) before the duplicate name (a 409).",
+      "why": "api-contract C4 and architecture C4 order: 409 state conflicts come before 422 rules. Low impact, because the ResourceKind enum makes an unknown type a 400 first."
+    },
+    {
+      "id": "R14",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261118165833_AuditEntries.cs",
+      "line": 81,
+      "what": "No test proves the append-only trigger refuses an UPDATE, DELETE or TRUNCATE on audit_entries.",
+      "why": "AUDIT-1: entries are never edited or deleted. The trigger is new in F3 and unproven. testing C6 doesn't require the test, so this is polish."
+    }
+  ],
+  "notes": [
+    "Without a git tool I could not inspect each commit's diff. Checked from the packet log: every red commit comes before its green (8c1f028 before b870525; 9b68d42 before c9e93d4; each finding round red before green), and red and green commits carry Node, Step and Rule, with Finding on the FAIL-1 rounds. At HEAD there is no Skip, .skip or .only in the tests and no NotImplementedException in src.",
+    "The changed test expectations (200 to 201 on demo-sessions in bdd4208; the sign-in detail in 18d8d63; check 4 inside a scrolling frame) follow contract corrections David approved in 90258d1 and dddb03b. I did not count them as weakening.",
+    "The admin-resource block region is presence-only by the dispatch ruling, as the parity spec says. I did not count it as a missing-components finding.",
+    "The app has no shell (top bar, nav, sign-out), though the signed pages draw one. No DAG node owns it yet. Sign-in lands on /find, which F3 doesn't serve, so a fresh sign-in shows the not-found page.",
+    "The kit is CSS-only (no ab-* components under app/kit). Write controls are native k-button elements with disabled and aria-busy, which meets UX-2 but not the ab-button form web-architecture C5a names.",
+    "RES-2's affected-bookings list and 'retiring blocks new bookings' wait for bookings (F4 touches RES-2). The API returns affectedBookings as an empty list until then.",
+    "Lessons checked: F3/1 (nonfile fallback and SpaStaticFilesTests), F3/2 (secure-context guard), F3/3 (gate runs with --ignore-snapshots), F3/5, F3/6 and F3/7 are applied. F3/4 is applied only to sign-in (R2, R3, R6)."
+  ]
+}
