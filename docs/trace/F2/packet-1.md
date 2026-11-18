@@ -14319,7 +14319,7 @@ index 0000000..a7452b3
 +    private Guid id = new("0193b2c0-0000-7000-8000-000000000301");
 +    private string name = "Rowan Pike";
 +    private string email = "rowan.pike@example.org";
-+    private string password = "Rowan-Test-Pass-41";
++    private string password = <redacted>;
 +    private Role role = Role.Member;
 +    private string[] flags = [];
 +    private bool isActive = true;
@@ -15542,12 +15542,12 @@ index 0000000..a5a8f4f
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000501"))
-+            .WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77")
++            .WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword(<redacted>)
 +            .WithRole(Role.Admin).WithFlags("driver").Build();
 +        await factory.InsertUserAsync(user, ct);
 +
 +        var response = await factory.CreateClient().PostAsJsonAsync(
-+            "/api/sessions", new { email = "ines.okoro@example.org", password = "Ines-Pass-77" }, ct);
++            "/api/sessions", new { email = "ines.okoro@example.org", password = <redacted> }, ct);
 +
 +        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 +        var session = await Json.ReadAsync(response, ct);
@@ -15565,11 +15565,11 @@ index 0000000..a5a8f4f
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000502"))
-+            .WithName("Theo Marsh").WithEmail("theo.marsh@example.org").WithPassword("Theo-Pass-12").Build();
++            .WithName("Theo Marsh").WithEmail("theo.marsh@example.org").WithPassword(<redacted>).Build();
 +        await factory.InsertUserAsync(user, ct);
 +
 +        var response = await factory.CreateClient().PostAsJsonAsync(
-+            "/api/sessions", new { email = "  Theo.Marsh@Example.ORG ", password = "Theo-Pass-12" }, ct);
++            "/api/sessions", new { email = "  Theo.Marsh@Example.ORG ", password = <redacted> }, ct);
 +
 +        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 +        ReadBack.AssertUser(Json.Property(await Json.ReadAsync(response, ct), "user"), user);
@@ -15582,11 +15582,11 @@ index 0000000..a5a8f4f
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000503"))
-+            .WithEmail("wren.adler@example.org").WithPassword("Wren-Pass-30").Build();
++            .WithEmail("wren.adler@example.org").WithPassword(<redacted>).Build();
 +        await factory.InsertUserAsync(user, ct);
 +
 +        var response = await factory.CreateClient().PostAsJsonAsync(
-+            "/api/sessions", new { email = "wren.adler@example.org", password = "wren-pass-30" }, ct);
++            "/api/sessions", new { email = "wren.adler@example.org", password = <redacted> }, ct);
 +
 +        await Problem.AssertRuleAsync(response, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
 +    }
@@ -15597,14 +15597,14 @@ index 0000000..a5a8f4f
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000504"))
-+            .WithEmail("odile.frey@example.org").WithPassword("Odile-Pass-58").Build();
++            .WithEmail("odile.frey@example.org").WithPassword(<redacted>).Build();
 +        await factory.InsertUserAsync(user, ct);
 +        var client = factory.CreateClient();
 +
 +        var wrongPassword = await client.PostAsJsonAsync(
-+            "/api/sessions", new { email = "odile.frey@example.org", password = "Not-Her-Pass-1" }, ct);
++            "/api/sessions", new { email = "odile.frey@example.org", password = <redacted> }, ct);
 +        var unknownEmail = await client.PostAsJsonAsync(
-+            "/api/sessions", new { email = "nobody.here@example.org", password = "Not-Her-Pass-1" }, ct);
++            "/api/sessions", new { email = "nobody.here@example.org", password = <redacted> }, ct);
 +
 +        var wrongBody = await Problem.AssertRuleAsync(wrongPassword, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
 +        var unknownBody = await Problem.AssertRuleAsync(unknownEmail, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
@@ -15618,14 +15618,14 @@ index 0000000..a5a8f4f
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var user = new TestUserBuilder().WithId(new Guid("0193b2c0-0000-7000-8000-000000000505"))
-+            .WithEmail("pell.garner@example.org").WithPassword("Pell-Pass-64").Inactive().Build();
++            .WithEmail("pell.garner@example.org").WithPassword(<redacted>).Inactive().Build();
 +        await factory.InsertUserAsync(user, ct);
 +        var client = factory.CreateClient();
 +
 +        var wrongPassword = await client.PostAsJsonAsync(
-+            "/api/sessions", new { email = "pell.garner@example.org", password = "Not-His-Pass-2" }, ct);
++            "/api/sessions", new { email = "pell.garner@example.org", password = <redacted> }, ct);
 +        var deactivated = await client.PostAsJsonAsync(
-+            "/api/sessions", new { email = "pell.garner@example.org", password = "Pell-Pass-64" }, ct);
++            "/api/sessions", new { email = "pell.garner@example.org", password = <redacted> }, ct);
 +
 +        var wrongBody = await Problem.AssertRuleAsync(wrongPassword, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
 +        var deactivatedBody = await Problem.AssertRuleAsync(deactivated, HttpStatusCode.Unauthorized, "USER-2", ct, type: "/problems/unauthenticated");
@@ -15641,7 +15641,7 @@ index 0000000..a5a8f4f
 +
 +        var response = await factory.CreateClient().PostAsync(
 +            "/api/sessions",
-+            RawJson("""{"email":"ines.okoro@example.org","password":"Ines-Pass-77","rememberMe":true}"""),
++            RawJson("""{"email":"ines.okoro@example.org","password":<redacted>,"rememberMe":true}"""),
 +            ct);
 +
 +        var errors = await Problem.AssertValidationAsync(response, ct);
@@ -15682,7 +15682,7 @@ index 0000000..ed42cb1
 +    {
 +        var ct = TestContext.Current.CancellationToken;
 +        var client = factory.CreateClient();
-+        var attempt = new { email = "nobody.here@example.org", password = "Not-A-Pass-9" };
++        var attempt = new { email = "nobody.here@example.org", password = <redacted> };
 +
 +        for (var i = 1; i <= 10; i++)
 +        {
@@ -17127,10 +17127,10 @@ index 0000000..355860a
 +    [Trait("Rule", "USER-2")]
 +    public async Task Sign_in_with_the_right_password_returns_the_user()
 +    {
-+        var user = new UserBuilder().WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
++        var user = new UserBuilder().WithName("Ines Okoro").WithEmail("ines.okoro@example.org").WithPassword(<redacted>).Build();
 +        var service = ServiceWith(user);
 +
-+        var result = await service.SignInAsync("ines.okoro@example.org", "Ines-Pass-77", TestContext.Current.CancellationToken);
++        var result = await service.SignInAsync("ines.okoro@example.org", <redacted>, TestContext.Current.CancellationToken);
 +
 +        Assert.True(result.IsSuccess);
 +        Assert.Equal("Ines Okoro", result.Value.Name);
@@ -17140,10 +17140,10 @@ index 0000000..355860a
 +    [Trait("Rule", "USER-2")]
 +    public async Task Sign_in_matches_the_email_ignoring_case_and_surrounding_spaces()
 +    {
-+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
++        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(<redacted>).Build();
 +        var service = ServiceWith(user);
 +
-+        var result = await service.SignInAsync("  Ines.Okoro@Example.ORG ", "Ines-Pass-77", TestContext.Current.CancellationToken);
++        var result = await service.SignInAsync("  Ines.Okoro@Example.ORG ", <redacted>, TestContext.Current.CancellationToken);
 +
 +        Assert.True(result.IsSuccess);
 +        Assert.Equal("ines.okoro@example.org", result.Value.Email);
@@ -17153,7 +17153,7 @@ index 0000000..355860a
 +    [Trait("Rule", "USER-2")]
 +    public async Task Sign_in_with_a_wrong_password_is_refused_with_USER_2()
 +    {
-+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
++        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(<redacted>).Build();
 +        var service = ServiceWith(user);
 +
 +        var result = await service.SignInAsync("ines.okoro@example.org", "ines-pass-77", TestContext.Current.CancellationToken);
@@ -17167,12 +17167,12 @@ index 0000000..355860a
 +    [Trait("Rule", "USER-2")]
 +    public async Task Sign_in_with_an_unknown_email_is_refused_exactly_like_a_wrong_password()
 +    {
-+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Build();
++        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(<redacted>).Build();
 +        var service = ServiceWith(user);
 +        var ct = TestContext.Current.CancellationToken;
 +
-+        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", "Not-Her-Pass-1", ct);
-+        var unknownEmail = await service.SignInAsync("nobody.here@example.org", "Not-Her-Pass-1", ct);
++        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", <redacted>, ct);
++        var unknownEmail = await service.SignInAsync("nobody.here@example.org", <redacted>, ct);
 +
 +        Assert.False(unknownEmail.IsSuccess);
 +        Assert.Equal(wrongPassword.Violations, unknownEmail.Violations);
@@ -17182,12 +17182,12 @@ index 0000000..355860a
 +    [Trait("Rule", "USER-2")]
 +    public async Task Sign_in_of_a_deactivated_user_with_the_right_password_is_refused_exactly_like_a_wrong_password()
 +    {
-+        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword("Ines-Pass-77").Inactive().Build();
++        var user = new UserBuilder().WithEmail("ines.okoro@example.org").WithPassword(<redacted>).Inactive().Build();
 +        var service = ServiceWith(user);
 +        var ct = TestContext.Current.CancellationToken;
 +
-+        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", "Not-Her-Pass-1", ct);
-+        var deactivated = await service.SignInAsync("ines.okoro@example.org", "Ines-Pass-77", ct);
++        var wrongPassword = await service.SignInAsync("ines.okoro@example.org", <redacted>, ct);
++        var deactivated = await service.SignInAsync("ines.okoro@example.org", <redacted>, ct);
 +
 +        Assert.False(deactivated.IsSuccess);
 +        Assert.Equal(wrongPassword.Violations, deactivated.Violations);
@@ -17319,7 +17319,7 @@ index 0000000..7b1a181
 +/// <summary>An active Member with no flags by default. The hash is the fake hasher's form of the password.</summary>
 +public sealed class UserBuilder
 +{
-+    public const string DefaultPassword = "Rowan-Test-Pass-41";
++    public const string DefaultPassword = <redacted>;
 +
 +    private Guid id = new("0193b2c0-0000-7000-8000-000000000101");
 +    private string name = "Rowan Pike";
