@@ -100,9 +100,9 @@ nodes:
   parallel_safe: true
   migrations: true
   budget: 3h
-  status: in_progress
+  status: done
   attempts: 2
-  signed_off: null
+  signed_off: {on: '2026-11-18T14:11:31+00:00', words: 'Sign off'}
   cut: []
   acceptance: ['the seams before any feature: four layers, the ports in Services, internal Persistence records and mappers,
       Result, RuleViolation and problem details, architecture tests A1-A12 green', 'CI green on main, render.yaml on branch
