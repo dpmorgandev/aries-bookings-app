@@ -350,3 +350,4 @@ constraints, blocks and bookings.
   USER-2); e2e C1 check 7: parity compares each signed message line exactly (F3/10). (4) The admin-resource retire
   region shows its error alert when the future-bookings read fails, takes counts from the API, and keeps "Retire
   <name>" reachable after a failed read, with a confirm line that gives no count (adds F3-11.3, RES-2).
+- 2026-11-18 · F10 · David: "approve" · Skeleton live: CI green on main and F2 released to Render + Neon, finishing F2's unproven live acceptance lines.

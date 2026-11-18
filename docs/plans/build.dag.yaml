@@ -271,11 +271,39 @@ nodes:
   signed_off: null
   cut: []
   acceptance: ['every built screen passes its parity spec and matches its signed screen at 1440 and 390, every state']
+- id: F10
+  title: Skeleton live
+  kind: feature
+  owner: loop
+  depends_on: [F2]
+  rules: []
+  cuttable: []
+  touches: [HAND-2]
+  fixes: []
+  design: false
+  screens: []
+  regions_in_scope: []
+  gates: []
+  release: true
+  parallel_safe: false
+  migrations: false
+  budget: 45m
+  status: pending
+  attempts: 0
+  signed_off: null
+  cut: []
+  acceptance: ['Given ci.yml on main, When pushed, Then every job in the CI run on main ends green (the e2e job''s
+      file check moves from the job-level if into a step)', 'Given CI green on main, When David says release, Then branch
+      live exists, Render deploys it from render.yaml, and C20 proof #9 holds (a live commit whose checks ran on main
+      deploys)', 'Given the live URL, When /health is called with Neon idle, Then 200 without touching the database',
+    'Given the live URL, When the demo picker signs in as Admin and then as Member, Then each lands signed in and lists
+      the 9 seeded resources', 'Given David''s Neon and Render set-up (C21), Then UptimeRobot watches /health every 5
+      min, and the onrender.com URL is recorded for the README']
 - id: F9
   title: Handover
   kind: docs
   owner: session
-  depends_on: [F8]
+  depends_on: [F8, F10]
   rules: [HAND-1, HAND-2, HAND-3, HAND-4]
   cuttable: [HAND-5]
   touches: []
