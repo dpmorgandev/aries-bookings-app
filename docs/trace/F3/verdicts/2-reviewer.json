@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F3",
+  "round": 2,
+  "head_sha": "532d87cea3e999f9c1833d581c57f9385ca236a9",
+  "verdict": "PASS",
+  "rules_checked": [
+    "USER-1",
+    "USER-3",
+    "RES-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "UX-3",
+    "API-5",
+    "A11Y-1",
+    "USER-2",
+    "UX-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 69,
+      "what": "The 404 state draws a 'message' region (USER-2) that screen.json lacks and shows the API detail as its heading. app.routes.spec.ts:85 mocks that 404 with words the API never sends.",
+      "why": "Carries round-1 R10. web-architecture C7 says a 404 shows 'Not found', but C2.4 says the UI shows the detail verbatim, so the contracts pull two ways. api-contract C2.8 and lesson F3/10 say web tests mock only pinned words. P2 because this state is unsigned."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html",
+      "line": 48,
+      "what": "A 403 on the admin-users list read shows the API's detail under 'You don't have access to this.'.",
+      "why": "web-architecture C7 (F3/10): a 403 on a screen's own read never shows the API detail. admin-users has no signed forbidden page, so it has no own line to show. That is a contract gap to rule on, not a builder error."
+    },
+    {
+      "id": "R3",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/problem/error.interceptor.spec.ts",
+      "line": 11,
+      "what": "Mocks a 401 titled 'Sign in first' (API: 'Not signed in'). write-action.spec.ts:130 mocks a 422 RES-1 titled 'Not valid' with no violations (API: 'Rule not met').",
+      "why": "api-contract C2.8: web tests mock only the pinned words. Lesson F3/10. Neither test asserts these words, so nothing hides a bug today. That is why this is P2."
+    },
+    {
+      "id": "R4",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.spec.ts",
+      "line": 114,
+      "what": "The update test spreads a create input, so its body carries type, and checks with toMatchObject. The create-body tests (:79, admin-resources.spec.ts:136) also use toMatchObject.",
+      "why": "Lesson F3/8: check web request bodies with exact equality. The component's PUT body is now checked exactly. The real-API 409 runs prove the create bodies pass shape, so the risk is low."
+    },
+    {
+      "id": "R5",
+      "rule_id": "USER-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UserService.cs",
+      "line": 12,
+      "what": "The second public constructor still passes null! for the audit log and unit of work, with TimeProvider.System. ResourceService.cs:16 does the same.",
+      "why": "Carries round-1 R7. code-quality slop list: speculative generality, plus a hidden null path in Services."
+    },
+    {
+      "id": "R6",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/UserRepository.cs",
+      "line": 49,
+      "what": "Add still reads the clock again for created_at, and ResourceRepository.cs:57 does too, instead of using the use case's single now.",
+      "why": "Carries round-1 R8. architecture C6: one GetUtcNow per use case, passed down."
+    },
+    {
+      "id": "R7",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/ResourceRetirementResponse.cs",
+      "line": 4,
+      "what": "AffectedBookings is still IReadOnlyList<object>, so OpenAPI gives it no Booking schema.",
+      "why": "Carries round-1 R12. api-contract C8.3 and C9: affectedBookings is Booking[]; C7: the document lists the shapes."
+    },
+    {
+      "id": "R8",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 42,
+      "what": "Create still checks for an unknown type (422) before a duplicate name (409).",
+      "why": "Carries round-1 R13. api-contract C4 order: 409 before 422. Low impact, because an unknown type is a 400 at the enum first."
+    },
+    {
+      "id": "R9",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261118165833_AuditEntries.cs",
+      "line": 81,
+      "what": "Still no test proves the append-only trigger refuses UPDATE, DELETE or TRUNCATE on audit_entries.",
+      "why": "Carries round-1 R14. AUDIT-1: entries are never edited or deleted. testing C6 doesn't require the test, so this is polish."
+    },
+    {
+      "id": "R10",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/runner/runner.spec.ts",
+      "line": 74,
+      "what": "16 harness plumbing tests still carry 'A11Y-1 · ' or 'USER-2 · ' titles.",
+      "why": "Carries round-1 R9. tdd: plumbing tests carry no rule, and these titles inflate the per-rule ratchet."
+    }
+  ],
+  "notes": [
+    "Round-1 P0/P1 items, each checked at HEAD in code and tests. R1 fixed: the PUT body has no type (admin-resource.ts:192, ResourceUpdate). The Hampstead test uses toStrictEqual, the Car test checks exact keys, and journeys/admin-resource-save.spec.ts saves through the real API and expects 200. R2 and R3 fixed: SignedDetails.cs sends the C2.8 words, ProblemCatalog ConflictTitles gives the 409-only titles, Api tests assert both exactly for POST, PUT and the race path, and UiCheck runs the duplicates against the real API. R4 fixed: no catchError, status=Active, totalCount as sent, a 404 shown as failed, Retire still reachable (David's yes in 08dfa42). R5 fixed: admin-resource.spec.ts:296 checks dd/mm/yyyy and 24-hour rows.",
+    "F3/9 (David's change): UserService refuses an admin's own deactivation and own demotion with 422 after the 404 and 409 checks, and writes no audit entry. Tests cover 9.1-9.6, including the edge cases (own driver flag 200; another admin demoted or deactivated 200, with audit entries).",
+    "Parity check 7 (parity.ts:183-190) compares each signed message line as an exact sentence. The forbidden states show the screens' own signed lines, and UiCheck asserts the API detail is absent.",
+    "Limit, stated plainly: I have no git tool, so I could not read each round-2 commit's diff (4e7bb6b, e4d1cd6 red; d279a6e, a5b8ef6 green) to prove that red touched only tests and green changed no test. The order and trailers in the packet log are right. At HEAD there is no Skip, .skip, .only or NotImplementedException, and the tightened assertions I read are stronger than round 1's (toMatchObject became toStrictEqual; detail checks are now exact).",
+    "On severity: R1 and R2 are departures from web-architecture C7's literal wording. I rated them P2 rather than P1 because neither touches a signed state, the words users see are true, and round 1 rated the same 404 code P2. David may want to rule on the C7 vs C2.4 tension for unsigned 404 and 403 states.",
+    "Not raised: UpdateAsync returns the own-demotion 422 alone instead of collecting it with the domain's 422s. That only differs when a self-demotion also carries an invalid field that passes the 400 shape check.",
+    "Lessons checked: F3/2, F3/3, F3/5, F3/6, F3/7, F3/9 and F3/11 are applied. F3/4 and F3/10 are applied to every signed message, with leftover mocks in R1 and R3. F3/8 is applied to the edit form, with weaker create and update assertions in R4."
+  ]
+}

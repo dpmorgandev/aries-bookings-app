@@ -6,7 +6,7 @@
   "rules": [
     "RES-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R4 (P1) | docs/trace/F3/verdicts/1-reviewer.json; the Also line in docs/trace/F3/findings/8.json",
   "what_failed": "Expected: when an admin clicks Retire on a resource, the retire region lists that resource's future bookings and shows how many there are, using the number the API sends (RES-2, web-architecture C4.3). If that read fails, the screen says so. What happened (found by reading the code; I have no run tool): ResourcesService.futureBookings turns any 404 from GET /api/bookings into an empty page. It also drops cancelled bookings in the browser and works out totalCount itself. F3 builds no bookings route, so in the live F3 app the read always gets a 404. As a result, every retire preview says '0 future bookings affected. Nothing booked would break.' even though the list was never read. The Vitest and the UiCheck tests both answer that read with a 200, so neither one ever sees the 404 path.",

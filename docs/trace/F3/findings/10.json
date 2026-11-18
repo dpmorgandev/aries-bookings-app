@@ -10,7 +10,7 @@
     "RES-2",
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R2,R3,R6 | docs/trace/F3/verdicts/1-reviewer.json; docs/trace/F3/findings/10-evidence.md (R2/R3 P1, R6 P2; 'Also' lines of docs/trace/F3/findings/8.json)",
   "what_failed": "Expected: when the API refuses a write, the live page shows the same words as the signed state page and its fixture variant. Actual (found by reading the code; I have no run tool): (1) A duplicate email gets 409 USER-1 with detail 'A user with the email maya.chen@example.com already exists. Use a different email, or edit that user instead.' and title 'Conflict'. The signed admin-users violation page and variant user-409 say 'maya.chen@example.com is already used by another user. Enter a different email.' with title 'Email already used'. (2) A duplicate resource name gets 409 RES-1 with detail 'A Room named \"Thames\" already exists. Use a different name, or edit that Room instead.' and title 'Conflict'. The signed admin-resources violation page and variant resource-409 say 'A resource called Thames already exists. Choose another name.' with title 'Name already used'. The web shows the detail verbatim in the error summary and the field error, so neither live violation state matches its signed page. Parity still passes, because it only looks for the email or the name as a substring. (3) The web unit tests and the UiCheck forbidden states mock problem bodies with words the API never sends: USER-3 409, USER-3 403, RES-2 409, the USER-2 role 403, and the RES-1 422 attribute violations.",
