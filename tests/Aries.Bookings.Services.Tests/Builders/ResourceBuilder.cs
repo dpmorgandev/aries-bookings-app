@@ -28,6 +28,30 @@ public sealed class ResourceBuilder
         return this;
     }
 
+    public ResourceBuilder WithLocation(string value)
+    {
+        location = value;
+        return this;
+    }
+
+    public ResourceBuilder WithDescription(string value)
+    {
+        description = value;
+        return this;
+    }
+
+    public ResourceBuilder WithSeats(int value)
+    {
+        seats = value;
+        return this;
+    }
+
+    public ResourceBuilder WithFeatures(params RoomFeature[] values)
+    {
+        features = [.. values];
+        return this;
+    }
+
     public ResourceBuilder AsCar(string carPlate)
     {
         typeCode = "Car";

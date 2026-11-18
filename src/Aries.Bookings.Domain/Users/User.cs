@@ -1,3 +1,5 @@
+using Aries.Bookings.Domain.Common;
+
 namespace Aries.Bookings.Domain.Users;
 
 public sealed class User
@@ -32,6 +34,19 @@ public sealed class User
     public IReadOnlySet<string> Flags { get; }
 
     public bool IsActive { get; }
+
+    /// <summary>USER-1's case-insensitive key: the email trimmed and lower-cased (data-model C1).</summary>
+    public static string NormaliseEmail(string email) => throw new NotImplementedException();
+
+    /// <summary>USER-1: a new active user with the email normalised; <paramref name="isDriver"/> sets the driver flag.</summary>
+    public static Result<User> Create(Guid id, string name, string email, Role role, bool isDriver) =>
+        throw new NotImplementedException();
+
+    /// <summary>USER-1: the editable fields replaced; the email normalised. Id, hash, other flags and IsActive stay.</summary>
+    public Result<User> Update(string name, string email, Role role, bool isDriver) => throw new NotImplementedException();
+
+    /// <summary>USER-3: deactivated, never deleted; a second deactivation is a 409 conflict.</summary>
+    public Result<User> Deactivate() => throw new NotImplementedException();
 
     public static User Restore(
         Guid id,

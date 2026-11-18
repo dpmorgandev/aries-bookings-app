@@ -50,6 +50,22 @@ public static class ReadBack
         }
     }
 
+    /// <summary>Reads <c>GET /api/users/{id}</c> (Admin) and compares it to the expected user (testing C2's full read-back).</summary>
+    public static async Task AssertUserAsync(HttpClient admin, TestUser expected, CancellationToken ct)
+    {
+        var response = await admin.GetAsync($"/api/users/{expected.Id}", ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        AssertUser(await Json.ReadAsync(response, ct), expected);
+    }
+
+    /// <summary>Reads <c>GET /api/resources/{id}</c> and compares it to the expected resource (testing C2's full read-back).</summary>
+    public static async Task AssertResourceAsync(HttpClient client, TestResource expected, CancellationToken ct)
+    {
+        var response = await client.GetAsync($"/api/resources/{expected.Id}", ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        AssertResource(await Json.ReadAsync(response, ct), expected);
+    }
+
     /// <summary>Finds the resource by id on one <c>GET /api/resources</c> page and compares it.</summary>
     public static void AssertListed(IReadOnlyList<JsonElement> items, TestResource expected)
     {

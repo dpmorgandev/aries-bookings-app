@@ -1,0 +1,8 @@
+2026-11-18T16:09:42Z · red-api · roles check api-tester --since <agent> · exit 2 · HEAD c42ada1
+2026-11-18T16:09:44Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD c42ada1
+2026-11-18T16:10:13Z · red-api · every new Rule-traited test fails (xunit xml) · exit 0 · HEAD c42ada1
+2026-11-18T16:10:34Z · red-api · roles check api-tester (whole tree; --since has no baseline: stop.mjs clears it on a clean stop, harness bug from a177947) · exit 0 · HEAD c42ada1
+2026-11-18T16:14:21Z · red-api · roles check api-tester --since <agent> · exit 2 · HEAD c42ada1
+2026-11-18T16:14:23Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD c42ada1
+2026-11-18T16:14:53Z · red-api · every new Rule-traited test fails (xunit xml) · exit 0 · HEAD c42ada1
+2026-11-18T16:15:04Z · red-api · roles check api-tester (whole tree; only hit tests/rule-coverage.pending.txt = the orchestrator's own red-step edit) · exit 0 · HEAD c42ada1

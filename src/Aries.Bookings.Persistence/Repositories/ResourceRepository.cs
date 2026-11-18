@@ -27,4 +27,14 @@ internal sealed class ResourceRepository(BookingsDbContext db) : IResourceReposi
 
         return new Page<Resource>([.. records.Select(ResourceMapper.ToDomain)], query.PageNumber, query.PageSize, totalCount);
     }
+
+    public Task<Resource?> GetByIdAsync(Guid id, CancellationToken ct) => throw new NotImplementedException();
+
+    public Task<ResourceType?> GetTypeAsync(string code, CancellationToken ct) => throw new NotImplementedException();
+
+    public Task<Resource?> FindByNameAsync(string typeCode, string nameKey, CancellationToken ct) => throw new NotImplementedException();
+
+    public void Add(Resource resource) => throw new NotImplementedException();
+
+    public void Update(Resource resource) => throw new NotImplementedException();
 }
