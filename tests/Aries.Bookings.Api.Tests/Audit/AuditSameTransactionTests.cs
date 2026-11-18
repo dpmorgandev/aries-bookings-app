@@ -99,8 +99,13 @@ public sealed class AuditSameTransactionTests(ApiFactory factory) : IClassFixtur
 
         var body = new
         {
-            name = "Magnolia", type = "Room", location = "Test floor 7", description = "Garden room",
-            seats = 6, features = Array.Empty<string>(), plate = (string?)null,
+            name = "Magnolia",
+            type = "Room",
+            location = "Test floor 7",
+            description = "Garden room",
+            seats = 6,
+            features = Array.Empty<string>(),
+            plate = (string?)null,
         };
         var pending = Http.PostAsync(admin.Client, "/api/resources", body, ct);
         await AssertApiWaitsOnALockAsync(pending, ct);

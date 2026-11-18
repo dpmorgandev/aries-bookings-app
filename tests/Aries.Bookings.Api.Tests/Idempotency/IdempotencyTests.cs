@@ -18,8 +18,13 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
 
     private static object RoomBody(string name) => new
     {
-        name, type = "Room", location = "Test floor 8", description = "Bright room on the corner",
-        seats = 6, features = new[] { "Whiteboard" }, plate = (string?)null,
+        name,
+        type = "Room",
+        location = "Test floor 8",
+        description = "Bright room on the corner",
+        seats = 6,
+        features = new[] { "Whiteboard" },
+        plate = (string?)null,
     };
 
     private async Task<Guid?> UserIdWithEmailAsync(string email, CancellationToken ct)

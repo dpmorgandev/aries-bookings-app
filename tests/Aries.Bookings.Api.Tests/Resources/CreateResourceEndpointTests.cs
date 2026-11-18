@@ -13,14 +13,24 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
 {
     private static object RoomBody(string name, int? seats = 8, string[]? features = null, string? plate = null) => new
     {
-        name, type = "Room", location = "Test floor 3", description = "Quiet room by the stairs",
-        seats, features = features ?? ["Screen", "VideoConference"], plate,
+        name,
+        type = "Room",
+        location = "Test floor 3",
+        description = "Quiet room by the stairs",
+        seats,
+        features = features ?? ["Screen", "VideoConference"],
+        plate,
     };
 
     private static object CarBody(string name, string? plate = "TE26 EST", string[]? features = null) => new
     {
-        name, type = "Car", location = "Test car park", description = "Hybrid estate",
-        seats = 5, features = features ?? [], plate,
+        name,
+        type = "Car",
+        location = "Test car park",
+        description = "Hybrid estate",
+        seats = 5,
+        features = features ?? [],
+        plate,
     };
 
     private async Task<TestResource> InsertRoomAsync(int n, string name)

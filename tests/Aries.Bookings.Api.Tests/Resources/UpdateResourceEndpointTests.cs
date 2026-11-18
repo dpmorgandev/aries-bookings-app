@@ -15,8 +15,12 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
 
     private static object Body(TestResource resource) => new
     {
-        name = resource.Name, location = resource.Location, description = resource.Description,
-        seats = resource.Seats, features = resource.Features, plate = resource.Plate,
+        name = resource.Name,
+        location = resource.Location,
+        description = resource.Description,
+        seats = resource.Seats,
+        features = resource.Features,
+        plate = resource.Plate,
     };
 
     private async Task<TestResource> InsertAsync(TestResourceBuilder builder, int n)
@@ -69,7 +73,10 @@ public sealed class UpdateResourceEndpointTests(ApiFactory factory) : IClassFixt
         var admin = await factory.SharedAdminAsync();
         var edited = room with
         {
-            Name = "Elm East", Location = "Test floor 4", Description = "Refitted corner room", Seats = 10,
+            Name = "Elm East",
+            Location = "Test floor 4",
+            Description = "Refitted corner room",
+            Seats = 10,
             Features = ["Screen", "VideoConference", "Whiteboard"],
         };
 

@@ -104,8 +104,13 @@ public sealed class DeactivatedAdminWriteTests(ApiFactory factory) : IClassFixtu
         var before = await AuditRows.CountAsync(factory, ct);
         var body = new
         {
-            name = "Sequoia", type = "Room", location = "Test floor 5", description = "Long table room",
-            seats = 10, features = new[] { "Screen" }, plate = (string?)null,
+            name = "Sequoia",
+            type = "Room",
+            location = "Test floor 5",
+            description = "Long table room",
+            seats = 10,
+            features = new[] { "Screen" },
+            plate = (string?)null,
         };
 
         var response = await Http.PostAsync(former.Client, "/api/resources", body, ct);
@@ -124,8 +129,12 @@ public sealed class DeactivatedAdminWriteTests(ApiFactory factory) : IClassFixtu
         var before = await AuditRows.CountAsync(factory, ct);
         var body = new
         {
-            name = "Hawthorn", location = "Test floor 9", description = room.Description,
-            seats = room.Seats, features = room.Features, plate = (string?)null,
+            name = "Hawthorn",
+            location = "Test floor 9",
+            description = room.Description,
+            seats = room.Seats,
+            features = room.Features,
+            plate = (string?)null,
         };
 
         var response = await Http.PutAsync(former.Client, $"/api/resources/{room.Id}", body, ct);
