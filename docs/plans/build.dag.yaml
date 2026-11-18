@@ -149,7 +149,7 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 150m
-  status: pending
+  status: in_progress
   attempts: 0
   signed_off: null
   cut: []
