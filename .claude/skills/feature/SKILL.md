@@ -21,8 +21,8 @@ Main session = the orchestrator. One node, one session, one worktree, one branch
 - **Gates.** The orchestrator runs every check itself and appends to `docs/trace/<n>/gates.log` one line:
   `<ISO time> · <gate> · <command> · exit <code> · HEAD <sha7>`. An agent's JSON is never proof. **A gate with no
   result is a FAIL.**
-- **Producers start on a clean tree** (`git status --porcelain` empty). After one stops:
-  `node .claude/hooks/lib/roles.mjs check <agent>` must pass (else B1 mechanical), then `git add <each path>`
+- **Producers are judged on what they changed** (harness C8 baseline; one role at a time per tree). After one stops:
+  `node .claude/hooks/lib/roles.mjs check <agent> --since <agent_id>` must pass (else B1), then `git add <each path>`
   (never `-A` or `.`) and commit with one trailer block: `git commit -m "<subject>" --trailer "Node: <n>" --trailer
   "Step: <step>" --trailer "Rule: <ID>"` (one `Rule:` per rule the commit touches, required on red and green; add
   `--trailer "Finding: <n>/<k>"` when answering a finding; keep the `Co-Authored-By:` trailer). Every commit in this

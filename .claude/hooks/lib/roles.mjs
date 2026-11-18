@@ -108,13 +108,21 @@ export function inScope(top, role, rel) {
   return ROLES[role].canWrite(rel, { node: currentNode(top) });
 }
 
-export const outOfScope = (top, role) => changedPaths(top).filter((p) => !p.startsWith('docs/trace/') && !inScope(top, role, p));
+export const outOfScope = (top, role, paths = changedPaths(top)) =>
+  paths.filter((p) => !p.startsWith('docs/trace/') && !inScope(top, role, p));
 
-// CLI: `node .claude/hooks/lib/roles.mjs check <agent>` exits 1 and lists every changed path outside the agent's scope.
+// CLI: `node .claude/hooks/lib/roles.mjs check <agent> [--since <agent_id>]` exits 1 and lists the changed paths
+// outside the agent's scope: with --since, only those it changed since its baseline (C8); without, the whole tree.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && process.argv[2] === 'check') {
   const role = process.argv[3];
   if (!ROLES[role]) { console.error(`roles check: unknown agent ${role}`); process.exit(2); }
-  const bad = outOfScope(topLevel(process.cwd()), role);
-  if (bad.length) { console.error(`G1: ${role} changed files outside its scope: ${bad.join(', ')}`); process.exit(1); }
-  console.log(`roles check ${role}: ok`);
+  const since = process.argv[4] === '--since' ? process.argv[5] : null;
+  const { readBaseline, changedSince } = await import('./baseline.mjs');
+  const base = since ? readBaseline(since) : null;
+  if (since && !base) { console.error(`roles check: no baseline for ${since}`); process.exit(2); }
+  const top = base ? base.top : topLevel(process.cwd());
+  const bad = outOfScope(top, role, base ? changedSince(base, changedPaths(top)) : changedPaths(top));
+  const how = base ? `since ${since}` : 'unattributed, whole tree';
+  if (bad.length) { console.error(`G1: ${role} changed files outside its scope (${how}): ${bad.join(', ')}`); process.exit(1); }
+  console.log(`roles check ${role}: ok${base ? '' : ' (unattributed, whole tree)'}`);
 }

@@ -4,7 +4,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ROLES, outOfScope } from './lib/roles.mjs';
+import { ROLES, outOfScope, changedPaths } from './lib/roles.mjs';
+import { readBaseline, changedSince, clearBaseline } from './lib/baseline.mjs';
 import { git, topLevel, readStdin } from './lib/repo.mjs';
 
 const block = (reason) => {
@@ -123,8 +124,9 @@ function run(input) {
   const top = topLevel(input.cwd || process.cwd());
 
   if (spec.kind === 'producer') {
-    const bad = outOfScope(top, role);
-    if (bad.length) return `G1: ${role} changed files outside its scope; revert them: ${bad.join(', ')}`;
+    const base = readBaseline(input.agent_id); // none: judge the whole tree, as before C8's baseline
+    const bad = base ? outOfScope(base.top, role, changedSince(base, changedPaths(base.top))) : outOfScope(top, role);
+    if (bad.length) return `G1: ${role} changed these files during this run, outside its scope; revert your change to each: ${bad.join(', ')}`;
     return;
   }
   let obj;
@@ -157,8 +159,9 @@ try {
   reason = `stop: failed closed (${e.message.split('\n')[0]})`;
 }
 if (reason) {
-  if (bump(input.agent_id) > 2) process.exit(0);
+  if (bump(input.agent_id) > 2) { clearBaseline(input.agent_id); process.exit(0); }
   block(reason);
 }
 fs.rmSync(counterFile(input.agent_id), { force: true });
+clearBaseline(input.agent_id);
 process.exit(0);

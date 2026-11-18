@@ -140,6 +140,43 @@ test('stop: producer outside its scope is blocked', () => {
   fs.rmSync(path.join(FIX, 'src/Aries.Bookings.Web'), { recursive: true, force: true });
 });
 
+// Attributed G1 (F2/7): a path dirty before the agent's first tool call and untouched by it is never blamed.
+const put = (p, s) => { fs.mkdirSync(path.join(FIX, path.dirname(p)), { recursive: true }); fs.writeFileSync(path.join(FIX, p), s); };
+const firstCall = (id, type, p) => run('guard.mjs', { agent_id: id, agent_type: type, tool_name: 'Write', tool_input: { file_path: path.join(FIX, p), content: 'x' } });
+const stopAs = (id, type) => run('stop.mjs', { agent_id: id, agent_type: type });
+const clean = () => { for (const d of ['src/Aries.Bookings.Web', 'src/Aries.Bookings.Services', 'tests/Aries.Bookings.Api.Tests', 'docker-compose.yml']) fs.rmSync(path.join(FIX, d), { recursive: true, force: true }); };
+test('stop G1: pre-existing out-of-scope paths are not the agent\'s (F2-7.1)', () => {
+  const id = `b1-${process.pid}`;
+  put('docker-compose.yml', 'x'); put('src/Aries.Bookings.Web/x.ts', 'x');
+  assert.equal(firstCall(id, 'api-builder', 'src/Aries.Bookings.Services/X.cs').code, ALLOW);
+  put('src/Aries.Bookings.Services/X.cs', 'x');
+  assert.equal(stopAs(id, 'api-builder').out, '');
+  clean();
+});
+test('stop G1: an agent that changes a pre-existing path is blamed for it (F2-7.2)', () => {
+  const id = `b2-${process.pid}`;
+  put('src/Aries.Bookings.Web/x.ts', 'x');
+  firstCall(id, 'api-builder', 'src/Aries.Bookings.Services/X.cs');
+  put('src/Aries.Bookings.Web/x.ts', 'y'); put('tests/Aries.Bookings.Api.Tests/Y.cs', 'y'); put('docker-compose.yml', 'z');
+  const out = stopAs(id, 'api-builder').out;
+  assert.match(out, /during this run/); assert.match(out, /src\/Aries\.Bookings\.Web\/x\.ts/); assert.match(out, /docker-compose\.yml/);
+  assert.match(out, /tests\/Aries\.Bookings\.Api\.Tests\/Y\.cs/);
+  stopAs(id, 'api-builder'); stopAs(id, 'api-builder');
+  clean();
+});
+test('roles check --since attributes like the stop hook (F2-7.3)', () => {
+  const id = `b3-${process.pid}`;
+  put('docker-compose.yml', 'x');
+  firstCall(id, 'api-builder', 'src/Aries.Bookings.Services/X.cs');
+  const check = (...a) => spawnSync(process.execPath, [path.join(HOOKS, 'lib/roles.mjs'), 'check', 'api-builder', ...a], { cwd: FIX, encoding: 'utf8' });
+  const since = check('--since', id);
+  assert.equal(since.status, 0, since.stderr); assert.match(since.stdout, /roles check api-builder: ok/);
+  const whole = check();
+  assert.equal(whole.status, 1); assert.match(whole.stderr, /docker-compose\.yml/); assert.match(whole.stderr, /unattributed/);
+  stopAs(id, 'api-builder');
+  clean();
+});
+
 test('stop and roles check: a modified tracked file keeps its first letter (F1/1)', () => {
   const f = 'docs/design/research/a.md';
   fs.mkdirSync(path.join(FIX, path.dirname(f)), { recursive: true });

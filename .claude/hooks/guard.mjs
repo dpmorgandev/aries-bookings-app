@@ -1,7 +1,8 @@
 // PreToolUse guard (harness C7, C8). Deny = exit 2 with one line naming the rule.
 // No agent_id (the main session): G5 only, fail open. With agent_id: every rule, fail closed.
-import { ROLES, HARNESS_PATHS, UNREADABLE, PROTECTED, PROTECTED_ON_MAIN } from './lib/roles.mjs';
+import { ROLES, HARNESS_PATHS, UNREADABLE, PROTECTED, PROTECTED_ON_MAIN, changedPaths } from './lib/roles.mjs';
 import { topLevel, relPath, outsideRepo, existsOnMain, currentNode, readStdin } from './lib/repo.mjs';
+import { recordBaseline } from './lib/baseline.mjs';
 
 const FILE_WRITE = new Set(['Edit', 'Write', 'NotebookEdit']);
 const FILE_READ = new Set(['Read', 'Grep', 'Glob']);
@@ -86,6 +87,7 @@ function check(input) {
   const role = input.agent_type;
   if (!ROLES[role]) return `G1: unknown agent type '${role}'; only the ten harness agents may run here`;
   const top = topLevel(input.cwd || process.cwd());
+  if (ROLES[role].kind === 'producer') recordBaseline(input.agent_id, top, changedPaths(top)); // G1 attribution (C8)
 
   if (FILE_READ.has(tool)) return readRules(top, tool, ti);
   if (FILE_WRITE.has(tool)) return writeRules(top, relPath(top, ti.file_path || ti.notebook_path || ''), role);
