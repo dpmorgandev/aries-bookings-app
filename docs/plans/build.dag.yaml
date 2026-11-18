@@ -150,7 +150,7 @@ nodes:
   migrations: true
   budget: 150m
   status: in_progress
-  attempts: 5
+  attempts: 6
   signed_off: null
   cut: []
   acceptance: [every write in F3 records an AUDIT-1 entry in the same transaction, the one en-GB time helper shows dd/mm/yyyy
