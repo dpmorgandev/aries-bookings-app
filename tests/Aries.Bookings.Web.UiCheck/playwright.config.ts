@@ -5,7 +5,8 @@ import { defineConfig } from '@playwright/test';
 // tests and journeys run once, in the 1440 project (an axe test sets both widths itself).
 export default defineConfig({
   testDir: '.',
-  testMatch: ['parity/**/*.spec.ts', 'journeys/**/*.spec.ts'],
+  // runner/: the UI check's own guards (F3/2, F3/3), unit-level, run once in the 1440 project.
+  testMatch: ['parity/**/*.spec.ts', 'journeys/**/*.spec.ts', 'runner/**/*.spec.ts'],
   workers: 2,
   retries: 0,
   fullyParallel: false,

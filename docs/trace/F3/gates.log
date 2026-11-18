@@ -89,3 +89,5 @@
 2026-11-18T19:24:34Z · green-F3/1 · rule API-5: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
 2026-11-18T19:24:34Z · green-F3/1 · rule USER-2: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
 2026-11-18T20:00:07Z · g4 · npm run e2e in tests/Aries.Bookings.Web.UiCheck (71 failed, 0 passed; app renders, sign-in click throws crypto.randomUUID is not a function) · exit 1 · HEAD ee977f2
+2026-11-18T20:19:03Z · red-F3/2-3 · roles check web-tester (whole tree) · exit 0 · HEAD b0e4a0c
+2026-11-18T20:20:52Z · red-F3/2-3 · UiCheck runner/ + sign-in rule tests on the Docker path: 14 rule tests fail, 3 shot-filter guards pass (e2e.json) · exit 0 · HEAD b0e4a0c

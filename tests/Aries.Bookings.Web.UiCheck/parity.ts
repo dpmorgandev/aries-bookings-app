@@ -151,12 +151,17 @@ async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: s
   expect(box.x + box.width, `${what} ends inside the viewport width`).toBeLessThanOrEqual(viewportWidth + 0.5);
 }
 
+/** Whether `shoot` takes a screen's shot under `E2E_SHOTS` (comma-separated screen ids). */
+export function shotWanted(screenId: string, shots: string | undefined = process.env['E2E_SHOTS']): boolean {
+  if (shots && !shots.split(',').map((s) => s.trim()).includes(screenId)) return false;
+  return true;
+}
+
 /**
  * e2e C1, pixel baselines: the last call of a parity test. Only screens named in `E2E_SHOTS` (comma-separated) are
  * shot when it is set; with it unset (CI on main) every screen is.
  */
 export async function shoot(page: Page, screenId: string, state: string, width: number) {
-  const only = process.env['E2E_SHOTS'];
-  if (only && !only.split(',').map((s) => s.trim()).includes(screenId)) return;
+  if (!shotWanted(screenId)) return;
   await expect(page).toHaveScreenshot(`${screenId}-${state}-${width}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001 });
 }

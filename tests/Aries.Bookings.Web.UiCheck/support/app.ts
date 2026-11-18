@@ -42,6 +42,15 @@ async function signInThroughPicker(browser: Browser, role: Role): Promise<string
   }
 }
 
+/**
+ * F3/2: waits at most `timeoutMs` for the app to store `aries.session` after a demo-picker click and returns the
+ * stored value; past that it throws one error saying the demo picker did not store a session for `role`, so a
+ * sign-in fault reads as that error and not as a test (or axe) timeout.
+ */
+export async function waitForStoredSession(page: Page, role: Role, timeoutMs = 10_000): Promise<string> {
+  throw new Error(`waitForStoredSession(${page.url()}, ${role}, ${timeoutMs}) is not built yet (F3/2)`);
+}
+
 /** Starts `page` signed in as `role`, through the real demo picker once per worker. */
 export async function signedInAs(page: Page, role: Role) {
   let stored = sessions.get(role);

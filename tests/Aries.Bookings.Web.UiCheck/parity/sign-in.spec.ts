@@ -1,5 +1,5 @@
-import { Page, expect, test } from '@playwright/test';
-import { api, hold } from '../support/app';
+import { Page, Response, expect, test } from '@playwright/test';
+import { SESSION_KEY, api, hold, preparePage } from '../support/app';
 import { user } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
@@ -50,4 +50,90 @@ parityTests(SCREEN, states);
 
 test('A11Y-1 · sign-in · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});
+
+// F3/2 (e2e C1, Secure context): the sign-in page runs on a secure context, as in CI and on live, so the writes that
+// sign in (writeAction, crypto.randomUUID, web-architecture C5a) go out once each. Run through `npm run e2e`.
+
+/** Every page error and console error, one line each (Angular's ErrorHandler reports through console.error). */
+function pageErrors(page: Page): string[] {
+  const seen: string[] = [];
+  page.on('pageerror', (e) => seen.push(`${e.name}: ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') seen.push(m.text()); });
+  return seen;
+}
+
+const isCall = (method: string, pathname: string) => (r: { method(): string; url(): string }) =>
+  r.method() === method && new URL(r.url()).pathname === pathname;
+
+/** Counts the matching requests the page sends from now on. */
+function sent(page: Page, method: string, pathname: string): { count: () => number } {
+  let n = 0;
+  page.on('request', (r) => { if (isCall(method, pathname)(r)) n++; });
+  return { count: () => n };
+}
+
+const answerTo = (page: Page, method: string, pathname: string): Promise<Response | null> =>
+  page.waitForResponse((r) => isCall(method, pathname)(r.request()), { timeout: 10_000 }).catch(() => null);
+
+test('USER-2 · the sign-in page is a secure context, so crypto.randomUUID exists', async ({ page }) => {
+  await preparePage(page);
+  await open(page);
+  const seen = await page.evaluate(() => ({ isSecureContext: window.isSecureContext, randomUUID: typeof crypto.randomUUID }));
+  expect(seen, `${new URL(page.url()).origin} as the page sees it`).toEqual({ isSecureContext: true, randomUUID: 'function' });
+});
+
+for (const [role, who] of [['Admin', 'priya-shah'], ['Member', 'sam-okafor']] as const) {
+  test(`USER-2 · Sign in as ${role} sends one POST /api/demo-sessions, answers 200 and stores the session in 10 s`, async ({ page }) => {
+    const errors = pageErrors(page);
+    const posts = sent(page, 'POST', '/api/demo-sessions');
+    await preparePage(page);
+    await open(page);
+    const answered = answerTo(page, 'POST', '/api/demo-sessions');
+    await page.locator('[data-region="demo-picker"]').getByRole('button', { name: new RegExp(`Sign in as ${role}.*${user(who).name}`) }).click();
+    const stored = await page.waitForFunction((key) => !!sessionStorage.getItem(key), SESSION_KEY, { timeout: 10_000 }).then(() => true, () => false);
+    const response = await answered;
+
+    expect(errors.filter((e) => e.includes('TypeError')), 'no TypeError on the page').toEqual([]);
+    expect(posts.count(), 'exactly one POST /api/demo-sessions').toBe(1);
+    expect(response?.status() ?? null, 'the demo session answers 200').toBe(200);
+    expect(stored, `${SESSION_KEY} is stored within 10 s`).toBe(true);
+  });
+}
+
+/** One email sign-in on a fresh /sign-in: the POSTs it sent, the answer, and the error summary's words (null if none). */
+async function emailSignIn(page: Page, email: string, password: string) {
+  const errors = pageErrors(page);
+  const posts = sent(page, 'POST', '/api/sessions');
+  await preparePage(page);
+  await open(page);
+  await form(page).getByLabel('Email').fill(email);
+  await form(page).getByLabel('Password').fill(password);
+  const answered = answerTo(page, 'POST', '/api/sessions');
+  await form(page).getByRole('button', { name: 'Sign in with email' }).click();
+  const response = await answered;
+  const summary = form(page).locator('[data-comp^="error-summary"]');
+  const words = await summary.waitFor({ state: 'visible', timeout: 10_000 })
+    .then(async () => ((await summary.textContent()) ?? '').replace(/\s+/g, ' ').trim(), () => null);
+  return { typeErrors: errors.filter((e) => e.includes('TypeError')), posts: posts.count(), status: response?.status() ?? null, words };
+}
+
+test('USER-2 · a wrong password sends one POST /api/sessions, answers 401 and shows "not recognised"', async ({ page }) => {
+  const result = await emailSignIn(page, user('maya-chen').email, `${seedPassword()}-but-not-this`);
+  expect(result.typeErrors, 'no TypeError on the page').toEqual([]);
+  expect(result.posts, 'exactly one POST /api/sessions').toBe(1);
+  expect(result.status, 'the sign-in answers 401').toBe(401);
+  expect(result.words, 'the error summary shows').not.toBeNull();
+  expect(result.words ?? '').toMatch(/not recognised/i);
+});
+
+test('USER-3 · a deactivated user with the right password gets one POST, 401 and the same words as a wrong password', async ({ context }) => {
+  const wrong = await emailSignIn(await context.newPage(), user('maya-chen').email, `${seedPassword()}-but-not-this`);
+  const deactivated = await emailSignIn(await context.newPage(), user('lucy-evans').email, seedPassword());
+  expect(deactivated.typeErrors, 'no TypeError on the page').toEqual([]);
+  expect(deactivated.posts, 'exactly one POST /api/sessions').toBe(1);
+  expect(deactivated.status, 'the sign-in answers 401').toBe(401);
+  expect(deactivated.words, 'the error summary shows').not.toBeNull();
+  expect(deactivated.words ?? '').toMatch(/not recognised/i);
+  expect(deactivated.words, 'the same words as a wrong password').toBe(wrong.words);
 });
