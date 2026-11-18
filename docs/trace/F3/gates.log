@@ -75,3 +75,16 @@
 2026-11-18T19:22:03Z · red-F3/1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7911f44
 2026-11-18T19:22:14Z · red-F3/1 · dotnet format --verify-no-changes · exit 0 · HEAD 7911f44
 2026-11-18T19:22:30Z · red-F3/1 · F3-1.1 tests fail, F3-1.2 guards pass (xunit xml) · exit 0 · HEAD 7911f44
+2026-11-18T19:24:14Z · green-F3/1 · roles check api-builder (whole tree) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:16Z · green-F3/1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD a6100c6
+2026-11-18T19:24:18Z · green-F3/1 · dotnet run --project tests/Aries.Bookings.Domain.Tests ( total: 41  failed: 0 ) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:20Z · green-F3/1 · dotnet run --project tests/Aries.Bookings.Services.Tests ( total: 79  failed: 0 ) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:22Z · green-F3/1 · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total: 16  failed: 0 ) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:33Z · green-F3/1 · dotnet run --project tests/Aries.Bookings.Api.Tests ( total: 180  failed: 0 ) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:33Z · green-F3/1 · rule USER-1: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:33Z · green-F3/1 · rule USER-3: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:33Z · green-F3/1 · rule RES-1: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:34Z · green-F3/1 · rule RES-2: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:34Z · green-F3/1 · rule AUDIT-1: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:34Z · green-F3/1 · rule API-5: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
+2026-11-18T19:24:34Z · green-F3/1 · rule USER-2: its tests pass (xunit xml) · exit 0 · HEAD a6100c6
