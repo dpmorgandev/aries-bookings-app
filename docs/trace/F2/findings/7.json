@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "F2/7",
+  "node": "F2",
+  "k": 7,
+  "rules": [
+    "DATA-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "docs/trace/F2/findings/5-evidence.md section C (two occurrences); docs/trace/F2/gates.log:15 'stop hook G1 named orchestrator files · checked by hand'; docs/context/20261118-111340-f2-harness-red-gate.md:27",
+  "what_failed": "Expected: when a producer stops, harness G1 blocks it only for out-of-scope paths that producer changed. What happened, twice in F2: the stop hook blocked the agent and told it to 'revert' paths it never wrote. (1) An F1 designer was blocked for F2's API-side work, which was uncommitted at the time. (2) The F2 api-builder in green round 2 was blocked for files the orchestrator had written before dispatching it. Both agents correctly refused to delete the files. The orchestrator had to check scope by hand (gates.log:15) and then dispatch agents one after another.",
+  "root_cause": "The hook has no idea who wrote a path. It treats every dirty path in the tree as the stopping agent's work. .claude/hooks/stop.mjs:126-127 calls outOfScope(top, role). That function, .claude/hooks/lib/roles.mjs:111, filters the whole of changedPaths(top). changedPaths, at roles.mjs:93-103, is `git status --porcelain --untracked-files=all` for the entire tree. Nothing records which paths were already dirty when the agent was dispatched. The block message at stop.mjs:127 then tells the agent to 'revert them'. That invites the deletion of another agent's or the orchestrator's work. The hook does exactly what its contract says. The contract rests on a premise the loop itself breaks: docs/contracts/harness.md:168-169 says 'The orchestrator dispatches producers only on a clean tree (`git status --porcelain` empty), so every uncommitted path at stop belongs to that agent'. The same premise appears at .claude/skills/feature/SKILL.md:24 and docs/contracts/orchestration.md:274. In practice the loop dispatches on a dirty tree by design. Retry rounds start with the previous round's work uncommitted: docs/trace/F2/prompts/02-api-tester.md:4 says 'your red work uncommitted on top', and docs/trace/F2/prompts/05-api-builder.md:4 says 'your green work is staged, not committed', because the pre-commit scan had refused the commit (gates.log:14). Between rounds the orchestrator also writes files itself. For occurrence 2, prompt 05-api-builder.md:41-42 names docker-compose.yml, .env.example and dotnet-tools.json as written by the orchestrator. None of those is in api-builder's scope (roles.mjs:17, :30-34). The only exemption is docs/trace/ (roles.mjs:111), so those three files were what got blamed, not trace files. For occurrence 1, F1 and F2 run at the same time in one session (docs/contracts/branching.md:40, orchestration.md:262). stop.mjs:123 picks the tree to check from `input.cwd || process.cwd()`, not from the stopping agent's own worktree. The orchestrator noted at the time that the hook 'uses the session directory not the agent's worktree' (docs/context/20261118-111340-f2-harness-red-gate.md:27). I could not confirm from the files what cwd SubagentStop passes for a subagent working in another worktree, so that half rests on the orchestrator's note. In either case the misattribution comes from the same unattributed whole-tree scan. The self-test never covers a path that was dirty before dispatch: .claude/hooks/hooks.test.mjs:135-141 writes one file and checks one role's scope against it. The orchestrator's own re-check, `roles.mjs check` at roles.mjs:113-120 (used by feature SKILL.md:25), has the same flaw. This is not a repeat of F2 keys 1-6. Also: stop.mjs:123 resolves the tree from the hook's cwd rather than from the worktree the agent actually wrote in. The proposed fix records the tree with the baseline, which covers this, but it needs a confirming test of SubagentStop's cwd for a subagent working in .claude/worktrees/<other node>.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "stop-hook-g1-blames-agent-for-preexisting-dirty-paths",
+  "layer": "harness",
+  "files": [
+    ".claude/hooks/stop.mjs:123",
+    ".claude/hooks/stop.mjs:126",
+    ".claude/hooks/stop.mjs:127",
+    ".claude/hooks/lib/roles.mjs:93",
+    ".claude/hooks/lib/roles.mjs:111",
+    ".claude/hooks/lib/roles.mjs:113",
+    ".claude/hooks/guard.mjs:84",
+    ".claude/hooks/hooks.test.mjs:135",
+    ".claude/hooks/hooks.test.mjs:187",
+    ".claude/skills/feature/SKILL.md:24",
+    "docs/contracts/harness.md:161",
+    "docs/contracts/harness.md:163",
+    "docs/contracts/harness.md:168",
+    "docs/contracts/orchestration.md:274",
+    "docs/contracts/branching.md:40",
+    "docs/trace/F2/prompts/05-api-builder.md:4",
+    "docs/trace/F2/prompts/05-api-builder.md:41",
+    "docs/trace/F2/prompts/02-api-tester.md:4",
+    "docs/trace/F2/gates.log:15",
+    "docs/context/20261118-111340-f2-harness-red-gate.md:27"
+  ],
+  "proposed_fix": "Make one /harness-change, with David's yes, that gives G1 a per-agent baseline so the stop check judges only what the stopping agent changed. (1) Baseline at the agent's first tool call. guard.mjs already runs before every tool call that carries an agent_id (guard.mjs:84). On the first call for a given agent_id, when no baseline exists yet, it records the tree's top-level path and, for every path in changedPaths(top), a content hash of the working-tree file (or 'absent' for a deletion). It writes these to a temp file keyed by agent_id, in the same place and style as the stop counter (stop.mjs:15-16). Because the hook is PreToolUse, this happens before the agent's first write, and it also covers files later changed through Bash (dotnet format, npm). (2) At stop, stop.mjs reads that baseline and checks the recorded tree, not input.cwd. A path counts as the agent's when it is not in the baseline, or when its hash now differs from the baseline's. Only those paths go through inScope. A pre-existing dirty out-of-scope path the agent left untouched is never blamed. If the agent did modify one, it is still blocked. Delete the baseline file with the counter on a clean stop (stop.mjs:163). If there is no baseline (the agent made no tool call), there is nothing it changed, so pass. (3) Change the block wording. List each path, say it changed during this agent's run, and say 'revert your change to it'. Never ask for a revert of paths the agent did not touch. (4) Give the CLI the same attribution. `roles.mjs check <agent>` takes the agent's baseline (for example a `--since <agent_id>` argument) so the orchestrator's pre-commit re-check (feature SKILL.md:25) agrees with the hook. Without the argument, the CLI keeps today's whole-tree behaviour and prints that it is unattributed. (5) Put the baseline and diff helpers in .claude/hooks/lib/, not in guard.mjs or stop.mjs. The three hook files are at about 320 of the 350-line cap (hooks.test.mjs:187-188). (6) Add self-tests to hooks.test.mjs for the criteria below. (7) Through the spec route, replace the clean-tree premise in harness C8 (and the matching lines in feature SKILL.md:24 and orchestration C11:274) with the baseline rule. Keep 'parallel dispatches in one tree are one role at a time' (harness.md:161-162), because a concurrent sibling's writes after the baseline still count as this agent's. Then run node scripts/extract-contracts.mjs.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-7.1",
+      "rule_id": "DATA-1",
+      "effect": "changes",
+      "given": "the hooks.test.mjs fixture repo, with an untracked file docker-compose.yml and an untracked file src/Aries.Bookings.Web/x.ts already present (written by the orchestrator, outside api-builder's scope under harness G1), and an api-builder with agent_id b1 whose first guard.mjs call is a Write to src/Aries.Bookings.Services/X.cs, which then exists on disk",
+      "when": "stop.mjs runs for agent_type api-builder, agent_id b1",
+      "then": "stdout is empty (no block), because neither docker-compose.yml nor x.ts changed during b1's run. At HEAD it prints decision block with 'G1: api-builder changed files outside its scope; revert them: docker-compose.yml, src/Aries.Bookings.Web/x.ts'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-7.2",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "the same fixture, with src/Aries.Bookings.Web/x.ts already dirty with content 'x' before agent b2 (api-builder) makes its first guard.mjs call, after which the content of x.ts becomes 'y' and a new untracked file tests/Aries.Bookings.Api.Tests/Y.cs appears",
+      "when": "stop.mjs runs for agent_type api-builder, agent_id b2",
+      "then": "it blocks and the reason names both src/Aries.Bookings.Web/x.ts and tests/Aries.Bookings.Api.Tests/Y.cs as changed during this run, and names no path that was dirty and unchanged since the baseline",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-7.3",
+      "rule_id": "DATA-1",
+      "effect": "changes",
+      "given": "the fixture from F2-7.1, with docker-compose.yml present before agent b1's first guard.mjs call and untouched after it",
+      "when": "`node .claude/hooks/lib/roles.mjs check api-builder --since b1` runs in the fixture",
+      "then": "it exits 0 and prints 'roles check api-builder: ok'. Run without --since, it still exits 1 and names docker-compose.yml, and its output says the check is unattributed",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/harness.md",
+    "quote": "- The orchestrator dispatches producers only on a clean tree (`git status --porcelain` empty), so every\n  uncommitted path at stop belongs to that agent.",
+    "new_wording": "- G1 at stop is attributed. On a producer's first tool call `guard.mjs` records a baseline for its `agent_id`: the tree's top level and a content hash of every path `git status --porcelain` lists. At stop, `stop.mjs` judges only the paths that are new since the baseline or whose hash changed, in the tree the baseline recorded. A path dirty at dispatch and untouched by the agent is never blamed and never asked to be reverted. `node .claude/hooks/lib/roles.mjs check <agent> --since <agent_id>` applies the same rule for the orchestrator's re-check before a commit. A tree may be dirty at dispatch (a retry round's uncommitted work, files the orchestrator wrote); different roles still never run at the same time in one tree."
+  },
+  "tags": [
+    "harness",
+    "g1",
+    "stop-hook",
+    "scope",
+    "attribution",
+    "worktree",
+    "parallel-nodes",
+    "dirty-tree"
+  ],
+  "lesson": "Judge a stopping agent only on paths it changed since its own baseline, never on everything git status lists, and never tell an agent to revert files it did not touch."
+}
