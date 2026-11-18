@@ -34,7 +34,7 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         var email = User.NormaliseEmail(details.Email);
         if (await users.FindByEmailAsync(email, ct) is not null)
         {
-            return DuplicateEmail(email);
+            return DuplicateEmail(details.Email);
         }
 
         var created = User.Create(Guid.CreateVersion7(now), details.Name, details.Email, details.Role, details.IsDriver);
@@ -46,7 +46,7 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         users.Add(created.Value);
         var changes = AuditEntries.Diff(NoFields, Fields(created.Value));
         auditLog.Add(AuditEntries.For(actor, now, new AuditTarget("user.created", "User", created.Value.Id), changes));
-        return await SaveAsync(created.Value, ct);
+        return await SaveAsync(created.Value, details.Email, ct);
     }
 
     public async Task<Result<User>> UpdateAsync(Actor actor, Guid id, UserDetails details, CancellationToken ct)
@@ -66,7 +66,13 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         var email = User.NormaliseEmail(details.Email);
         if (await users.FindByEmailAsync(email, ct) is { } holder && holder.Id != id)
         {
-            return DuplicateEmail(email);
+            return DuplicateEmail(details.Email);
+        }
+
+        // USER-1 (F3/9): an admin can't remove their own admin access, so the last active admin always stays.
+        if (id == actor.UserId && user.Role == Role.Admin && details.Role == Role.Member)
+        {
+            return Refused(RuleIds.User1, SignedDetails.OwnDemotion(user.Name));
         }
 
         var updated = user.Update(details.Name, details.Email, details.Role, details.IsDriver);
@@ -78,7 +84,7 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         users.Update(updated.Value);
         var changes = AuditEntries.Diff(Fields(user), Fields(updated.Value));
         auditLog.Add(AuditEntries.For(actor, now, new AuditTarget("user.updated", "User", id), changes));
-        return await SaveAsync(updated.Value, ct);
+        return await SaveAsync(updated.Value, details.Email, ct);
     }
 
     public async Task<Result<User>> DeactivateAsync(Actor actor, Guid id, string? reason, CancellationToken ct)
@@ -95,6 +101,12 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
             return NotFound(RuleIds.User3, id);
         }
 
+        // USER-3 (F3/9): an admin can't deactivate their own account, so the last active admin always stays.
+        if (id == actor.UserId)
+        {
+            return Refused(RuleIds.User3, SignedDetails.OwnDeactivation(user.Name));
+        }
+
         var deactivated = user.Deactivate();
         if (!deactivated.IsSuccess)
         {
@@ -104,7 +116,7 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         users.Update(deactivated.Value);
         var changes = AuditEntries.Diff(Fields(user), Fields(deactivated.Value));
         auditLog.Add(AuditEntries.For(actor, now, new AuditTarget("user.deactivated", "User", id), changes, reason));
-        return await SaveAsync(deactivated.Value, ct);
+        return await SaveAsync(deactivated.Value, user.Email, ct);
     }
 
     public async Task<Result<User>> GetCurrentUserAsync(Actor actor, CancellationToken ct)
@@ -132,13 +144,17 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         ViolationKind.NotFound,
         $"No user {id} exists. Check the id, or pick the user from the users list."));
 
-    private static Result<User> DuplicateEmail(string email) => Result<User>.Failure(new RuleViolation(
-        RuleIds.User1,
-        ViolationKind.Conflict,
-        $"A user with the email {email} already exists. Use a different email, or edit that user instead."));
+    private static Result<User> DuplicateEmail(string requestEmail) => Result<User>.Failure(new RuleViolation(
+        RuleIds.User1, ViolationKind.Conflict, SignedDetails.EmailAlreadyUsed(requestEmail)));
 
-    /// <summary>The one save: the user and its audit entry commit together; the unique email index is the backstop for a race (23505).</summary>
-    private async Task<Result<User>> SaveAsync(User user, CancellationToken ct)
+    private static Result<User> Refused(string ruleId, string detail) =>
+        Result<User>.Failure(new RuleViolation(ruleId, ViolationKind.BusinessRule, detail));
+
+    /// <summary>
+    /// The one save: the user and its audit entry commit together; the unique email index is the backstop for a race
+    /// (23505), answered with <paramref name="requestEmail"/> as sent.
+    /// </summary>
+    private async Task<Result<User>> SaveAsync(User user, string requestEmail, CancellationToken ct)
     {
         try
         {
@@ -147,7 +163,7 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
         }
         catch (PersistenceConflictException conflict) when (conflict.Reason == ConflictReason.DuplicateEmail)
         {
-            return DuplicateEmail(user.Email);
+            return DuplicateEmail(requestEmail);
         }
     }
 }

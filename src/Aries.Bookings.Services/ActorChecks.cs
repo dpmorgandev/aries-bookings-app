@@ -14,9 +14,6 @@ internal static class ActorChecks
         var user = await users.GetByIdAsync(actor.UserId, ct);
         return user is { IsActive: true }
             ? null
-            : new RuleViolation(
-                RuleIds.User3,
-                ViolationKind.Forbidden,
-                "Your account is deactivated, so it can't make changes. Sign in with an active account to continue.");
+            : new RuleViolation(RuleIds.User3, ViolationKind.Forbidden, SignedDetails.DeactivatedActor);
     }
 }

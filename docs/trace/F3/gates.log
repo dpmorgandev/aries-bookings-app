@@ -167,3 +167,7 @@
 2026-11-18T23:16:23Z · red-F3/8-11 · npm run build; npm run lint · exit 0 · HEAD b75b023
 2026-11-18T23:16:23Z · red-F3/8-11 · npm test ( 6 failed | 153 passed (159); F3-8.1, 8.2, RES-1 exact body, F3-11.1-11.3 fail; F3-9.6 and the UX-1 retire-dates test pass as guards ) · exit 1 · HEAD b75b023
 2026-11-18T23:16:23Z · red-F3/8-11 · npm run e2e -- --ignore-snapshots ( 16 failed 83 passed; F3-8.3, 10.3, 10.5, 10.6 and check 7 on the violation and forbidden states fail ) · exit 1 · HEAD b75b023
+2026-11-18T23:20:36Z · green-F3/9,10 · roles check api-builder (whole tree) · exit 0 · HEAD b4cfdc7
+2026-11-18T23:20:36Z · green-F3/9,10 · dotnet build -warnaserror · exit 0 · HEAD b4cfdc7
+2026-11-18T23:20:36Z · green-F3/9,10 · dotnet run --project tests/Aries.Bookings.Services.Tests ( succeeded: 84 ) · exit 0 · HEAD b4cfdc7
+2026-11-18T23:20:36Z · green-F3/9,10 · dotnet run --project tests/Aries.Bookings.Api.Tests ( succeeded: 191 ) · exit 0 · HEAD b4cfdc7

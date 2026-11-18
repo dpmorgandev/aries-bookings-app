@@ -23,6 +23,13 @@ internal static class ProblemCatalog
         [RuleIds.Con4] = "Outside booking hours",
     };
 
+    /// <summary>C2.8: these titles belong to the 409 only, so the same rule's 404 or 422 keeps its kind's title.</summary>
+    private static readonly Dictionary<string, string> ConflictTitles = new(StringComparer.Ordinal)
+    {
+        [RuleIds.User1] = "Email already used",
+        [RuleIds.Res1] = "Name already used",
+    };
+
     public static int StatusFor(ViolationKind kind) => kind switch
     {
         ViolationKind.NotFound => StatusCodes.Status404NotFound,
@@ -34,14 +41,26 @@ internal static class ProblemCatalog
 
     public static string TypeFor(string ruleId) => "/problems/" + ruleId.ToLowerInvariant();
 
-    public static string TitleFor(RuleViolation violation) =>
-        RuleTitles.TryGetValue(violation.RuleId, out var title) ? title : violation.Kind switch
+    public static string TitleFor(RuleViolation violation)
+    {
+        if (RuleTitles.TryGetValue(violation.RuleId, out var title))
+        {
+            return title;
+        }
+
+        if (violation.Kind == ViolationKind.Conflict && ConflictTitles.TryGetValue(violation.RuleId, out var conflictTitle))
+        {
+            return conflictTitle;
+        }
+
+        return violation.Kind switch
         {
             ViolationKind.NotFound => "Not found",
             ViolationKind.Forbidden => "Not allowed",
             ViolationKind.Conflict => "Conflict",
             _ => "Rule not met",
         };
+    }
 
     /// <summary>Status from the first violation's kind; a 422 lists every violation, a single violation's extensions go on the body.</summary>
     public static ProblemDetails FromViolations(IReadOnlyList<RuleViolation> violations)

@@ -47,7 +47,7 @@ public sealed class ResourceService(
 
         if (await resources.FindByNameAsync(typeCode, Resource.NormaliseName(details.Name), ct) is not null)
         {
-            return DuplicateName(typeCode, details.Name);
+            return DuplicateName(details.Name);
         }
 
         var created = Resource.Create(
@@ -85,7 +85,7 @@ public sealed class ResourceService(
 
         if (await resources.FindByNameAsync(resource.TypeCode, Resource.NormaliseName(details.Name), ct) is { } holder && holder.Id != id)
         {
-            return DuplicateName(resource.TypeCode, details.Name);
+            return DuplicateName(details.Name);
         }
 
         var updated = resource.Update(type, details.Name, details.Location, details.Description, details.Seats, details.Features, details.Plate);
@@ -153,10 +153,8 @@ public sealed class ResourceService(
         ViolationKind.BusinessRule,
         $"There is no resource type \"{typeCode}\". Use Room or Car."));
 
-    private static Result<Resource> DuplicateName(string typeCode, string name) => Result<Resource>.Failure(new RuleViolation(
-        RuleIds.Res1,
-        ViolationKind.Conflict,
-        $"A {typeCode} named \"{name.Trim()}\" already exists. Use a different name, or edit that {typeCode} instead."));
+    private static Result<Resource> DuplicateName(string requestName) => Result<Resource>.Failure(new RuleViolation(
+        RuleIds.Res1, ViolationKind.Conflict, SignedDetails.NameAlreadyUsed(requestName)));
 
     /// <summary>The one save: the resource and its audit entry commit together; the unique (type, name) index is the backstop for a race (23505).</summary>
     private async Task<Result<Resource>> SaveAsync(Resource resource, CancellationToken ct)
@@ -168,7 +166,7 @@ public sealed class ResourceService(
         }
         catch (PersistenceConflictException conflict) when (conflict.Reason == ConflictReason.DuplicateName)
         {
-            return DuplicateName(resource.TypeCode, resource.Name);
+            return DuplicateName(resource.Name);
         }
     }
 }
