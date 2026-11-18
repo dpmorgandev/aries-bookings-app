@@ -1,0 +1,110 @@
+using System.Diagnostics;
+using Aries.Bookings.Domain.Common;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Aries.Bookings.Api.Errors;
+
+/// <summary>The one place a rule ID gets its title and type, and a kind its status (api-contract C2.2).</summary>
+internal static class ProblemCatalog
+{
+    public const string MediaType = "application/problem+json";
+
+    public const string UnauthenticatedType = "/problems/unauthenticated";
+    public const string RateLimitedType = "/problems/rate-limited";
+    public const string ConcurrencyType = "/problems/concurrency";
+
+    private static readonly Dictionary<string, string> RuleTitles = new(StringComparer.Ordinal)
+    {
+        [RuleIds.Book1] = "Resource already booked",
+        [RuleIds.Con1] = "Booking too long",
+        [RuleIds.Con4] = "Outside booking hours",
+    };
+
+    public static int StatusFor(ViolationKind kind) => kind switch
+    {
+        ViolationKind.NotFound => StatusCodes.Status404NotFound,
+        ViolationKind.Forbidden => StatusCodes.Status403Forbidden,
+        ViolationKind.Conflict => StatusCodes.Status409Conflict,
+        ViolationKind.BusinessRule => StatusCodes.Status422UnprocessableEntity,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Every violation kind has a status."),
+    };
+
+    public static string TypeFor(string ruleId) => "/problems/" + ruleId.ToLowerInvariant();
+
+    public static string TitleFor(RuleViolation violation) =>
+        RuleTitles.TryGetValue(violation.RuleId, out var title) ? title : violation.Kind switch
+        {
+            ViolationKind.NotFound => "Not found",
+            ViolationKind.Forbidden => "Not allowed",
+            ViolationKind.Conflict => "Conflict",
+            _ => "Rule not met",
+        };
+
+    /// <summary>Status from the first violation's kind; a 422 lists every violation, a single violation's extensions go on the body.</summary>
+    public static ProblemDetails FromViolations(IReadOnlyList<RuleViolation> violations)
+    {
+        var first = violations[0];
+        var problem = new ProblemDetails
+        {
+            Type = TypeFor(first.RuleId),
+            Title = TitleFor(first),
+            Status = StatusFor(first.Kind),
+            Detail = violations.Count == 1 ? first.Message : $"{violations.Count} rules failed.",
+        };
+        problem.Extensions["ruleId"] = first.RuleId;
+        if (first.Kind == ViolationKind.BusinessRule)
+        {
+            problem.Extensions["violations"] = violations.Select(violation => new { ruleId = violation.RuleId, detail = violation.Message }).ToList();
+        }
+
+        if (violations.Count == 1 && first.Extensions is not null)
+        {
+            foreach (var (name, value) in first.Extensions)
+            {
+                problem.Extensions[name] = value;
+            }
+        }
+
+        return problem;
+    }
+
+    public static ProblemDetails Unauthenticated(string detail) => RuleProblem(
+        StatusCodes.Status401Unauthorized, UnauthenticatedType, "Not signed in", detail);
+
+    public static ProblemDetails RoleNotAllowed() => RuleProblem(
+        StatusCodes.Status403Forbidden,
+        TypeFor(RuleIds.User2),
+        "Not allowed",
+        "Your role can't use this route. Sign in as an Admin to continue.");
+
+    public static ProblemDetails RateLimited(string detail) => new()
+    {
+        Type = RateLimitedType,
+        Title = "Too many requests",
+        Status = StatusCodes.Status429TooManyRequests,
+        Detail = detail,
+    };
+
+    public static ProblemDetails Concurrency() => new()
+    {
+        Type = ConcurrencyType,
+        Title = "Changed meanwhile",
+        Status = StatusCodes.Status409Conflict,
+        Detail = "This record changed while you were working on it. Reload it and try again.",
+    };
+
+    /// <summary>Every problem carries <c>traceId</c> and <c>instance</c> (the request path); api-contract C2.1.</summary>
+    public static void Stamp(HttpContext http, ProblemDetails problem)
+    {
+        problem.Instance = http.Request.Path;
+        problem.Extensions["traceId"] = Activity.Current?.Id ?? http.TraceIdentifier;
+    }
+
+    private static ProblemDetails RuleProblem(int status, string type, string title, string detail)
+    {
+        var problem = new ProblemDetails { Type = type, Title = title, Status = status, Detail = detail };
+        problem.Extensions["ruleId"] = RuleIds.User2;
+        return problem;
+    }
+}

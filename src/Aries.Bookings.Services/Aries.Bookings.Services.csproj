@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Aries.Bookings.Domain\Aries.Bookings.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "F2/3",
+  "node": "F2",
+  "k": 3,
+  "rules": [
+    "API-1"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R4; verdict docs/trace/F2/verdicts/1-reviewer.json (R4, proxy.conf.json line 2); evidence docs/trace/F2/findings/2-evidence.md:18-20",
+  "what_failed": "Expected the dev proxy and the API's launch profile to agree on http://localhost:5080, as web-architecture C9 says, so that `npm start` (ng serve on 4200) forwards /api and /health to `dotnet run --project src/Aries.Bookings.Api`. Instead the proxy targets http://localhost:5000 and the API listens on http://localhost:5297. Every /api call from ng serve misses the API. The reviewer raised this as P1 R4.",
+  "root_cause": "Two config values at HEAD disagree with each other and with the contract. (1) src/Aries.Bookings.Web/proxy.conf.json:2-3 sets the target for both '/api' and '/health' to 'http://localhost:5000'. The orchestrator wrote this file in SETUP (evidence 2-evidence.md:20, build(F2): packages, 16741fb), while docs/contracts/web-architecture.md:205 gives the exact content with target 'http://localhost:5080'. (2) src/Aries.Bookings.Api/Properties/launchSettings.json:8 ('http' profile) and :17 ('https' profile, its http part) keep 'http://localhost:5297'. That is the port `dotnet new` generated when the orchestrator created the projects in F2 SETUP (.claude/skills/feature/SKILL.md:58-59), and nothing changed it afterwards. Why the API side never corrected it: web-architecture.md:206 says the API runs 'on 5080 (architecture's launch profile)', but docs/contracts/architecture.md names no launch profile and no port anywhere. A search for launch, applicationUrl and 5080 there finds nothing, and C17 (architecture.md:268), the skeleton's list of what F2 builds, leaves it out. The api-builder's contracts (.claude/agents/api-builder.md:22) are architecture, data-model, api-contract, assistant and testing, not web-architecture. A search of docs/trace/F2/prompts/ for launch, port or 5080 finds no brief that mentions the port. So the only source that names 5080 for the API is one the API-side agents never read, and it points to an architecture section that does not exist. Other contracts assume 5080 too: docs/contracts/e2e.md:80 (Postman local baseUrl http://localhost:5080) and docs/contracts/testing.md:241 (QA 'App: http://localhost:5080'). The first place a change makes the symptom impossible is these two files, so the kind is code. The contract gap is why the launch-profile half went unnoticed. It goes in proposed_fix as a note, not as a second finding: the criterion below covers both files.",
+  "root_cause_kind": "code",
+  "root_cause_key": "dev-proxy-and-launch-profile-port-mismatch",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Web/proxy.conf.json:2",
+    "src/Aries.Bookings.Web/proxy.conf.json:3",
+    "src/Aries.Bookings.Api/Properties/launchSettings.json:8",
+    "src/Aries.Bookings.Api/Properties/launchSettings.json:17",
+    "docs/contracts/web-architecture.md:205",
+    "docs/contracts/web-architecture.md:206",
+    "docs/contracts/architecture.md:268",
+    "docs/contracts/e2e.md:80",
+    "docs/contracts/testing.md:241",
+    ".claude/agents/api-builder.md:22",
+    ".claude/skills/feature/SKILL.md:58"
+  ],
+  "proposed_fix": "Set one port, 5080, in both files, as web-architecture C9 says. In src/Aries.Bookings.Api/Properties/launchSettings.json, change the 'http' profile's applicationUrl to http://localhost:5080, and change the http part of the 'https' profile's applicationUrl to the same. Change nothing else in the profiles. In src/Aries.Bookings.Web/proxy.conf.json, point the '/api' target at http://localhost:5080 with secure false. Point the existing '/health' entry at the same target, or drop it so the file matches C9 exactly. Either choice is fine, but every target must be 5080. Add the api-tester's consistency test from F2-3.1 in tests/Aries.Bookings.Api.Tests/Platform/ with Trait Rule API-1. It reads both files from the repository root and fails at HEAD. No production C# changes. Note for the orchestrator, not for the builder: architecture C17 or C10 should name the API's local launch profile port 5080, so that web-architecture.md:206's 'architecture's launch profile' points at something real. Until then, any brief that touches launchSettings.json or proxy.conf.json should quote web-architecture C9 directly, because the API side does not read that contract. Raise the wording change with David through the spec route; it does not block this fix.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-3.1",
+      "rule_id": "API-1",
+      "effect": "tightens",
+      "given": "the repository at HEAD, with src/Aries.Bookings.Web/proxy.conf.json and src/Aries.Bookings.Api/Properties/launchSettings.json read as JSON from the directory that holds Aries.Bookings.sln",
+      "when": "the test collects every 'target' in proxy.conf.json and the http:// URL from each profile's semicolon-separated applicationUrl in launchSettings.json",
+      "then": "every proxy target is exactly 'http://localhost:5080', '/api' is among the proxy keys, and every profile's http:// URL is exactly 'http://localhost:5080'. At HEAD this fails: the proxy targets are 'http://localhost:5000' (proxy.conf.json:2-3) and both profiles' http URL is 'http://localhost:5297' (launchSettings.json:8, :17)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-3.2",
+      "rule_id": "API-1",
+      "effect": "tightens",
+      "given": "`docker compose up db` running, the API started with `dotnet run --project src/Aries.Bookings.Api` using its default launch profile, and `npm start` running in src/Aries.Bookings.Web on port 4200",
+      "when": "a client sends GET http://localhost:4200/api/resources without a token",
+      "then": "the response comes from the API through the proxy: status 401 with Content-Type application/problem+json. It is not a proxy error (504 or a connection-refused message in the ng serve log). At HEAD, ng serve cannot reach localhost:5000 and the request fails",
+      "testable": false,
+      "untestable_reason": "It needs two long-running dev servers (dotnet run on the launch profile and ng serve) and a Postgres container. No existing test project starts these, so the automated proof is the file check in F2-3.1. This end-to-end run is checked by hand at /qa F2 (orchestration C5)."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "web",
+    "local-dev",
+    "configuration",
+    "proxy",
+    "launch-profile",
+    "api-1"
+  ],
+  "lesson": "Set the API launch profile and the web proxy to http://localhost:5080 together, as web-architecture C9 says, and quote C9 in any API-side brief, because architecture names no port."
+}

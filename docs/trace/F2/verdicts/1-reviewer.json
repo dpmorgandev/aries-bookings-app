@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F2",
+  "round": 1,
+  "head_sha": "91c265db1259b111f9f15ce2eea46074e2bf1ca5",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "USER-2",
+    "API-1",
+    "API-2",
+    "API-3",
+    "DATA-1"
+  ],
+  "rules_missing": [
+    "DATA-1",
+    "API-1"
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "DATA-1",
+      "severity": "P1",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/MigrationTests.cs",
+      "line": 50,
+      "what": "All six DATA-1 tests are success-path. No DATA-1 test shows the database or the app refusing anything.",
+      "why": "review-checklist 1: every node rule needs a traited success test and a traited failure test. Failure paths exist for DATA-1, e.g. a row breaking ck_users_role or ck_resources_seats, or app start refused when the migration connection fails (deployment C11)."
+    },
+    {
+      "id": "R2",
+      "rule_id": "API-1",
+      "severity": "P1",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/OpenApiDocumentTests.cs",
+      "line": 32,
+      "what": "All five API-1 tests are success-path. No API-1 test sends a request that breaks the REST conventions.",
+      "why": "review-checklist 1 needs a traited failure test for every rule. api-contract C5.4 (no DELETE) and C1 give testable refusals, e.g. an unsupported verb on /api/resources returning a 405 problem."
+    },
+    {
+      "id": "R3",
+      "rule_id": "DATA-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs",
+      "line": 16,
+      "what": "ConnectionStrings:Bookings is read only at first use. If it is missing, the app boots and /health answers 200, but every /api call returns 500.",
+      "why": "architecture C10: a missing secret stops the app at boot, not at first use. Prompt 05 item 1 asks for the same. On Render a missing pooled string would pass healthCheckPath and serve a broken app. No test covers a missing value."
+    },
+    {
+      "id": "R4",
+      "rule_id": "API-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/proxy.conf.json",
+      "line": 2,
+      "what": "The proxy targets localhost:5000, but the API launch profile listens on 5297 (launchSettings.json:8), so /api calls from ng serve never reach the API.",
+      "why": "web-architecture C9: the proxy target is http://localhost:5080, and the API runs on 5080 from its launch profile. The Postman local environment (e2e C3) and QA (testing C11) also assume 5080."
+    },
+    {
+      "id": "R5",
+      "rule_id": "API-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Records/IdempotencyKeyRecord.cs",
+      "line": 3,
+      "what": "Only the idempotency_keys table landed. The IdempotencyFilter, IIdempotencyService and IIdempotencyStore port are missing.",
+      "why": "architecture C17 puts the idempotency filter and table (C16) in F2, and C1 lists IIdempotencyStore. build.plan.md puts API-5 on F3. This is an open conflict flagged to David in prompt 04, so it is P2 until he rules."
+    },
+    {
+      "id": "R6",
+      "rule_id": "API-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/SessionsController.cs",
+      "line": 29,
+      "what": "Sign-in failure skips ToProblem for a special 401 path, and AuthService.cs:19 labels that outcome ViolationKind.Forbidden, so kind and status disagree.",
+      "why": "architecture C5.3 and dotnet-api: a controller answers a failed Result only through ToProblem, which takes the status from the kind. Any future caller that uses ToProblem on this Result would send a 403."
+    },
+    {
+      "id": "R7",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/DemoController.cs",
+      "line": 26,
+      "what": "The Demo:PickerEnabled decision sits in both controller actions (lines 26 and 43), not in the use case.",
+      "why": "dotnet-api Controllers: one line of logic, call the service, then Ok or ToProblem. Architecture C9 makes picker-off a 404 outcome of the demo use case."
+    },
+    {
+      "id": "R8",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/Ports/IDemoAccountRepository.cs",
+      "line": 5,
+      "what": "IDemoAccountRepository and IDemoAccountService add extra seams over the User aggregate. Neither appears in architecture C1.",
+      "why": "dotnet-api: a repository holds one aggregate's queries, and interfaces only at real seams. Architecture C1 lists the ports and services; the demo listing belongs in the existing user port and the auth or users service."
+    },
+    {
+      "id": "R9",
+      "rule_id": "DATA-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Resources/ResourceTypeCodes.cs",
+      "line": 4,
+      "what": "A static class of two string codes replaces the ResourceType domain entity, and Domain/Common/OfficeTime.cs is absent.",
+      "why": "data-model C2 lists ResourceType as an entity, and architecture C1 lists Resources/ResourceType.cs and Common/OfficeTime.cs. C17 expects F3 onwards only to add types inside the seams F2 lays down."
+    },
+    {
+      "id": "R10",
+      "rule_id": "API-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Errors/ProblemCatalog.cs",
+      "line": 17,
+      "what": "RuleTitles holds titles for BOOK-1, CON-1 and CON-4, which no F2 route produces. The kind-based fallback already satisfies the probe tests.",
+      "why": "code-quality: no code for a requirement the node does not have (slop 3 and 4). These titles belong to the nodes that own those rules."
+    },
+    {
+      "id": "R11",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/app.ts",
+      "line": 4,
+      "what": "The root component lacks OnPush, and index.html:5 keeps the scaffold title AriesBookingsWeb, which shows on the live URL.",
+      "why": "angular-web: OnPush on every component. The scaffold title is placeholder copy on a page that reviewers see."
+    },
+    {
+      "id": "R12",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Sessions/TokenLifetimeTests.cs",
+      "line": 15,
+      "what": "Token lifetime is tested at 7h59 and 8h02 only. There is no test at 8h00 or at the 1-minute skew edge, 8h01.",
+      "why": "review-checklist 1 boundaries: test at, just inside and just outside each edge. Architecture C9 sets an 8 h lifetime with 1 minute of clock skew."
+    },
+    {
+      "id": "R13",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Errors/ProblemDetailsTests.cs",
+      "line": 34,
+      "what": "Three success tests assert only the status: Admin_on_an_admin_route_is_200, Page_size_100_is_allowed, Token_still_works_7_hours_59_minutes_after_sign_in.",
+      "why": "testing C2 and review-checklist 1: every success test asserts at least one value it set itself, so it can't pass on any 200."
+    },
+    {
+      "id": "R14",
+      "rule_id": "API-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Aries.Bookings.Api.csproj",
+      "line": 15,
+      "what": "The Api references Microsoft.EntityFrameworkCore.Design, which C12 lists for Persistence only. The packet shows no request for it.",
+      "why": "architecture C12 and review-checklist 5: a package reference not in the C12 table comes only through a requests[] item that David approves. It is presumably here for dotnet ef's startup project. Confirm the approval, or record the spec fix."
+    }
+  ],
+  "notes": [
+    "head_sha 91c265d is the packet commit. The packet header says HEAD 4eb35e6; the only difference is the packet file itself.",
+    "Could not verify by reading: (a) that the red commit f1a94ae touched only tests, Postman and throwing stubs; (b) that no red-time test was weakened before HEAD; (c) that refactor 6c425d9 changed no test; (d) that the red commit body names the passing guards (Lesson F2/1). I have no git access, and the packet's log shows trailers only. The trailers check out: red precedes green, red and green carry Rule: for all five rules, and red carries Finding: F2/1. The gates log shows the revised 2a gate applied (7 guards pass, 0 Rule-traited pass). A grep of src/ at HEAD finds no NotImplementedException.",
+    "R5: if David rules that architecture C17 stands over build.plan.md, R5 becomes P1 (a contract item broken).",
+    "Contract conflicts the code resolved sensibly, for a spec fix: architecture C9 says a deactivated user's sign-in is 403 USER-3, api-contract C3.5 says 401 with the wrong-password body, and the code follows C3.5. Architecture C14 says Trait(\"Rule\", \"ARCH-n\"), testing C7 says Trait(\"Arch\", ...), and the code follows C7. Deployment C6 shows render.yaml 'in full' without Seed__Enabled and Demo__PickerEnabled, which architecture C10 requires on Render, and render.yaml adds them. Deployment C8 and testing C12 say dotnet test, and CI uses dotnet run per project because of the MTP exit 35. Deployment C14 and C18 say aries/aries, overridden by David's ruling in prompt 05.",
+    "api-contract C4 says creates return 201 with Location. POST /api/sessions and /api/demo-sessions return 201 without one, but a session has no addressable URL. This needs a spec note, not a code change.",
+    "API-2 is error-path by nature. Its tests cover 401, 403, 404, 409 (one violation, extensions on top, no violations[]), 422 (one and two violations in rule order), the 409 concurrency type without ruleId, a generic 500, and an unknown /api path as a 404 problem. Each asserts status, media type, ruleId, type, traceId and instance.",
+    "Web checks (review-checklist 6) do not apply: F2 has no screens (screens: []). Only the scaffold shell and the kit CSS from main are present."
+  ]
+}

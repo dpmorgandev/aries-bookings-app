@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F2",
+  "round": 2,
+  "head_sha": "f739f262599a982aca82f14cf2c9c822ae84a66b",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Program.cs",
+      "line": 48,
+      "what": "No Content-Security-Policy header is sent. Neither Program.cs nor render.yaml sets one, and deployment.md does not mention it.",
+      "why": "web-architecture C6 says the API sends a CSP and that deployment sets it, but no one owns it. The F2 app is an empty router shell, so nothing is exploitable yet. It must land before the first web feature. Same as round 1 S6."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/ResourcesController.cs",
+      "line": 27,
+      "what": "`page` is bounded only by int.MaxValue, so the repository's (page-1)*pageSize can overflow in int and give a 500 instead of a 400.",
+      "why": "The page bound is incomplete. The failure is a database error with no data exposed, so hardening only. Same as round 1 S3."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Program.cs",
+      "line": 73,
+      "what": "Anonymous /health/ready runs a database check on every call and has no rate limit.",
+      "why": "Anyone can open database connections at will, and each call can wake Neon and spend its hours. The contract defines the route, so a limit or restriction is hardening. Same as round 1 S4."
+    },
+    {
+      "id": "S4",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/AuthService.cs",
+      "line": 12,
+      "what": "An unknown email skips the password hash verify, so its response time differs from a wrong password on a real account.",
+      "why": "The status and body are identical, but timing can reveal which emails exist. The 10 per minute per IP limit reduces the risk. Same as round 1 S5."
+    },
+    {
+      "id": "S5",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 1,
+      "what": "The workflow has no `permissions:` block, so GITHUB_TOKEN takes the repository default. Actions are pinned to major tags, not SHAs.",
+      "why": "Least-privilege hardening for CI. Read-only contents permission is enough. Same as round 1 S7."
+    },
+    {
+      "id": "S6",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".gitignore",
+      "line": 27,
+      "what": "Only `.env` is ignored. Variants such as `.env.local` or `.env.production` are not, and `.env` now holds the compose secrets.",
+      "why": "Architecture C10 says `.env*`. With David's no-password ruling the ignore should cover the variants, with an exception for `.env.example`. Same as round 1 S8."
+    },
+    {
+      "id": "S7",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "docs/trace/F2/packet-1.md",
+      "line": 1,
+      "what": "History before 70449fc and 490c9eb still holds the old literal test passwords (tests and packet-1.md). The branch is not pushed.",
+      "why": "David's ruling is no password in GitHub. The values are fabricated test passwords, not real credentials, but removing them from the tip did not remove them from history. Whether to rewrite or squash before any push is his call, because pushing the branch as it stands publishes them."
+    },
+    {
+      "id": "S8",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs",
+      "line": 26,
+      "what": "A test-only HS256 signing key literal is committed (TestSigningKey). The privacy patterns do not match it.",
+      "why": "The key is test-project only and signs nothing outside the test run. Render generates its own key, so it is not a P0 under the checklist. It is a signing-key literal in the repository, so it is worth a decision. Same as the signing-key half of round 1 S2."
+    }
+  ],
+  "notes": [
+    "Round 1 S1 (P1) is fixed. .githooks/pre-commit now implements `--all` by reading every tracked file with git grep, and the CI step calls it. The privacy patterns now cover spaced and quoted `password` forms in C#, JSON and YAML.",
+    "Round 1 S2 (fabricated passwords) is fixed for passwords. A grep of tests/ for `password` finds only run-time generation through TestSecrets.NewPassword and no literal value. The signing-key literal remains as S8.",
+    "Secrets in the diff: no sk- key, ghp_/github_pat_ token, PEM header, committed .env, or connection-string password with a value. appsettings.json and appsettings.Development.json hold no secret. BookingsDbContextFactory reads ConnectionStrings__Migrations from the environment. docker-compose and .env.example use `${...:?}` and empty placeholders. render.yaml uses sync:false and generateValue. ci.yml's ConnectionStrings__Migrations has no password.",
+    "Secrets, F2/2 change: the boot check on ConnectionStrings:Bookings and :Migrations names only the setting in its message, never the value. SecretRedactor covers both connection strings, the signing key and the demo password.",
+    "Raw SQL: none. Repositories use parameterised LINQ. migrationBuilder.Sql and HasDefaultValueSql hold constants only (btree_gist, '{}'). Test helpers use parameters.",
+    "Web: src/Aries.Bookings.Web/src has no innerHTML, bypassSecurityTrust, localStorage, document.cookie, eval, absolute URL, Authorization or secret. The Angular app is an empty router shell. The bundle holds nothing sensitive.",
+    "CORS: no AddCors or UseCors. Cache-Control no-store is set on /api responses. The 500 problem body is generic, and the exception goes to the log only, redacted.",
+    "API2 checked clean: JWT HS256 with ValidAlgorithms, issuer and audience, 1 minute skew and a signing key of at least 32 characters validated at boot. Lifetime is checked on the injected clock. The fallback policy requires an authenticated user. AllowAnonymous is limited to sessions, demo routes, OpenAPI, /docs, /health, /health/ready and the static fallback. A wrong email, a wrong password and a deactivated user all give the same failure. Passwords are PBKDF2 hashes.",
+    "Demo picker: an unauthenticated POST /api/demo-sessions issues a token with no password, by design (D3, architecture C9). It only works for active users flagged demo, is rate limited at 10 per minute per IP, and returns 404 when Demo:PickerEnabled is false (the default). The response leaks no email.",
+    "API3 checked clean: request bodies are Api/Contracts records, unknown JSON members and integer enums are rejected, and strict query handling applies. Responses are contract records with no hash or token.",
+    "API4 checked: the body limit is 64 KB, pageSize is capped at 100 and the sign-in rate limit returns 429 with Retry-After. S2 and S3 are the gaps.",
+    "API5 checked: there is no admin route in F2. ResourceService drops includeRetired for a Member, so the API enforces it, not the UI.",
+    "API8 checked: ForwardedHeaders clears KnownProxies so the rate limit sees the client IP behind Render. ForwardLimit stays at 1, which takes the rightmost entry the proxy appended. This is acceptable while the container is reachable only through Render. docker-compose publishes Postgres on 5432 on all host interfaces for local use only, and C18 names the port.",
+    "API9 checked: every controller route is under /api. /health, /health/ready, /docs and /openapi are the contract's. No debug route.",
+    "Out API1:2023: no route takes an id. /api/me uses the caller's claims, and /api/resources is a shared catalogue with no per-user rows.",
+    "Out API6:2023: no booking, quota, idempotency or assistant write in F2.",
+    "Out API7:2023: no outbound HTTP call or client-supplied URL.",
+    "Out API10:2023: no assistant adapter or model output. LLM01, LLM02, LLM05, LLM06 and LLM07 are Out because F7 is not this node.",
+    "Packages: no new package or reference appears beyond those approved in 16741fb and adcd5fe, which David approved.",
+    "Test-only keys Clock:FixedNow, Assistant:Model=Scripted and Assistant:ScriptPath do not exist in src yet, so the E2e-only guard is not in scope."
+  ]
+}

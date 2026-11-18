@@ -19,3 +19,9 @@ dist/
 # Playwright
 test-results/
 playwright-report/
+
+# Angular build copied in by the Dockerfile (architecture C1)
+src/Aries.Bookings.Api/wwwroot/
+
+# Local compose values (docker-compose.yml reads them); never committed
+.env

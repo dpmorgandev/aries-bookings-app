@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "F2/1",
+  "node": "F2",
+  "k": 1,
+  "rules": [
+    "USER-2",
+    "API-1",
+    "API-2",
+    "API-3",
+    "DATA-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "red-api 2a gate, rounds 1 and 2 (prompts 01-api-tester, 02-api-tester); evidence docs/trace/F2/findings/1-evidence.md",
+  "what_failed": "Expected every new test to fail at red with no Pass in its report. After two api-tester rounds, the Architecture.Tests run still shows 5 of 16 passing on the stubs: A1, A2, A8, A12 and RuleCoverageTests.Every_tested_rule_id_exists_in_requirements. All Domain (9), Services (16) and Api (69) tests fail as they should.",
+  "root_cause": "The /feature 2a gate at .claude/skills/feature/SKILL.md:69 says 'every one fails (no Pass in its report)' for every new test, and it has no carve-out for guard tests. The contracts make no such demand. testing C3 at docs/contracts/testing.md:56 makes a passing test a finding only for a new RULE-TRAITED test. tdd at .claude/skills/tdd/SKILL.md:27 scopes it the same way ('A new rule test that passes at red'). The architecture tests carry Trait(\"Arch\", ...), not Rule, per testing C7 at docs/contracts/testing.md:145 (tests/Aries.Bookings.Architecture.Tests/LayerTests.cs:83, 94, 228, 340). The coverage typo guard has no trait at all (tests/Aries.Bookings.Architecture.Tests/RuleCoverageTests.cs:81-89). These are guards on structure, and throwing stubs are allowed to supply structure: testing C3 at docs/contracts/testing.md:58 allows 'type headers, member signatures'. So on stubs that follow the architecture, the guards pass by design. A1 and A2 (LayerTests.cs:84-111) can only fail if Domain or Services gains an outward reference, which breaks what they guard. A8 (LayerTests.cs:229-253) can only fail if an entity gains a public setter. A12 (LayerTests.cs:341-359) has no non-exempt method to check in F2, because every I*Service method is Get*/List*/SignIn* (src/Aries.Bookings.Services/IUserService.cs:8, IResourceService.cs:8, IAuthService.cs:8,10). The typo guard (RuleCoverageTests.cs:86) can only fail on a misspelt Rule trait. The gate also contradicts the node's own acceptance line, 'architecture tests A1-A12 green' (docs/trace/F2/prompts/01-api-tester.md:19). The api-tester agent file repeats the over-broad demand at .claude/agents/api-tester.md:50 ('Every new test must fail on an assertion'), and brief 01 echoes it at docs/trace/F2/prompts/01-api-tester.md:45. The tests themselves are not weak: each asserts that its target set is not empty (LayerTests.cs:10, 31-39), and making them fail would mean breaking the architecture or weakening the stubs. Also: a contract conflict on the architecture-test trait. docs/contracts/architecture.md:213 (C14) says each test 'carries [Trait(\"Rule\", \"ARCH-n\")]', while docs/contracts/testing.md:145 (C7) says Trait(\"Arch\", \"A1\") 'not Rule, so the coverage check ignores them'. Following C14 would trip the typo guard at RuleCoverageTests.cs:86 and turn every green-by-design guard into a C3 finding. This needs its own spec finding. Also: A12 is vacuous in F2 because docs/contracts/architecture.md:270-271 (C17) puts the idempotency filter (IIdempotencyService, C16) in F2, but docs/plans/build.plan.md:26 puts API-5 on F3, so no Actor-first write method exists to check. This is a plan/contract conflict for David.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "red-gate-demands-guard-tests-fail",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/feature/SKILL.md:69",
+    ".claude/agents/api-tester.md:50",
+    ".claude/skills/tdd/SKILL.md:27",
+    "docs/contracts/testing.md:56",
+    "docs/contracts/testing.md:58",
+    "docs/contracts/testing.md:145",
+    "docs/contracts/architecture.md:213",
+    "docs/contracts/architecture.md:270",
+    "docs/plans/build.plan.md:26",
+    "docs/trace/F2/prompts/01-api-tester.md:19",
+    "docs/trace/F2/prompts/01-api-tester.md:45",
+    "tests/Aries.Bookings.Architecture.Tests/LayerTests.cs:84",
+    "tests/Aries.Bookings.Architecture.Tests/LayerTests.cs:95",
+    "tests/Aries.Bookings.Architecture.Tests/LayerTests.cs:229",
+    "tests/Aries.Bookings.Architecture.Tests/LayerTests.cs:341",
+    "tests/Aries.Bookings.Architecture.Tests/RuleCoverageTests.cs:82",
+    "src/Aries.Bookings.Services/IAuthService.cs:8"
+  ],
+  "proposed_fix": "Make the change through /harness-change. In .claude/skills/feature/SKILL.md step 2a, apply 'every one fails (no Pass)' only to new tests that carry a Rule trait, matching testing C3 and tdd. Name the guard tests explicitly: Architecture.Tests tests traited Arch, and the untraited rule-coverage and RuleIds checks. At red they must compile and run, and they may pass. The orchestrator lists each passing guard by name in the red commit body as a guard that passes on stubs that follow the architecture. A failing guard at red is allowed only when green will fix it (for example A5 to A7 and A9 to A11 before the seams exist). At gate 2 every guard must pass. Make the same change in .claude/agents/api-tester.md step 7: 'every new rule-traited test must fail; an Arch guard or the typo guard that can only fail by breaking what it guards may pass, one line per guard in notes, citing testing C7 or C8'. Keep the rule-traited demand exactly as strict as it is now. Do not change any test: A1, A2, A8, A12 and the typo guard stay as written.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-1.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the F2 red work at HEAD 44b4585 plus the uncommitted tests, where every Rule-traited test (USER-2, API-1, API-2, API-3, DATA-1) fails on the throwing stubs",
+      "when": "the orchestrator runs the revised 2a gate over Domain.Tests, Services.Tests, Api.Tests and Architecture.Tests",
+      "then": "the gate still fails if any one Rule-traited test reports Pass, and sends that test back to the api-tester once (B1). The rule-traited demand is no looser than before",
+      "testable": false,
+      "untestable_reason": "The 2a gate is prose in .claude/skills/feature/SKILL.md that the orchestrator carries out. No hook or script implements it, so no failing test can be written against it at HEAD. The proof is to rerun the gate after the /harness-change."
+    },
+    {
+      "id": "F2-1.2",
+      "rule_id": "API-1",
+      "effect": "changes",
+      "given": "the same red work, where A1, A2, A8, A12 (Trait Arch) and RuleCoverageTests.Every_tested_rule_id_exists_in_requirements (no trait) pass on stubs that follow architecture C1, C2 and C14",
+      "when": "the revised 2a gate runs",
+      "then": "the gate passes on these five. The red commit body names each one as a guard that passes on stubs that follow the architecture. At gate 2 (after green) all of A1-A12 and the coverage checks must pass",
+      "testable": false,
+      "untestable_reason": "This changes how the orchestrator applies a prose gate in a skill file, not code. It is checked by rerunning /feature F2 step 2a after the /harness-change David approves."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "red-gate",
+    "tdd",
+    "architecture-tests",
+    "rule-coverage",
+    "api-1"
+  ],
+  "lesson": "Require only Rule-traited tests to fail at red; run Arch guards and the coverage typo guard at red, expect them to pass on stubs that follow the architecture, and name them in the red commit."
+}
