@@ -8,10 +8,12 @@ import { SignIn } from './features/sign-in/sign-in/sign-in';
 import { AdminUsers } from './features/users/admin-users/admin-users';
 
 // web-architecture C5: /sign-in is public; every other route has authGuard; admin routes add roleGuard('Admin').
+// `forbidden` is where roleGuard sends the wrong role: the not-found screen's forbidden state, naming the path.
 export const routes: Routes = [
   { path: 'sign-in', component: SignIn, title: 'Sign in · Aries bookings' },
   { path: 'admin/users', component: AdminUsers, canActivate: [authGuard, roleGuard('Admin')], title: 'Users · Aries bookings' },
   { path: 'admin/resources', component: AdminResources, canActivate: [authGuard, roleGuard('Admin')], title: 'Resources · Aries bookings' },
   { path: 'admin/resources/:id', component: AdminResource, canActivate: [authGuard, roleGuard('Admin')], title: 'Resource · Aries bookings' },
+  { path: 'forbidden', component: NotFound, canActivate: [authGuard], data: { forbidden: true }, title: 'No access · Aries bookings' },
   { path: '**', component: NotFound, title: 'Not found · Aries bookings' },
 ];

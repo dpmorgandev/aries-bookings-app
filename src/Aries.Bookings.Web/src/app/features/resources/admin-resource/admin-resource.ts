@@ -1,13 +1,213 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, effect, inject, input, signal, untracked, viewChild,
+} from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import {
+  AffectedBooking, FutureBookings, ROOM_FEATURES, Resource, ResourceInput, ResourcesService, RoomFeature,
+} from '../../../core/api/resources.service';
+import { LondonDatePipe } from '../../../core/time/london-date.pipe';
+import { LondonTimePipe } from '../../../core/time/london-time.pipe';
+import { ApiProblem } from '../../../core/problem/problem';
+import { FieldIssue, fieldIssues, goTo, shapeIssues } from '../../../core/problem/problem-issues';
+import { writeAction } from '../../../core/write/write-action';
 
-/** One resource for an admin (docs/design/screens/admin-resource): edit, retire, block (RES-1, RES-2; block's
- * behaviour is RES-5, a later node). Shell: renders nothing; green builds it. */
+const SHAPE_MESSAGES = { name: 'Enter a name', location: 'Enter a location', seats: 'Enter the number of seats' };
+const RESOURCE_RULE_FIELDS = { 'RES-1': 'name' };
+
+/** Where the retire region is: not asked, listing the future bookings, asking for a reason, or done. */
+type RetireStep = 'none' | 'preview' | 'confirm' | 'done';
+
+/** One resource for an admin (docs/design/screens/admin-resource): edit and retire (RES-1, RES-2). The constraints,
+ * block, utilisation and history regions belong to later nodes; `block` is drawn so the screen's order is kept. */
 @Component({
   selector: 'app-admin-resource',
+  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet, LondonDatePipe, LondonTimePipe],
   templateUrl: './admin-resource.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminResource {
+  private readonly resources = inject(ResourcesService);
+  private readonly injector = inject(Injector);
+  private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
+  private readonly reasonField = viewChild<ElementRef<HTMLElement>>('reasonField');
+  private loadNumber = 0;
+
   /** The `:id` route parameter (withComponentInputBinding). */
   readonly id = input<string>('');
+
+  protected readonly goTo = goTo;
+  protected readonly roomFeatures = ROOM_FEATURES;
+
+  protected readonly resource = signal<Resource | null>(null);
+  protected readonly isLoading = signal(true);
+  protected readonly loadProblem = signal<ApiProblem | null>(null);
+
+  // Details.
+  protected readonly form = new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    location: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl('', { nonNullable: true }),
+    seats: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
+    features: new FormGroup({
+      Screen: new FormControl(false, { nonNullable: true }),
+      VideoConference: new FormControl(false, { nonNullable: true }),
+      Whiteboard: new FormControl(false, { nonNullable: true }),
+    }),
+    plate: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly issues = signal<FieldIssue[]>([]);
+  protected readonly problem = signal<ApiProblem | null>(null);
+  protected readonly saved = signal(false);
+  protected readonly save = writeAction(() => this.resources.update(this.id(), this.body()));
+
+  // Retire.
+  protected readonly retireStep = signal<RetireStep>('none');
+  protected readonly future = signal<FutureBookings | null>(null);
+  protected readonly futureProblem = signal<ApiProblem | null>(null);
+  protected readonly retiredAffected = signal<AffectedBooking[]>([]);
+  protected readonly reason = new FormControl('', { nonNullable: true, validators: [Validators.required] });
+  protected readonly reasonIssue = signal<FieldIssue | null>(null);
+  protected readonly retireProblem = signal<ApiProblem | null>(null);
+  protected readonly retirement = writeAction(() => this.resources.retire(this.id(), this.reason.value.trim()));
+
+  constructor() {
+    effect(() => {
+      const id = this.id();
+      untracked(() => this.load(id));
+    });
+  }
+
+  protected reload(): void {
+    this.load(this.id());
+  }
+
+  protected issueOf(field: string): FieldIssue | undefined {
+    return this.issues().find((issue) => issue.field === field);
+  }
+
+  protected submitSave(): void {
+    if (this.save.busy()) return;
+    this.problem.set(null);
+    this.saved.set(false);
+    const shape = shapeIssues({ ...this.form.controls }, SHAPE_MESSAGES);
+    this.issues.set(shape);
+    if (shape.length > 0) {
+      this.focusSummary();
+      return;
+    }
+    this.save.run().subscribe({
+      next: (updated) => {
+        this.show(updated);
+        this.saved.set(true);
+      },
+      error: (problem: ApiProblem) => this.showSaveProblem(problem),
+    });
+  }
+
+  /** Retire → the future bookings are listed first (RES-2). */
+  protected startRetiring(): void {
+    this.retireStep.set('preview');
+    this.retireProblem.set(null);
+    this.loadFuture();
+  }
+
+  protected loadFuture(): void {
+    this.future.set(null);
+    this.futureProblem.set(null);
+    this.resources.futureBookings(this.id()).subscribe({
+      next: (future) => this.future.set(future),
+      error: (problem: ApiProblem) => this.futureProblem.set(problem),
+    });
+  }
+
+  protected askForReason(): void {
+    this.retireStep.set('confirm');
+    this.reason.reset();
+    this.reasonIssue.set(null);
+    afterNextRender(() => this.reasonField()?.nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected keepResource(): void {
+    this.retireStep.set('none');
+  }
+
+  protected confirmRetirement(): void {
+    if (this.retirement.busy()) return;
+    this.retireProblem.set(null);
+    if (this.reason.invalid) {
+      this.reasonIssue.set({ field: 'reason', message: 'Enter a reason' });
+      return;
+    }
+    this.reasonIssue.set(null);
+    this.retirement.run().subscribe({
+      next: (retired) => {
+        this.resource.set(retired.resource);
+        this.retiredAffected.set(retired.affectedBookings);
+        this.retireStep.set('done');
+      },
+      error: (problem: ApiProblem) => this.retireProblem.set(problem),
+    });
+  }
+
+  private load(id: string): void {
+    const thisLoad = ++this.loadNumber;
+    this.isLoading.set(true);
+    this.loadProblem.set(null);
+    this.resources.get(id).subscribe({
+      next: (resource) => {
+        if (thisLoad !== this.loadNumber) return;
+        this.show(resource);
+        this.isLoading.set(false);
+      },
+      error: (problem: ApiProblem) => {
+        if (thisLoad !== this.loadNumber) return;
+        this.loadProblem.set(problem);
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  /** What the server says the resource is: the header and the form both follow it. */
+  private show(resource: Resource): void {
+    const features = resource.features ?? [];
+    this.resource.set(resource);
+    this.form.reset({
+      name: resource.name,
+      location: resource.location,
+      description: resource.description,
+      seats: resource.seats,
+      features: { Screen: features.includes('Screen'), VideoConference: features.includes('VideoConference'), Whiteboard: features.includes('Whiteboard') },
+      plate: resource.plate ?? '',
+    });
+  }
+
+  private body(): ResourceInput {
+    const { name, location, description, seats, features, plate } = this.form.getRawValue();
+    const chosen: RoomFeature[] = ROOM_FEATURES.map((feature) => feature.value).filter((feature) => features[feature]);
+    return {
+      name: name.trim(),
+      type: this.resource()?.type ?? 'Room',
+      location: location.trim(),
+      description: description.trim(),
+      seats,
+      features: this.resource()?.type === 'Room' ? chosen : [],
+      plate: this.resource()?.type === 'Car' && plate.trim() !== '' ? plate.trim() : null,
+    };
+  }
+
+  private showSaveProblem(problem: ApiProblem): void {
+    const issues = fieldIssues(problem, RESOURCE_RULE_FIELDS);
+    this.issues.set(issues);
+    if (issues.length > 0) {
+      this.focusSummary();
+      return;
+    }
+    this.problem.set(problem);
+  }
+
+  private focusSummary(): void {
+    afterNextRender(() => this.summary()?.nativeElement.focus(), { injector: this.injector });
+  }
 }
