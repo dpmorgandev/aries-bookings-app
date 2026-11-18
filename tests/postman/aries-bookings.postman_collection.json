@@ -1,0 +1,447 @@
+{
+  "info": {
+    "_postman_id": "0193b2c0-5f2a-7000-8000-00000000a001",
+    "name": "Aries bookings",
+    "description": "By-hand exploration and the QA smoke check (e2e C3). One folder per node, in node order; request names start with the rule ID.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// e2e C3: sign in through the demo picker as {{role}} when there is no token or it expires within a minute.",
+          "const baseUrl = pm.variables.get('baseUrl');",
+          "const role = pm.variables.get('role') || 'Member';",
+          "const token = pm.collectionVariables.get('token');",
+          "const expiresAt = pm.collectionVariables.get('tokenExpiresAt');",
+          "const expiring = !expiresAt || new Date(expiresAt).getTime() - Date.now() < 60 * 1000;",
+          "if (!token || expiring) {",
+          "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+          "    if (error) { console.error(error); return; }",
+          "    const account = accounts.json().find((candidate) => candidate.role === role);",
+          "    if (!account) { console.error('No demo account with role ' + role); return; }",
+          "    pm.sendRequest({",
+          "      url: baseUrl + '/api/demo-sessions',",
+          "      method: 'POST',",
+          "      header: { 'Content-Type': 'application/json' },",
+          "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
+          "    }, (signInError, session) => {",
+          "      if (signInError) { console.error(signInError); return; }",
+          "      pm.collectionVariables.set('token', session.json().accessToken);",
+          "      pm.collectionVariables.set('tokenExpiresAt', session.json().expiresAt);",
+          "    });",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "token", "value": "" },
+    { "key": "tokenExpiresAt", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "F2 skeleton",
+      "description": "USER-2, API-1, API-2, API-3, DATA-1 on the skeleton's routes. Requests that need one role whatever {{role}} is sign in as that role in their own pre-request script.",
+      "item": [
+        {
+          "name": "API-1 · OpenAPI document → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lists the F2 routes', () => pm.expect(pm.response.json().paths).to.include.keys('/api/sessions', '/api/demo-accounts', '/api/demo-sessions', '/api/me', '/api/resources'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/openapi/v1.json", "host": ["{{baseUrl}}"], "path": ["openapi", "v1.json"] }
+          }
+        },
+        {
+          "name": "API-1 · API reference at /docs → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/docs", "host": ["{{baseUrl}}"], "path": ["docs"] }
+          }
+        },
+        {
+          "name": "DATA-1 · /health up after migrations → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "USER-2 · demo accounts list an Admin and a Member → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('an Admin and a Member', () => pm.expect(pm.response.json().map((account) => account.role)).to.include.members(['Admin', 'Member']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/demo-accounts", "host": ["{{baseUrl}}"], "path": ["api", "demo-accounts"] }
+          }
+        },
+        {
+          "name": "USER-2 · demo sign-in as Member → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get('baseUrl');",
+                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Member');",
+                  "  pm.request.body.update(JSON.stringify({ userId: account.userId }));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('a Member session', () => pm.expect(pm.response.json().user.role).to.eql('Member'));",
+                  "pm.test('a token', () => pm.expect(pm.response.json().accessToken).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"userId\": \"set-by-pre-request\" }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/demo-sessions", "host": ["{{baseUrl}}"], "path": ["api", "demo-sessions"] }
+          }
+        },
+        {
+          "name": "USER-2 · demo sign-in as Admin → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get('baseUrl');",
+                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
+                  "  pm.request.body.update(JSON.stringify({ userId: account.userId }));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('an Admin session', () => pm.expect(pm.response.json().user.role).to.eql('Admin'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"userId\": \"set-by-pre-request\" }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/demo-sessions", "host": ["{{baseUrl}}"], "path": ["api", "demo-sessions"] }
+          }
+        },
+        {
+          "name": "USER-2 · me with a token → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('role is {{role}}', () => pm.expect(pm.response.json().role).to.eql(pm.variables.get('role')));",
+                  "pm.test('Cache-Control no-store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/me", "host": ["{{baseUrl}}"], "path": ["api", "me"] }
+          }
+        },
+        {
+          "name": "USER-2 · me without a token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
+                  "pm.test('type /problems/unauthenticated', () => pm.expect(pm.response.json().type).to.eql('/problems/unauthenticated'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/me", "host": ["{{baseUrl}}"], "path": ["api", "me"] }
+          }
+        },
+        {
+          "name": "USER-2 · sign in with a wrong password → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
+                  "pm.test('type /problems/unauthenticated', () => pm.expect(pm.response.json().type).to.eql('/problems/unauthenticated'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"not-the-demo-one\" }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/sessions", "host": ["{{baseUrl}}"], "path": ["api", "sessions"] }
+          }
+        },
+        {
+          "name": "API-3 · sign in with an unknown field → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('no ruleId (shape error)', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));",
+                  "pm.test('errors{} present', () => pm.expect(pm.response.json().errors).to.be.an('object'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"email\": \"nobody.here@example.com\", \"password\": \"not-the-demo-one\", \"rememberMe\": true }", "options": { "raw": { "language": "json" } } },
+            "url": { "raw": "{{baseUrl}}/api/sessions", "host": ["{{baseUrl}}"], "path": ["api", "sessions"] }
+          }
+        },
+        {
+          "name": "USER-2 · resources as Member asking for retired → 200, none retired",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get('baseUrl');",
+                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Member');",
+                  "  pm.sendRequest({",
+                  "    url: baseUrl + '/api/demo-sessions',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
+                  "  }, (signInError, session) => {",
+                  "    if (signInError) { console.error(signInError); return; }",
+                  "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + session.json().accessToken });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('resources listed', () => pm.expect(pm.response.json().items).to.be.an('array').and.not.empty);",
+                  "pm.test('no retired resource', () => pm.response.json().items.forEach((item) => pm.expect(item.retired).to.eql(false)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?includeRetired=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [{ "key": "includeRetired", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "USER-2 · resources as Admin with retired → 200, a page",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.variables.get('baseUrl');",
+                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
+                  "  pm.sendRequest({",
+                  "    url: baseUrl + '/api/demo-sessions',",
+                  "    method: 'POST',",
+                  "    header: { 'Content-Type': 'application/json' },",
+                  "    body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
+                  "  }, (signInError, session) => {",
+                  "    if (signInError) { console.error(signInError); return; }",
+                  "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + session.json().accessToken });",
+                  "  });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('page shape', () => pm.expect(pm.response.json()).to.include.keys('items', 'page', 'pageSize', 'totalCount'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?includeRetired=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [{ "key": "includeRetired", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "API-3 · resources with an unknown type → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('no ruleId (shape error)', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?type=Boat",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [{ "key": "type", "value": "Boat" }]
+            }
+          }
+        },
+        {
+          "name": "API-2 · unknown /api path → 404 problem",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('problem+json, not the web app', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/no-such-collection", "host": ["{{baseUrl}}"], "path": ["api", "no-such-collection"] }
+          }
+        }
+      ]
+    }
+  ]
+}

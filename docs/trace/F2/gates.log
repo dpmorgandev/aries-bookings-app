@@ -1,0 +1,10 @@
+2026-11-18T01:29:54Z · red-scope · node .claude/hooks/lib/roles.mjs check api-tester · exit 0 · HEAD 44b4585
+2026-11-18T01:29:54Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 44b4585
+2026-11-18T01:29:54Z · red-run · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml (dotnet test exits 35 on an MTP handshake mismatch) · exit 2 · 9/9 fail · HEAD 44b4585
+2026-11-18T01:29:54Z · red-run · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml · exit 2 · 16/16 fail · HEAD 44b4585
+2026-11-18T01:29:54Z · red-run · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml · exit 2 · 6/16 fail, 10 pass · FAIL · HEAD 44b4585
+2026-11-18T01:29:54Z · red-run · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml · exit 2 · 69/69 fail · HEAD 44b4585
+2026-11-18T01:29:54Z · red-gate · grep Trait("Rule", "<ID>") in tests for USER-2 API-1 API-2 API-3 DATA-1 · all five found · HEAD 44b4585
+2026-11-18T01:34:38Z · red-run · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml (round 2) · exit 2 · 11/16 fail, 5 pass (A1, A2, A8, A12, Every_tested_rule_id_exists_in_requirements) · FAIL, second mechanical failure, FAIL-1 · HEAD 44b4585
+2026-11-18T11:15:19Z · red-run · dotnet run --project tests/Aries.Bookings.{Domain,Services,Architecture,Api}.Tests -- --report-xunit-xml (revised 2a gate, harness 8933de5) · exit 2 each · Domain 9/9, Services 16/16, Api 69/69 fail; Architecture 9/16 fail, 7 guards pass, 0 Rule-traited pass · PASS · HEAD 0f476e1
+2026-11-18T11:15:19Z · red-gate · grep Trait("Rule", "<ID>") in tests for USER-2 API-1 API-2 API-3 DATA-1 · all five found · PASS · HEAD 0f476e1
