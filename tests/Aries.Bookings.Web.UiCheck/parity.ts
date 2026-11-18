@@ -151,15 +151,21 @@ async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: s
   expect(box.x + box.width, `${what} ends inside the viewport width`).toBeLessThanOrEqual(viewportWidth + 0.5);
 }
 
-/** Whether `shoot` takes a screen's shot under `E2E_SHOTS` (comma-separated screen ids). */
-export function shotWanted(screenId: string, shots: string | undefined = process.env['E2E_SHOTS']): boolean {
-  if (shots && !shots.split(',').map((s) => s.trim()).includes(screenId)) return false;
-  return true;
+/**
+ * Whether `shoot` takes a screen's shot under `E2E_SHOTS` (comma-separated screen ids). Unset (CI on main): every
+ * screen. Set: only the screens it names, so set but empty or whitespace names none (testing C10, F3/3). With no
+ * second argument it reads the environment; a second argument of `undefined` means unset (not a default parameter,
+ * which would read the environment for an explicit `undefined` too).
+ */
+export function shotWanted(screenId: string, ...given: [shots?: string | undefined]): boolean {
+  const shots = given.length > 0 ? given[0] : process.env['E2E_SHOTS'];
+  if (shots === undefined) return true;
+  return shots.split(',').map((s) => s.trim()).filter((s) => s !== '').includes(screenId);
 }
 
 /**
  * e2e C1, pixel baselines: the last call of a parity test. Only screens named in `E2E_SHOTS` (comma-separated) are
- * shot when it is set; with it unset (CI on main) every screen is.
+ * shot when it is set (none when it is set but empty); with it unset (CI on main) every screen is.
  */
 export async function shoot(page: Page, screenId: string, state: string, width: number) {
   if (!shotWanted(screenId)) return;

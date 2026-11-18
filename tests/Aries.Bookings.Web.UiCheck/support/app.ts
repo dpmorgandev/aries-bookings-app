@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Browser, Page, Request, Route, expect } from '@playwright/test';
 import { DESIGN_NOW } from './fixture';
+import { assertSecureContext } from './secure-context';
 
 // Reaching a state on the seeded app (e2e C1): sign in through the demo picker, pin the browser clock to the design
 // "now" the server runs at (Clock:FixedNow), and hold or answer the one call a state needs.
@@ -32,11 +33,11 @@ async function signInThroughPicker(browser: Browser, role: Role): Promise<string
     const page = await context.newPage();
     await preparePage(page);
     await page.goto('/sign-in');
+    await assertSecureContext(page);
     await page.locator('[data-region="demo-picker"]').getByRole('button', { name: new RegExp(`Sign in as ${role}`) }).click();
-    await page.waitForFunction((key) => sessionStorage.getItem(key) !== null, SESSION_KEY);
-    const stored = await page.evaluate((key) => sessionStorage.getItem(key), SESSION_KEY);
+    const stored = await waitForStoredSession(page, role, 10_000);
     expect(stored, `the demo picker signed in as ${role}`).toBeTruthy();
-    return stored as string;
+    return stored;
   } finally {
     await context.close();
   }
@@ -48,7 +49,13 @@ async function signInThroughPicker(browser: Browser, role: Role): Promise<string
  * sign-in fault reads as that error and not as a test (or axe) timeout.
  */
 export async function waitForStoredSession(page: Page, role: Role, timeoutMs = 10_000): Promise<string> {
-  throw new Error(`waitForStoredSession(${page.url()}, ${role}, ${timeoutMs}) is not built yet (F3/2)`);
+  try {
+    const handle = await page.waitForFunction((key) => sessionStorage.getItem(key), SESSION_KEY, { timeout: timeoutMs });
+    return (await handle.jsonValue()) as string;
+  } catch (e) {
+    const why = e instanceof Error ? e.message.split('\n')[0] : String(e);
+    throw new Error(`the demo picker did not store a session for ${role} within ${timeoutMs / 1000} s at ${page.url()} (${why})`);
+  }
 }
 
 /** Starts `page` signed in as `role`, through the real demo picker once per worker. */

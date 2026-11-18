@@ -91,3 +91,7 @@
 2026-11-18T20:00:07Z · g4 · npm run e2e in tests/Aries.Bookings.Web.UiCheck (71 failed, 0 passed; app renders, sign-in click throws crypto.randomUUID is not a function) · exit 1 · HEAD ee977f2
 2026-11-18T20:19:03Z · red-F3/2-3 · roles check web-tester (whole tree) · exit 0 · HEAD b0e4a0c
 2026-11-18T20:20:52Z · red-F3/2-3 · UiCheck runner/ + sign-in rule tests on the Docker path: 14 rule tests fail, 3 shot-filter guards pass (e2e.json) · exit 0 · HEAD b0e4a0c
+2026-11-18T20:24:54Z · request · David "yes": npx playwright install chromium (host cache, chromium-headless-shell v1255; no repo file) · exit 0 · HEAD dc18328
+2026-11-18T20:37:28Z · green-F3/2-3 · roles check web-tester (whole tree) · exit 0 · HEAD dc18328
+2026-11-18T20:38:06Z · green-F3/2-3 · UiCheck runner/ + sign-in finding tests on the Docker path (e2e.json) · exit 1 · HEAD dc18328
+2026-11-18T20:40:13Z · green-F3/2-3 · UiCheck full suite on the Docker path, E2E_SHOTS empty (e2e.json) · exit 1 · HEAD dc18328

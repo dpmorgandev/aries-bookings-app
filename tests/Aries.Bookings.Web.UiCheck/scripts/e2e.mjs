@@ -5,7 +5,8 @@
 // Database: E2E_DATABASE (a connection string to a Postgres server without `Database=`, e.g. CI's postgres:17
 // service) gets a new database for this run; without it a throwaway postgres:17 container is started through Docker.
 // Shots are Linux only: off Linux, Playwright runs inside mcr.microsoft.com/playwright:v1.65.1-noble against the app
-// on the host, unless the run ignores snapshots (`-- --ignore-snapshots`) or E2E_DOCKER=0.
+// on the host, unless the run ignores snapshots (`-- --ignore-snapshots`) or E2E_DOCKER=0. There the browser still sees
+// the app on http://127.0.0.1:<port>, a secure context, through a loopback port forward (scripts/loopback.mjs, F3/2).
 // Secrets (the signing key, the seed accounts' shared password, the database password) are made at random for the
 // run and live only in the child processes' environments.
 import { spawn, spawnSync } from 'node:child_process';
@@ -120,14 +121,17 @@ async function main() {
   let status = 1;
   try {
     await waitForHealth(`http://127.0.0.1:${port}/health`, app, 180_000);
-    const testEnv = { ...process.env, BASE_URL: inDocker ? `http://host.docker.internal:${port}` : `http://127.0.0.1:${port}` };
+    // The browser always sees http://127.0.0.1:<port>, a secure context (e2e C1, F3/2). In Docker, scripts/loopback.mjs
+    // forwards that port inside the container to the app on the host (E2E_APP_ORIGIN).
+    const testEnv = { ...process.env, BASE_URL: `http://127.0.0.1:${port}` };
+    if (inDocker) testEnv.E2E_APP_ORIGIN = `http://host.docker.internal:${port}`;
     testEnv.E2E_SEED_PASSWORD = seedSecret;
     status = inDocker
       ? run('docker', [
           'run', '--rm', '--ipc=host', '--add-host=host.docker.internal:host-gateway',
           '-v', `${repo}:/work`, '-w', '/work/tests/Aries.Bookings.Web.UiCheck',
-          '-e', 'BASE_URL', '-e', 'E2E_SEED_PASSWORD', '-e', 'E2E_SHOTS', '-e', 'CI',
-          PLAYWRIGHT_IMAGE, 'npx', 'playwright', 'test', ...playwrightArgs,
+          '-e', 'BASE_URL', '-e', 'E2E_APP_ORIGIN', '-e', 'E2E_SEED_PASSWORD', '-e', 'E2E_SHOTS', '-e', 'CI',
+          PLAYWRIGHT_IMAGE, 'node', 'scripts/loopback.mjs', ...playwrightArgs,
         ], { env: testEnv })
       : run('npx', ['playwright', 'test', ...playwrightArgs], { cwd: uiCheck, env: testEnv });
   } finally {
