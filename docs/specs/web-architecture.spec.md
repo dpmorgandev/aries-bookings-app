@@ -283,8 +283,9 @@ const save = writeAction((key) => this.bookings.create(body, key)); // in the co
   - **409** → `ab-conflict`: the clashing slot from `conflict` (shown in London time) and `detail`, then
     `ab-alternatives`. Clicking one alternative sends the same create-booking request with that resource and slot.
     One click, no re-typing (BOOK-9).
-  - **400** → each `errors{}` entry next to its form field (keys are JSON paths). **403** → `detail`, or "You don't
-    have access to this". **404** → "Not found". **429** → "Too many tries, wait N s" from `Retry-After`.
+  - **400** → each `errors{}` entry next to its form field (keys are JSON paths). **403** on a write → `detail`. **403** on a screen's own read (its
+    forbidden state) → the title "You don’t have access to this." and that screen's own signed line, never the API's
+    `detail` (one route-wide sentence cannot name the screen; F3/10, David 2026-11-18). **404** → "Not found". **429** → "Too many tries, wait N s" from `Retry-After`.
   - **401 on sign-in** (`POST /api/sessions`) → the sign-in error summary: `detail` as its title ("Email or password
     not recognised", api-contract C3.5) and the screen's own line "Check your email and password, then sign in
     again". No `traceId`: a refused sign-in is an expected answer, not a bug report (F3/4).

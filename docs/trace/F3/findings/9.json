@@ -7,7 +7,7 @@
     "USER-3",
     "USER-1"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "david",
   "source_ref": "\"admin cannot deactivate or demote themselves they can to another admin\"",
   "what_failed": "David wants two things refused: an admin deactivating their own account, and an admin changing their own role from Admin to Member. Today both succeed. POST /api/users/{own id}/deactivation returns 200 and the admin is deactivated. PUT /api/users/{own id} with role Member returns 200 and the admin is demoted. Security verdict 1's last note says the same: an admin can do this even when they are the last admin, which locks everyone out of admin access, and the contracts do not forbid it.",

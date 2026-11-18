@@ -115,7 +115,8 @@ alternatives are worth offering.
 4. A 409 or 404 has one violation. A 422 lists **every** violation in rule-ID order in `violations[]` (present
    even with one entry); top-level `ruleId` is the first; `detail` is that violation's message when there is one,
    else `"N rules failed."`. With one violation its extensions sit at the top level. Every violation's `detail`
-   says what went wrong **and** how to fix it, using the request's own values; the UI shows it verbatim.
+   says what went wrong **and** how to fix it, using the request's own values; the UI shows it verbatim. Where a
+   screen shows the words, C2.8 pins them.
 5. **BOOK-9 `alternatives[]`.** On `POST /api/bookings` and `PUT /api/bookings/{id}`: always present (maybe empty)
    on a 409 BOOK-1; present on a 422 when every violation is one of CON-4, CON-5, CON-6, CON-7. Each item:
    `{ "kind": "SameResourceOtherTime" | "OtherResourceSameTime", "resourceId", "resourceName", "start", "end", "seats" }`.
@@ -128,6 +129,23 @@ alternatives are worth offering.
    (`UnmappedMemberHandling.Disallow`), unknown query parameters (an action filter, as uInsure), integer or
    unknown enum values, missing required fields, wrong types, `pageSize` out of range (API-3).
 7. 500: generic title and detail, details in logs only.
+8. **Signed words (F3/10; David, 2026-11-18).** Where a signed screen state or a fixture variant
+   (`docs/design/fixture/variants/*.json`) shows a problem's `title` or `detail`, the API sends those words exactly,
+   with the request's own values in place of the fixture's. Every problem body a screen shows or a web test mocks is
+   a row here, and web tests mock only these words. A new problem a screen shows adds its row before it is built.
+
+   | Problem | `title` | `detail` |
+   |---|---|---|
+   | 401 sign-in (C3.5) | `Not signed in` | `Email or password not recognised` |
+   | 409 USER-1, `POST`/`PUT /api/users` | `Email already used` | `{email} is already used by another user. Enter a different email.` ({email} = the request's email, trimmed) |
+   | 409 RES-1, `POST`/`PUT /api/resources` | `Name already used` | `A resource called {name} already exists. Choose another name.` ({name} = the request's name, trimmed) |
+   | 403 USER-2, wrong role (C3.4) | `Not allowed` | `Your role can't use this route. Sign in as an Admin to continue.` (a screen's forbidden state shows its own signed line instead, web-architecture C7) |
+   | 403 USER-3, a write by a deactivated user (C3.5) | `Not allowed` | `Your account is deactivated, so it can't make changes. Sign in with an active account to continue.` |
+   | 409 USER-3, `POST /api/users/{id}/deactivation` | `Conflict` | `{name} is already deactivated, so nothing changed. Pick an active user to deactivate.` |
+   | 422 USER-3, own deactivation (C8.2) | `Rule not met` | `You can't deactivate your own account, {name}. Ask another admin to deactivate it.` |
+   | 422 USER-1, own demotion (C8.2) | `Rule not met` | `You can't change your own role from Admin to Member, {name}. Ask another admin to change it.` |
+   | 409 RES-2, `POST /api/resources/{id}/retirement` | `Conflict` | `{name} is already retired, so nothing changed. Pick a resource that is still active.` |
+   | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
 
 **409 example** (BOOK-1):
 ```json
@@ -187,7 +205,7 @@ No `alternatives` here: CON-1 is not in C2.5's list, because another slot or res
 | 403 (ownership) | a Member acting on, or reading, another user's booking (`Forbidden`, BOOK-4 / USER-2) |
 | 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired; an `Idempotency-Key` still in progress (C11) |
 | 413 / 429 / 500 | C1.6, C3.8, C2.7 |
-| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, CON-9, RES-2 booking a retired resource, RES-4 catering rules (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
+| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, CON-9, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
 | 503 | assistant without a key or OpenAI unreachable (assistant.spec) |
 
 Order per request (each step returns on failure; architecture C4): 400 shape → 401 → 403 role → idempotency on
@@ -236,18 +254,18 @@ Roles: **Anon**, **Any** (signed in), **Admin**, **Owner/Admin** (the booker, or
 | Route | Success / errors |
 |---|---|
 | `GET /api/users?search=&role=&active=&page=&pageSize=` | 200 `Page<User>` |
-| `POST /api/users` `{name, email, role, isDriver}` (`Idempotency-Key`, C11) | 201 `User`, `Location`; 409 USER-1 |
+| `POST /api/users` `{name, email, role, isDriver}` (`Idempotency-Key`, C11) | 201 `User`, `Location`; 409 USER-1 (title and detail per C2.8) |
 | `GET /api/users/{id}` | 200 `User`; 404 |
-| `PUT /api/users/{id}` `{name, email, role, isDriver}` | 200; 409 USER-1 |
-| `POST /api/users/{id}/deactivation` `{reason}` (required: missing or blank is 400 naming `reason`, as for retirement; David, 2026-11-18) | 200 `User`; 409 USER-3 |
+| `PUT /api/users/{id}` `{name, email, role, isDriver}` | 200; 409 USER-1 (title and detail per C2.8); 422 USER-1 when `{id}` is the signed-in admin and the role changes from Admin to Member (C2.8). Any other change to your own account (name, email, driver flag, role kept Admin) is 200, and an admin may change another admin's role (David, 2026-11-18) |
+| `POST /api/users/{id}/deactivation` `{reason}` (required: missing or blank is 400 naming `reason`, as for retirement; David, 2026-11-18) | 200 `User`; 409 USER-3; 422 USER-3 when `{id}` is the signed-in admin's own account (C2.8). An admin may deactivate another admin (David, 2026-11-18) |
 
 **C8.3 Resources, blocks, catering (RES-1, RES-2, RES-4, RES-5)**
 | Route | Who | Success / errors |
 |---|---|---|
 | `GET /api/resources?type=&location=&includeRetired=&page=&pageSize=` [F2] | Any (members never see retired) | 200 `Page<Resource>` |
 | `GET /api/resources/{id}` | Any | 200 `Resource`; 404 |
-| `POST /api/resources` (`Idempotency-Key`, C11) | Admin | 201 `Resource`; 409 RES-1 |
-| `PUT /api/resources/{id}` | Admin | 200; 409 RES-1 |
+| `POST /api/resources` `{name, type, location, description, seats, features, plate}` (`Idempotency-Key`, C11) | Admin | 201 `Resource`; 409 RES-1 (title and detail per C2.8) |
+| `PUT /api/resources/{id}` `{name, location, description, seats, features, plate}` (the editable fields the signed admin-resource form shows; the type is set on create and is not in this body, so a `type` field is an unknown field and a 400, C2.6; F3/8) | Admin | 200 `Resource`; 409 RES-1 (title and detail per C2.8) |
 | `POST /api/resources/{id}/retirement` `{reason}` | Admin | 200 `{resource, affectedBookings: Booking[]}`; 409 RES-2 |
 | `POST /api/resources/{id}/blocks` `{start, end, reason, cancelClashes}` (`Idempotency-Key`, C11) | Admin | `cancelClashes: false` (default) with clashes: 409 BOOK-1 listing `clashingBookings[]`, nothing written. `true`: 201 `{block: Booking, clashingBookings: Booking[]}`, those bookings cancelled with the block's reason in the same transaction (RES-5, data-model C5); 422 BOOK-2 |
 | `GET /api/catering-items` | Any | 200 `CateringItem[]` (active only for members) |

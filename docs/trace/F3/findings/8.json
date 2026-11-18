@@ -7,7 +7,7 @@
     "RES-2",
     "RES-1"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "reviewer",
   "source_ref": "R1 (P0) | docs/trace/F3/verdicts/1-reviewer.json; also R2, R3, R4, R5 (P1), R6 (P2), see Also lines",
   "what_failed": "Expected: an admin edits a resource on the signed admin-resource screen, clicks Save resource, and PUT /api/resources/{id} answers 200 with the saved resource (RES-2). What happened (found by reading the code, not by a run; I have no run tool): every save from the screen sends a body that includes 'type'. The API does not accept that field, so it answers 400 and no edit from the UI can ever be saved. The Vitest at admin-resource.spec.ts:126 passes anyway, and no UiCheck test saves an edit against the real API.",

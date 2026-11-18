@@ -33,6 +33,10 @@ screen and extended by each later node that adds regions to it. One test per sta
    `docs/design/fixture/seed.json`, appears in the region's text. Dates and times are compared in UX-1's form
    (`24/11/2026`, `14:00`), formatted by `parity.ts`'s own en-GB formatter, never by importing the app's helper.
    Generated figures from `derived.json` are not compared.
+7. **Signed message lines (F3/10).** Each message line of the signed state page (`.k-error-summary__title`,
+   `.k-error-summary__list li`, `.k-field__error`, `.k-inline-alert__title`, `.k-inline-alert__text`; not
+   `.k-inline-alert__trace`) appears, whitespace-normalised, as an exact sentence in the same `data-region` of the
+   live page, or the check fails naming the line.
 
 **The app under test.** One run builds once: `npm run e2e` (in the UiCheck folder) runs `npm run build` in
 `src/Aries.Bookings.Web`, `dotnet publish src/Aries.Bookings.Api -c Release -o artifacts/e2e-app`, copies

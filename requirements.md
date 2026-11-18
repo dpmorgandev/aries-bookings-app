@@ -339,3 +339,14 @@ constraints, blocks and bookings.
   web-architecture C7: a sign-in 401 shows those words and the screen's line, with no traceId. (3) e2e C1 check 4: a
   component inside a sideways-scrolling frame (k-data-table at 390) is checked inside that frame after scrolling it
   into view; the page itself still may not scroll sideways (changes F3-6.1, F3-6.2, USER-3 admin-users at 390).
+- 2026-11-18, F3 findings 8 to 11 (review 1) and David's change request. David, on the change request: "admin cannot
+  deactivate or demote themselves they can to another admin". David, on the one screen: "yes to all". (1) api-contract
+  C8.3: PUT /api/resources/{id} takes {name, location, description, seats, features, plate}, no type (a type is a
+  400); POST lists its body (F3/8). (2) api-contract C8.2: an admin's own deactivation is 422 USER-3 and an admin's own
+  change from Admin to Member is 422 USER-1; other self-edits stay 200, and an admin may deactivate or demote another
+  admin (adds F3-9.1 to F3-9.6, USER-3, USER-1). (3) api-contract C2.8: every problem title and detail a signed screen,
+  a variant or a web mock shows is pinned in one table and sent word for word; web-architecture C7: a 403 on a
+  screen's own read shows the title "You don't have access to this." and that screen's signed line (changes F3-10.6,
+  USER-2); e2e C1 check 7: parity compares each signed message line exactly (F3/10). (4) The admin-resource retire
+  region shows its error alert when the future-bookings read fails, takes counts from the API, and keeps "Retire
+  <name>" reachable after a failed read, with a confirm line that gives no count (adds F3-11.3, RES-2).
