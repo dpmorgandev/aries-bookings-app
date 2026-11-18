@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "F3/4",
+  "node": "F3",
+  "k": 4,
+  "rules": [
+    "USER-2",
+    "USER-3"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 | docs/trace/F3/findings/4-evidence.md (UiCheck Docker run at d46a20f, tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:127 and :137, 'Expected pattern: /not recognised/i')",
+  "what_failed": "Expected: after a wrong password, and after a deactivated user signs in with the right password, the sign-in error summary shows the signed screens' words 'Email or password not recognised' (docs/design/screens/sign-in/error.html:27, deactivated.html:27). Actual: each case sends one POST /api/sessions and gets 401 (both correct), but the summary reads 'The email or password is wrong. Check both and try again.', then 'Check your email and password, then sign in again', then 'Trace ID 00-49ce…-00'. Both F3-2.3 e2e tests fail on /not recognised/i.",
+  "root_cause": "No contract fixes the words of the sign-in 401, so the API and the web each wrote their own. web-architecture C7 (docs/contracts/web-architecture.md:177) says 'A screen never invents an error message for a rule. The words come from the API.' The sign-in screen follows that: it puts problem.detail in the summary title (src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.html:81). So the copy has to come from the API, and the API side is the one that is wrong. api-contract C3.5 (docs/contracts/api-contract.md:76) says only that a deactivated user gets 'the same body as a wrong password'. C8.1 (api-contract.md:139) says '401 bad credentials or deactivated'. Neither gives the detail text. With nothing to follow, the API builder wrote its own message at src/Aries.Bookings.Services/AuthService.cs:20 ('The email or password is wrong. Check both and try again.'). SessionsController.cs:29 passes that through as the detail of ProblemCatalog.Unauthenticated (src/Aries.Bookings.Api/Errors/ProblemCatalog.cs:74-75). The web side made up a different API body in its unit-test mock: title 'Sign in failed', detail 'Email or password not recognised.' (src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.spec.ts:18). The real API sends neither of those words. So the web unit tests pass against a body the API never sends, and only the end-to-end run, with both sides real, shows the gap. None of the F3 briefs carried the signed copy (grep of docs/trace/F3/prompts for 'not recognised' finds only this investigator prompt), but the brief is not the cause: the contracts are what agents read, and they say nothing here. The second line, 'Check your email and password, then sign in again', is the signed screen's own list item (error.html:29). The web hard-codes it for a 401 at sign-in.html:92, and it is right. USER-3's no-leak holds: both cases give the same detail. Also: the Trace ID in the sign-in error summary has a different cause, in the web layer. sign-in.html:95-97 shows problem.traceId for any failure. The signed error and deactivated states show no trace ID (error.html:26-31, deactivated.html:26-31). web-architecture C7 (docs/contracts/web-architecture.md:174-176) maps 400, 403, 404, 409, 422 and 429, and has no 401 entry. So a 401 on sign-in, which is an expected outcome and not a bug report, falls into 'Any other status → a banner with the traceId'. Every request gets its own trace ID, so the summary's words differ between the wrong-password and deactivated cases. The test's same-words check (tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:138, toBe(wrong.words)) can never pass while the trace ID is shown, even after this finding's fix. C7 needs a sign-in 401 entry (the signed title and list item, no trace ID), and sign-in.html:95 needs to stop showing the trace ID for a 401.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "sign-in-401-copy-unpinned-api-detail-diverges-from-signed-screen",
+  "layer": "services",
+  "files": [
+    "src/Aries.Bookings.Services/AuthService.cs:20",
+    "src/Aries.Bookings.Api/Controllers/SessionsController.cs:29",
+    "src/Aries.Bookings.Api/Errors/ProblemCatalog.cs:74",
+    "docs/contracts/api-contract.md:76",
+    "docs/contracts/api-contract.md:139",
+    "docs/contracts/web-architecture.md:177",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.html:81",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.html:92",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.spec.ts:18",
+    "docs/design/screens/sign-in/error.html:27",
+    "docs/design/screens/sign-in/deactivated.html:27",
+    "tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:127",
+    "tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:137"
+  ],
+  "proposed_fix": "1. Amend api-contract C3.5 as in spec_fix, so the sign-in 401's detail is pinned to the signed screen's words. 2. In AuthService.SignInAsync (src/Aries.Bookings.Services/AuthService.cs:20), change the single failure message to exactly 'Email or password not recognised', with no trailing full stop, the same as the signed summary title. Keep it as one message for an unknown email, a wrong password and a deactivated user, so USER-3 still leaks nothing. The how-to-fix half stays the signed screen's list item, which the web already shows for a 401 (sign-in.html:92). Do not repeat it in the detail, or the summary would show it twice. SessionsController and ProblemCatalog.Unauthenticated stay as they are: type /problems/unauthenticated, ruleId USER-2, status 401. 3. Add an Api test (real Postgres) that pins the detail for all three cases and checks that the three bodies match except for traceId. 4. On the web side, make the sign-in.spec.ts:18 fixture match the real body: title 'Not signed in' from ProblemCatalog.cs:75, detail 'Email or password not recognised'. Then the unit test mocks what the API actually sends. The Trace ID line is a separate cause, in the web layer (see 'Also:' in root_cause). It must be fixed too before sign-in.spec.ts:138 can pass.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-4.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the seeded active user maya-chen (maya.chen@example.com) in the Api test host on real Postgres",
+      "when": "POST /api/sessions is sent with {email: 'maya.chen@example.com', password: <any value that is not her seed password>}",
+      "then": "the response is 401 application/problem+json with type '/problems/unauthenticated', ruleId 'USER-2', and detail exactly 'Email or password not recognised'. At HEAD the detail is 'The email or password is wrong. Check both and try again.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-4.2",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "the seeded deactivated user lucy-evans (lucy.evans@example.com) with her correct seed password, and an email no user has (nobody@example.com)",
+      "when": "POST /api/sessions is sent once for lucy-evans with her correct password, once for nobody@example.com with any password, and once for maya-chen with a wrong password",
+      "then": "all three answer 401 with the same type, title, status, ruleId 'USER-2', instance '/api/sessions' and detail 'Email or password not recognised'. The bodies differ only in traceId, so nothing shows that the account exists or is deactivated.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-4.3",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the UiCheck run through npm run e2e against the real API, a fresh page at /sign-in",
+      "when": "the email form is submitted with maya-chen's email and a password that is not the run's seed password, and then, on a new page, with lucy-evans's email and the run's seed password",
+      "then": "each submit sends exactly one POST /api/sessions, which answers 401, and the text of #signin-summary-title in [data-region=\"sign-in-form\"] is exactly 'Email or password not recognised' in both cases, the same as docs/design/screens/sign-in/error.html:27 and deactivated.html:27. At HEAD it is 'The email or password is wrong. Check both and try again.'",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "Deactivated user (USER-3): sign-in → 401, the same body as a wrong password (no account probing).",
+    "new_wording": "Deactivated user (USER-3): sign-in → 401, the same body as a wrong password (no account probing). For an unknown email, a wrong password and a deactivated user alike, the body is `/problems/unauthenticated`, `ruleId: \"USER-2\"`, `detail: \"Email or password not recognised\"`, the signed sign-in screen's summary title, word for word. The how-to-fix line ('Check your email and password, then sign in again') is the screen's own list item, so the detail does not repeat it."
+  },
+  "tags": [
+    "services",
+    "api",
+    "web",
+    "sign-in",
+    "user-2",
+    "user-3",
+    "copy",
+    "problem-details",
+    "contract-gap",
+    "design-parity",
+    "uicheck"
+  ],
+  "lesson": "Pin any API detail that a signed screen shows word for word in api-contract, and mock the web's unit tests with the API's real problem body, not invented words."
+}
