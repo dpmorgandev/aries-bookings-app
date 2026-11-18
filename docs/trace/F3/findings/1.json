@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "F3/1",
+  "node": "F3",
+  "k": 1,
+  "rules": [
+    "USER-2",
+    "A11Y-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4 | docs/trace/F3/findings/1-evidence.md (first UiCheck run at 64927a1: 71 failed, console 'Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"text/html\"' for /main-3CVKGYSW.js)",
+  "what_failed": "Expected: with the published app serving the Angular build from artifacts/e2e-app/wwwroot, GET /sign-in loads index.html, the browser loads /main-3CVKGYSW.js as JavaScript, Angular boots and renders [data-region=\"demo-picker\"], and the 66 parity tests and 5 A11Y-1 axe tests run. Actual: all 71 failed. The picker never rendered: 9 failed on the missing locator, 62 timed out or closed inside signInThroughPicker at support/app.ts:34-41. In the 11 consoles captured, the bundle /main-3CVKGYSW.js was answered as text/html, although the file is in wwwroot.",
+  "root_cause": "src/Aries.Bookings.Api/Program.cs:83 maps the SPA fallback as MapFallbackToFile(\"{*path:regex(^(?!api(/|$)).*$)}\", \"index.html\"). The regex excludes only /api paths, so it also matches file paths like /main-3CVKGYSW.js, /styles-FEFIKESH.css and /favicon.ico. The plain MapFallbackToFile(\"index.html\") overload that web-architecture C10 names (docs/contracts/web-architecture.md:216-217) uses the pattern {*path:nonfile}, which never matches a path ending in a file name, and that constraint was dropped. Program.cs maps endpoints (lines 78-83) but never calls UseRouting, so WebApplication adds routing at the start of the pipeline, ahead of UseDefaultFiles and UseStaticFiles at Program.cs:72-73. That is ASP.NET Core framework behaviour, not a line in this repo. Routing therefore picks the fallback endpoint for /main-3CVKGYSW.js before the static-file middleware runs. The static-file middleware skips any request that already has an endpoint with a request delegate, so the fallback answers with index.html as text/html. The browser's strict MIME check for module scripts then refuses the bundle, Angular never boots, and the demo picker (USER-2) never renders. The runner is not at fault. scripts/e2e.mjs:100 copies the build into artifacts/e2e-app/wwwroot, and e2e.mjs:119 starts the dll with cwd set to appDir, so the content root and web root are right. That rules out F2/5's cause. The line came in with F2 (docs/trace/F2/packet-1.md:2318), and no F2 brief asked for that pattern; the builder wrote it to meet C10's rule that the fallback must not catch /api (web-architecture.md:218-219, testing.md:125). Nothing caught it before: no Api.Tests case requests a file from wwwroot (only OpenApiDocumentTests.cs:51 checks text/html, for /docs), and F2's QA SPA row asked only for / (per the evidence). On all 71: every test reaches the app through page.goto (support/app.ts:34 for the 62 that sign in through the picker, /sign-in directly for the 9), and every page load asks for the same hashed bundle through the same route match. So this one cause explains all 71. The other 60 consoles were not captured, so that part is inference, not proof. I found no second distinct cause in the files I read.",
+  "root_cause_kind": "code",
+  "root_cause_key": "spa-fallback-route-catches-static-bundle-files",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Program.cs:83",
+    "src/Aries.Bookings.Api/Program.cs:72",
+    "src/Aries.Bookings.Api/Program.cs:73",
+    "docs/contracts/web-architecture.md:216",
+    "docs/contracts/web-architecture.md:218",
+    "docs/contracts/architecture.md:237",
+    "docs/contracts/testing.md:125",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:100",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:119",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:34",
+    "tests/Aries.Bookings.Api.Tests/Platform/OpenApiDocumentTests.cs:51"
+  ],
+  "proposed_fix": "In src/Aries.Bookings.Api/Program.cs:83, change the fallback's route pattern so it matches only client routes. Two conditions must hold: the path is not under /api (keep the current exclusion), and the path does not end in a file name. For the second, add ASP.NET Core's nonfile route constraint, which the plain MapFallbackToFile(\"index.html\") overload in web-architecture C10 uses, alongside the existing /api exclusion on the same catch-all parameter. Do not swap to the plain overload on its own, because then /api/nothing-here would get index.html and break testing C6. Keep the fallback AllowAnonymous and mapped last. Change nothing in the runner, the Angular build or the pipeline order. In tests/Aries.Bookings.Api.Tests, add a platform test class whose factory points the web root at a temporary folder holding an index.html (with app-root) and a bundle-like .js and .css file. It proves that the files are served as themselves, that deep links still get index.html, and that unknown /api paths still get the 404 problem. Then rerun npm run e2e for gate g4.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-1.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the API host built by an Api.Tests factory whose web root is a temporary folder containing index.html (body contains <app-root>), main-TEST1234.js (body: console.log('bundle')) and styles-TEST1234.css (body: body{})",
+      "when": "a client with no token sends GET /main-TEST1234.js and GET /styles-TEST1234.css",
+      "then": "each answers 200 with the file's own bytes and a matching content type: text/javascript (or application/javascript) for the .js, text/css for the .css. Neither answer is text/html or contains <app-root>. At HEAD both answer 200 text/html with index.html.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-1.2",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the same factory and web root as F3-1.1",
+      "when": "a client with no token sends GET /sign-in, GET /admin/users and GET /api/nothing-here",
+      "then": "/sign-in and /admin/users each answer 200 text/html whose body contains <app-root>. /api/nothing-here answers 404 application/problem+json and not index.html, as testing C6 and web-architecture C10 require. These must stay green after the fix.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-1.3",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "a Windows host with Docker running, at the fixed HEAD, and tests/Aries.Bookings.Web.UiCheck run through npm run e2e (Playwright in mcr.microsoft.com/playwright:v1.65.1-noble against http://host.docker.internal:<port>, the app in the E2e environment with Clock__FixedNow=2026-11-23T10:00:00Z)",
+      "when": "the sign-in parity test opens /sign-in",
+      "then": "the request for the hashed main-*.js bundle answers 200 with a JavaScript content type, the console shows no strict MIME type error, and [data-region=\"demo-picker\"] is visible with 'Sign in as Admin' and 'Sign in as Member' buttons. No test in the run fails at support/app.ts:34-41.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "static-files",
+    "spa-fallback",
+    "routing",
+    "web-architecture-c10",
+    "e2e",
+    "a11y-1",
+    "user-2",
+    "deployment-parity"
+  ],
+  "lesson": "Keep the SPA fallback to client routes only, excluding both /api and any path with a file name (nonfile), and prove with an Api test that a wwwroot .js file is served as JavaScript, not index.html."
+}
