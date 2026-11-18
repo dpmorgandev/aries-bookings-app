@@ -101,7 +101,13 @@ for (const [role, who] of [['Admin', 'priya-shah'], ['Member', 'sam-okafor']] as
   });
 }
 
-/** One email sign-in on a fresh /sign-in: the POSTs it sent, the answer, and the error summary's words (null if none). */
+/** The signed sign-in screen's summary title and list item (docs/design/screens/sign-in/error.html, deactivated.html);
+ * the title is the API's 401 detail, word for word (api-contract C3.5, web-architecture C7, F3/4). */
+const NOT_RECOGNISED = 'Email or password not recognised';
+const CHECK_AND_RETRY = 'Check your email and password, then sign in again';
+
+/** One email sign-in on a fresh /sign-in: the POSTs it sent, the answer, the error summary's words and its title's
+ * words (null if none). */
 async function emailSignIn(page: Page, email: string, password: string) {
   const errors = pageErrors(page);
   const posts = sent(page, 'POST', '/api/sessions');
@@ -115,7 +121,9 @@ async function emailSignIn(page: Page, email: string, password: string) {
   const summary = form(page).locator('[data-comp^="error-summary"]');
   const words = await summary.waitFor({ state: 'visible', timeout: 10_000 })
     .then(async () => ((await summary.textContent()) ?? '').replace(/\s+/g, ' ').trim(), () => null);
-  return { typeErrors: errors.filter((e) => e.includes('TypeError')), posts: posts.count(), status: response?.status() ?? null, words };
+  const titleEl = form(page).locator('#signin-summary-title');
+  const title = words === null || (await titleEl.count()) === 0 ? null : ((await titleEl.textContent()) ?? '').replace(/\s+/g, ' ').trim();
+  return { typeErrors: errors.filter((e) => e.includes('TypeError')), posts: posts.count(), status: response?.status() ?? null, words, title };
 }
 
 test('USER-2 · a wrong password sends one POST /api/sessions, answers 401 and shows "not recognised"', async ({ page }) => {
@@ -125,6 +133,9 @@ test('USER-2 · a wrong password sends one POST /api/sessions, answers 401 and s
   expect(result.status, 'the sign-in answers 401').toBe(401);
   expect(result.words, 'the error summary shows').not.toBeNull();
   expect(result.words ?? '').toMatch(/not recognised/i);
+  expect(result.title, 'the summary title is the signed words, exactly').toBe(NOT_RECOGNISED);
+  expect(result.words ?? '', 'the summary shows the signed line to check and retry').toContain(CHECK_AND_RETRY);
+  expect(result.words ?? '', 'a refused sign-in shows no trace ID (web-architecture C7)').not.toMatch(/trace id/i);
 });
 
 test('USER-3 · a deactivated user with the right password gets one POST, 401 and the same words as a wrong password', async ({ context }) => {
@@ -135,5 +146,9 @@ test('USER-3 · a deactivated user with the right password gets one POST, 401 an
   expect(deactivated.status, 'the sign-in answers 401').toBe(401);
   expect(deactivated.words, 'the error summary shows').not.toBeNull();
   expect(deactivated.words ?? '').toMatch(/not recognised/i);
+  expect(wrong.title, 'the wrong-password summary title is the signed words, exactly').toBe(NOT_RECOGNISED);
+  expect(deactivated.title, 'the deactivated summary title is the signed words, exactly').toBe(NOT_RECOGNISED);
+  expect(deactivated.words ?? '', 'the summary shows the signed line to check and retry').toContain(CHECK_AND_RETRY);
+  expect(deactivated.words ?? '', 'a refused sign-in shows no trace ID (web-architecture C7)').not.toMatch(/trace id/i);
   expect(deactivated.words, 'the same words as a wrong password').toBe(wrong.words);
 });

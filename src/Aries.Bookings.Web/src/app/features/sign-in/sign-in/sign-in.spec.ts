@@ -15,7 +15,14 @@ const samSession = {
   accessToken: 'token-for-sam', expiresAt: '2026-11-24T17:00:00Z',
   user: { id: sam.userId, name: 'Sam Okafor', email: 'sam.okafor@example.com', role: 'Member', isDriver: true, active: true },
 };
-const notRecognised = { type: '/problems/unauthenticated', title: 'Sign in failed', status: 401, ruleId: 'USER-2', detail: 'Email or password not recognised.', traceId: '00-401' };
+// The API's real 401 body (api-contract C3.5, ProblemCatalog.Unauthenticated): the same for an unknown email, a wrong
+// password and a deactivated user, except that every request has its own traceId (F3/4).
+const notRecognised = (traceId: string) => ({
+  type: '/problems/unauthenticated', title: 'Not signed in', status: 401, ruleId: 'USER-2',
+  detail: 'Email or password not recognised', instance: '/api/sessions', traceId,
+});
+const badCredentialsTrace = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00';
+const deactivatedTrace = '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00';
 const typedInTheForm = 'typed-in-the-form';
 
 const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
@@ -155,12 +162,12 @@ describe('SignIn', () => {
   it('USER-3 · a deactivated account sees the same message as a wrong password, and focus moves to it', async () => {
     await answerDemoAccounts();
     await submitForm('maya.chen@example.com');
-    mustFind(sessionPosts()[0], 'the first sign-in POST').flush(notRecognised, { status: 401, statusText: 'Unauthorized' });
+    mustFind(sessionPosts()[0], 'the first sign-in POST').flush(notRecognised(badCredentialsTrace), { status: 401, statusText: 'Unauthorized' });
     await settle();
     const wrongPassword = words(region('sign-in-form')?.querySelector('[data-comp^="error-summary"]'));
 
     await submitForm('lucy.evans@example.com');
-    mustFind(sessionPosts()[0], 'the second sign-in POST').flush(notRecognised, { status: 401, statusText: 'Unauthorized' });
+    mustFind(sessionPosts()[0], 'the second sign-in POST').flush(notRecognised(deactivatedTrace), { status: 401, statusText: 'Unauthorized' });
     await settle();
     const summary = mustFind(region('sign-in-form')?.querySelector('[data-comp^="error-summary"]'), 'the error summary');
 
@@ -168,5 +175,18 @@ describe('SignIn', () => {
     expect(words(summary)).toBe(wrongPassword);
     expect(words(summary)).not.toContain('lucy.evans@example.com');
     expect(summary.contains(document.activeElement)).toBe(true);
+  });
+
+  it('USER-2 · a 401 from POST /api/sessions shows the API detail as the summary title, the line to check and retry, and no trace ID', async () => {
+    await answerDemoAccounts();
+    await submitForm('maya.chen@example.com');
+    mustFind(sessionPosts()[0], 'the sign-in POST').flush(notRecognised(badCredentialsTrace), { status: 401, statusText: 'Unauthorized' });
+    await settle();
+    const summary = mustFind(region('sign-in-form')?.querySelector<HTMLElement>('[data-comp^="error-summary"]'), 'the error summary');
+
+    expect(words(summary.querySelector('#signin-summary-title'))).toBe('Email or password not recognised');
+    expect(words(summary.querySelector('.k-error-summary__list'))).toBe('Check your email and password, then sign in again');
+    expect(words(summary)).not.toContain(badCredentialsTrace);
+    expect(words(summary)).not.toMatch(/trace id/i);
   });
 });

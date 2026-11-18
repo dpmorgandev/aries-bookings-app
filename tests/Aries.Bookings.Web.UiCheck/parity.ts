@@ -140,7 +140,8 @@ export async function expectParity(page: Page, screenId: string, state: string, 
   }
 }
 
-async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: string, viewportWidth: number) {
+/** e2e C1 check 4 for one region or component root. Exported as a seam for the runner's probes (F3/6). */
+export async function expectVisibleInside(locator: ReturnType<Page['locator']>, what: string, viewportWidth: number) {
   await expect(locator, `${what} is visible`).toBeVisible();
   const box = await locator.boundingBox();
   expect(box, `${what} has a box`).not.toBeNull();

@@ -99,3 +99,7 @@
 2026-11-18T20:49:03Z · red-F3/5 · roles check web-tester (whole tree) · exit 0 · HEAD c0cdf04
 2026-11-18T20:49:35Z · red-F3/5 · UiCheck runner/ + sign-in rule tests on the Docker path: F3-5.3 fails, 201 tests pass, 2 F3/4 copy tests still fail (e2e.json) · exit 1 · HEAD c0cdf04
 2026-11-18T20:49:51Z · red-F3/5 · correction: the line above logged exit 1 from my summary script's quoting bug, not the run; e2e.json read with e2e-summary.mjs: F3-5.3 fails, 201 tests pass, 2 F3/4 copy tests fail, 15 of 18 · exit 0 · HEAD c0cdf04
+2026-11-18T20:57:43Z · red-F3/6-4 · roles check web-tester (whole tree) · exit 0 · HEAD b3f5271
+2026-11-18T20:57:52Z · red-F3/6-4 · web npm test: the 2 F3/4 sign-in specs fail, the rest pass (web.json) · exit 0 · HEAD b3f5271
+2026-11-18T20:59:02Z · red-F3/6-4 · UiCheck --ignore-snapshots (host, 127.0.0.1): F3-6.4 probe, F3-5.3 probe, 2 copy tests, 5 admin-users 390 fail; rest pass (e2e.json) · exit 1 · HEAD b3f5271
+2026-11-18T20:59:18Z · red-F3/6-4 · correction: the line above logged exit 1 because my expected-fail pattern also matched admin-users loading/empty/error/violation · 390, which have no table buttons and rightly pass; the 5 named states fail (4 on check 4; ready · 390 timed out closing the context after the worker's sign-in on the host path, a possible flake; on the Docker path it failed on check 4, 665 > 390.5). Red holds · exit 0 · HEAD b3f5271

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Page, expect, test } from '@playwright/test';
 import config from '../playwright.config';
-import { shoot, shotWanted } from '../parity';
+import { expectParity, expectVisibleInside, shoot, shotWanted } from '../parity';
 import { SESSION_KEY, accessibilityProblems, waitForStoredSession } from '../support/app';
 import { assertSecureContext, secureOriginArgs } from '../support/secure-context';
 
@@ -148,4 +148,73 @@ test('A11Y-1 · the Tab check starts from the top: with focus left on the last c
   expect(focusLines(await accessibilityProblems(page, 'empty-probe'))).toEqual([
     'empty-probe · focus: nothing took focus',
   ]);
+});
+
+// --- F3/6: check 4 and a table frame built to scroll sideways --------------------------------------------------------
+// e2e C1 check 4: the page never scrolls sideways; a component root inside a frame whose nearest ancestor has
+// overflow-x auto or scroll (the kit's k-data-table at 390) is scrolled into view within that frame, then lies inside
+// both the frame's box and the viewport width. Content clipped by an ancestor that cannot scroll still fails.
+
+const PHONE = { width: 390, height: 844 };
+
+/** A 600 px table of four columns, its last column holding the probe's button, inside a frame with `overflow`. */
+const wideTable = (overflow: 'auto' | 'visible') =>
+  '<!doctype html><html lang="en"><title>probe</title><body style="margin: 0"><main>' +
+  '<section data-region="user-table" data-req="USER-1 USER-3 CON-6 API-4">' +
+  `<div id="frame" style="max-width: 100%; overflow-x: ${overflow}">` +
+  '<table style="width: 600px; border-collapse: collapse"><thead><tr>' +
+  '<th style="width: 150px">Name</th><th style="width: 150px">Email</th><th style="width: 150px">Role</th><th style="width: 150px">Sign-in</th>' +
+  '</tr></thead><tbody><tr><td>Ben Carter</td><td>ben.carter@example.com</td><td>Member</td>' +
+  '<td><button type="button" data-comp="button · primitive · default" style="min-width: 48px; min-height: 48px">Deactivate</button></td>' +
+  '</tr></tbody></table></div></section></main></body></html>';
+
+/** The helper's first failing line, or null when it passed. */
+const failureOf = (check: Promise<void>) => check.then(() => null, (e: unknown) => (e instanceof Error ? e.message : String(e)));
+
+test('A11Y-1 · check 4 still fails a button clipped out of view by an overflow-x: hidden region', async ({ page }) => {
+  // F3-6.3: the region clips its content and cannot scroll by the user's hand, so the button is out of reach.
+  await page.setViewportSize(PHONE);
+  await page.setContent(
+    '<!doctype html><html lang="en"><title>probe</title><body style="margin: 0"><main>' +
+    '<section data-region="probe" style="position: relative; overflow-x: hidden; height: 120px">' +
+    '<p>Probe</p>' +
+    '<button type="button" data-comp="button · primitive · default" style="position: absolute; left: 500px; top: 40px; min-width: 48px; min-height: 48px">Save</button>' +
+    '</section></main></body></html>');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page itself does not scroll sideways').toBe(PHONE.width);
+
+  const button = page.locator('[data-region="probe"] [data-comp^="button ·"]');
+  const failure = await failureOf(expectVisibleInside(button, 'probe › button', PHONE.width));
+  expect(failure, 'check 4 refuses the clipped button').not.toBeNull();
+  expect(failure ?? '').toContain('probe › button ends inside the viewport width');
+});
+
+test('A11Y-1 · check 4 scrolls a button in a sideways-scrolling table frame into view and passes it inside the frame and the viewport', async ({ page }) => {
+  // F3-6.4: the button sits in the last column of a 600 px table inside an overflow-x: auto frame at 390.
+  await page.setViewportSize(PHONE);
+  await page.setContent(wideTable('auto'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page itself does not scroll sideways').toBe(PHONE.width);
+
+  const button = page.locator('[data-region="user-table"] [data-comp^="button ·"]');
+  expect(await failureOf(expectVisibleInside(button, 'user-table › button', PHONE.width)), 'check 4 passes the button').toBeNull();
+
+  const frame = await page.locator('#frame').boundingBox();
+  const box = await button.boundingBox();
+  expect(frame, 'the frame has a box').not.toBeNull();
+  expect(box, 'the button has a box').not.toBeNull();
+  if (!frame || !box) return;
+  expect(box.x, 'the button starts inside the frame').toBeGreaterThanOrEqual(frame.x - 0.5);
+  expect(box.x + box.width, 'the button ends inside the frame').toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+  expect(box.x, 'the button starts inside the viewport').toBeGreaterThanOrEqual(-0.5);
+  expect(box.x + box.width, 'the button ends inside 390 px').toBeLessThanOrEqual(PHONE.width + 0.5);
+});
+
+test('A11Y-1 · the same table in an overflow-x: visible frame scrolls the page sideways and fails expectParity on no sideways scroll', async ({ page }) => {
+  // F3-6.4, second half: the page-level check stays the hard limit.
+  await page.setViewportSize(PHONE);
+  await page.setContent(wideTable('visible'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), 'the page scrolls sideways').toBeGreaterThan(PHONE.width);
+
+  const failure = await failureOf(expectParity(page, 'admin-users', 'ready', ['user-table']));
+  expect(failure, 'expectParity refuses the page').not.toBeNull();
+  expect(failure ?? '').toContain('no sideways scroll');
 });
