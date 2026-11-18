@@ -9,3 +9,4 @@ D1 amendment · 2026-11-17T22:33:04Z · David: "yes" · d8de880 · after W2 revi
 D1 amendment · 2026-11-17T23:08:51Z · David: "Yes, then draw W3 (Recommended)" · 885c3ea · before W3: assistant data + variants assistant-answer, assistant-confirmed (design-only booking), assistant-refused, assistant-error, assistant-member-own
 D1 amendment · 2026-11-17T23:26:15Z · David: "Amend + audit allowance (Recommended)" · 82e5599 · after W3 look (F1/7): assistant gains app-shell, clash-panel, alternative-card, variants/assistant-clash; refs U1/A1; audit check 3 data-under
 D3 · 2026-11-17T23:59:24Z · David: "sign off" · c5758c8 · kit re-sign after W3: booking clash-panel stacks inside the assistant panel at every width (F1/7); audit-kit 11/11
+D1 amendment · 2026-11-18T00:12:03Z · David: "Fix P1s now, P2s to D4 (Recommended)" · 929c9c9 · after W3 review round 9 (F1/8): assistant-confirmed design-only booking id + page booking; variants/assistant-change; state change
