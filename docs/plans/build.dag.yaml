@@ -126,9 +126,9 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 30m
-  status: in_progress
+  status: done
   attempts: 0
-  signed_off: null
+  signed_off: {on: '2026-11-18T15:32:27+00:00', words: 'Go; Yes (corrected F6, F7, F8)'}
   cut: []
   acceptance: [every signed screen's data has a route and response shape in api-contract, regions_in_scope written for every
       UI node (C5) and approved by David, changes made as a dated amendment and approved by David]
@@ -143,7 +143,7 @@ nodes:
   fixes: []
   design: false
   screens: [sign-in, admin-users, admin-resources, admin-resource, not-found]
-  regions_in_scope: []
+  regions_in_scope: [demo-picker, sign-in-form, user-table, add-user, deactivate, resource-table, add-resource, resource-form, retire, block, message]
   gates: []
   release: false
   parallel_safe: false
@@ -170,7 +170,7 @@ nodes:
   fixes: []
   design: false
   screens: [find, book, my-bookings, booking, admin-resource]
-  regions_in_scope: []
+  regions_in_scope: [search-form, results, booking-form, clash-panel, success, booking-list, booking-detail, change-form, cancel, resource-form, retire, block]
   gates: []
   release: true
   parallel_safe: false
@@ -193,7 +193,7 @@ nodes:
   fixes: []
   design: false
   screens: [find, book, admin-resource, admin-resources]
-  regions_in_scope: []
+  regions_in_scope: [search-form, results, error-summary, booking-form, rules-panel, violation-list, clash-panel, catering, book-for, success, constraints, constraint-preview, catering-items]
   gates: []
   release: false
   parallel_safe: false
@@ -211,11 +211,11 @@ nodes:
   depends_on: [F5]
   rules: [UTIL-1, UTIL-2, UTIL-3, UTIL-4, AUDIT-2, API-4, DATA-2]
   cuttable: []
-  touches: []
+  touches: [BOOK-4, CON-9]
   fixes: []
   design: false
-  screens: [admin-utilisation, admin-bookings, activity]
-  regions_in_scope: []
+  screens: [admin-utilisation, admin-bookings, activity, book, admin-resource, booking]
+  regions_in_scope: [period-filter, utilisation-table, insights, filters, booking-table, cancel-any, approvals, entries, nudge, success, constraints, utilisation-summary, history-link, cancel]
   gates: []
   release: true
   parallel_safe: false
@@ -236,8 +236,8 @@ nodes:
   touches: [AUDIT-1, API-5, UX-2]
   fixes: []
   design: false
-  screens: [assistant]
-  regions_in_scope: []
+  screens: [assistant, admin-utilisation]
+  regions_in_scope: [panel-header, chat-log, proposal, citations, composer, ask-assistant]
   gates: []
   release: true
   parallel_safe: false
@@ -260,7 +260,7 @@ nodes:
   fixes: []
   design: false
   screens: [my-bookings, booking]
-  regions_in_scope: []
+  regions_in_scope: [check-in, calendar-invite]
   gates: []
   release: false
   parallel_safe: false

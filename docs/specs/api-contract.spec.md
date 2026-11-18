@@ -315,6 +315,17 @@ links here with `entityId` set.
 - `Page<T>` = `{items: T[], page, pageSize, totalCount}`; `page` from 1, `pageSize` default 25, max 100 (API-4).
 - No entity is serialised; DTOs live in `Aries.Bookings.Api/Contracts/` and map explicitly.
 
+**Amendment AC, 2026-11-18 (confirmed against the signed screens, D4).** C8's routes cover every signed screen's
+data and stand as written. C9 adds and sharpens these shapes, each named by the screen region that shows it:
+- `ResourceSummary` = `{id, name, type, seats, plate}`: "People / seats" in book, booking, my-bookings,
+  admin-bookings and admin-resource's retire and preview lists; the plate in my-bookings.
+- `Booking.catering` = `{itemId, itemName, headcount, notes, status}` or null: booking.booking-detail and cancel
+  name the item ("Sandwich platter for 10"); `status` is the order's own (data-model `CateringOrder`).
+- `Booking.cancelledBy` = `{id, name}` or null: admin-bookings "Cancelled by". `Booking.checkedInAt` (BOOK-7,
+  COULD) is set by `POST /api/bookings/{id}/check-in` and null otherwise: my-bookings.check-in.
+- `CateringItem` = `{id, name, description, retired}`: admin-resources.catering-items ("Status", "Retire").
+- `AvailabilityResult` and `RuleText` are as C8.4 and C8.5 give them; `ConstraintSet` stays data-model's.
+
 ### C10 What derives from this
 
 1. Integration tests (`tests/Aries.Bookings.Api.Tests`, real Postgres via Testcontainers, `FakeTimeProvider`):
