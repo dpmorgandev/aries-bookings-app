@@ -41,3 +41,5 @@
 2026-11-18T12:19:53Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 69/ total: 69) · exit 0 · HEAD 415b737
 2026-11-18T12:19:54Z · g4 · rule traits in artifacts/test-results/*.xml, none Fail · exit 0 · HEAD 415b737
 2026-11-18T12:19:54Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 415b737
+2026-11-18T12:28:18Z · review · verdicts/1-reviewer.json FAIL (P1 R1-R4), verdicts/1-security.json FAIL (P1 S1); both head_sha = HEAD · FAIL, FAIL-1 · HEAD 91c265d
+2026-11-18T12:28:18Z · review · git diff main...HEAD | git patch-id --stable · 561e4b8f0e764526ff103d647e16da31c8543174 · HEAD 91c265d

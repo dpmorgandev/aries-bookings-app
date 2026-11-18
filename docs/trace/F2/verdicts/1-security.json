@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F2",
+  "round": 1,
+  "head_sha": "91c265db1259b111f9f15ce2eea46074e2bf1ca5",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P1",
+      "file": ".github/workflows/ci.yml",
+      "line": 17,
+      "what": "CI secrets scan runs `sh .githooks/pre-commit --all`, but the script ignores `--all` and scans only `git diff --cached`. CI stages nothing, so the scan always passes.",
+      "why": "Deployment C8, C14a and C20 #9/#10 name this step as the second backstop against a leaked secret, and David's ruling is no password in GitHub. The step is a no-op. Its `password=` pattern also misses spaced C# and JSON forms, so a real secret in those forms would pass the local hook too. The fix is in the harness and goes through /harness-change."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs",
+      "line": 26,
+      "what": "Committed literals: a test-only HS256 signing key here, plus fabricated user passwords in SessionsEndpointTests.cs, SessionsRateLimitTests.cs, TestUserBuilder.cs:26 and UserBuilder.cs:8.",
+      "why": "They are not real credentials: test project only, ephemeral Testcontainers database, not used in production (Render generates its own key). They sit outside the pre-commit pattern, which is why they passed. David's ruling reads \"any password\", so whether to generate them at run time is his call. The checklist would otherwise treat a signing-key literal as P0."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/ResourcesController.cs",
+      "line": 27,
+      "what": "`page` is bounded only by int.MaxValue. ResourceRepository.cs:24 computes (page-1)*pageSize in int, which can overflow into a bad OFFSET and a 500 instead of a 400.",
+      "why": "The pagination bound is incomplete. The result is a database error with no data exposed, so hardening only."
+    },
+    {
+      "id": "S4",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Program.cs",
+      "line": 73,
+      "what": "Anonymous `/health/ready` runs a database check on every call and is not rate limited.",
+      "why": "Anyone can open database connections at will. On the live app that also wakes Neon and spends its CU-hours, which is what /health avoids (deployment C13). The contract defines the route, so a limit or restriction is hardening."
+    },
+    {
+      "id": "S5",
+      "rule_id": "API2:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/AuthService.cs",
+      "line": 12,
+      "what": "An unknown email skips the password hash verify, so the sign-in response time differs from a wrong password on a real account.",
+      "why": "The body and status are identical (API2 holds), but timing can tell an attacker which emails exist. The 10 per minute per IP limit reduces the risk."
+    },
+    {
+      "id": "S6",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Program.cs",
+      "line": 48,
+      "what": "No Content-Security-Policy header is sent. web-architecture C6 says the API sends one and says deployment sets it, but neither Program.cs nor render.yaml does.",
+      "why": "The contracts name no owner. The F2 web app is an empty router shell with no markup from data, so nothing exploitable yet. It must land before the first web feature, and the Scalar /docs page has to work under the policy."
+    },
+    {
+      "id": "S7",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 1,
+      "what": "The workflow has no `permissions:` block, so the GITHUB_TOKEN takes the repository default. Actions are pinned to major tags, not SHAs.",
+      "why": "Least-privilege hardening for CI. A read-only contents permission is enough."
+    },
+    {
+      "id": "S8",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".gitignore",
+      "line": 27,
+      "what": "Only `.env` is ignored. Architecture C10 says `.env*`, so `.env.local` or `.env.production` would not be ignored and could be staged.",
+      "why": "With David's no-password ruling and `.env` now the compose secret store, the ignore should cover the variants. `.env.example` needs an allow exception."
+    }
+  ],
+  "notes": [
+    "Secrets in the diff: no sk- key, ghp_/github_pat_ token, PEM header, committed .env, or connection-string password. appsettings.json and appsettings.Development.json hold no secret. BookingsDbContextFactory reads ConnectionStrings__Migrations from the environment. docker-compose, .env.example and render.yaml use placeholders, sync:false or generateValue. The earlier staged credential (gates.log, green-commit) is not in the diff or the trace files. Test fixtures are in S2.",
+    "Raw SQL: none. Repositories use parameterised LINQ. The only migrationBuilder.Sql calls are constant btree_gist statements. The test helpers use parameters.",
+    "Web: the Angular shell is empty. No innerHTML, bypassSecurityTrust, localStorage, eval, absolute URL, token handling or secret under src/Aries.Bookings.Web. proxy.conf.json is dev-only.",
+    "CORS: no AddCors or UseCors. Cache-Control no-store is set for /api. Problem bodies carry no exception text, and the exception handler logs a redacted exception only.",
+    "API2 checked clean: JWT HS256 with ValidAlgorithms, issuer and audience, 1 minute skew, a 32 character key checked at boot, and an injected-clock lifetime validator. The fallback policy requires an authenticated user. AllowAnonymous is limited to sessions, demo routes, OpenAPI, /docs, /health and the static fallback. Wrong email, wrong password and a deactivated user all get the same 401. No token or password is logged. Passwords are PBKDF2 hashes.",
+    "Demo picker: an unauthenticated POST /api/demo-sessions issues an Admin token by design (D3 ruling, architecture C9). It is limited to active users flagged demo, rate limited at 10 per minute per IP, and a 404 when Demo:PickerEnabled is false. DemoAccountResponse leaks no email.",
+    "API3 checked clean: request bodies are Api/Contracts records, and unknown fields and integer enums are rejected. Responses are contract records with no hash or token. UserResponse.Email goes only to the caller on /api/me and sign-in.",
+    "API5 checked: no admin route in F2. ResourceService silently drops includeRetired for a Member, so the API enforces it and not the UI.",
+    "API9 checked: every controller route is under /api. /health, /health/ready, /docs and /openapi are the contract's. The test-only ProbeController is registered only by ProbeApiFactory.",
+    "ForwardedHeaders clears KnownProxies and KnownIPNetworks so the rate limit sees the client IP behind Render's proxy. ForwardLimit stays at 1, so the rightmost entry the proxy appended is used. Acceptable while the container is reachable only through Render.",
+    "docker-compose publishes Postgres on 5432 on all host interfaces, with the password from .env. Binding to 127.0.0.1 would be tidier. Contract C18 names the port, so not a finding.",
+    "Out API1:2023: no route takes an id. /api/me uses the claims, and /api/resources is a shared catalogue with no per-user rows.",
+    "Out API6:2023: no booking, quota, idempotency or assistant write in F2.",
+    "Out API7:2023: no outbound HTTP call or client-supplied URL in the diff.",
+    "Out API10:2023: no assistant adapter or model output in F2. LLM01, LLM02, LLM05, LLM06 and LLM07 are Out, since F7 is not this node.",
+    "Test-only keys Clock:FixedNow, Assistant:Model=Scripted and Assistant:ScriptPath do not exist in src yet, so the E2e-only guard is not in scope."
+  ]
+}
