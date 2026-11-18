@@ -198,4 +198,70 @@ test('verdict-format carries orchestration C8 schemas byte-identical', () => {
   assert.ok(rc.includes(blocks[1]), 'finding schema differs in root-cause');
 });
 
+// C12 privacy scan (F2/4). Secret-shaped strings are built at run time so this file never trips the scan.
+const PW = ['pass', 'word'].join('');
+const KEY = ['s', 'k'].join('') + '-' + 'q'.repeat(24);
+function scanRepo(files, { commit = true } = {}) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'aries-scan-'));
+  const sg = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { cwd: d, stdio: 'pipe' });
+  sg('init', '-q', '-b', 'main');
+  for (const [f, body] of Object.entries({ '.githooks/pre-commit': read('.githooks/pre-commit'), '.claude/hooks/privacy.txt': read('.claude/hooks/privacy.txt'), ...files })) {
+    fs.mkdirSync(path.join(d, path.dirname(f)), { recursive: true });
+    fs.writeFileSync(path.join(d, f), body);
+  }
+  sg('add', '.');
+  if (commit) sg('commit', '-q', '-m', 'fixture');
+  const scan = (...args) => { const r = spawnSync('sh', ['.githooks/pre-commit', ...args], { cwd: d, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+  return { d, sg, scan };
+}
+test('C12 --all scans the tracked tree (F2-4.1)', () => {
+  const { d, scan } = scanRepo({ 'src/Leak.cs': `var k = "${KEY}";\n` });
+  const r = scan('--all');
+  assert.notEqual(r.code, 0); assert.match(r.out, /src\/Leak\.cs:1/); assert.match(r.out, /sk-/);
+  fs.rmSync(d, { recursive: true, force: true });
+});
+test('C12 staged mode unchanged, unknown argument fails (F2-4.2)', () => {
+  const clean = scanRepo({ 'src/Ok.cs': 'var x = 1;\n' });
+  assert.equal(clean.scan('--all').code, 0);
+  fs.rmSync(clean.d, { recursive: true, force: true });
+  const { d, sg, scan } = scanRepo({ 'src/Leak.cs': `var k = "${KEY}";\n` });
+  assert.equal(scan().code, 0, 'nothing staged');
+  fs.writeFileSync(path.join(d, 'src/New.cs'), `var k = "${KEY}";\n`); sg('add', 'src/New.cs');
+  const staged = scan(); assert.notEqual(staged.code, 0); assert.match(staged.out, /src\/New\.cs:1/);
+  const bad = scan('--everything'); assert.notEqual(bad.code, 0); assert.match(bad.out, /--everything/);
+  fs.rmSync(d, { recursive: true, force: true });
+});
+const LEAKS = {
+  'src/A.cs': `var ${PW} = "abcdefgh";\n`,
+  'src/b.json': `{ "${PW[0].toUpperCase() + PW.slice(1)}": "abcdefgh" }\n`,
+  'c.yml': `POSTGRES_${PW.toUpperCase()}: abcdefgh\n`,
+  'd.txt': `Host=db;${PW[0].toUpperCase() + PW.slice(1)}=abcdefgh\n`,
+  'src/E.cs': `new { email = "a@example.org", ${PW} = "abcdefgh" };\n`,
+};
+test('C12 password forms in code, JSON, YAML and connection strings are caught (F2-4.3)', () => {
+  const staged = scanRepo(LEAKS, { commit: false });
+  const s = staged.scan(); assert.notEqual(s.code, 0);
+  for (const f of Object.keys(LEAKS)) assert.match(s.out, new RegExp(f.replace('.', '\\.') + ':1'));
+  staged.sg('commit', '-q', '-m', 'leaks');
+  const a = staged.scan('--all'); assert.notEqual(a.code, 0);
+  for (const f of Object.keys(LEAKS)) assert.match(a.out, new RegExp(f.replace('.', '\\.') + ':1'));
+  fs.rmSync(staged.d, { recursive: true, force: true });
+});
+test('C12 safe password forms pass (F2-4.4)', () => {
+  const P = PW[0].toUpperCase() + PW.slice(1);
+  const SAFE = {
+    'compose.yml': `      X: Host=db;${P}=\${POSTGRES_${PW.toUpperCase()}}\n`,
+    '.env.example': `POSTGRES_${PW.toUpperCase()}=\n`,
+    'render.yaml': `      - key: Seed__Demo${P}\n`,
+    'src/T.cs': `new { email = user.Email, ${PW} = user.${P} };\n`,
+    'src/U.cs': `public string ${P}Hash { get; }\n`,
+    'package-lock.json': `        "@inquirer/${PW}": "^5.2.2",\n`,
+  };
+  const r = scanRepo(SAFE, { commit: false });
+  const s = r.scan(); assert.equal(s.code, 0, s.out);
+  r.sg('commit', '-q', '-m', 'safe');
+  const a = r.scan('--all'); assert.equal(a.code, 0, a.out);
+  fs.rmSync(r.d, { recursive: true, force: true });
+});
+
 test.after(() => fs.rmSync(FIX, { recursive: true, force: true }));

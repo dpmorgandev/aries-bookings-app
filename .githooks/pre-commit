@@ -1,6 +1,13 @@
 #!/bin/sh
-# Privacy and secrets scan of the staged diff (harness C12). Rejects the commit on any hit.
+# Privacy and secrets scan (harness C12). No argument: the staged diff (each commit). --all: every tracked file (CI).
+# Rejects on any hit, printing file:line: pattern.
+case "$1" in
+  '') mode=staged ;;
+  --all) mode=all ;;
+  *) echo "pre-commit: unknown argument '$1' (use no argument, or --all)" >&2; exit 2 ;;
+esac
 top=$(git rev-parse --show-toplevel) || exit 1
+cd "$top" || exit 1
 tmp=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmp"' EXIT
 
@@ -10,23 +17,31 @@ done > "$tmp/all"
 grep -v '^!' "$tmp/all" > "$tmp/deny"
 grep '^!' "$tmp/all" | sed 's/^!//' > "$tmp/allow"
 
-git diff --cached -U0 --no-color --diff-filter=ACMR -- . ':(exclude).claude/hooks/privacy.txt' |
-  awk '/^\+\+\+ /{f=substr($0,7); next}
-       /^@@/{split($3,a,","); n=substr(a[1],2)+0; next}
-       /^\+/{print f ":" n ": " substr($0,2); n++}' > "$tmp/added"
+if [ "$mode" = all ]; then
+  git grep -n -I --no-color -e '' -- . ':(exclude).claude/hooks/privacy.txt' |
+    sed 's/^\([^:]*\):\([0-9]*\):/\1:\2: /' > "$tmp/added"
+else
+  git diff --cached -U0 --no-color --diff-filter=ACMR -- . ':(exclude).claude/hooks/privacy.txt' |
+    awk '/^\+\+\+ /{f=substr($0,7); next}
+         /^@@/{split($3,a,","); n=substr(a[1],2)+0; next}
+         /^\+/{print f ":" n ": " substr($0,2); n++}' > "$tmp/added"
+fi
 
 hits=0
 while IFS= read -r p; do
   grep -E -i -e "$p" "$tmp/added" > "$tmp/m" || continue
-  [ -s "$tmp/allow" ] && { grep -v -E -i -f "$tmp/allow" "$tmp/m" > "$tmp/m2" || true; mv "$tmp/m2" "$tmp/m"; }
   while IFS= read -r l; do
+    # An allow line passes a hit only when it matches the hit itself, not just another part of the line.
+    if [ -s "$tmp/allow" ]; then
+      echo "$l" | cut -d' ' -f2- | grep -o -E -i -e "$p" | grep -q -v -E -i -f "$tmp/allow" || continue
+    fi
     echo "$(echo "$l" | cut -d: -f1,2): $p"
     hits=1
   done < "$tmp/m"
 done < "$tmp/deny"
 
 if [ "$hits" = 1 ]; then
-  echo "pre-commit: private or secret text staged (harness C12). Remove it, or add an allow line if it is safe." >&2
+  echo "pre-commit: private or secret text found ($mode, harness C12). Remove it, or add an allow line if it is safe." >&2
   exit 1
 fi
 exit 0

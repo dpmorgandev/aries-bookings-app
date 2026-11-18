@@ -260,12 +260,15 @@ Install once per clone: `git config core.hooksPath .githooks`; `/orient` reports
 - `.claude/hooks/privacy.txt` (committed, generic patterns only, POSIX ERE, case-insensitive, `#` comments, `!`
   allow lines): absolute user paths (a Windows drive path under the users folder, its Git Bash and WSL forms, `/home/<name>`; each needs a real segment after the root, so `<user>` placeholders don't match); key shapes (OpenAI
   `sk-` keys of 20+ chars, `OPENAI_API_KEY=` with a value, `ghp_`/`github_pat_`, PEM private-key headers,
-  `Password=` with a value in a connection string); email addresses, allowing `example.com` and the commit
-  co-author address.
+  a password with a literal value: `Password=` in a connection string or env file, a quoted value after `=` or `:`
+  in code or JSON, a bare value after `:` in YAML; placeholders `${…}`, empty values and identifiers pass); email
+  addresses, allowing `example.com` and the commit co-author address. An allow line passes a hit only when it
+  matches the hit itself.
 - `.githooks/privacy.local.txt` (gitignored, optional): private terms, such as names of David's other projects
   (HAND-1). Absent → committed file only.
 - `.githooks/pre-commit` greps the staged diff against both files and rejects the commit on a hit, printing
-  `file:line: pattern`. `privacy.txt` itself is excluded. `/save-context` runs the same scan on its draft.
+  `file:line: pattern`. With `--all` (CI, deployment C8) it greps every tracked file instead; any other argument
+  is an error. `privacy.txt` itself is excluded. `/save-context` runs the same scan on its draft.
 
 ### C13. Harness budget and the change rule
 
