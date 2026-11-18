@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets scan
+        run: sh .githooks/pre-commit --all
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - run: dotnet build -c Release --no-restore -warnaserror
+      - name: Model and migrations agree
+        env:
+          # Design time only: the model check never connects, so no credential is needed.
+          ConnectionStrings__Migrations: Host=localhost;Database=aries;Username=aries
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project src/Aries.Bookings.Persistence --startup-project src/Aries.Bookings.Api
+      - name: Tests (Testcontainers pulls postgres:17; rule coverage runs in Architecture.Tests)
+        run: |
+          for project in Domain Services Architecture Api; do
+            dotnet run --project tests/Aries.Bookings.$project.Tests -c Release --no-build
+          done
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/Aries.Bookings.Web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: src/Aries.Bookings.Web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --watch=false
+      - run: npm run build
+
+  e2e:
+    if: github.ref == 'refs/heads/main' && hashFiles('tests/Aries.Bookings.Web.UiCheck/package.json') != ''
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: aries
+          # Throwaway service on the job's private network: no password at all, so none is stored.
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: aries
+        options: >-
+          --health-cmd "pg_isready -U aries -d aries"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: npm ci
+        working-directory: tests/Aries.Bookings.Web.UiCheck
+      - run: npm run e2e
+        working-directory: tests/Aries.Bookings.Web.UiCheck
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            tests/Aries.Bookings.Web.UiCheck/test-results
+            tests/Aries.Bookings.Web.UiCheck/playwright-report

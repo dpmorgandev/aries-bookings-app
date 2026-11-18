@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: aries-bookings
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: live
+    autoDeployTrigger: checksPass
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Seed__Enabled
+        value: "true"
+      - key: Demo__PickerEnabled
+        value: "true"
+      - key: ConnectionStrings__Bookings
+        sync: false
+      - key: ConnectionStrings__Migrations
+        sync: false
+      - key: OpenAI__ApiKey
+        sync: false
+      - key: Seed__DemoPassword
+        sync: false
+      - key: Auth__SigningKey
+        generateValue: true

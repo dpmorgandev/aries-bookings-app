@@ -2,25 +2,49 @@ namespace Aries.Bookings.Domain.Resources;
 
 public sealed class Resource
 {
-    public Guid Id => throw new NotImplementedException();
+    private Resource(
+        Guid id,
+        string typeCode,
+        string name,
+        string location,
+        string description,
+        int? seats,
+        IReadOnlySet<RoomFeature> features,
+        string? plate,
+        bool isRetired,
+        DateTimeOffset? retiredAt)
+    {
+        Id = id;
+        TypeCode = typeCode;
+        Name = name;
+        Location = location;
+        Description = description;
+        Seats = seats;
+        Features = features;
+        Plate = plate;
+        IsRetired = isRetired;
+        RetiredAt = retiredAt;
+    }
 
-    public string TypeCode => throw new NotImplementedException();
+    public Guid Id { get; }
 
-    public string Name => throw new NotImplementedException();
+    public string TypeCode { get; }
 
-    public string Location => throw new NotImplementedException();
+    public string Name { get; }
 
-    public string Description => throw new NotImplementedException();
+    public string Location { get; }
 
-    public int? Seats => throw new NotImplementedException();
+    public string Description { get; }
 
-    public IReadOnlySet<RoomFeature> Features => throw new NotImplementedException();
+    public int? Seats { get; }
 
-    public string? Plate => throw new NotImplementedException();
+    public IReadOnlySet<RoomFeature> Features { get; }
 
-    public bool IsRetired => throw new NotImplementedException();
+    public string? Plate { get; }
 
-    public DateTimeOffset? RetiredAt => throw new NotImplementedException();
+    public bool IsRetired { get; }
+
+    public DateTimeOffset? RetiredAt { get; }
 
     public static Resource Restore(
         Guid id,
@@ -32,5 +56,6 @@ public sealed class Resource
         IReadOnlySet<RoomFeature> features,
         string? plate,
         bool isRetired,
-        DateTimeOffset? retiredAt) => throw new NotImplementedException();
+        DateTimeOffset? retiredAt) =>
+        new(id, typeCode, name, location, description, seats, features, plate, isRetired, retiredAt);
 }

@@ -1,0 +1,71 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Aries.Bookings.Api.Errors;
+using Aries.Bookings.Api.Filters;
+using Aries.Bookings.Api.Serialization;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+
+namespace Aries.Bookings.Api.Configuration;
+
+public static class ApiServiceCollectionExtensions
+{
+    private const int SignInPermitsPerMinute = 10;
+    private const long MaxRequestBodyBytes = 64 * 1024;
+
+    /// <summary>API-3 and api-contract C1: strict JSON (no unknown fields, no integer enums, RFC 3339 instants) and strict query strings.</summary>
+    public static IServiceCollection AddStrictControllers(this IServiceCollection services)
+    {
+        services.AddControllers(options => options.Filters.Add<StrictQueryFilter>())
+            .AddJsonOptions(options =>
+            {
+                options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+                options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+                options.JsonSerializerOptions.Converters.Add(new UtcDateTimeOffsetConverter());
+            });
+        services.Configure<KestrelServerOptions>(options => options.Limits.MaxRequestBodySize = MaxRequestBodyBytes);
+        return services;
+    }
+
+    /// <summary>API-2: every 4xx and 5xx is a problem with <c>traceId</c> and <c>instance</c>; the one global exception handler.</summary>
+    public static IServiceCollection AddProblemHandling(this IServiceCollection services)
+    {
+        services.AddProblemDetails(options =>
+            options.CustomizeProblemDetails = context => ProblemCatalog.Stamp(context.HttpContext, context.ProblemDetails));
+        services.AddExceptionHandler<UnexpectedExceptionHandler>();
+
+        // The handler logs the redacted exception itself; the middleware's own log line would carry the raw one.
+        services.Configure<ExceptionHandlerOptions>(options => options.SuppressDiagnosticsCallback = _ => true);
+        return services;
+    }
+
+    /// <summary>Api-contract C3.8: sign-in routes allow 10 a minute per client IP, then 429 with <c>Retry-After</c>.</summary>
+    public static IServiceCollection AddSignInRateLimit(this IServiceCollection services) =>
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(RateLimitPolicies.SignIn, http => RateLimitPartition.GetFixedWindowLimiter(
+                http.Connection.RemoteIpAddress?.ToString() ?? "unknown-client",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = SignInPermitsPerMinute,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0,
+                }));
+            options.OnRejected = WriteRateLimitedAsync;
+        });
+
+    private static async ValueTask WriteRateLimitedAsync(OnRejectedContext context, CancellationToken ct)
+    {
+        var seconds = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
+            ? (int)Math.Ceiling(retryAfter.TotalSeconds)
+            : 60;
+        context.HttpContext.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
+
+        var problem = ProblemCatalog.RateLimited($"Too many sign-in attempts. Wait {seconds} seconds and try again.");
+        await context.HttpContext.TryWriteProblemAsync(problem);
+    }
+}

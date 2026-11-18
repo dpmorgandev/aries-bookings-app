@@ -1,11 +1,13 @@
 namespace Aries.Bookings.Services;
 
+/// <summary>A database constraint refused a save (Postgres 23P01 or 23505, or a stale xmin); architecture C5.</summary>
 public sealed class PersistenceConflictException : Exception
 {
     public PersistenceConflictException(ConflictReason reason, Exception? innerException = null)
+        : base($"The save conflicted with existing data: {reason}.", innerException)
     {
-        throw new NotImplementedException();
+        Reason = reason;
     }
 
-    public ConflictReason Reason => throw new NotImplementedException();
+    public ConflictReason Reason { get; }
 }

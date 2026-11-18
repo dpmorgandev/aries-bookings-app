@@ -8,3 +8,10 @@
 2026-11-18T01:34:38Z · red-run · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml (round 2) · exit 2 · 11/16 fail, 5 pass (A1, A2, A8, A12, Every_tested_rule_id_exists_in_requirements) · FAIL, second mechanical failure, FAIL-1 · HEAD 44b4585
 2026-11-18T11:15:19Z · red-run · dotnet run --project tests/Aries.Bookings.{Domain,Services,Architecture,Api}.Tests -- --report-xunit-xml (revised 2a gate, harness 8933de5) · exit 2 each · Domain 9/9, Services 16/16, Api 69/69 fail; Architecture 9/16 fail, 7 guards pass, 0 Rule-traited pass · PASS · HEAD 0f476e1
 2026-11-18T11:15:19Z · red-gate · grep Trait("Rule", "<ID>") in tests for USER-2 API-1 API-2 API-3 DATA-1 · all five found · PASS · HEAD 0f476e1
+2026-11-18T11:45:35Z · green-scope · node .claude/hooks/lib/roles.mjs check api-builder · exit 0 · HEAD 367d220
+2026-11-18T11:45:35Z · green-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · NotImplementedException in src 0 · HEAD 367d220
+2026-11-18T11:45:35Z · green-tests · dotnet run --project tests/Aries.Bookings.{Services,Api}.Tests -- --filter-trait Rule=<ID> per rule · USER-2 15+29, API-1 5, API-2 11, API-3 12, DATA-1 6 · all pass (Services exit 8 = no tests for that rule) · PASS · HEAD 367d220
+2026-11-18T11:47:10Z · green-commit · git commit (pre-commit privacy scan) · exit 1 · a local database credential in appsettings.Development.json and BookingsDbContextFactory.cs · HEAD 367d220
+2026-11-18T12:12:54Z · green-r2-scope · builder round 2 (prompt 05, David: "we dont want any password ending up in github"): 4 files; stop hook G1 named orchestrator files · checked by hand · HEAD 367d220
+2026-11-18T12:12:54Z · green-r2-suite · dotnet build -warnaserror exit 0; dotnet format --verify-no-changes exit 0; dotnet run Domain 9/9, Services 16/16, Architecture 16/16, Api 69/69 · PASS · HEAD 367d220
+2026-11-18T12:12:54Z · web-lockfile · npm ci in node:24 (Linux) on the regenerated lockfile exit 0 (old lockfile: EUSAGE, 19 platform bindings missing); Windows npm ci, build, lint, test exit 0 · PASS · HEAD 367d220

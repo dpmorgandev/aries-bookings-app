@@ -1,0 +1,34 @@
+using Aries.Bookings.Api.Auth;
+using Aries.Bookings.Api.Contracts;
+using Aries.Bookings.Domain.Resources;
+using Aries.Bookings.Domain.Users;
+using Aries.Bookings.Services;
+using Riok.Mapperly.Abstractions;
+
+namespace Aries.Bookings.Api.Mappers;
+
+/// <summary>Domain → contract. Responses are the contract records only, never an entity (api-contract C9).</summary>
+[Mapper]
+internal static partial class ContractMapper
+{
+    [MapProperty(nameof(User.IsActive), nameof(UserResponse.Active))]
+    [MapPropertyFromSource(nameof(UserResponse.IsDriver), Use = nameof(IsDriver))]
+    public static partial UserResponse ToResponse(User user);
+
+    public static DemoAccountResponse ToDemoAccount(User user) => new(user.Id, user.Name, user.Role.ToString());
+
+    [MapProperty(nameof(Resource.TypeCode), nameof(ResourceResponse.Type))]
+    [MapProperty(nameof(Resource.IsRetired), nameof(ResourceResponse.Retired))]
+    [MapPropertyFromSource(nameof(ResourceResponse.Features), Use = nameof(FeaturesOf))]
+    public static partial ResourceResponse ToResponse(Resource resource);
+
+    public static SessionResponse ToResponse(IssuedToken token, User user) => new(token.AccessToken, token.ExpiresAt, ToResponse(user));
+
+    public static PageResponse<ResourceResponse> ToResponse(Page<Resource> page) =>
+        new([.. page.Items.Select(ToResponse)], page.PageNumber, page.PageSize, page.TotalCount);
+
+    private static bool IsDriver(User user) => user.Flags.Contains(User.DriverFlag);
+
+    private static IReadOnlyList<string>? FeaturesOf(Resource resource) =>
+        resource.TypeCode == ResourceTypeCodes.Room ? [.. resource.Features.Order().Select(feature => feature.ToString())] : null;
+}
