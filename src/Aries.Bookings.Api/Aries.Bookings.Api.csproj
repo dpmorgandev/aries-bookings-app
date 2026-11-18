@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Aries.Bookings.Services\Aries.Bookings.Services.csproj" />
+    <ProjectReference Include="..\Aries.Bookings.Persistence\Aries.Bookings.Persistence.csproj" />
+    <ProjectReference Include="..\Aries.Bookings.Domain\Aries.Bookings.Domain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
