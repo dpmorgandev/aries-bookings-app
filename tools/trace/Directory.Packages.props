@@ -1,0 +1,7 @@
+<Project>
+  <!-- Traceability C1: the root's central package versions (architecture C12) do not apply here; trace.cs keeps its
+       own #:package pin (C5), so the plain "dotnet run tools/trace/trace.cs" command form works. -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+</Project>

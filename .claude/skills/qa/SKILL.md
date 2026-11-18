@@ -28,14 +28,20 @@ Claude runs QA and writes the results; only David's "sign off" closes the node. 
    - In `src/Aries.Bookings.Web`: `npm run build`. Then `dotnet publish src/Aries.Bookings.Api -c Release -o
      artifacts/qa-app` and copy `src/Aries.Bookings.Web/dist/aries-bookings-web/browser/.` into
      `artifacts/qa-app/wwwroot/`.
-   - Run `dotnet artifacts/qa-app/Aries.Bookings.Api.dll` in the background with `ASPNETCORE_URLS=http://localhost:<port>`,
-     `ConnectionStrings__Bookings` and `ConnectionStrings__Migrations` pointing at the container, `Seed__Enabled=true`,
-     `Demo__PickerEnabled=true`. Wait for `curl -fsS http://localhost:<port>/health` to answer 200.
+   - From **inside `artifacts/qa-app`** (the content root must hold `wwwroot`, as the Dockerfile's `WORKDIR /app`
+     does; from the repo root no SPA is served), run `dotnet Aries.Bookings.Api.dll` in the background with
+     `ASPNETCORE_URLS=http://localhost:<port>`, `ConnectionStrings__Bookings` and `ConnectionStrings__Migrations`
+     pointing at the container, `Seed__Enabled=true`, `Demo__PickerEnabled=true`, and fresh random
+     `Auth__SigningKey` and `Seed__DemoPassword` values (never written to a file in the repo).
+   - Ready when `curl -fsS http://localhost:<port>/health` answers 200 **and** `GET /` answers 200 `text/html`
+     with `app-root` in the body. `/health` alone passes an API-only process: a failed `/` is a `fail:` row
+     (start-up), never a workaround.
 4. **Live API calls, one row per thing tried.** For every rule in the node's `rules` and `touches`, and every
    criterion of its fixed findings: sign in with the demo picker (`curl -s http://localhost:<port>/api/demo-accounts`,
    then `curl -s -X POST http://localhost:<port>/api/demo-sessions -H 'Content-Type: application/json' -d
    '{"userId":"<id>"}'` → `accessToken`), then make the real call with `curl -s -i`. Record the command, the status
-   line and the `ruleId` or key fields. A test re-run is not a QA row.
+   line and the `ruleId` or key fields. A test re-run is not a QA row. Every table also has one `SPA` row: the
+   status and content type of `/`, `/index.html` and `/login`.
 5. **Postman smoke** (not a gate): for every node folder so far, in node order,
    `npx --yes newman@6.2.3 run tests/postman/aries-bookings.postman_collection.json -e tests/postman/local.postman_environment.json --env-var baseUrl=http://localhost:<port> --folder "<folder>"`.
    A failed request is a `warn: <one line>` row, never `fail`.

@@ -264,4 +264,13 @@ test('C12 safe password forms pass (F2-4.4)', () => {
   fs.rmSync(r.d, { recursive: true, force: true });
 });
 
+test('trace tool runs in its plain form under the root central packages (F2-6.1)', () => {
+  assert.ok(fs.existsSync(path.join(REPO, 'tools/trace/Directory.Packages.props')), 'tools/trace/Directory.Packages.props missing');
+  const r = spawnSync('dotnet', ['run', 'tools/trace/trace.cs', '--', 'plan-check'], { cwd: REPO, encoding: 'utf8', timeout: 300000 });
+  const out = (r.stdout || '') + (r.stderr || '');
+  assert.equal(r.status, 0, out.slice(-600));
+  assert.doesNotMatch(out, /NU1008/);
+  assert.match(out, /plan-check: OK/);
+});
+
 test.after(() => fs.rmSync(FIX, { recursive: true, force: true }));
