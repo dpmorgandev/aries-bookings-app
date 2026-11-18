@@ -6,7 +6,7 @@
   "rules": [
     "DATA-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "security",
   "source_ref": "S1; verdict docs/trace/F2/verdicts/1-security.json (S1, .github/workflows/ci.yml line 17); evidence docs/trace/F2/findings/2-evidence.md:21-23; David's standing ruling for F2: \"we dont want any password ending up in github\"",
   "what_failed": "Expected the CI api job's 'Secrets scan' step to scan the repository on every push and fail on any secret, as deployment C8 and C14a say. Instead the step can never fail. CI checks out a clean tree with nothing staged, and the hook scans only the staged diff, so it finds nothing and exits 0. The deny pattern for passwords also misses a password written as a spaced C# assignment, a JSON key with a colon or a YAML key, so such a secret would pass the local hook as well.",

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F2",
+  "round": 2,
+  "head_sha": "f739f262599a982aca82f14cf2c9c822ae84a66b",
+  "verdict": "PASS",
+  "rules_checked": [
+    "USER-2",
+    "API-1",
+    "API-2",
+    "API-3",
+    "DATA-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "DATA-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs",
+      "line": 35,
+      "what": "The Bookings connection string is checked by a discarded call inside MigrateDatabaseAsync, not by an options class with ValidateOnStart. The method's name does not say it validates.",
+      "why": "architecture C10 binds each section to an options class with ValidateDataAnnotations().ValidateOnStart(). The outcome C10 guarantees, a stop at boot, does hold, and finding F2/2's proposed_fix allowed an eager check. So this is a mechanism and naming nit (code-quality: no side effect a name doesn't announce)."
+    },
+    {
+      "id": "R2",
+      "rule_id": "DATA-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/AppConnectionStringRequiredTests.cs",
+      "line": 65,
+      "what": "The /health test returns without asserting whenever CreateClient throws, for any reason. At HEAD it always takes that path and asserts nothing.",
+      "why": "review-checklist 1: a test should assert the outcome the rule cares about. Its sibling test at line 39 does assert the refusal and the message, so this one only guards against a regression. That makes it P2, not a test that proves nothing."
+    },
+    {
+      "id": "R3",
+      "rule_id": "API-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/LocalDevPortTests.cs",
+      "line": 35,
+      "what": "Two checks that local dev config agrees on port 5080 carry Trait Rule API-1. They test no REST behaviour, but they make up 2 of API-1's 8 counted tests.",
+      "why": "tdd skill: a Rule trait marks a test that proves that rule. The ratchet (testing C10a) counts tests per rule, so mis-traited tests could hide the later loss of a real API-1 test. The investigator chose API-1 for F2-3.1, so this is a note for the trait convention."
+    }
+  ],
+  "notes": [
+    "Round-1 P1s are closed at HEAD. R1 and R3 (DATA-1): AppConnectionStringRequiredTests are DATA-1 failure tests, and the boot check sits in MigrateDatabaseAsync, called in Program.cs:45 before app.Run. An empty value counts as missing (line 54). The message names only the setting. R2 (API-1): UnofferedVerbTests checks 405, Allow GET, problem+json with status, instance and traceId (via Problem.AssertAsync), and an unchanged read-back. The Postman request 'API-1 · DELETE /api/resources → 405' exists. R4 (API-1): launchSettings.json:8 and :17 and proxy.conf.json:2-3 all use http://localhost:5080. The Postman local baseUrl is 5080.",
+    "Every node rule has a traited success test and a traited failure test. USER-2: Sessions, Demo, AuthService. API-1: OpenApiDocumentTests and UnofferedVerbTests. API-2: error-path by nature, as accepted in round 1. API-3: Page_size_100_is_allowed and the 400 rows. DATA-1: MigrationTests and AppConnectionStringRequiredTests.",
+    "Tests weakened since round 1: none found. I compared SessionsEndpointTests at HEAD with packet-1's copy: every assertion is the same, and only the password literals changed. The wrong-password rows still send a different value: either the user's own password lower-cased (TestSecrets always includes an upper-case letter) or a fresh value.",
+    "The passwords are now random per run (TestSecrets.NewPassword). That departs from the tdd skill's 'no random data', but David ruled it on S2 ('Generate at run time (Recommended)'). No test asserts the random value itself, so I did not raise it as a finding.",
+    "Lesson F2/4 applied. .githooks/pre-commit now has an --all mode that git-greps the tracked tree and rejects unknown arguments. ci.yml:18 still passes --all. A grep of the tracked tree outside docs finds no password-shaped literal, except a one-character 'x' in CacheControlTests.cs:49.",
+    "Lessons F2/2 and F2/3 applied. Brief 12 names failure rows for API-1 and DATA-1. Brief 14 names web-architecture C9 and the exact 5080 values but does not quote C9's text. The outcome matches the lesson.",
+    "Not verifiable from the packet, since I have no git access and the log shows trailers only: that red commit 9ef2a10 touched only tests and Postman, and that its body names the passing Arch guards (Lesson F2/1). The trailers are in order: red 9ef2a10 and 70449fc come before green 8287469, and red and green carry Rule: and Finding:. The 8287469 and 490c9eb bodies show up as trailers because their first words end in a colon.",
+    "c27630b (Step: work, Finding: F2/3) changes src/Aries.Bookings.Web/proxy.conf.json outside a red or green dispatch. Brief 14 allowed this as an orchestrator-applied requests[] item for a web-side file.",
+    "Round-1 P2s R5 to R14 are unchanged at HEAD; I spot-checked SessionsController, DemoController, ProblemCatalog, app.ts and Api.csproj. They stay collected for F8. Spec note carried from F2/2: api-contract C4's status table does not list 405.",
+    "No NotImplementedException, catch-all handler, banned clock call or EnsureCreated anywhere in src/ at HEAD (grep). Gates log: Api.Tests 74/74 and rule counts API-1 8, DATA-1 8 at 8287469. f739f26 changes only tests/rule-counts.json and gates.log."
+  ]
+}

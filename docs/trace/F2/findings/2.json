@@ -7,7 +7,7 @@
     "DATA-1",
     "API-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1,R2 (R3 covered by F2-2.1); verdicts docs/trace/F2/verdicts/1-reviewer.json; evidence docs/trace/F2/findings/2-evidence.md",
   "what_failed": "Review round 1 expected a success test and a failure test, both traited, for every F2 rule (review-checklist 1). For DATA-1 and API-1 it found only success-path tests: 6 DATA-1 tests in tests/Aries.Bookings.Api.Tests/Platform/MigrationTests.cs and 5 API-1 tests in OpenApiDocumentTests.cs. The reviewer set rules_missing to [DATA-1, API-1], and P1s R1 and R2 fail the node. R3, R4 and S1 also fail it.",

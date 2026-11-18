@@ -6,7 +6,7 @@
   "rules": [
     "API-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R4; verdict docs/trace/F2/verdicts/1-reviewer.json (R4, proxy.conf.json line 2); evidence docs/trace/F2/findings/2-evidence.md:18-20",
   "what_failed": "Expected the dev proxy and the API's launch profile to agree on http://localhost:5080, as web-architecture C9 says, so that `npm start` (ng serve on 4200) forwards /api and /health to `dotnet run --project src/Aries.Bookings.Api`. Instead the proxy targets http://localhost:5000 and the API listens on http://localhost:5297. Every /api call from ng serve misses the API. The reviewer raised this as P1 R4.",
