@@ -142,3 +142,6 @@
 2026-11-18T22:07:10Z · red-F3/7 · npm test ( 2 failed | 150 passed (152); both new 403 tests fail on the missing Back to find; ready-state guard passes ) · exit 1 · HEAD ab4469a
 2026-11-18T22:07:10Z · environment · Docker Desktop was down after the restart; started it · exit 0 · HEAD ab4469a
 2026-11-18T22:07:10Z · red-F3/7 · npm run e2e -- --ignore-snapshots --grep "admin-resource" ( 2 failed 37 passed; new USER-2 Enter test fails, Back to find count 0; A11Y-1 axe fails only on forbidden 1440/390 focus ) · exit 1 · HEAD ab4469a
+2026-11-18T22:10:05Z · green-F3/7 · roles check web-builder (whole tree) · exit 0 · HEAD 34f3729
+2026-11-18T22:10:05Z · green-F3/7 · npm run build · exit 0 · HEAD 34f3729
+2026-11-18T22:10:05Z · green-F3/7 · npm test ( 152 passed (152) ) · exit 0 · HEAD 34f3729
