@@ -1,0 +1,416 @@
+{
+  "id": "admin-resources",
+  "route": "/admin/resources",
+  "roles": [
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "overflow",
+    "busy",
+    "success",
+    "violation",
+    "forbidden"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header",
+        "link"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "success",
+        "violation",
+        "forbidden"
+      ]
+    },
+    {
+      "id": "resource-table",
+      "dataReq": [
+        "RES-1",
+        "API-4"
+      ],
+      "components": [
+        "data-table",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "forbidden",
+        "success"
+      ]
+    },
+    {
+      "id": "add-resource",
+      "dataReq": [
+        "RES-1",
+        "UX-2"
+      ],
+      "components": [
+        "field",
+        "text-field",
+        "select",
+        "number-field",
+        "checkbox",
+        "button",
+        "success-banner",
+        "error-summary"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "success",
+        "violation",
+        "empty"
+      ]
+    },
+    {
+      "id": "catering-items",
+      "dataReq": [
+        "RES-4"
+      ],
+      "components": [
+        "data-table",
+        "button",
+        "field",
+        "text-field"
+      ],
+      "states": [
+        "ready",
+        "empty",
+        "busy",
+        "success"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "AR73 VAN",
+      "source": "seed.resources[van].plate"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "ready",
+      "region": "resource-table",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering-items",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering-items",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering-items",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering-items",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "ready",
+      "region": "catering-items",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "AR73 VAN",
+      "source": "seed.resources[van].plate"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "resource-table",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering-items",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering-items",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering-items",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering-items",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "busy",
+      "region": "catering-items",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "AR73 VAN",
+      "source": "seed.resources[van].plate"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "resource-table",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "success",
+      "region": "catering-items",
+      "text": "Breakfast pastries",
+      "source": "seed.cateringItems[breakfast-pastries].name"
+    },
+    {
+      "state": "success",
+      "region": "catering-items",
+      "text": "Sandwich platter",
+      "source": "seed.cateringItems[sandwich-platter].name"
+    },
+    {
+      "state": "success",
+      "region": "catering-items",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "success",
+      "region": "catering-items",
+      "text": "Coffee and tea",
+      "source": "seed.cateringItems[coffee-and-tea].name"
+    },
+    {
+      "state": "success",
+      "region": "catering-items",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "violation",
+      "region": "add-resource",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    }
+  ]
+}

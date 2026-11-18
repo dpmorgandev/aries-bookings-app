@@ -1,0 +1,190 @@
+{
+  "id": "admin-utilisation",
+  "route": "/admin/utilisation",
+  "roles": [
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "id": "period-filter",
+      "dataReq": [
+        "UTIL-1",
+        "UX-1"
+      ],
+      "components": [
+        "filter-bar"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "id": "utilisation-table",
+      "dataReq": [
+        "UTIL-1",
+        "UTIL-4"
+      ],
+      "components": [
+        "data-table",
+        "empty-state",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error"
+      ]
+    },
+    {
+      "id": "insights",
+      "dataReq": [
+        "UTIL-3",
+        "UTIL-4"
+      ],
+      "components": [
+        "ranking-list",
+        "hour-bars",
+        "skeleton"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty"
+      ]
+    },
+    {
+      "id": "ask-assistant",
+      "dataReq": [
+        "AGENT-5"
+      ],
+      "components": [
+        "button"
+      ],
+      "states": [
+        "ready"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Mon–Fri 08:00–19:00",
+      "source": "derived.rules[board-room].CON-4"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "ready",
+      "region": "utilisation-table",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "insights",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    }
+  ]
+}

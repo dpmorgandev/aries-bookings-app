@@ -1,0 +1,409 @@
+{
+  "id": "my-bookings",
+  "route": "/bookings",
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "overflow",
+    "busy",
+    "pending",
+    "cancelled",
+    "released"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "pending",
+        "cancelled",
+        "released"
+      ]
+    },
+    {
+      "id": "booking-list",
+      "dataReq": [
+        "BOOK-6",
+        "BOOK-4",
+        "CON-9",
+        "API-4",
+        "UX-1"
+      ],
+      "components": [
+        "booking-card",
+        "pagination",
+        "skeleton",
+        "empty-state",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "pending",
+        "cancelled",
+        "released"
+      ]
+    },
+    {
+      "id": "check-in",
+      "dataReq": [
+        "BOOK-7"
+      ],
+      "components": [
+        "button",
+        "status-tag"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "released"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-list",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "ready",
+      "region": "check-in",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "loading",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "error",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "overflow",
+      "region": "page-header",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-list",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "busy",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-list",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "busy",
+      "region": "check-in",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "pending",
+      "region": "page-header",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "page-header",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Vegan lunch box",
+      "source": "seed.cateringItems[vegan-lunch-box].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Fruit bowl",
+      "source": "seed.cateringItems[fruit-bowl].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-list",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "released",
+      "region": "page-header",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "AR24 BKA",
+      "source": "seed.resources[pool-car-1].plate"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "AR24 BKB",
+      "source": "seed.resources[pool-car-2].plate"
+    },
+    {
+      "state": "released",
+      "region": "booking-list",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "released",
+      "region": "check-in",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    }
+  ]
+}

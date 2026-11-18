@@ -1,0 +1,41 @@
+{
+  "id": "not-found",
+  "route": "/**",
+  "roles": [
+    "Anonymous",
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "empty",
+    "forbidden"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "empty",
+        "forbidden"
+      ]
+    },
+    {
+      "id": "message",
+      "dataReq": [
+        "USER-2"
+      ],
+      "components": [
+        "empty-state"
+      ],
+      "states": [
+        "empty",
+        "forbidden"
+      ]
+    }
+  ],
+  "fixtureFields": []
+}

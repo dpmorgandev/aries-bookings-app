@@ -1,0 +1,88 @@
+{
+  "id": "sign-in",
+  "route": "/sign-in",
+  "roles": [
+    "Anonymous"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "busy",
+    "error",
+    "deactivated"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "error",
+        "deactivated"
+      ]
+    },
+    {
+      "id": "demo-picker",
+      "dataReq": [
+        "USER-2"
+      ],
+      "components": [
+        "demo-picker"
+      ],
+      "states": [
+        "ready",
+        "busy"
+      ]
+    },
+    {
+      "id": "sign-in-form",
+      "dataReq": [
+        "USER-2",
+        "USER-3",
+        "UX-2"
+      ],
+      "components": [
+        "field",
+        "text-field",
+        "button",
+        "error-summary"
+      ],
+      "states": [
+        "ready",
+        "busy",
+        "error",
+        "deactivated"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "demo-picker",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "demo-picker",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "demo-picker",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "busy",
+      "region": "demo-picker",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    }
+  ]
+}

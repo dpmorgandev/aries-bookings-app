@@ -1,0 +1,277 @@
+{
+  "id": "assistant",
+  "route": null,
+  "roles": [
+    "Member",
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "thinking",
+    "answer",
+    "proposal",
+    "change",
+    "misunderstood",
+    "busy",
+    "success",
+    "violation",
+    "clash",
+    "error",
+    "no-key",
+    "member-own"
+  ],
+  "regions": [
+    {
+      "id": "panel-header",
+      "dataReq": [
+        "AGENT-6"
+      ],
+      "components": [],
+      "states": [
+        "ready",
+        "thinking",
+        "answer",
+        "proposal",
+        "change",
+        "misunderstood",
+        "busy",
+        "success",
+        "violation",
+        "clash",
+        "error",
+        "no-key",
+        "member-own"
+      ]
+    },
+    {
+      "id": "chat-log",
+      "dataReq": [
+        "AGENT-1",
+        "AGENT-2",
+        "AGENT-5",
+        "AUDIT-3"
+      ],
+      "components": [
+        "chat-log",
+        "chat-message",
+        "clash-panel",
+        "alternative-card"
+      ],
+      "states": [
+        "ready",
+        "thinking",
+        "answer",
+        "proposal",
+        "change",
+        "misunderstood",
+        "busy",
+        "success",
+        "violation",
+        "clash",
+        "error",
+        "member-own"
+      ]
+    },
+    {
+      "id": "proposal",
+      "dataReq": [
+        "AGENT-3",
+        "AGENT-4",
+        "AGENT-7"
+      ],
+      "components": [
+        "proposal-card"
+      ],
+      "states": [
+        "proposal",
+        "change",
+        "busy",
+        "success",
+        "violation",
+        "clash"
+      ]
+    },
+    {
+      "id": "citations",
+      "dataReq": [
+        "AUDIT-3",
+        "AGENT-4"
+      ],
+      "components": [
+        "citation-list"
+      ],
+      "states": [
+        "answer",
+        "member-own"
+      ]
+    },
+    {
+      "id": "composer",
+      "dataReq": [
+        "AGENT-1",
+        "AGENT-6",
+        "UX-2"
+      ],
+      "components": [
+        "button",
+        "inline-alert"
+      ],
+      "states": [
+        "ready",
+        "thinking",
+        "answer",
+        "proposal",
+        "change",
+        "misunderstood",
+        "busy",
+        "success",
+        "violation",
+        "clash",
+        "error",
+        "no-key",
+        "member-own"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "answer",
+      "region": "chat-log",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "answer",
+      "region": "citations",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "proposal",
+      "region": "chat-log",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "proposal",
+      "region": "chat-log",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "proposal",
+      "region": "proposal",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "change",
+      "region": "chat-log",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "change",
+      "region": "proposal",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "chat-log",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "chat-log",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "busy",
+      "region": "proposal",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "chat-log",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "success",
+      "region": "chat-log",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "success",
+      "region": "proposal",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "violation",
+      "region": "chat-log",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "violation",
+      "region": "chat-log",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "violation",
+      "region": "proposal",
+      "text": "Drivers only",
+      "source": "derived.rules[pool-car-1].CON-6"
+    },
+    {
+      "state": "violation",
+      "region": "proposal",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "clash",
+      "region": "chat-log",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "clash",
+      "region": "chat-log",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "clash",
+      "region": "proposal",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "member-own",
+      "region": "chat-log",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "member-own",
+      "region": "citations",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "member-own",
+      "region": "citations",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    }
+  ]
+}

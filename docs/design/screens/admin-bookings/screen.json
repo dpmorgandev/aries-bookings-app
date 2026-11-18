@@ -1,0 +1,1423 @@
+{
+  "id": "admin-bookings",
+  "route": "/admin/bookings",
+  "roles": [
+    "Admin"
+  ],
+  "signedAt": "d8e4c5f",
+  "states": [
+    "ready",
+    "loading",
+    "empty",
+    "error",
+    "overflow",
+    "busy",
+    "confirm",
+    "pending",
+    "cancelled",
+    "reject"
+  ],
+  "regions": [
+    {
+      "id": "page-header",
+      "dataReq": [],
+      "components": [
+        "page-header"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "confirm",
+        "pending",
+        "cancelled",
+        "reject"
+      ]
+    },
+    {
+      "id": "filters",
+      "dataReq": [
+        "UTIL-2",
+        "UX-1"
+      ],
+      "components": [
+        "filter-bar"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "pending",
+        "cancelled"
+      ]
+    },
+    {
+      "id": "booking-table",
+      "dataReq": [
+        "UTIL-2",
+        "BOOK-4",
+        "API-4"
+      ],
+      "components": [
+        "data-table",
+        "pagination",
+        "inline-alert",
+        "status-tag"
+      ],
+      "states": [
+        "ready",
+        "loading",
+        "empty",
+        "error",
+        "overflow",
+        "busy",
+        "confirm",
+        "pending",
+        "cancelled",
+        "reject"
+      ]
+    },
+    {
+      "id": "cancel-any",
+      "dataReq": [
+        "BOOK-4"
+      ],
+      "components": [
+        "confirm-dialog",
+        "button",
+        "success-banner"
+      ],
+      "states": [
+        "confirm",
+        "busy",
+        "cancelled"
+      ]
+    },
+    {
+      "id": "approvals",
+      "dataReq": [
+        "CON-9"
+      ],
+      "components": [
+        "status-tag",
+        "rule-chip",
+        "button",
+        "confirm-dialog"
+      ],
+      "states": [
+        "pending",
+        "busy",
+        "reject"
+      ]
+    }
+  ],
+  "fixtureFields": [
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "ready",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "ready",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "loading",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "empty",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "error",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "overflow",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "overflow",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "busy",
+      "region": "cancel-any",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "busy",
+      "region": "cancel-any",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "busy",
+      "region": "approvals",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "busy",
+      "region": "approvals",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "busy",
+      "region": "approvals",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "confirm",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "confirm",
+      "region": "cancel-any",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "confirm",
+      "region": "cancel-any",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "pending",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "pending",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "pending",
+      "region": "approvals",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "pending",
+      "region": "approvals",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "pending",
+      "region": "approvals",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Lucy Evans",
+      "source": "seed.users[lucy-evans].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Pool Car 1",
+      "source": "seed.resources[pool-car-1].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "filters",
+      "text": "Van",
+      "source": "seed.resources[van].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Priya Shah",
+      "source": "seed.users[priya-shah].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "cancel-any",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "cancelled",
+      "region": "cancel-any",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Focus Pod 1",
+      "source": "seed.resources[focus-pod-1].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Focus Pod 2",
+      "source": "seed.resources[focus-pod-2].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Sam Okafor",
+      "source": "seed.users[sam-okafor].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Jordan Lee",
+      "source": "seed.users[jordan-lee].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Tom Hughes",
+      "source": "seed.users[tom-hughes].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Ben Carter",
+      "source": "seed.users[ben-carter].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Pool Car 2",
+      "source": "seed.resources[pool-car-2].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Maya Chen",
+      "source": "seed.users[maya-chen].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Hampstead",
+      "source": "seed.resources[hampstead].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Thames",
+      "source": "seed.resources[thames].name"
+    },
+    {
+      "state": "reject",
+      "region": "booking-table",
+      "text": "Kew",
+      "source": "seed.resources[kew].name"
+    },
+    {
+      "state": "reject",
+      "region": "approvals",
+      "text": "Needs an admin’s approval",
+      "source": "derived.rules[board-room].CON-9"
+    },
+    {
+      "state": "reject",
+      "region": "approvals",
+      "text": "Aisha Rahman",
+      "source": "seed.users[aisha-rahman].name"
+    },
+    {
+      "state": "reject",
+      "region": "approvals",
+      "text": "Board Room",
+      "source": "seed.resources[board-room].name"
+    }
+  ]
+}
