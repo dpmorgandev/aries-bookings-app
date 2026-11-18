@@ -214,3 +214,75 @@ describe('AdminResource', () => {
     expect(retiredTag()).toBeUndefined();
   });
 });
+
+// F3/7 (F3-7.4): the signed admin-resource forbidden page (docs/design/screens/admin-resource/forbidden.html:33) says
+// "Back to find" and links to /find; its other states say "Back to resources" and link to /admin/resources. A refused
+// user sent to /admin/resources lands on a page that is admin-only too. The resource is seed.json's Board Room.
+describe('AdminResource · the page header back link', () => {
+  const boardRoom = {
+    id: '00000000-0000-4000-8000-200000000001', name: 'Board Room', type: 'Room', location: 'London office',
+    description: 'L5, 12 seats', seats: 12, features: ['Screen', 'VideoConference', 'Whiteboard'], plate: null, retired: false,
+  };
+  const boardRoomUrl = `/api/resources/${boardRoom.id}`;
+  const forbidden = {
+    type: '/problems/user-2', title: "You don't have access to this", status: 403,
+    detail: 'Resource settings are for admins.', instance: boardRoomUrl, ruleId: 'USER-2', traceId: '00-design-fixture',
+  };
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', boardRoom.id);
+    await settle();
+  });
+
+  async function settle() {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  const host = () => fixture.nativeElement as HTMLElement;
+  const region = (id: string) => host().querySelector<HTMLElement>(`[data-region="${id}"]`);
+  const linksNamed = (root: ParentNode | null, name: string) => [...(root?.querySelectorAll('a') ?? [])].filter((a) => words(a) === name);
+  const pathOf = (a: HTMLAnchorElement) => new URL(a.getAttribute('href') ?? '', 'http://localhost/').pathname;
+
+  async function answerRead(status: number, body: object) {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === boardRoomUrl)) {
+      read.flush(body, { status, statusText: status === 200 ? 'OK' : 'Forbidden' });
+    }
+    for (const read of backend.match((r) => r.method === 'GET' && r.url.startsWith('/api/bookings'))) read.flush(page([]));
+    await settle();
+  }
+
+  it('USER-2 · on a 403 the back link reads Back to find and goes to /find, and no Back to resources link is on the page', async () => {
+    await answerRead(403, forbidden);
+    expect(words(region('resource-form'))).toContain('You don’t have access to this.');
+
+    const back = linksNamed(region('page-header'), 'Back to find');
+    expect(back.length, 'links named "Back to find" in the page header').toBe(1);
+    expect(pathOf(back[0])).toBe('/find');
+    expect(linksNamed(host(), 'Back to resources')).toEqual([]);
+  });
+
+  it('USER-2 · in the ready state the back link still reads Back to resources and goes to /admin/resources', async () => {
+    await answerRead(200, boardRoom);
+    expect(words(region('page-header'))).toContain('Board Room');
+
+    const back = linksNamed(region('page-header'), 'Back to resources');
+    expect(back.length, 'links named "Back to resources" in the page header').toBe(1);
+    expect(pathOf(back[0])).toBe('/admin/resources');
+    expect(linksNamed(host(), 'Back to find')).toEqual([]);
+  });
+});

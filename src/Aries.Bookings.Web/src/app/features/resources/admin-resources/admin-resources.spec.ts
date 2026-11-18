@@ -35,6 +35,11 @@ const duplicateName = {
   detail: 'A resource called Thames already exists. Choose another name.', instance: '/api/resources', ruleId: 'RES-1', traceId: '00-res-409',
 };
 const page = <T>(items: T[]) => ({ items, page: 1, pageSize: 25, totalCount: items.length });
+// F3/7: the list read refused for the role, as the signed forbidden page and the UI check's forbidden state have it.
+const forbidden = {
+  type: '/problems/user-2', title: "You don't have access to this", status: 403,
+  detail: 'Only admins can see and change resources.', instance: '/api/resources', ruleId: 'USER-2', traceId: '00-design-fixture',
+};
 
 const words = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
@@ -231,5 +236,27 @@ describe('AdminResources', () => {
     expect(form).toContain('Rooms have no plate. Clear the plate field.');
     expect(form).toContain('RES-1');
     expect(words(region('resource-table'))).not.toContain('Richmond');
+  });
+
+  // F3/7 (F3-7.1): docs/design/screens/admin-resources/forbidden.html:33 draws a "Back to find" link to /find at the top
+  // of the page header, before the title row. Without it a refused page has nothing a keyboard can reach.
+  it('A11Y-1 · on a 403 the page header has one Back to find link to /find before the h1, and no add controls', async () => {
+    for (const read of backend.match(isListRead)) read.flush(forbidden, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    expect(words(region('resource-table'))).toContain('You don’t have access to this.');
+
+    // The controls the signed forbidden page leaves out stay out.
+    const links = [...host().querySelectorAll('a')];
+    expect(links.filter((a) => words(a) === 'Add a resource')).toEqual([]);
+    expect([...host().querySelectorAll('button')].filter((b) => words(b) === 'Load resources again')).toEqual([]);
+    expect(region('add-resource')).toBeNull();
+
+    const header = mustFind(region('page-header'), 'the page-header region');
+    const back = [...header.querySelectorAll('a')].filter((a) => words(a) === 'Back to find');
+    expect(back.length, 'links named "Back to find" in the page header').toBe(1);
+    expect(new URL(back[0].getAttribute('href') ?? '', 'http://localhost/').pathname).toBe('/find');
+    const h1 = mustFind(header.querySelector('h1'), 'the h1');
+    expect(words(h1)).toBe('Resources');
+    expect(back[0].compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING, 'the link comes before the h1').toBeTruthy();
   });
 });

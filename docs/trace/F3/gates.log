@@ -134,3 +134,11 @@
 2026-11-18T21:15:44Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 182/ total: 182) · exit 0 · HEAD 843e745
 2026-11-18T21:16:48Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 1 failed  91 passed (49.4s) ) · exit 1 · HEAD 843e745
 2026-11-18T21:16:48Z · g4 · rule traits and titles in artifacts/test-results, none Fail · exit 1 · HEAD 843e745
+2026-11-18T21:45:10Z · red-F3/7 · roles check web-tester (whole tree) · exit 0 · HEAD ab4469a
+2026-11-18T21:45:16Z · red-F3/7 · npm run build · exit 0 · HEAD ab4469a
+2026-11-18T21:45:25Z · red-F3/7 · npm test (2 new fail, expected red) · exit 1 · HEAD ab4469a
+2026-11-18T22:07:10Z · red-F3/7 · re-run after session crash: roles check web-tester (whole tree) · exit 0 · HEAD ab4469a
+2026-11-18T22:07:10Z · red-F3/7 · npm run build; npm run lint · exit 0 · HEAD ab4469a
+2026-11-18T22:07:10Z · red-F3/7 · npm test ( 2 failed | 150 passed (152); both new 403 tests fail on the missing Back to find; ready-state guard passes ) · exit 1 · HEAD ab4469a
+2026-11-18T22:07:10Z · environment · Docker Desktop was down after the restart; started it · exit 0 · HEAD ab4469a
+2026-11-18T22:07:10Z · red-F3/7 · npm run e2e -- --ignore-snapshots --grep "admin-resource" ( 2 failed 37 passed; new USER-2 Enter test fails, Back to find count 0; A11Y-1 axe fails only on forbidden 1440/390 focus ) · exit 1 · HEAD ab4469a

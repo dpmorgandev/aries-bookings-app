@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import { answer, api, hold, problem, signedInAs } from '../support/app';
+import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { page as pageOf, resource, variant } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
@@ -106,4 +106,29 @@ parityTests(SCREEN, states);
 
 test('A11Y-1 · admin-resources · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});
+
+// F3/7 (F3-7.3): the forbidden page's "Back to find" (docs/design/screens/admin-resources/forbidden.html:33) is a link
+// out of the refused page. Enter on it navigates inside the app to /find, which F3 answers with the '**' route's
+// not-found page, and the refused list is not read again.
+test('USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read', async ({ page }) => {
+  const listReads: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'GET' && new URL(request.url()).pathname === '/api/resources') listReads.push(request.url());
+  });
+  await preparePage(page);
+  await states.forbidden(page);
+  expect(listReads.length, 'GET /api/resources reads on reaching forbidden').toBe(1);
+
+  const back = page.locator('[data-region="page-header"]').getByRole('link', { name: 'Back to find', exact: true });
+  await expect(back).toHaveCount(1);
+  // A full document load would drop this marker; a client-side navigation keeps it.
+  await page.evaluate(() => ((window as unknown as Record<string, unknown>)['__f3BackToFind'] = 'same document'));
+  await back.focus();
+  await page.keyboard.press('Enter');
+
+  await expect(page).toHaveURL((url) => url.pathname === '/find');
+  await expect(page.locator('[data-region="message"]')).toContainText('There is no page at /find.');
+  expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__f3BackToFind'])).toBe('same document');
+  expect(listReads.length, 'GET /api/resources reads after Back to find').toBe(1);
 });
