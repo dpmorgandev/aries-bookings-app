@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "id": "F2/4",
+  "node": "F2",
+  "k": 4,
+  "rules": [
+    "DATA-1"
+  ],
+  "status": "open",
+  "source": "security",
+  "source_ref": "S1; verdict docs/trace/F2/verdicts/1-security.json (S1, .github/workflows/ci.yml line 17); evidence docs/trace/F2/findings/2-evidence.md:21-23; David's standing ruling for F2: \"we dont want any password ending up in github\"",
+  "what_failed": "Expected the CI api job's 'Secrets scan' step to scan the repository on every push and fail on any secret, as deployment C8 and C14a say. Instead the step can never fail. CI checks out a clean tree with nothing staged, and the hook scans only the staged diff, so it finds nothing and exits 0. The deny pattern for passwords also misses a password written as a spaced C# assignment, a JSON key with a colon or a YAML key, so such a secret would pass the local hook as well.",
+  "root_cause": "Part 1, the CI scan does nothing. .github/workflows/ci.yml:18 runs `sh .githooks/pre-commit --all`, exactly as docs/contracts/deployment.md:104 (C8) says. The hook never reads its arguments: nothing in .githooks/pre-commit:1-32 refers to $1, $@ or 'all'. Its only input is `git diff --cached -U0 --no-color --diff-filter=ACMR` at .githooks/pre-commit:13, and its header (:2) says 'Privacy and secrets scan of the staged diff'. After actions/checkout (ci.yml:16) the index matches HEAD, so the diff is empty, $tmp/added is empty, every grep at :20 misses, hits stays 0 and the hook exits 0 at :32. The hook does what its own contract says. docs/contracts/harness.md:267 (C12) says it 'greps the staged diff against both files' and defines no whole-tree mode. But deployment C8 (deployment.md:104), C14a (deployment.md:148-149, 'Two scans catch a leaked secret: the pre-commit hook on each commit and the CI step (C8) on every push') and C20 #10 (deployment.md:197, 'the CI secrets scan passes') all rely on an `--all` mode that was never built. The harness file is where a change makes the symptom impossible. Part 2, the password pattern is too narrow. .claude/hooks/privacy.txt:17 is the only password pattern. It needs the literal text 'password' followed directly by '=', then an optional quote, then a value character. So any space or colon between the key and the value escapes it: a C# field or anonymous-object member with spaces round '=' and a quoted value, a JSON key with ':' and a quoted value, or a YAML key such as the Postgres password variable with ':'. That matches C12's scope at docs/contracts/harness.md:263 ('`Password=` with a value in a connection string'). It is narrower than David's standing ruling for this node. The security checklist treats this scan as the backstop (.claude/skills/security-checklist/SKILL.md:46), so neither leg catches these forms. The builder's brief is not at fault: docs/trace/F2/prompts/04-api-builder.md:30 sent it to deployment C8 for ci.yml, and it copied C8's command faithfully.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "precommit-hook-has-no-all-mode-ci-scan-noop",
+  "layer": "harness",
+  "files": [
+    ".githooks/pre-commit:2",
+    ".githooks/pre-commit:13",
+    ".githooks/pre-commit:20",
+    ".githooks/pre-commit:32",
+    ".claude/hooks/privacy.txt:17",
+    ".github/workflows/ci.yml:18",
+    "docs/contracts/harness.md:263",
+    "docs/contracts/harness.md:267",
+    "docs/contracts/deployment.md:104",
+    "docs/contracts/deployment.md:148",
+    "docs/contracts/deployment.md:197",
+    ".claude/skills/security-checklist/SKILL.md:46",
+    "docs/trace/F2/prompts/04-api-builder.md:30"
+  ],
+  "proposed_fix": "One /harness-change (David's yes is needed, harness C13). (1) Give .githooks/pre-commit an `--all` mode. With `--all` it scans every line of every tracked file (git ls-files at the top level), reports each hit as file:line: pattern, and leaves out .claude/hooks/privacy.txt as it does now. With no argument it keeps today's staged-diff behaviour, so a normal commit is still judged on what it adds. An unknown argument is an error and exits non-zero, so a mistyped flag can never pass silently again. Change nothing in ci.yml:18; it already says what C8 says. (2) Widen the password deny pattern in .claude/hooks/privacy.txt. It should catch a key containing 'password' (any case, so the Postgres and DemoPassword variable names count too), followed by optional spaces, then '=' or ':', optional spaces and a quoted or bare literal value. It must keep passing the safe forms the repo already uses: an environment placeholder with a dollar-brace value (docker-compose.yml:7, :27, :28), an empty value (.env.example:4, :6), a key name with no value (render.yaml:25), an identifier on the right-hand side (tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs:172), and names such as PasswordHash or password_hash. One pattern for the connection-string and bare forms plus one for the quoted spaced or colon forms is fine. Add to .claude/hooks/hooks.test.mjs the self-tests in the criteria below. They run against a temporary git repository, and they build every secret-shaped string at run time, so the test file itself never trips the scan. (3) Warn David before this lands: running `--all` with the widened pattern on HEAD will report the made-up test passwords that S2 lists. These forms would be caught, for example: tests/Aries.Bookings.Api.Tests/Builders/TestUserBuilder.cs:26, tests/Aries.Bookings.Services.Tests/Builders/UserBuilder.cs:8, tests/Aries.Bookings.Api.Tests/Sessions/SessionsEndpointTests.cs:29 and tests/Aries.Bookings.Api.Tests/Platform/CacheControlTests.cs:49. So CI turns red until David rules on S2: generate them at run time, or approve a narrow allow line. Add no blanket allow for tests/ without his words. Run `--all` on HEAD once before committing, and list every hit in the harness-change receipt. (4) The C12 wording goes in the same change, so the contract and the hook agree. docs/contracts/harness.md:267 should name the `--all` whole-tree mode that CI uses, and harness.md:263 should name password assignments in code, JSON and YAML as well as connection strings, matching David's ruling. Route this through the spec, then extract-contracts.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-4.1",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "a temporary git repository holding copies of .githooks/pre-commit and .claude/hooks/privacy.txt, and one committed file src/Leak.cs whose only line holds an OpenAI-shaped key that the test builds at run time from the two letters s and k, a hyphen and 24 lowercase letters. Nothing is staged and the working tree is clean",
+      "when": "`sh .githooks/pre-commit --all` runs at that repository's root",
+      "then": "the exit status is non-zero and the output names 'src/Leak.cs:1' and the sk- pattern. At HEAD this fails: the hook ignores --all, sees an empty staged diff (.githooks/pre-commit:13) and exits 0 with no output",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-4.2",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "the same temporary repository, but the committed file holds only a line with no hit, and then, separately, the committed sk-shaped file from F2-4.1 again",
+      "when": "first `sh .githooks/pre-commit --all` runs on the clean file; then the plain hook runs with no argument and nothing staged over the leaky committed file; then it runs with no argument after a new file with an sk-shaped line is staged; then it runs with an unknown argument",
+      "then": "the --all run on the clean file exits 0. The plain run with nothing staged exits 0, because staged-diff mode is unchanged. The plain run with the staged sk-shaped line exits non-zero and names that file and line. The run with an unknown argument exits non-zero and names the argument",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-4.3",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "a temporary repository with the widened privacy.txt and four staged lines, each with an eight-letter literal value built at run time: a C# assignment to a field named password with spaces round the equals sign and a quoted value; a JSON member with key Password, a colon, a space and a quoted value; a YAML line with the key POSTGRES_PASSWORD, a colon, a space and a bare value; and a connection string ending in the Password key, an equals sign and a bare value",
+      "when": "the hook runs with no argument, and again after those lines are committed with `--all`",
+      "then": "both runs exit non-zero and report all four lines by file:line. At HEAD only the connection-string line is reported (.claude/hooks/privacy.txt:17), and the C# spaced, JSON colon and YAML colon lines pass",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-4.4",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "a temporary repository with the widened privacy.txt and staged lines that copy the repo's safe forms: a connection string whose Password value is a dollar-brace placeholder (as docker-compose.yml:27), POSTGRES_PASSWORD followed by an equals sign and nothing (as .env.example:4), a YAML key line naming Seed__DemoPassword with no value (as render.yaml:25), an anonymous-object member password whose value is the identifier user.Password (as ApiFactory.cs:172), and a property named PasswordHash with a getter",
+      "when": "the hook runs with no argument, and with `--all` after they are committed",
+      "then": "both runs exit 0 with no hit reported, so the widened pattern adds no false positives on placeholders, empty values, key names or identifiers",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "secrets",
+    "privacy-scan",
+    "pre-commit",
+    "ci",
+    "api8",
+    "data-1",
+    "configuration"
+  ],
+  "lesson": "When a contract runs a harness script with a flag, check that the script implements the flag, and make the CI secrets scan read the tracked tree, not the staged diff."
+}
