@@ -6,7 +6,7 @@
   "rules": [
     "DATA-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "docs/trace/F2/findings/5-evidence.md section B (sign-off, 2026-11-18, main after 16741fb)",
   "what_failed": "The traceability C5 command `dotnet run tools/trace/trace.cs -- <cmd>` should build the tool and run it. At F2 sign-off on main, `dotnet run tools/trace/trace.cs -- plan-check` failed before running with `tools\\trace\\trace.cs.csproj : error NU1008: The following PackageReference items cannot define a value for Version: YamlDotNet`. Setting the environment variable ManagePackageVersionsCentrally=false gave the same NU1008. Only the global-property form `dotnet run --property:ManagePackageVersionsCentrally=false tools/trace/trace.cs -- plan-check` worked (plan-check: OK, 12 nodes, 60 rules). Every place that names the plain form now fails on main.",

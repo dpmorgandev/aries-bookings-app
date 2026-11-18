@@ -6,7 +6,7 @@
   "rules": [
     "DATA-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "docs/trace/F2/findings/5-evidence.md section C (two occurrences); docs/trace/F2/gates.log:15 'stop hook G1 named orchestrator files · checked by hand'; docs/context/20261118-111340-f2-harness-red-gate.md:27",
   "what_failed": "Expected: when a producer stops, harness G1 blocks it only for out-of-scope paths that producer changed. What happened, twice in F2: the stop hook blocked the agent and told it to 'revert' paths it never wrote. (1) An F1 designer was blocked for F2's API-side work, which was uncommitted at the time. (2) The F2 api-builder in green round 2 was blocked for files the orchestrator had written before dispatching it. Both agents correctly refused to delete the files. The orchestrator had to check scope by hand (gates.log:15) and then dispatch agents one after another.",
