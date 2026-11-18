@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Page, expect, test } from '@playwright/test';
 import config from '../playwright.config';
 import { shoot, shotWanted } from '../parity';
-import { SESSION_KEY, waitForStoredSession } from '../support/app';
+import { SESSION_KEY, accessibilityProblems, waitForStoredSession } from '../support/app';
 import { assertSecureContext, secureOriginArgs } from '../support/secure-context';
 
 // The UI check's own guards. F3/2: the browser must see the app on a secure context and fail fast, naming the
@@ -118,4 +118,34 @@ test('A11Y-1 · with E2E_SHOTS empty, shoot() takes no screenshot and writes no 
 
 test('A11Y-1 · Playwright writes no snapshot unless --update-snapshots is given', () => {
   expect(config.updateSnapshots, 'playwright.config.ts: a missing baseline fails and writes no file').toBe('none');
+});
+
+// --- F3/5: the A11Y-1 Tab check starts from the top -----------------------------------------------------------------
+// e2e C1: "a `Tab` from the top shows a visible focus outline". The check measures the page, not where a state's
+// reach left focus; a real missing outline is still reported, and a page with nothing to focus still says so.
+
+/** Only the Tab check's lines (the axe and target lines are not under test here). */
+const focusLines = (found: string[]) => found.filter((line) => line.includes(' · focus: '));
+
+test('A11Y-1 · the Tab check starts from the top: with focus left on the last control it still reports a missing outline, and nothing to focus', async ({ page }) => {
+  // F3-5.3, page one: the only focusable element is a button drawn with outline: none; the last click left focus on it.
+  await page.setContent(
+    '<!doctype html><html lang="en"><title>probe</title><main><h1>Outline probe</h1>' +
+    '<button type="button" style="outline: none; min-width: 48px; min-height: 48px">Save</button></main></html>');
+  await page.getByRole('button', { name: 'Save' }).click();
+  expect(await page.evaluate(() => document.activeElement?.textContent), 'the probe left focus on the last control').toBe('Save');
+  expect(focusLines(await accessibilityProblems(page, 'outline-probe'))).toEqual([
+    'outline-probe · focus: button "Save" has no visible 2 px outline',
+  ]);
+
+  // F3-5.3, page two: the last click was on the only control, which then went away (as a closed dialog's confirm
+  // does), so nothing on the page can take focus.
+  await page.setContent(
+    '<!doctype html><html lang="en"><title>probe</title><main><h1>Nothing to focus</h1>' +
+    '<button type="button" id="last" style="min-width: 48px; min-height: 48px">Confirm</button></main></html>');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  await page.evaluate(() => document.getElementById('last')?.remove());
+  expect(focusLines(await accessibilityProblems(page, 'empty-probe'))).toEqual([
+    'empty-probe · focus: nothing took focus',
+  ]);
 });

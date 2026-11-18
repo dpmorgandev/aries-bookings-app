@@ -84,7 +84,7 @@ test('USER-2 · the sign-in page is a secure context, so crypto.randomUUID exist
 });
 
 for (const [role, who] of [['Admin', 'priya-shah'], ['Member', 'sam-okafor']] as const) {
-  test(`USER-2 · Sign in as ${role} sends one POST /api/demo-sessions, answers 200 and stores the session in 10 s`, async ({ page }) => {
+  test(`USER-2 · Sign in as ${role} sends one POST /api/demo-sessions, answers 201 and stores the session in 10 s`, async ({ page }) => {
     const errors = pageErrors(page);
     const posts = sent(page, 'POST', '/api/demo-sessions');
     await preparePage(page);
@@ -96,7 +96,7 @@ for (const [role, who] of [['Admin', 'priya-shah'], ['Member', 'sam-okafor']] as
 
     expect(errors.filter((e) => e.includes('TypeError')), 'no TypeError on the page').toEqual([]);
     expect(posts.count(), 'exactly one POST /api/demo-sessions').toBe(1);
-    expect(response?.status() ?? null, 'the demo session answers 200').toBe(200);
+    expect(response?.status() ?? null, 'the demo session answers 201').toBe(201);
     expect(stored, `${SESSION_KEY} is stored within 10 s`).toBe(true);
   });
 }
