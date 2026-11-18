@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "F2/2",
+  "node": "F2",
+  "k": 2,
+  "rules": [
+    "DATA-1",
+    "API-1"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1,R2 (R3 covered by F2-2.1); verdicts docs/trace/F2/verdicts/1-reviewer.json; evidence docs/trace/F2/findings/2-evidence.md",
+  "what_failed": "Review round 1 expected a success test and a failure test, both traited, for every F2 rule (review-checklist 1). For DATA-1 and API-1 it found only success-path tests: 6 DATA-1 tests in tests/Aries.Bookings.Api.Tests/Platform/MigrationTests.cs and 5 API-1 tests in OpenApiDocumentTests.cs. The reviewer set rules_missing to [DATA-1, API-1], and P1s R1 and R2 fail the node. R3, R4 and S1 also fail it.",
+  "root_cause": "The red brief gave the api-tester failure rows only for the routes, and only success items for the two platform rules. docs/trace/F2/prompts/01-api-tester.md:35-37 asks for each route's 'success and each listed failure: 400, 401, 403, 404, 429'. The same bullet then names API-1 and DATA-1 by their success outcomes only: 'the OpenAPI document published (API-1); migrations applied at start and btree_gist present (DATA-1)' (01-api-tester.md:38-39). Line 44 adds only that each rule test carries a Rule trait. The tester wrote exactly those items: MigrationTests.cs:50-152 checks that history, btree_gist, columns, resource types and the idempotency key exist, and OpenApiDocumentTests.cs:32-94 checks the document, /docs, the declared statuses, the bearer scheme and that /health is left out. None of them sends a refused request or starts a refused host. The general rule was in the tester's standing inputs: .claude/agents/api-tester.md:39 ('List, per rule, one success and one failure test at least') and docs/contracts/testing.md:47 ('each success and each failure row, traited'). But the brief's itemised list was narrower and named nothing to refuse for these two rules, and the contracts do give refusals to test. docs/contracts/architecture.md:149 says 'a missing secret stops the app at boot, not at first use'. docs/contracts/api-contract.md:115 says 'No DELETE', and api-contract.md:19 says every 4xx is problem+json. Brief 02 (02-api-tester.md:46) then said 'Api 69/69 fail; nothing to change there', which closed the question at red. No gate before review checks for a failure test per rule: .claude/skills/feature/SKILL.md:76-77 (red gate) and :98 (g4) only grep for a Rule trait per ID. So the gap first surfaced at review-checklist .claude/skills/review-checklist/SKILL.md:14. Also: R3 has its own code cause. src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs:16-17 resolves ConnectionStrings:Bookings inside the AddDbContext options lambda, so the throw at :49-51 fires on first DbContext use, not at boot. This breaks architecture.md:149 and brief 05 item 1 (docs/trace/F2/prompts/05-api-builder.md:30). Criterion F2-2.1 below is the DATA-1 failure test that also proves R3. Also: R4, src/Aries.Bookings.Web/proxy.conf.json:2-3 and launchSettings.json:8,17 (code). Also: S1, .githooks/pre-commit:13 (harness).",
+  "root_cause_kind": "brief",
+  "root_cause_key": "red-brief-lists-success-only-for-platform-rules",
+  "layer": "tests",
+  "files": [
+    "docs/trace/F2/prompts/01-api-tester.md:38",
+    "docs/trace/F2/prompts/01-api-tester.md:39",
+    "docs/trace/F2/prompts/01-api-tester.md:44",
+    "docs/trace/F2/prompts/02-api-tester.md:46",
+    "tests/Aries.Bookings.Api.Tests/Platform/MigrationTests.cs:50",
+    "tests/Aries.Bookings.Api.Tests/Platform/OpenApiDocumentTests.cs:32",
+    "src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs:16",
+    "src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs:49",
+    "docs/contracts/architecture.md:149",
+    "docs/contracts/api-contract.md:19",
+    "docs/contracts/api-contract.md:115",
+    "docs/contracts/testing.md:47",
+    ".claude/agents/api-tester.md:39",
+    ".claude/skills/feature/SKILL.md:76",
+    ".claude/skills/feature/SKILL.md:98",
+    ".claude/skills/review-checklist/SKILL.md:14"
+  ],
+  "proposed_fix": "Write a new api-tester prompt headed 'after F2/2' with two named failure rows. DATA-1: the host refuses to start when ConnectionStrings:Bookings is not set (architecture C10). API-1: a verb the contract does not offer on a real collection is refused with a 405 problem (api-contract C5.4 and C2.1). Both go in tests/Aries.Bookings.Api.Tests/Platform/ with Trait Rule DATA-1 and Rule API-1, plus one Postman request named 'API-1 · DELETE /api/resources → 405' in the F2 skeleton folder. Then send the api-builder a prompt to make F2-2.1 pass: validate ConnectionStrings:Bookings at start-up, as architecture C10 says, through an options class with ValidateOnStart or an eager check before MigrateDatabaseAsync in Program.cs. Do not resolve it lazily inside the AddDbContext lambda. The error names the setting and never its value. Keep /health answering 200 when Bookings is set but unreachable (the existing test). No change to the existing 11 success tests. From F3 on, the orchestrator's red brief names at least one failure row for every node rule by its ID, platform rules included. api-contract C4's status table (api-contract.md:88-100) does not list 405. Record that as a spec note; it is not a blocker.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F2-2.1",
+      "rule_id": "DATA-1",
+      "effect": "tightens",
+      "given": "the API test host set up as ApiFactory does (environment Testing, ConnectionStrings:Migrations pointing at the Testcontainers Postgres, Auth:SigningKey set), but with ConnectionStrings:Bookings removed from configuration",
+      "when": "the host is started (first access to factory.Services or CreateClient)",
+      "then": "start-up fails before the app listens, with an exception whose message names 'ConnectionStrings:Bookings' and contains no connection-string text. The host never answers GET /health with 200. At HEAD this fails: the host boots, /health answers 200, and /api calls return 500 (R3)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F2-2.2",
+      "rule_id": "API-1",
+      "effect": "tightens",
+      "given": "the seeded demo Member signed in through POST /api/demo-sessions, holding a valid bearer token",
+      "when": "the Member sends DELETE /api/resources with that token and no body",
+      "then": "the status is 405 Method Not Allowed. The Allow header lists GET. Content-Type is application/problem+json, with status 405, instance '/api/resources' and a non-empty traceId. A following GET /api/resources with the same token returns 200 with the same seeded resources as before the DELETE",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F2/prompts/01-api-tester.md",
+    "what_was_missing": "Lines 38-39 named only success items for API-1 ('the OpenAPI document published') and DATA-1 ('migrations applied at start and btree_gist present'). The 'each success and each listed failure' clause on lines 36-37 covered only the five routes. The brief needed a failure row per rule by ID. DATA-1: the host refuses to boot without ConnectionStrings:Bookings (architecture C10). API-1: an unoffered verb on a collection, such as DELETE /api/resources, is a 405 problem (api-contract C5.4, C2.1). Brief 02 line 46 ('nothing to change there') should not have closed Api.Tests without checking that each rule had a failure test."
+  },
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "red-brief",
+    "data-1",
+    "api-1",
+    "configuration",
+    "startup",
+    "rest-verbs",
+    "persistence"
+  ],
+  "lesson": "In every red brief, name at least one failure row for each node rule by its ID, platform rules such as API-1 and DATA-1 included, not only the routes' error statuses.",
+  "notes": [
+    "code · R3 · src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs:16-17 reads ConnectionStrings:Bookings lazily inside the AddDbContext lambda, so the throw at :49-51 fires at first use, not at boot. This breaks architecture.md:149 and brief 05 item 1 (05-api-builder.md:30). F2-2.1 in this finding is its failing test. A separate finding would repeat that criterion, so dispatch one only if you want R3 keyed on its own.",
+    "code · R4 · src/Aries.Bookings.Web/proxy.conf.json:2-3 targets localhost:5000 (written by the orchestrator in SETUP), and src/Aries.Bookings.Api/Properties/launchSettings.json:8 and :17 keep the template's 5297. docs/contracts/web-architecture.md:205-206 sets 5080 for both. Two files need fixing, not one, and the launch profile is API-side.",
+    "harness · S1 · .githooks/pre-commit:13 scans only `git diff --cached` and never reads the `--all` argument that .github/workflows/ci.yml:18 passes, so the CI scan checks nothing. The fix goes through /harness-change. I did not read the password pattern in .claude/hooks/privacy.txt; that part rests on the security verdict alone.",
+    "harness (record, do not dispatch yet) · contributes to R1, R2 · .claude/skills/feature/SKILL.md:76-77 (red gate) and :98 (g4) check only that each rule has a Rule trait, never that it has a failure test, so the first check is review-checklist :14. This is the first occurrence; harness-change needs two before a new guard.",
+    "harness risk for this re-entry · .claude/skills/feature/SKILL.md:191-192 requires the finding's tests to fail on HEAD. F2-2.1 fails at HEAD. F2-2.2 may already pass, because Program.cs:30 (AddProblemHandling) and :62 (UseStatusCodePages) probably already answer a 405 as a problem, and I did not run it. If F2-2.2 passes on first run, it closes a test gap. It is not a weak test and it is not a mechanical red failure; say so rather than bend the test to fail.",
+    "effect honesty · F2-2.2 is marked tightens because API-1 names standard status codes, C5.4 bans DELETE and C2.1 makes every 4xx a problem. But api-contract C4 (api-contract.md:88-100) does not list 405. If David reads 405 as new behaviour, F2-2.2 is adds and needs his yes (B5)."
+  ]
+}
