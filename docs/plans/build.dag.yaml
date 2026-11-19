@@ -289,7 +289,7 @@ nodes:
   migrations: false
   budget: 45m
   status: in_progress
-  attempts: 0
+  attempts: 1
   signed_off: null
   cut: []
   acceptance: ['Given ci.yml on main, When pushed, Then every job in the CI run on main ends green (the e2e job''s
