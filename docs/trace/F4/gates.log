@@ -34,3 +34,15 @@
 2026-11-19T18:28:14Z · e2e · npm run e2e -- --ignore-snapshots (182 passed, 0 failed) · exit 0 · HEAD 0291d89 (+ web-tester F4/7 work, uncommitted)
 2026-11-19T18:30:17Z · refactor-prep · build -warnaserror; dotnet run Services.Tests (151/151) · exit 0 · HEAD 903b881 (+ api-tester fake change, uncommitted)
 2026-11-19T18:32:41Z · refactor · build -warnaserror; format; dotnet run each test project ( Domain 113/113; Services 151/151; Architecture 37/37; Api 372/372;) · exit 0 · HEAD 0cc04c5 (+ api-builder refactor, uncommitted)
+2026-11-19T18:33:11Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:23Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:28Z · g1 · npm run lint (node@24) · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:34Z · g1 · npm run build (node@24) · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:37Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 113 ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:40Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 151 ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:45Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:33:55Z · g2 · npm test -- --reporters=json (node@24) ( Tests  297 passed (297) ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:34:11Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 372 ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:36:21Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 182 passed (1.9m) ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:36:22Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD ceb3aea
+2026-11-19T18:36:22Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD ceb3aea
