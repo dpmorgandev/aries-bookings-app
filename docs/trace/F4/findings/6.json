@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "id": "F4/6",
+  "node": "F4",
+  "k": 6,
+  "rules": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "e2e after F4/1's seed fix, HEAD 5536aba: npx -y -p node@24 npm run e2e -- --ignore-snapshots, 169 passed / 4 failed / 9 did not run; 'A11Y-1 · my-bookings · axe' (docs/trace/F4/findings/4-evidence.md lines 20-24); third cause of that event, named in F4/4's root_cause 'Also (c)'",
+  "what_failed": "The test 'A11Y-1 · my-bookings · axe' should return an empty list. It returned two lines: 'my-bookings · loading · 1440 · focus: nothing took focus' and the same at 390. In the loading state, one Tab from the top of the document focused nothing.",
+  "root_cause": "Confirmed: no node in the plan builds the app shell. The contracts define it. design-system.md:102 lists the layout 'app-shell (built in app/shell/)', design-system.md:160 says 'app-shell has a skip link and header, nav, main', web-architecture.md:58 names shell/ as 'top bar, nav by role, assistant panel host, sign-out', and web-architecture.md:97 and :150 say how the nav and sign-out behave. No contract and no node says who builds it. Design-system C8's build order (design-system.md:116-123) covers only the Angular kit components. The app-shell layout is CSS only and is not in that table. docs/plans/build.dag.yaml has no node whose screens, regions or acceptance mention a shell, and docs/plans/ never uses the word. So the app has none. src/Aries.Bookings.Web/src/app/app.html:1 is a bare <router-outlet />, and there is no app/shell/ folder. The kit CSS for it is already in place (src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:146-168, including .k-app-shell__skip:focus with a 2 px outline). The signed my-bookings loading page relies on the shell for focus. In docs/design/screens/my-bookings/loading.html, the only focusable elements are the shell's: the skip link at :13, the product link and nav links at :15-21, and the Assistant and Sign out buttons at :24 and :26. Its page header (:31-39) has no link, and the skeleton (:42-49) is not interactive. The build matches the signed content exactly. In src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:41-50 the header has only the h1 and the meta line, and :69-76 is the skeleton. So the Tab-from-top check (docs/contracts/e2e.md:71-72, tests/Aries.Bookings.Web.UiCheck/support/app.ts:202-213) ends on body. Parity never noticed the missing shell. The shell's data-comp (loading.html:12) sits outside every data-region, and check 3 (e2e.md:21) looks only inside regions. Why F3's screens and F4's other screens passed: every state of theirs has something focusable in its own content. admin-users renders the add-user inputs in every state (admin-users.html:160). admin-resources renders 'Add a resource' in its header (admin-resources.html:23) and the add form (:170). admin-resource always draws a back link (admin-resource.html:53). not-found has 'Go to find'. find always shows its search form (find.html:28-34). book and booking draw back links (book.html:28, booking.html:27). my-bookings is the first signed screen whose loading state has nothing focusable except the shell. The gap was seen twice in F3 and never planned. F3's reviewer noted 'The app has no shell (top bar, nav, sign-out), though the signed pages draw one. No DAG node owns it yet.' (docs/trace/F3/verdicts/1-reviewer.json:154). F3/7 worked around the same dead end with a per-page back link and ruled 'Do not add an app shell in F3 (that is a later node's region)' (docs/trace/F3/findings/7.json:14, :31). The F3 builder brief repeated that ruling (docs/trace/F3/prompts/25-web-builder.md:52). No later node took it on, and F4's web-builder brief (docs/trace/F4/prompts/12-web-builder.md) does not mention the shell. The builders were not at fault: no brief could name work that the plan and the contracts never assign. The gap also affects the live app, and F4 has release: true. No feature template has a Sign out control, although web-architecture.md:150 says how sign-out works. /bookings can be reached only through booking.html:27's back link. Not a repeat in F4: no earlier F4 key matches. F3/7 (key forbidden-state-omits-signed-back-to-find-link) had the same underlying gap, but it was patched in a different node as a code fix.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "app-shell-owned-by-no-node",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/app.html:1",
+    "docs/contracts/design-system.md:102",
+    "docs/contracts/design-system.md:116",
+    "docs/contracts/design-system.md:160",
+    "docs/contracts/web-architecture.md:58",
+    "docs/contracts/web-architecture.md:97",
+    "docs/contracts/web-architecture.md:150",
+    "docs/contracts/e2e.md:21",
+    "docs/contracts/e2e.md:72",
+    "docs/design/screens/my-bookings/loading.html:12",
+    "docs/design/screens/my-bookings/loading.html:13",
+    "docs/design/screens/my-bookings/loading.html:29",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:39",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:69",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:146",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:213",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:160",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:23",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:53",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:27",
+    "docs/trace/F3/verdicts/1-reviewer.json:154",
+    "docs/trace/F3/findings/7.json:31",
+    "docs/trace/F3/prompts/25-web-builder.md:52",
+    "docs/plans/build.dag.yaml:162"
+  ],
+  "proposed_fix": "Ask David first. This adds scope to F4 and changes a contract (B5, effect adds). It also changes committed F3 baselines. He has three options. Option A (recommended): build the shell in F4 now. Amend design-system C7 as in spec_fix, and add an F4 acceptance line to build.dag.yaml: 'the app-shell wraps every signed-in screen; a Tab from the top of any state focuses its skip link'. Then the web-tester writes red tests first: Vitest for the shell, and the UiCheck criteria below. The web-builder adds app/shell/ and copies the signed member and admin snippets, the ones docs/design/screens/_preamble.md holds as bytes. That means the skip link to the main id, the product link to /find, the Primary nav for the session's role from session.store with aria-current on the current route, the user's name and role, and a Sign out button. Sign out clears the store and sessionStorage and goes to /sign-in (web-architecture.md:150; no API call, architecture.md:136). The shell's <main class=\"k-app-shell__main\" tabindex=\"-1\"> becomes the one main landmark. Each screen's own <main class=\"s-page\"> (for example my-bookings.html:39) becomes a plain element, so axe sees no second or nested main. The shell renders on signed-in routes only, never on /sign-in or /kit; sign-in has no shell pages. The Assistant opener and the panel host wait for F7, which owns AGENT-*. Admin nav links to routes not built yet (All bookings, Utilisation) reach the '**' not-found page until their node lands, as F3/7 accepted for /find. Adding the shell changes F3's committed baselines for admin-users, admin-resources, admin-resource and not-found, so each needs David's 'baseline: <screen>' ruling (e2e.md:62-65) before --update-snapshots=changed. The cost is about an hour of web work inside F4's 3 h budget, against the 2026-11-23 14:00 deadline. Option B: plan the shell as its own node (/plan-feature) before F4 merges or before F4's QA. It is cleaner on the trail, but F4 waits for it. Option C (not recommended): amend e2e C1 so that the Tab check passes a state with nothing focusable. That weakens A11Y-1 and still ships F4 to live with no nav and no sign-out. Cause (b) of the same event (catering fixture fields) is finding F4/5 and is not fixed by this change.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-6.1",
+      "rule_id": "A11Y-1",
+      "effect": "adds",
+      "given": "the seeded e2e app (Clock:FixedNow=2026-11-23T10:00:00Z, Mon 23/11/2026 10:00 London, GMT), signed in as Sam Okafor (Member), with GET /api/bookings held so the booking-list region stays aria-busy, at 1440 and at 390",
+      "when": "/bookings is open in the loading state and accessibilityProblems presses one Tab from the top of the document",
+      "then": "the link 'Skip to main content' has focus and a solid outline of at least 2 px, and 'A11Y-1 · my-bookings · axe' returns [] for every in-scope state at both widths. At HEAD it returns the two 'focus: nothing took focus' lines.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-6.2",
+      "rule_id": "A11Y-1",
+      "effect": "adds",
+      "given": "the seeded app at 1440, first signed in as Sam Okafor (Member) on /bookings, then as Priya Shah (Admin) on /admin/resources",
+      "when": "each page has loaded",
+      "then": "the page has exactly one main landmark, and every data-region sits inside it. There is one header with a nav named 'Primary'. For Sam its links are exactly Find, My bookings and Activity, with aria-current='page' on My bookings. For Priya they are exactly Find, My bookings, All bookings, Resources, Users, Utilisation and Activity, with aria-current='page' on Resources. The header shows 'Sam Okafor · Member' or 'Priya Shah · Admin' and a 'Sign out' button. axe reports no landmark-* violation. At HEAD there is no nav and no Sign out button.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-6.3",
+      "rule_id": "A11Y-1",
+      "effect": "adds",
+      "given": "Sam Okafor signed in on /bookings in the ready state at 390",
+      "when": "Tab focuses 'Skip to main content' and Enter is pressed",
+      "then": "focus moves to the shell's main element (id main-member), and the next Tab focuses the first focusable element inside the booking-list region, not a nav link",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-6.4",
+      "rule_id": "USER-2",
+      "effect": "adds",
+      "given": "Sam Okafor signed in on /bookings",
+      "when": "he clicks 'Sign out' and then opens /bookings",
+      "then": "sessionStorage holds no session, the first navigation lands on /sign-in with no shell drawn, and opening /bookings redirects to /sign-in?returnUrl=%2Fbookings with no GET /api/bookings sent",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-6.5",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the shell built and David's 'baseline: <screen>' rulings recorded in tests/ratchet.rulings.txt for admin-users, admin-resources, admin-resource and not-found",
+      "when": "npm run e2e -- --ignore-snapshots runs, then the full CI-shaped run with baselines",
+      "then": "every 'A11Y-1 · <screen> · axe' test (sign-in, admin-users, admin-resources, admin-resource, not-found, find, book, my-bookings, booking) returns []. Every first Tab on a signed-in screen focuses 'Skip to main content'. node scripts/test-ratchet.mjs passes, and no changed snapshot lacks a matching ruling.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/design-system.md",
+    "quote": "`app-shell` (built in `app/shell/`)",
+    "new_wording": "`app-shell` (built in `app/shell/` by F4, the first node with member screens: the skip link, the header bar with the product link, `primaryNav` for the session's role with `aria-current`, the user's name and role, Sign out (web-architecture C5, C5a), and the one `main` landmark that every signed-in screen renders inside, so a screen's own root is not a `main`; not drawn on `/sign-in` or `/kit`; F7 adds the Assistant opener and the `assistant-panel` host) (F4/6)"
+  },
+  "tags": [
+    "web",
+    "a11y-1",
+    "user-2",
+    "app-shell",
+    "skip-link",
+    "focus",
+    "landmarks",
+    "plan-gap",
+    "cross-node",
+    "baselines",
+    "uicheck"
+  ],
+  "lesson": "When a contract defines a shared layout (the app-shell) that signed screens rely on, give it an owning node in the DAG before the first screen that needs it, and never let a finding defer it to 'a later node' that does not exist."
+}

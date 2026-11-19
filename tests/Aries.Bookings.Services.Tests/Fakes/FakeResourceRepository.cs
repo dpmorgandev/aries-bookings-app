@@ -43,6 +43,10 @@ public sealed class FakeResourceRepository(params Resource[] resources) : IResou
         Task.FromResult(resources.FirstOrDefault(resource =>
             resource.TypeCode == typeCode && resource.Name.Trim().ToLowerInvariant() == nameKey));
 
+    public Task<IReadOnlyList<Resource>> ListActiveOfTypeAsync(string typeCode, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Resource>>(
+            [.. resources.Where(resource => resource.TypeCode == typeCode && !resource.IsRetired).OrderBy(resource => resource.Name, StringComparer.Ordinal)]);
+
     public void Add(Resource resource) => UnitOfWork.Stage(() => resources.Add(resource));
 
     public void Update(Resource resource) =>

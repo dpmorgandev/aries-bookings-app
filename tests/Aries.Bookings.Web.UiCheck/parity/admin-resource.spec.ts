@@ -3,6 +3,7 @@ import { answer, api, hold, preparePage, problem, signedInAs } from '../support/
 import { apiResource, futureBookingsOf, page as pageOf, resource, variant } from '../support/fixture';
 import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
+import { expectParity } from '../parity';
 
 // docs/design/screens/admin-resource, F3 regions: resource-form, retire, block. `block` is drawn here but its
 // behaviour (RES-5) is a later node's: F3 checks only that it is present, in order (the dispatch's ruling).
@@ -172,4 +173,116 @@ test.describe.serial('admin-resource · held writes and the shared database', ()
     await expect(form(page).getByRole('button', { name: new RegExp(`^Retire ${hampstead.name}`) }),
       `${hampstead.name}'s Retire button in resource-form (gone once it is retired)`).toHaveCount(1);
   });
+});
+
+// F4 (RES-5, RES-2, UX-1, UX-2): the block region's behaviour and the retire preview's real read, added after F3's
+// tests above, which stay as they are (F3's parity keeps `block` presence-only; these check it in full). The block
+// is variant block-res5's: Board Room, Tue 24/11/2026 08:00–19:00, "Projector replacement". It clashes with Priya
+// Shah's Supplier meeting 13:00–16:00 (seed 826), so the first POST is the real API's 409 with clashingBookings[],
+// which writes nothing; the confirm (cancelClashes: true) is held, never sent, so the shared database keeps 826
+// (bug1). Block states taken: ready (the empty form) and preview (the clash listed first). Its busy and success
+// states are the retire flow's, on Hampstead, with the block form idle as in ready.
+const blockRegion = (page: Page) => page.locator('[data-region="block"]');
+const blocksPath = `/api/resources/${boardRoom.id}/blocks`;
+const blockVariant = variant<{ request: { start: string; end: string; reason: string } }>('block-res5');
+const blockConfirm = (page: Page) => blockRegion(page).getByRole('button', { name: /^(Block Board Room and cancel 1 booking|Blocking…)$/ });
+const bodyOfPost = (r: Request) => JSON.parse(r.postData() ?? '{}') as Record<string, unknown>;
+
+function blockPostsOf(page: Page): Request[] {
+  const posts: Request[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && new URL(r.url()).pathname === blocksPath) posts.push(r);
+  });
+  return posts;
+}
+
+async function typeIntoBlock(page: Page, label: string | RegExp, value: string) {
+  const field = blockRegion(page).getByLabel(label, typeof label === 'string' ? { exact: true } : {});
+  await field.fill(value);
+  await field.press('Escape');
+  await field.blur();
+}
+
+/** Board Room → the block form filled as variant block-res5 and Block Board Room pressed (the API's 409 comes back). */
+async function blockBoardRoom(page: Page) {
+  await openReady(page, boardRoom.id, boardRoom.name);
+  await typeIntoBlock(page, 'From date', '24/11/2026');
+  await typeIntoBlock(page, 'From time', '08:00');
+  await typeIntoBlock(page, 'To date', '24/11/2026');
+  await typeIntoBlock(page, 'To time', '19:00');
+  await typeIntoBlock(page, /^Reason/, blockVariant.request.reason);
+  await blockRegion(page).getByRole('button', { name: /^Block Board Room$/ }).click();
+}
+
+test('RES-5 · admin-resource · block · ready · the empty block form, with Block Board Room, as signed', async ({ page }) => {
+  await preparePage(page);
+  await openReady(page, boardRoom.id, boardRoom.name);
+  await expect(blockRegion(page).getByRole('button', { name: /^Block Board Room$/ })).toBeVisible();
+  await expectParity(page, SCREEN, 'ready', ['block']);
+});
+
+test('RES-5 · admin-resource · block · preview · the real 409 lists Priya Shah’s Supplier meeting 24/11/2026 13:00–16:00 first, as signed, and cancels nothing', async ({ page }) => {
+  const posts = blockPostsOf(page);
+  await preparePage(page);
+  const refused = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === blocksPath);
+  await blockBoardRoom(page);
+  const response = await refused;
+
+  expect(response.status(), `POST …/blocks answered ${await response.text()}`).toBe(409);
+  const rows = blockRegion(page).locator('[data-comp^="impact-list"] tbody tr');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('24/11/2026');
+  await expect(rows.first()).toContainText('13:00–16:00');
+  await expect(rows.first()).toContainText('Priya Shah');
+  await expect(rows.first()).toContainText('Supplier meeting');
+  await expect(blockConfirm(page)).toBeEnabled();
+  await expectParity(page, SCREEN, 'preview', ['block']);
+  expect(posts.length, 'one POST …/blocks before the confirm').toBe(1);
+  const sent = bodyOfPost(posts[0]);
+  expect(Object.keys(sent).sort()).toEqual(['cancelClashes', 'end', 'reason', 'start']);
+  expect({ ...sent, start: new Date(String(sent['start'])).toISOString(), end: new Date(String(sent['end'])).toISOString() }).toStrictEqual({
+    start: new Date(blockVariant.request.start).toISOString(), end: new Date(blockVariant.request.end).toISOString(),
+    reason: blockVariant.request.reason, cancelClashes: false,
+  });
+});
+
+test('UX-2 · admin-resource · block · a double click on Block Board Room and cancel 1 booking sends one POST with cancelClashes: true and a new Idempotency-Key, and the button is busy', async ({ page }) => {
+  const posts = blockPostsOf(page);
+  await preparePage(page);
+  await blockBoardRoom(page);
+  await expect(blockConfirm(page)).toBeEnabled();
+  const held = await hold(page, api('POST', blocksPath));
+  await blockConfirm(page).dblclick();
+  await held.sent;
+
+  await expect(blockConfirm(page)).toBeDisabled();
+  await expect(blockConfirm(page)).toHaveAttribute('aria-busy', 'true');
+  expect(posts.length, 'the refused POST and one confirm').toBe(2);
+  expect(bodyOfPost(posts[1])).toMatchObject({ cancelClashes: true, reason: blockVariant.request.reason });
+  const [first, second] = posts.map((p) => p.headers()['idempotency-key']);
+  expect(first, 'the first block carries an Idempotency-Key').toBeTruthy();
+  expect(second, 'the confirm carries an Idempotency-Key').toBeTruthy();
+  expect(second, 'the confirm is a new action with a new key').not.toBe(first);
+});
+
+// RES-2 against the real API (F4 seeds bookings): retiring Board Room lists its future active bookings from the real
+// read, the seed's five, soonest first. The read sends `startsAfterNow=true` and no `from` (api-contract C8.6, F4/10), so
+// "future" is "starts after the API's own clock", the bound `affectedBookings` uses; the app runs at Clock:FixedNow.
+test('RES-2 · admin-resource · retire preview reads Board Room’s future bookings from the real API: the seed’s five, soonest first', async ({ page }) => {
+  const expected = futureBookingsOf(boardRoom.id);
+  await preparePage(page);
+  const read = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/bookings');
+  await openReady(page, boardRoom.id, boardRoom.name);
+  await form(page).getByRole('button', { name: new RegExp(`^Retire ${boardRoom.name}`) }).click();
+  const response = await read;
+
+  const params = new URL(response.url()).searchParams;
+  expect(params.get('startsAfterNow'), 'startsAfterNow is true (F4/10)').toBe('true');
+  expect(params.has('from'), 'no from: the bound is the API’s now, not a London date (F4/10)').toBe(false);
+  expect(response.status(), `GET ${response.url()} answered ${await response.text()}`).toBe(200);
+  const rows = retire(page).locator('[data-comp^="impact-list"] tbody tr');
+  await expect(rows).toHaveCount(expected.length);
+  await expect(rows.first()).toContainText(expected[0].title);
+  await expect(rows.last()).toContainText(expected[expected.length - 1].title);
+  await expect(retire(page)).toContainText(`${expected.length} future bookings on ${boardRoom.name}`);
 });

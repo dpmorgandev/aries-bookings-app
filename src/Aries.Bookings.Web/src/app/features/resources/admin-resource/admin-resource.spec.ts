@@ -5,7 +5,9 @@ import { provideRouter } from '@angular/router';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
+import * as f4 from '../../../../testing/f4-bookings';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
+import { asAnEnUsBrowserInNewYork, instant, screenOf } from '../../../../testing/screen-harness';
 import { AdminResource } from './admin-resource';
 
 // UX-2, RES-1, RES-2 on the admin-resource screen (docs/design/screens/admin-resource). The resource is seed.json's
@@ -278,13 +280,33 @@ describe('AdminResource', () => {
     expect(words(alert)).toContain('Trace ID 00-f3-11-01');
   });
 
-  it('RES-2 · retire reads GET /api/bookings once with resourceId and status=Active, and the heading shows the API totalCount', async () => {
-    await startRetiringHampstead();
+  // F4/4 (criterion F4-4.4, David's ruling 2026-11-19): api-contract C8.6's `status` is a comma-separated list of C9
+  // wire values, and the retire preview asks for `Active,Pending`, the same set the retirement's affectedBookings
+  // lists. This changes F3-11.2's pinned `status=Active`. The params are checked with exact equality (F3/8).
+  // F4/10 (criterion F4-10.3, effect changes, David's yes 2026-11-19): the preview's lower bound is the API's own
+  // clock, `startsAfterNow=true`, the bound affectedBookings uses, and no `from` (api-contract C8.6). This changes
+  // F4-4.4's pinned `from: ['2026-11-23']`. The browser clock stays at Mon 23/11/2026 10:00 London (GMT), so a `from`
+  // built from the browser's date would show up here as that office date.
+  it('RES-2 · F4/10 · retire reads GET /api/bookings once with exactly resourceId, status=Active,Pending, startsAfterNow=true, sort=start and pageSize=100 and no from, and the heading shows the API totalCount', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-23T10:00:00Z'));
+    try {
+      await startRetiringHampstead();
+    } finally {
+      vi.useRealTimers();
+    }
 
     const reads = bookingReads();
     expect(reads.length, 'GET /api/bookings requests').toBe(1);
-    expect(reads[0].request.params.get('resourceId')).toBe(hampstead.id);
-    expect(reads[0].request.params.get('status')).toBe('Active');
+    const params = reads[0].request.params;
+    expect(params.has('from'), 'a from key on the preview read').toBe(false);
+    expect(Object.fromEntries(params.keys().map((key) => [key, params.getAll(key)]))).toEqual({
+      resourceId: [hampstead.id],
+      status: ['Active,Pending'],
+      startsAfterNow: ['true'],
+      sort: ['start'],
+      pageSize: ['100'],
+    });
     reads[0].flush({ items: hampsteadFuture, page: 1, pageSize: 100, totalCount: 2 });
     await settle();
 
@@ -456,5 +478,184 @@ describe('AdminResource · the page header back link', () => {
     expect(back.length, 'links named "Back to resources" in the page header').toBe(1);
     expect(pathOf(back[0])).toBe('/admin/resources');
     expect(linksNamed(host(), 'Back to find')).toEqual([]);
+  });
+});
+
+// F4 (RES-5, UX-1, UX-2, API-5): the block region of Board Room. The block is variant block-res5's: Tue 24/11/2026
+// 08:00–19:00 London, "Projector replacement"; it clashes with Priya Shah's Supplier meeting 13:00–16:00 (seed 826).
+// The clashing bookings are listed first (the API's 409 BOOK-1 with clashingBookings[]); only a confirm sends
+// cancelClashes: true (api-contract C8.3, the body checked with exact equality, F3/8). The browser is en-US in New
+// York (UX-1).
+describe('AdminResource · block (RES-5)', () => {
+  asAnEnUsBrowserInNewYork();
+
+  const blocksUrl = `/api/resources/${f4.resources.boardRoom.id}/blocks`;
+  const reason = 'Projector replacement';
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<AdminResource>>;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', f4.resources.boardRoom.id);
+    s = screenOf(fixture);
+    await s.settle();
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${f4.resources.boardRoom.id}`)) {
+      read.flush(f4.resources.boardRoom);
+    }
+    await s.settle();
+  });
+
+  const block = () => s.region('block');
+  const blocks = () => backend.match((r) => r.method === 'POST' && r.url === blocksUrl);
+  const bodyOf = (sent: { request: { body: unknown } } | undefined) => {
+    const body = s.mustFind(sent, 'a POST …/blocks').request.body as Record<string, unknown>;
+    return { ...body, start: instant(body['start']), end: instant(body['end']) };
+  };
+  const blockButton = () => s.button(block(), /^(Block Board Room|Blocking…)$/);
+  const confirmButton = () => s.button(block(), /^(Block Board Room and cancel 1 booking|Blocking…)$/);
+
+  async function fillAndBlock() {
+    s.type(s.control(block(), 'From date'), '24/11/2026');
+    s.type(s.control(block(), 'From time'), '08:00');
+    s.type(s.control(block(), 'To date'), '24/11/2026');
+    s.type(s.control(block(), 'To time'), '19:00');
+    s.type(s.control(block(), 'Reason'), reason);
+    await s.settle();
+    blockButton().click();
+    await s.settle();
+  }
+
+  async function blockAndClash() {
+    await fillAndBlock();
+    s.mustFind(blocks()[0], 'the first block POST').flush(PINNED.blockClash, { status: 409, statusText: 'Conflict' });
+    await s.settle();
+  }
+
+  it('RES-5 · Block Board Room posts exactly {start, end, reason, cancelClashes: false} from the London dates and times typed', async () => {
+    await fillAndBlock();
+
+    const sent = blocks();
+    expect(sent.length, 'POST …/blocks requests').toBe(1);
+    expect(Object.keys(sent[0].request.body as object).sort()).toEqual(['cancelClashes', 'end', 'reason', 'start']);
+    expect(bodyOf(sent[0])).toStrictEqual({
+      start: '2026-11-24T08:00:00.000Z', end: '2026-11-24T19:00:00.000Z', reason, cancelClashes: false,
+    });
+    expect(sent[0].request.headers.get('Idempotency-Key'), 'the block carries an Idempotency-Key').toBeTruthy();
+  });
+
+  it('RES-5 · a 409 lists the clashing booking first, with its date, time, who it is for and its title, and cancels nothing', async () => {
+    await blockAndClash();
+
+    const list = s.mustFind(block()?.querySelector('[data-comp^="impact-list"]'), 'the impact list');
+    const rows = [...list.querySelectorAll('tbody tr')].map((tr) => words(tr));
+    expect(rows.length, 'clashing bookings listed').toBe(1);
+    expect(rows[0]).toContain('24/11/2026');
+    expect(rows[0]).toContain('13:00–16:00');
+    expect(rows[0]).toContain('Priya Shah');
+    expect(rows[0]).toContain('Supplier meeting');
+    expect(words(list)).toContain(PINNED.blockClash.detail);
+    expect(confirmButton()).toBeTruthy();
+    expect(blocks().length, 'no second POST before the confirm').toBe(0);
+  });
+
+  it('RES-5 · the confirm posts the same block with cancelClashes: true, as a new action with a new Idempotency-Key', async () => {
+    await fillAndBlock();
+    const first = s.mustFind(blocks()[0], 'the first block POST');
+    const firstKey = first.request.headers.get('Idempotency-Key');
+    first.flush(PINNED.blockClash, { status: 409, statusText: 'Conflict' });
+    await s.settle();
+
+    confirmButton().click();
+    await s.settle();
+
+    const sent = blocks();
+    expect(sent.length, 'POST …/blocks requests after the confirm').toBe(1);
+    expect(bodyOf(sent[0])).toStrictEqual({
+      start: '2026-11-24T08:00:00.000Z', end: '2026-11-24T19:00:00.000Z', reason, cancelClashes: true,
+    });
+    expect(sent[0].request.headers.get('Idempotency-Key')).toBeTruthy();
+    expect(sent[0].request.headers.get('Idempotency-Key'), 'a different body needs a different key (api-contract C11.5)').not.toBe(firstKey);
+  });
+
+  it('UX-2 · the confirm is disabled and aria-busy while the block is in flight, and a double click sends one', async () => {
+    await blockAndClash();
+
+    confirmButton().click();
+    confirmButton().click();
+    await s.settle();
+
+    expect(confirmButton().disabled).toBe(true);
+    expect(confirmButton().getAttribute('aria-busy')).toBe('true');
+    expect(blocks().length, 'POST …/blocks requests').toBe(1);
+  });
+
+  it('UX-2 · Block Board Room is disabled and aria-busy while the first POST is in flight, and a double click sends one', async () => {
+    s.type(s.control(block(), 'From date'), '24/11/2026');
+    s.type(s.control(block(), 'From time'), '08:00');
+    s.type(s.control(block(), 'To date'), '24/11/2026');
+    s.type(s.control(block(), 'To time'), '19:00');
+    s.type(s.control(block(), 'Reason'), reason);
+    await s.settle();
+
+    blockButton().click();
+    blockButton().click();
+    await s.settle();
+
+    expect(blockButton().disabled).toBe(true);
+    expect(blockButton().getAttribute('aria-busy')).toBe('true');
+    expect(blocks().length, 'POST …/blocks requests').toBe(1);
+  });
+
+  it('RES-5 · the clashing booking stays listed as it was until the server’s 201', async () => {
+    await blockAndClash();
+    confirmButton().click();
+    await s.settle();
+    const post = s.mustFind(blocks()[0], 'the confirm POST');
+
+    const list = () => block()?.querySelector('[data-comp^="impact-list"]');
+    expect(words(list()), 'the clash is still listed while the confirm is in flight').toContain('Priya Shah');
+    post.flush({ block: { ...f4.bookings.boardRoomSupplier, id: '00000000-0000-4000-8000-4000000f4b01', kind: 'Block' },
+      clashingBookings: [{ ...f4.bookings.boardRoomSupplier, status: 'Cancelled', cancelReason: reason }] },
+    { status: 201, statusText: 'Created' });
+    await s.settle();
+
+    expect(s.buttons(block(), /^Blocking…$/).length, 'no busy control after the 201').toBe(0);
+    expect(s.buttons(block(), /^Block Board Room and cancel 1 booking$/).length, 'the done block is not offered again').toBe(0);
+  });
+
+  it('BOOK-2 · a 422 BOOK-2 on the block shows the API’s detail with its rule ID', async () => {
+    await fillAndBlock();
+    s.mustFind(blocks()[0], 'the block POST').flush(PINNED.blockEndsFirst, { status: 422, statusText: 'Unprocessable Entity' });
+    await s.settle();
+
+    expect(words(block())).toContain(PINNED.blockEndsFirst.detail);
+    expect(words(block())).toContain('BOOK-2');
+  });
+
+  it('UX-1 · a From date typed as 31/02/2027 is refused with Enter a date as dd/mm/yyyy, and nothing is sent', async () => {
+    s.type(s.control(block(), 'From date'), '31/02/2027');
+    s.type(s.control(block(), 'From time'), '08:00');
+    s.type(s.control(block(), 'To date'), '24/11/2026');
+    s.type(s.control(block(), 'To time'), '19:00');
+    s.type(s.control(block(), 'Reason'), reason);
+    await s.settle();
+    blockButton().click();
+    await s.settle();
+
+    const from = s.control(block(), 'From date');
+    expect(from.getAttribute('aria-invalid')).toBe('true');
+    expect(s.describedBy(from)).toContain('Enter a date as dd/mm/yyyy');
+    expect(blocks().length, 'POST …/blocks requests').toBe(0);
   });
 });

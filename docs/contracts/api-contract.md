@@ -58,12 +58,20 @@
    | 422 USER-3, own deactivation (C8.2) | `Rule not met` | `You can't deactivate your own account, {name}. Ask another admin to deactivate it.` |
    | 422 USER-1, own demotion (C8.2) | `Rule not met` | `You can't change your own role from Admin to Member, {name}. Ask another admin to change it.` |
    | 409 RES-2, `POST /api/resources/{id}/retirement` | `Conflict` | `{name} is already retired, so nothing changed. Pick a resource that is still active.` |
+   | 409 BOOK-1, `POST /api/bookings`, `PUT /api/bookings/{id}` | `Resource already booked` | `{resource} is booked {slot} (including a {buffer} min buffer). Pick another time or another room.` ({slot} = the clashing row's own slot in London time, `14:00–15:00 on 24/11/2026`, or `24/11/2026 22:00–25/11/2026 02:00` across days; fixture `clash-409`) |
+   | 409 BOOK-1, `POST /api/resources/{id}/blocks` with `cancelClashes: false` | `Bookings clash with the block` | `1 booking on {resource} clashes with this block. Cancel it with the block's reason, or pick another period.`, or `{n} bookings on {resource} clash with this block. Cancel them with the block's reason, or pick another period.` (fixture `block-res5`) |
+   | 409 BOOK-4, `POST /api/bookings/{id}/cancellation` twice | `Booking already cancelled` | `This booking was already cancelled, so nothing changed.` (fixture `already-cancelled-409`) |
+   | 409 RES-5, `PUT /api/bookings/{id}` on a block | `Conflict` | `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` (F4/8) |
+   | 422 BOOK-4, an admin cancels another's booking without a reason | `Rule not met` | `A reason is needed to cancel someone else's booking. Add the reason and try again.` |
+   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change` or `cancel`) |
+   | 422 BOOK-2, one violation each | `Rule not met` | `The start {at} has already passed. Choose a start from now on.` · `The booking ends at {end}, which is not after its start at {start}. Choose an end after the start.` (a block: `The block ends at …`) · `The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.` · the same for `The end {at}` ({at} = London `24/11/2026 14:10`) |
+   | 422 RES-2, a booking or block on a retired resource | `Rule not met` | `{name} is retired, so it can't be booked. Pick a resource that is still active.` |
    | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
 
 **409 example** (BOOK-1):
 ```json
 { "type": "/problems/book-1", "title": "Resource already booked", "status": 409,
-  "detail": "Room 3 is booked 14:00–15:00 on Thu 20 Nov (including a 0 min buffer). Pick another time or another room.",
+  "detail": "Room 3 is booked 14:00–15:00 on 20/11/2026 (including a 0 min buffer). Pick another time or another room.",
   "instance": "/api/bookings", "ruleId": "BOOK-1",
   "conflict": { "start": "2026-11-20T14:00:00Z", "end": "2026-11-20T15:00:00Z" },
   "alternatives": [ { "kind": "SameResourceOtherTime", "resourceId": "…", "resourceName": "Room 3",
@@ -116,7 +124,7 @@ No `alternatives` here: CON-1 is not in C2.5's list, because another slot or res
 | 401 / 403 | C3 |
 | 404 | unknown id |
 | 403 (ownership) | a Member acting on, or reading, another user's booking (`Forbidden`, BOOK-4 / USER-2) |
-| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired; an `Idempotency-Key` still in progress (C11) |
+| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired, RES-5 changing a block (F4/8); an `Idempotency-Key` still in progress (C11) |
 | 413 / 429 / 500 | C1.6, C3.8, C2.7 |
 | 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, CON-9, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
 | 503 | assistant without a key or OpenAI unreachable (assistant.spec) |
@@ -184,7 +192,7 @@ Roles: **Anon**, **Any** (signed in), **Admin**, **Owner/Admin** (the booker, or
 | `GET /api/catering-items` | Any | 200 `CateringItem[]` (active only for members) |
 | `POST /api/catering-items`, `PUT /api/catering-items/{id}`, `POST /api/catering-items/{id}/retirement` | Admin | 201 / 200 |
 
-A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/bookings/{id}/cancellation`.
+A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/bookings/{id}/cancellation` and is never changed. `PUT /api/bookings/{id}` on a block, active or not, is 409 `ruleId: "RES-5"`, title `Conflict`, detail `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` ({resource} = the block's resource name). It is checked after 404 and 403 ownership and before any other 409 or 422, with no `alternatives`, nothing written and no audit entry (F4/8).
 
 **C8.4 Availability search (RES-3, UTIL-4 nudge)**
 `GET /api/availability?type=&start=&end=&attendees=&features=` — Any → 200 `AvailabilityResult[]`: only
@@ -207,7 +215,7 @@ resources free for `[start, end)` and allowed for this user (every CON rule pass
 **C8.6 Bookings (BOOK-1..10, UTIL-2)**
 | Route | Who | Success / errors |
 |---|---|---|
-| `GET /api/bookings?resourceId=&userId=&type=&status=&kind=&from=&to=&sort=&page=&pageSize=` | Any; members get their own only (a `userId` other than self → 403) | 200 `Page<Booking>`. `sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6) |
+| `GET /api/bookings?resourceId=&userId=&type=&status=&kind=&from=&to=&startsAfterNow=&sort=&page=&pageSize=` | Any; members get their own only (a `userId` other than self → 403) | 200 `Page<Booking>`. `sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6). `status` is a comma-separated list of C9 `Booking.status` wire values: `Active` (stored Confirmed), `Pending`, `Cancelled` (stored Cancelled, Rejected or Released). A row matches when its wire status is in the list; any other value is 400 naming `status`. data-model C2's 'Active' (Pending and Confirmed, the rows that hold a slot) is asked for as `status=Active,Pending`. `startsAfterNow=true` keeps only rows whose start is after the API's own clock (`TimeProvider`, read once per request), the same bound `affectedBookings` uses; it combines with `from` and `to` (all apply). `false` or absent means no such bound, and any other value is 400 naming `startsAfterNow`. RES-2's retire preview sends `status=Active,Pending&startsAfterNow=true&sort=start` and no `from`, so it lists the same bookings that `POST /api/resources/{id}/retirement` returns in `affectedBookings`. Both mean 'future' as 'starts after now': a booking that started earlier today, ended or still running, is in neither (F4/4, F4/10) |
 | `GET /api/bookings/{id}` | Owner/Admin | 200 `Booking`; 403; 404 |
 | `POST /api/bookings` `{resourceId, start, end, attendees, title, catering?, forUserId?}` (`Idempotency-Key`, C11) | Any (`forUserId` Admin only, BOOK-10) | 201 `Booking`, `Location`; 409 BOOK-1 + alternatives; 422 + violations (+ alternatives per C2.5) |
 | `PUT /api/bookings/{id}` same body minus `resourceId`, `forUserId` | Owner/Admin | 200; same errors, the booking itself ignored in the overlap (BOOK-5) |

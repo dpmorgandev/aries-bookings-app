@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "F4/2",
+  "node": "F4",
+  "k": 2,
+  "rules": [
+    "UX-2",
+    "BOOK-2",
+    "BOOK-6"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "gate after green web, HEAD 8325f1f: npm test 296/297 (my-bookings UX-2), npm run e2e book · invalid · 1440 and 390 failed (docs/trace/F4/findings/1-evidence.md sections 1, 2 and 3)",
+  "what_failed": "Two web specs never reached the state they test. (1) In the my-bookings Vitest 'UX-2 · the booking list is aria-busy while it loads, and not after', the list should stop being aria-busy once both reads are answered. It stayed 'true' (my-bookings.spec.ts:75). (2) In the UiCheck test 'book · invalid' at 1440 and 390, the book form should show the signed invalid state: '2 fields to fix', 'Times are on the quarter hour, e.g. 14:15' and 'End must be after the start. Pick an end after 14:10.' The page never showed the second line, so e2e C1 check 7 failed.",
+  "root_cause": "Each spec's own reach step stops the answer it sets up from ever landing. That makes the test fail the same way at green as at red. (1) my-bookings.spec.ts:43 defines reads() as backend.match(isRead). HttpTestingController.match removes the requests it returns. The UX-2 test calls reads() at :70 only to check that reads were sent, and that call removes both pending GET /api/bookings requests. answer() at :50-51 then matches nothing and flushes nothing, so aria-busy stays 'true' at :75. The other tests show it is the drain and not the screen: the BOOK-6 test at :78-79 calls answer() without reads() first, and it passes (296/297). (2) book.spec.ts:79 types the start 14:10. The kit time-field refuses an off-grid time: time-field.ts:156 settles it with value null and OFF_GRID, as design-system C14 (design-system.md:225-227) says it must. The book screen's requestBody returns null when start is null (book.ts:215). submit() then shows only the field's own summary and sends nothing (book.ts:147-150). So the 400 that the test answers with field-400's body at book.spec.ts:81 is never asked for. The page shows one line ('1 field to fix', the quarter-hour words) and never the signed end line (invalid.html:46, :49, :78). The web-tester's own Vitest already reaches the same 400 the right way: it books an on-grid slot and flushes field-400 (src/Aries.Bookings.Web/src/app/features/bookings/book/book.spec.ts:276-279). The brief was not at fault here. 02-web-tester.md:37-38 pointed the tester to design-system's time-field, and C14 says off-grid times are invalid in the field. A note for the orchestrator, not a cause of this gate failure: field-400 (docs/design/fixture/variants/field-400.json:18-31) is a 400 errors{} body the API never sends. api-contract.md:66 answers an off-grid start, and an end not after the start, with 422 BOOK-2 and other words ('The start 24/11/2026 14:10 is not on the 15-minute grid. ...'). So the signed book · invalid state can only be reached with a fixture mock, which goes against F3/4's 'real problem body'. Changing that is a redraw (screens C9) and is David's call. Also: F3's admin-resources test (tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts:113-115, :133) asserts an F3-time fact, from F3-7.3 (docs/trace/F3/findings/7.json:60: 'In F3 that URL is answered by the '**' route'). F4 made that fact false on purpose: 12-web-builder.md:53 routes /find, now app.routes.ts:19. Meanwhile 02-web-tester.md:49-51 said not to change F3's existing tests, no brief named this test, and testing.md:61 bars changing a test after its red commit without leave. That cause is kind brief. Its corrected test: after Enter on Back to find, the URL is /find in the same document; find's [data-region=\"search-form\"] is visible; there is no not-found [data-region=\"message\"]; and GET /api/resources has still been read once.",
+  "root_cause_kind": "test",
+  "root_cause_key": "spec-reach-defeats-its-own-mocked-answer",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:43",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:50",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:70",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:75",
+    "tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:79",
+    "tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:81",
+    "src/Aries.Bookings.Web/src/app/kit/time-field/time-field.ts:156",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:147",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:215",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.spec.ts:276",
+    "docs/design/screens/book/invalid.html:49",
+    "docs/design/fixture/variants/field-400.json:29",
+    "docs/contracts/e2e.md:36",
+    "docs/contracts/api-contract.md:66"
+  ],
+  "proposed_fix": "Send both fixes to the web-tester. No production code changes. (1) In the my-bookings UX-2 test, keep the reads pending while checking they were sent. Match the upcoming and the past read once, check that there is exactly one of each and that aria-busy is 'true', then flush those same held requests. Do not call a matching helper that removes them before answer() runs. Either drop the draining reads() from that test, or have answer() take the requests the test already holds. (2) In book · invalid, reach the 400 with a request the screen really sends, the way the Vitest at book.spec.ts:276-279 does. Open Thames from find at 24/11/2026 15:00-16:00. Type an on-grid end of 13:00, which the kit accepts, and the title from field-400's request. Answer POST /api/bookings with 400 and field-400's problem body, then click Book Thames. Keep a separate check that typing 14:10 shows the field's own quarter-hour error and sends no POST. These are reach changes, not weakened assertions, so testing C3's no-weakening rule holds. After the tester's round, the orchestrator reruns npm test and npm run e2e -- --ignore-snapshots. Raise field-400 against api-contract C2.8's 422 BOOK-2 with David as a possible book · invalid redraw. It does not block this fix.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-2.1",
+      "rule_id": "UX-2",
+      "effect": "tightens",
+      "given": "MyBookings mounted with the clock fixed at Mon 23/11/2026 10:00 London (2026-11-23T10:00:00Z). Its two reads are pending: GET /api/bookings?from=2026-11-23&sort=start and GET /api/bookings?to=2026-11-22&sort=-start.",
+      "when": "the test checks that exactly one upcoming and one past read are pending and that the booking-list region has aria-busy 'true', then flushes those same two requests (upcoming [Interview prep], past [Kew interview]) and settles",
+      "then": "exactly one upcoming and one past request were flushed. The booking-list region's aria-busy is no longer 'true', and the list shows 2 booking cards (Interview prep and the Kew interview). The test fails if either read was removed before it was flushed.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-2.2",
+      "rule_id": "BOOK-2",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member) on the seeded e2e app, on the book screen for Thames, opened from find's results for Tue 24/11/2026 15:00-16:00 London, 6 people, Screen. POST /api/bookings is answered with status 400 and field-400's problem body.",
+      "when": "the test types End 13:00, fills Title 'Team workshop' and clicks Book Thames",
+      "then": "exactly one POST /api/bookings is sent, with start 2026-11-24T15:00:00Z and end 2026-11-24T13:00:00Z. The error-summary region reads '2 fields to fix' and lists, in order, 'Times are on the quarter hour, e.g. 14:15' and 'End must be after the start. Pick an end after 14:10.'. Start and End each have aria-invalid 'true' and those words as their .k-field__error. expectParity for book · invalid passes at 1440 and 390, including check 7.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-2.3",
+      "rule_id": "BOOK-2",
+      "effect": "tightens",
+      "given": "the same book screen for Thames, opened at 24/11/2026 15:00-16:00",
+      "when": "the test types Start 14:10 and clicks Book Thames",
+      "then": "no POST /api/bookings is sent. Start has aria-invalid 'true' and the field error 'Times are on the quarter hour, e.g. 14:15'. The error summary shows that one line under '1 field to fix'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "vitest",
+    "uicheck",
+    "parity",
+    "ux-2",
+    "book-2",
+    "kit-time-field",
+    "http-testing-controller",
+    "reach"
+  ],
+  "lesson": "Make each spec's reach send the request it answers and keep it pending: HttpTestingController.match removes what it returns, so flush the requests you matched, and to reach a server refusal type only values the kit accepts."
+}

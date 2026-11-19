@@ -1,0 +1,105 @@
+@let cards = data.cards;
+@let alts = data.alternatives;
+<main class="s-page" id="main-kit">
+  <div class="s-stack-loose">
+    <header class="k-page-header">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">Kit</h1>
+        </div>
+      </div>
+      <p class="k-page-header__meta">The kit’s Angular components, each in the states its inputs set. Times are UK time.</p>
+    </header>
+
+    <section class="s-stack" aria-labelledby="kit-date-field">
+      <h2 class="s-section-title" id="kit-date-field">date-field</h2>
+      <div class="s-columns-3">
+        <div class="k-field">
+          <label class="k-field__label" for="kit-date-default">Date</label>
+          <ab-date-field inputId="kit-date-default" [value]="date()" [min]="data.today" [max]="data.max" [today]="data.today"
+            [note]="calendarNote" [invalid]="dateError() !== null"
+            [describedBy]="dateError() ? 'kit-date-default-hint kit-date-default-error' : 'kit-date-default-hint'"
+            (valueChange)="date.set($event)" (errorChange)="dateError.set($event)" />
+          <p class="k-field__hint" id="kit-date-default-hint">dd/mm/yyyy</p>
+          @if (dateError(); as error) {
+            <p class="k-field__error" id="kit-date-default-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>{{ error }}</p>
+          }
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="kit-date-invalid">Date</label>
+          <ab-date-field inputId="kit-date-invalid" [min]="data.today" [max]="data.max" [today]="data.today" [invalid]="true"
+            describedBy="kit-date-invalid-hint kit-date-invalid-error" />
+          <p class="k-field__hint" id="kit-date-invalid-hint">dd/mm/yyyy</p>
+          <p class="k-field__error" id="kit-date-invalid-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>Enter a date as dd/mm/yyyy</p>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="kit-date-disabled">Date</label>
+          <ab-date-field inputId="kit-date-disabled" [value]="data.today" [disabled]="true" describedBy="kit-date-disabled-hint" />
+          <p class="k-field__hint" id="kit-date-disabled-hint">dd/mm/yyyy</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-stack" aria-labelledby="kit-time-field">
+      <h2 class="s-section-title" id="kit-time-field">time-field</h2>
+      <div class="s-columns-3">
+        <div class="k-field">
+          <label class="k-field__label" for="kit-time-default">Start</label>
+          <ab-time-field inputId="kit-time-default" [value]="time()" [min]="data.opens" [max]="data.closes" [invalid]="timeError() !== null"
+            [describedBy]="timeError() ? 'kit-time-default-hint kit-time-default-error' : 'kit-time-default-hint'"
+            (valueChange)="time.set($event)" (errorChange)="timeError.set($event)" />
+          <p class="k-field__hint" id="kit-time-default-hint">HH:mm, on the quarter hour</p>
+          @if (timeError(); as error) {
+            <p class="k-field__error" id="kit-time-default-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>{{ error }}</p>
+          }
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="kit-time-invalid">Start</label>
+          <ab-time-field inputId="kit-time-invalid" [min]="data.opens" [max]="data.closes" [invalid]="true" describedBy="kit-time-invalid-hint kit-time-invalid-error" />
+          <p class="k-field__hint" id="kit-time-invalid-hint">HH:mm, on the quarter hour</p>
+          <p class="k-field__error" id="kit-time-invalid-error"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>Times are on the quarter hour, e.g. 14:15</p>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="kit-time-disabled">Start</label>
+          <ab-time-field inputId="kit-time-disabled" [value]="time()" [min]="data.opens" [max]="data.closes" [disabled]="true" describedBy="kit-time-disabled-hint" />
+          <p class="k-field__hint" id="kit-time-disabled-hint">HH:mm, on the quarter hour</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-stack" aria-labelledby="kit-booking-card">
+      <h2 class="s-section-title" id="kit-booking-card">booking-card</h2>
+      <div class="s-stack">
+        <ab-booking-card [booking]="cards['upcoming']" [href]="'/bookings/' + cards['upcoming'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['catering']" [href]="'/bookings/' + cards['catering'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['pending']" [href]="'/bookings/' + cards['pending'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['past']" [past]="true" [href]="'/bookings/' + cards['past'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['cancelled']" [href]="'/bookings/' + cards['cancelled'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['block']" [href]="'/bookings/' + cards['block'].id" (opened)="open('/bookings/' + $event)" />
+      </div>
+    </section>
+
+    <section class="s-stack" aria-labelledby="kit-alternative-card">
+      <h2 class="s-section-title" id="kit-alternative-card">alternative-card</h2>
+      <table class="k-clash-panel__table">
+        <caption class="k-clash-panel__caption">Default, busy, disabled, booked and gone, for {{ data.attendees }} people</caption>
+        <thead>
+          <tr>
+            <th scope="col">Room</th>
+            <th scope="col">Time</th>
+            <th scope="col">People / seats</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="k-clash-panel__hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ab-alternative-card [alternative]="alts['thames']" [attendees]="data.attendees"></tr>
+          <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" [busy]="true"></tr>
+          <tr ab-alternative-card [alternative]="alts['thames']" [attendees]="data.attendees" [disabled]="true"></tr>
+          <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" state="booked" href="/bookings" (opened)="open('/bookings')"></tr>
+          <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" state="gone"></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</main>

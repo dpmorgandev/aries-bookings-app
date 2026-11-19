@@ -1,0 +1,37 @@
+<input #field class="k-date-field__input" [id]="inputId()" [name]="name()" type="text" inputmode="numeric" autocomplete="off"
+  placeholder="dd/mm/yyyy" [value]="text()" [disabled]="disabled()" [attr.aria-invalid]="ariaInvalid() ? 'true' : null"
+  [attr.aria-describedby]="describedBy()" (change)="onChange($event)">
+<button #opener type="button" class="k-date-field__open" aria-label="Choose date" aria-haspopup="dialog"
+  [attr.aria-expanded]="isOpen() ? 'true' : 'false'" [attr.aria-controls]="isOpen() ? calendarId() : null" [disabled]="disabled()"
+  (click)="toggle()"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path></svg></span></button>
+@if (isOpen()) {
+  <!-- A non-modal dialog: its keys (arrows, Page Up/Down, Home, End, Escape) reach it from the focused day. -->
+  <div #calendar class="k-date-field__calendar" [id]="calendarId()" role="dialog" aria-label="Choose date" (keydown)="onCalendarKey($event)">
+    <div class="k-date-field__head">
+      <button type="button" class="k-date-field__step" aria-label="Previous month" [disabled]="!canGoBack()" (click)="step(-1)"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></span></button>
+      <p class="k-date-field__month k-num" [id]="monthId()">{{ monthHeading() }}</p>
+      <button type="button" class="k-date-field__step" aria-label="Next month" [disabled]="!canGoOn()" (click)="step(1)"><span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg></span></button>
+    </div>
+    <table class="k-date-field__grid" role="grid" [attr.aria-labelledby]="monthId()">
+      <thead><tr>@for (weekday of weekdays; track weekday) {<th scope="col">{{ weekday }}</th>}</tr></thead>
+      <tbody>
+        @for (week of weeks(); track $index) {
+          <tr>
+            @for (cell of week; track $index) {
+              @if (cell) {
+                <td [attr.aria-selected]="cell.day === selectedDay() ? 'true' : null"><button #dayButton type="button" class="k-date-field__day"
+                  [tabIndex]="cell.day === focusDay() ? 0 : -1" [disabled]="cell.closed" [attr.aria-current]="cell.day === today() ? 'date' : null"
+                  [attr.aria-label]="cell.label" (click)="pick(cell)">{{ cell.n }}</button></td>
+              } @else {
+                <td></td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+    @if (note()) {
+      <p class="k-date-field__foot">{{ note() }}</p>
+    }
+  </div>
+}

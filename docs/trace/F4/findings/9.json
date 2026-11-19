@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "F4/9",
+  "node": "F4",
+  "k": 9,
+  "rules": [
+    "UX-2",
+    "BOOK-9"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R9 (docs/trace/F4/verdicts/1-reviewer.json, round 1, head 4b1996b, code b0517c9), named in F4/8's Also",
+  "what_failed": "Expected (UX-2): after a 409 BOOK-1 on the book page, while one BOOK-9 alternative's POST is in flight, nothing else on the page can send another booking for the same request. The clicked card is busy, and the other alternative buttons and the main Book button are disabled. What happens: only the clicked card is disabled. A click on a second card sends a second POST /api/bookings, so one refusal can become two bookings. Pressing the still-enabled main Book button sends the original request again and clears the clash panel while the alternative is still booking.",
+  "root_cause": "Confirmed against the code. Each in-flight guard on the book page covers only its own control. bookAlternative (src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:156-163) never checks pendingAlternative() or isBooking() before it calls send(). send() looks up a writeAction by the body's JSON signature (book.ts:222-227) and returns only if that one action is busy (book.ts:228). So a card with a different resource or slot gets its own idle action and posts at once. submit() checks only isBooking() (book.ts:144), not pendingAlternative(). It also sets problem to null (book.ts:146), which removes the clash panel, the pending card with it, while the alternative's POST is still out. In the template, the main submit is [disabled]=\"isBooking() || booked() !== null\" (src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:162), so it stays enabled while an alternative books. Each card gets only [busy]=\"isPending(alternative)\" (book.html:19). The kit AlternativeCard has no way to be disabled without also showing busy: it has only a busy input (src/Aries.Bookings.Web/src/app/kit/alternative-card/alternative-card.ts:32), and onBook refuses only on its own busy or a non-default state (alternative-card.ts:56). The rest of the codebase shows what was expected. On the booking page every alternative-style Move button is [disabled]=\"isSaving()\", and so is the main save (src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:261, :197). FL-3 step 3 in the signed screen's prompt (docs/design/screens/book/prompt.md:915) says one alternative is booked as a new request, busy until the reply. The briefs are not the cause. Prompts 10 and 12 carried UX-2's row ('While a write is in flight its control is disabled and shows busy, so it can't be sent twice') and web-architecture C5a. C5a's 'A one-click alternative (BOOK-9) ... are each their own writeAction' (docs/contracts/web-architecture.md:128) is about each having its own Idempotency-Key. It does not let sibling write controls for the same request stay live. The test gap matches the code: book.spec.ts:248 checks only a double click on the same Kew card, never a click on a second card or on the main Book button during an alternative's write. Seen but not raised here, because this event already has three findings (F4/8, F4/9, F4/10): the signed clash state draws the main 'Book Thames' disabled even at rest (docs/design/screens/book/clash.html:81), while HEAD enables it in the clash state whenever nothing is in flight (book.html:162). That is a parity question for the orchestrator. The criteria below cover only the in-flight case.",
+  "root_cause_kind": "code",
+  "root_cause_key": "book-page-alternatives-guard-only-clicked-card",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:156",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:162",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:144",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:146",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:228",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:19",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:162",
+    "src/Aries.Bookings.Web/src/app/kit/alternative-card/alternative-card.ts:32",
+    "src/Aries.Bookings.Web/src/app/kit/alternative-card/alternative-card.ts:56",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:261",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.spec.ts:248",
+    "docs/contracts/web-architecture.md:128",
+    "docs/design/screens/book/clash.html:81"
+  ],
+  "proposed_fix": "Web side only. No API or contract change. (1) Book page component: add one derived signal that is true while any booking write from this page is in flight, meaning the main submit is booking or an alternative is pending. bookAlternative and submit both return straight away when it is true, so neither can start a second write. Each alternative keeps its own writeAction and Idempotency-Key, as C5a says. (2) Book page template: the main Book button is disabled while that signal is true, as well as on isBooking() and after a 201. It shows busy only for its own write, so its label stays 'Book Thames' while an alternative books. Pass each alternative card a disabled flag that is true while another card is pending or the main submit is booking. Keep busy for the clicked card only. (3) Kit AlternativeCard: add a disabled input. When it is true, the default-state book button carries the disabled attribute with no aria-busy, the spinner is not shown and the label stays 'Book <name> <time>'. onBook emits nothing. The visual is the signed button disabled state, so no new snippet is drawn. If the orchestrator rules that a kit input needs the designer, the fallback is the booking page's inline-button approach (booking.html:261). (4) When the pending alternative answers, through a 409 that marks it gone or any other refusal, the flag clears and the remaining default cards and the main button are usable again. After a 201, booked() keeps the main button disabled, as today. (5) The web-tester adds F4-9.1 and F4-9.2 to book.spec.ts, using its existing bookAndClash fixture and PINNED.bookingClash, and F4-9.3 to alternative-card.spec.ts.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-9.1",
+      "rule_id": "UX-2",
+      "effect": "tightens",
+      "given": "The book page in Vitest, opened for Thames, Tue 24/11/2026 14:00–15:00 London (2026-11-24T14:00:00Z–15:00:00Z, GMT), 6 people, title 'Team workshop'. Book Thames was pressed and its POST /api/bookings was answered 409 with ruleId BOOK-1 and PINNED.bookingClash's four alternatives: Thames 13:00–14:00, Thames 15:00–16:00, Thames 12:45–13:45 and Kew 14:00–15:00.",
+      "when": "'Book Kew 14:00–15:00' is clicked and its POST is held open. Then 'Book Thames 13:00–14:00' is clicked. Then Kew's POST is answered 409 BOOK-1 (taken meanwhile), and 'Book Thames 13:00–14:00' is clicked again.",
+      "then": "While Kew's POST is open: Kew's button is disabled with aria-busy 'true' and reads 'Booking…'. Each of the other three alternative buttons has the disabled attribute and no aria-busy, and keeps its label ('Book Thames 13:00–14:00', 'Book Thames 15:00–16:00', 'Book Thames 12:45–13:45'). The click on Thames 13:00–14:00 sends nothing: exactly one POST /api/bookings is outstanding, Kew's. After Kew's 409: Kew's row reads 'No longer free', the other three buttons are enabled, and the second click on Thames 13:00–14:00 sends exactly one new POST. Its body is resourceId Thames, start 2026-11-24T13:00:00Z, end 2026-11-24T14:00:00Z, attendees 6, title 'Team workshop', and its Idempotency-Key differs from Kew's. At HEAD the first click on Thames 13:00–14:00 sends a second POST while Kew's is open.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-9.2",
+      "rule_id": "UX-2",
+      "effect": "tightens",
+      "given": "The clash of F4-9.1, with 'Book Kew 14:00–15:00' clicked and its POST held open.",
+      "when": "The main 'Book Thames' button is inspected, then the booking form is submitted (a submit event on the form, as pressing Enter in Title would do).",
+      "then": "The main button has the disabled attribute, has no aria-busy and still reads 'Book Thames'. The submit sends no POST /api/bookings: Kew's stays the only one outstanding. The clash panel (data-region='clash-panel') is still shown with Kew's card busy. When Kew's POST then answers 201 with a Kew booking 2026-11-24T14:00:00Z–15:00:00Z, the success region shows Kew and the main button stays disabled. At HEAD the main button is enabled, the submit sends a second POST with the Thames 14:00–15:00 body and the clash panel disappears.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-9.3",
+      "rule_id": "UX-2",
+      "effect": "tightens",
+      "given": "The kit AlternativeCard mounted as a table row with alternative Kew, 2026-11-24T14:00:00Z–15:00:00Z, 6 seats, attendees 6, state 'default', busy false and disabled true.",
+      "when": "Its book button is clicked.",
+      "then": "The button has the disabled attribute and no aria-busy, shows no spinner and reads 'Book Kew 14:00–15:00'. The book output emits nothing. data-comp stays 'alternative-card · pattern · default'. With disabled false, the same click emits the alternative once, as today. At HEAD the component has no disabled input.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "ux-2",
+    "book-9",
+    "book-page",
+    "alternative-card",
+    "kit",
+    "write-action",
+    "double-submit",
+    "in-flight-guard"
+  ],
+  "lesson": "When one screen offers several write controls for the same request (the main submit and each BOOK-9 alternative), disable all of them while any one is in flight, and test a click on a second control, not only a double click on the first."
+}

@@ -1,19 +1,25 @@
 using Aries.Bookings.Domain.Common;
+using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Services.Ports;
 
 namespace Aries.Bookings.Services;
 
 internal static class ActorChecks
 {
+    /// <summary>USER-3: what a write by a deactivated actor is refused with (architecture C8).</summary>
+    public static RuleViolation Deactivated { get; } = new(RuleIds.User3, ViolationKind.Forbidden, SignedDetails.DeactivatedActor);
+
     /// <summary>
     /// USER-3: a write reloads its actor, so a token issued before deactivation stops working for writes at once
     /// (architecture C8). Null means the actor may write.
     /// </summary>
-    public static async Task<RuleViolation?> ForbiddenWriteAsync(this IUserRepository users, Actor actor, CancellationToken ct)
+    public static async Task<RuleViolation?> ForbiddenWriteAsync(this IUserRepository users, Actor actor, CancellationToken ct) =>
+        await users.ActiveUserAsync(actor, ct) is null ? Deactivated : null;
+
+    /// <summary>The actor's own user row, or null when it is missing or deactivated (USER-3).</summary>
+    public static async Task<User?> ActiveUserAsync(this IUserRepository users, Actor actor, CancellationToken ct)
     {
         var user = await users.GetByIdAsync(actor.UserId, ct);
-        return user is { IsActive: true }
-            ? null
-            : new RuleViolation(RuleIds.User3, ViolationKind.Forbidden, SignedDetails.DeactivatedActor);
+        return user is { IsActive: true } ? user : null;
     }
 }

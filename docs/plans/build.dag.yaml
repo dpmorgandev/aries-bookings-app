@@ -166,7 +166,7 @@ nodes:
   depends_on: [F3]
   rules: [BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-9, RES-3, RES-5, UX-1]
   cuttable: []
-  touches: [RES-2, AUDIT-1, UX-2, API-5]
+  touches: [RES-2, AUDIT-1, UX-2, API-5, DATA-2]
   fixes: []
   design: false
   screens: [find, book, my-bookings, booking, admin-resource]
@@ -176,9 +176,9 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 3h
-  status: pending
-  attempts: 0
-  signed_off: null
+  status: done
+  attempts: 5
+  signed_off: {on: '2026-11-19T21:08:21+00:00', words: sign off}
   cut: []
   acceptance: ['two concurrent creates on one slot: exactly one 201, one 409 (real Postgres)', 'the kit''s date-field shows
       and takes dd/mm/yyyy, and its time-field 24-hour time, under an en-US browser locale']

@@ -1,10 +1,23 @@
 // api-contract C2.8 "Signed words" (F3/10; David, 2026-11-18): every problem body a web spec mocks is one of these
 // rows, word for word, filled with seed.json's values (docs/design/fixture/seed.json). Web specs mock a refusal only
 // from here. A new row is added here only after api-contract C2.8 has it. Test data only: no app code imports this.
+// The F4 rows' seed rows (bookings, resources) come from f4-bookings.ts, which imports nothing from here.
+
+import { bookings, ids, resources } from './f4-bookings';
 
 const priya = '00000000-0000-4000-8000-100000000001';
 const ben = '00000000-0000-4000-8000-100000000007';
 const hampstead = '00000000-0000-4000-8000-200000000004';
+
+/** C2.4: a 422 with one violation carries it at the top level and in `violations[]`. */
+const oneViolation = (ruleId: string, detail: string, instance: string, traceId: string) => ({
+  type: `/problems/${ruleId.toLowerCase()}`, title: 'Rule not met', status: 422, detail, instance, ruleId,
+  violations: [{ ruleId, detail }], traceId,
+});
+
+/** C2.5: one item of BOOK-9's `alternatives[]`. */
+const alternative = (kind: 'SameResourceOtherTime' | 'OtherResourceSameTime', r: { id: string; name: string; seats: number },
+  start: string, end: string) => ({ kind, resourceId: r.id, resourceName: r.name, start, end, seats: r.seats });
 
 export const PINNED_PROBLEMS = {
   /** 401 sign-in (C3.5). */
@@ -92,4 +105,54 @@ export const PINNED_PROBLEMS = {
     ],
     traceId: '00-c2-8-res-1-422-room',
   },
+
+  // --- F4 (commits 586ae5d, 99910a6; the API sends them from 7dc08cb). Instants in UX-1 form, London time. --------
+
+  /** 409 BOOK-1, `POST /api/bookings` (fixture clash-409): Thames, Tue 24/11/2026 14:00–15:00 is taken; three other
+   * times on Thames, and Kew. */
+  bookingClash: {
+    type: '/problems/book-1', title: 'Resource already booked', status: 409,
+    detail: 'Thames is booked 14:00–15:00 on 24/11/2026 (including a 0 min buffer). Pick another time or another room.',
+    instance: '/api/bookings', ruleId: 'BOOK-1', traceId: '00-c2-8-book-1-409',
+    conflict: { start: '2026-11-24T14:00:00Z', end: '2026-11-24T15:00:00Z' },
+    alternatives: [
+      alternative('SameResourceOtherTime', resources.thames, '2026-11-24T13:00:00Z', '2026-11-24T14:00:00Z'),
+      alternative('SameResourceOtherTime', resources.thames, '2026-11-24T15:00:00Z', '2026-11-24T16:00:00Z'),
+      alternative('SameResourceOtherTime', resources.thames, '2026-11-24T12:45:00Z', '2026-11-24T13:45:00Z'),
+      alternative('OtherResourceSameTime', resources.kew, '2026-11-24T14:00:00Z', '2026-11-24T15:00:00Z'),
+    ],
+  },
+  /** 409 BOOK-1, `POST /api/resources/{id}/blocks` with `cancelClashes: false` (fixture block-res5): blocking Board
+   * Room Tue 24/11/2026 08:00–19:00 clashes with Priya Shah's Supplier meeting. */
+  blockClash: {
+    type: '/problems/book-1', title: 'Bookings clash with the block', status: 409,
+    detail: "1 booking on Board Room clashes with this block. Cancel it with the block's reason, or pick another period.",
+    instance: `/api/resources/${ids.boardRoom}/blocks`, ruleId: 'BOOK-1', traceId: '00-c2-8-book-1-409-block',
+    clashingBookings: [bookings.boardRoomSupplier],
+  },
+  /** 409 BOOK-4, booking 820 cancelled a second time (fixture already-cancelled-409). */
+  alreadyCancelled: {
+    type: '/problems/book-4', title: 'Booking already cancelled', status: 409,
+    detail: 'This booking was already cancelled, so nothing changed.',
+    instance: `/api/bookings/${bookings.boardMeeting.id}/cancellation`, ruleId: 'BOOK-4', traceId: '00-c2-8-book-4-409',
+  },
+  /** 422 BOOK-4, an admin cancelling Ben Carter's booking 828 with no reason. */
+  cancelNeedsReason: oneViolation('BOOK-4', "A reason is needed to cancel someone else's booking. Add the reason and try again.",
+    `/api/bookings/${bookings.thamesSupplier.id}/cancellation`, '00-c2-8-book-4-422'),
+  /** 403 BOOK-4, a member reading another user's booking 820 ({verb} = view; the screen shows its own signed line). */
+  notYours: {
+    type: '/problems/book-4', title: 'Not allowed', status: 403,
+    detail: 'This booking belongs to someone else, so only its booker or an admin can view it. Sign in as the booker, or as an Admin.',
+    instance: `/api/bookings/${bookings.boardMeeting.id}`, ruleId: 'BOOK-4', traceId: '00-c2-8-book-4-403',
+  },
+  /** 422 BOOK-2, a start before now (the design now, Mon 23/11/2026 10:00). */
+  startInPast: oneViolation('BOOK-2', 'The start 23/11/2026 09:00 has already passed. Choose a start from now on.',
+    '/api/bookings', '00-c2-8-book-2-422-past'),
+  /** 422 BOOK-2 on a block of Board Room: the end before the start. */
+  blockEndsFirst: oneViolation('BOOK-2',
+    'The block ends at 24/11/2026 08:00, which is not after its start at 24/11/2026 19:00. Choose an end after the start.',
+    `/api/resources/${ids.boardRoom}/blocks`, '00-c2-8-book-2-422-block'),
+  /** 422 RES-2, booking Thames once it is retired. */
+  resourceRetired: oneViolation('RES-2', "Thames is retired, so it can't be booked. Pick a resource that is still active.",
+    '/api/bookings', '00-c2-8-res-2-422'),
 } as const;

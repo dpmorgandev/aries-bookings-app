@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F4",
+  "round": 1,
+  "head_sha": "4b1996bc38b0a53a15aaace9e4360d567c5be2b6",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 76,
+      "what": "The Skip offset (page - 1) * pageSize is unchecked int maths, and page allows up to int.MaxValue, so a huge page wraps to a negative offset.",
+      "why": "Postgres rejects a negative OFFSET, so GET /api/bookings answers a logged 500 instead of a 400 or an empty page. This is nuisance-level, with no data exposure. Harden by bounding page or using long maths (API-4)."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/CreateBookingRequest.cs",
+      "line": 11,
+      "what": "Title, the block Reason and the cancel Reason have no length limit. The text columns are unbounded, so only the 64 KB body cap limits them.",
+      "why": "One caller can store about 60 KB per row, and every list then returns it. Per-field caps would harden this; the contract names none, so it is not a P1."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts",
+      "line": 141,
+      "what": "The route param :id is put into API paths unvalidated and unencoded: /api/resources/${id}/retirement and /blocks, and /api/bookings/${id} in bookings.service.ts:99-114.",
+      "why": "A crafted link such as /admin/resources/..%2F... sends the signed-in admin's token to another same-origin /api path. It needs the admin to open the link and then confirm a write, and the API's own authorisation still applies, so it is hardening only."
+    }
+  ],
+  "notes": [
+    "Code reviewed at b0517c98406bd097123a7ea5f94bd277f3f1ad4e; the later commits to HEAD 4b1996bc38b0a53a15aaace9e4360d567c5be2b6 touch docs/trace only, as the prompt states. head_sha is restated as the current HEAD because the stop hook rejected the earlier value as stale.",
+    "API1:2023 In, checked. List: a Member's UserId is forced to actor.UserId in the repository query, and another userId gives 403 (BookingService.ListAsync). Get, Change and Cancel use MayAct or Booking.Cancel (owner or Admin). A block has a null ForUserId, so a Member gets 403 on it. Retirement's affectedBookings is on an Admin-only route. Another user's booking gives 403, not 404, as api-contract C8.6 says.",
+    "API3:2023 In, checked. All bodies are Api/Contracts records, with no forUserId, status or role binding (unknown fields give 400, API-3). BookingResponse carries only {id, name} people, no email, hash or token. The 409 extensions are the contract's conflict {start,end} and alternatives; the block's clashingBookings goes through ToWire to the Booking contract on an Admin-only route.",
+    "API4:2023 In. pageSize has Range 1..100, status is a bounded comma list, and kind, type and sort are AllowedValues. The body cap is 64 KB. The availability search is bounded by the resource count. See S1 and S2.",
+    "API5:2023 In, checked. ResourceBlocksController carries [Authorize(Roles = \"Admin\")] on the class. Admin cancel of others' bookings is enforced in the domain, with a required reason. Role comes from the token's claims as architecture C8 states, and writes also reload the actor for the USER-3 deactivation check. See S3.",
+    "API6:2023 In, checked. Both creates carry [Idempotent]. The idempotency key is scoped to (user_id, key) with a request hash of method, path and body, so no cross-user replay. The insert is parameterised (ExecuteSqlInterpolated with ON CONFLICT). BOOK-1 is backed by the ex_bookings_no_overlap exclusion constraint, and 23P01 is mapped to a 409 with alternatives. The block's cancel-clashes and the block share one SaveChanges. The CON-8 quota is a later node.",
+    "API8:2023 In, checked. There is no AddCors or UseCors, and Cache-Control no-store is set on /api. The 500 body is generic and the exception is logged only through SecretRedactor. Validation and 409 messages echo only the caller's own input or office-time slots, as JSON. There is no Clock or ScriptPath change in the diff.",
+    "API9:2023 In, checked. The new routes, /api/bookings, /api/availability and /api/resources/{id}/blocks, are all under /api with ProducesResponseType attributes, so they appear in OpenAPI. There are no debug or test-only routes.",
+    "API2:2023 Out: no auth, token or sign-in change. The new controllers rely on the fallback RequireAuthenticatedUser policy, and AllowAnonymous is unchanged.",
+    "API7:2023 Out: no outbound HTTP, URL or host handling in the diff.",
+    "API10:2023 Out: no assistant adapter or tool handler, and no third-party API consumption. The LLM01, LLM02, LLM05, LLM06 and LLM07:2025 items are not applicable, because F7 is not this node.",
+    "Raw SQL: the only raw SQL is ExecuteSqlInterpolatedAsync in IdempotencyStore (parameterised) and constant migrationBuilder.Sql for btree_gist, the exclusion constraint and the interval check. There is no FromSqlRaw and no string-built SQL.",
+    "Secrets and seed: the diff holds no key, token, PEM block or connection-string password, and the generated SeedBookingData.g.cs holds only demo titles and reasons. The seed password comes from Seed:DemoPassword (SeedOptions requires it when the seed is enabled, and SecretRedactor covers it). The seed runs only into an empty users table and hashes the password, and the e2e script generates random secrets at run time.",
+    "Logging: the only log statement is the 500 handler, with a templated message and redacted details. No token, header, title or reason text is logged.",
+    "Web: there is no innerHTML, bypassSecurityTrust, localStorage, eval or absolute http URL in src/app (the xmlns hits are inline SVG namespaces). The only storage is sessionStorage under the one session key. Authorization is added only in auth.interceptor.ts. Free text renders through {{ }} interpolation, and [href] bindings use '/bookings/'+id or '#id' strings, which Angular sanitises. Navigation uses router.navigate with array segments. The Idempotency-Key is a crypto.randomUUID(), with no secrets in the bundle.",
+    "Packages: no new package or project reference is visible in the diff paths read."
+  ]
+}

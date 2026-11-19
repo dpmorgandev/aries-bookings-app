@@ -5,13 +5,17 @@ import {
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
-  AffectedBooking, FutureBookings, ROOM_FEATURES, Resource, ResourceUpdate, ResourcesService, RoomFeature,
+  AffectedBooking, BlockInput, BlockResult, FutureBookings, ROOM_FEATURES, Resource, ResourceUpdate, ResourcesService, RoomFeature,
 } from '../../../core/api/resources.service';
+import type { Booking } from '../../../core/api/bookings.service';
+import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { LondonDatePipe } from '../../../core/time/london-date.pipe';
 import { LondonTimePipe } from '../../../core/time/london-time.pipe';
+import { formatDateTime, toLondonParts } from '../../../core/time/london-time';
 import { ApiProblem } from '../../../core/problem/problem';
-import { FieldIssue, fieldIssues, goTo, shapeIssues } from '../../../core/problem/problem-issues';
-import { writeAction } from '../../../core/write/write-action';
+import { FieldIssue, fieldIssues, goTo, isBookingClash, shapeIssues } from '../../../core/problem/problem-issues';
+import { WriteAction, writeAction } from '../../../core/write/write-action';
+import { DateField, TimeField } from '../../../kit';
 
 // The name and seats lines are the signed words of docs/design/screens/admin-resource/violation.html:51-52 (F3/10).
 const SHAPE_MESSAGES = {
@@ -24,11 +28,16 @@ const RESOURCE_RULE_FIELDS = { 'RES-1': 'name' };
 /** Where the retire region is: not asked, listing the future bookings, asking for a reason, or done. */
 type RetireStep = 'none' | 'preview' | 'confirm' | 'done';
 
-/** One resource for an admin (docs/design/screens/admin-resource): edit and retire (RES-1, RES-2). The constraints,
- * block, utilisation and history regions belong to later nodes; `block` is drawn so the screen's order is kept. */
+/** Where the block region is: the form, the clashing bookings listed for the admin to confirm, or done (RES-5). */
+type BlockStep = 'form' | 'preview' | 'done';
+
+const NO_REASON = 'Enter a reason';
+
+/** One resource for an admin (docs/design/screens/admin-resource): edit, retire and block (RES-1, RES-2, RES-5). The
+ * constraints, utilisation and history regions belong to later nodes. */
 @Component({
   selector: 'app-admin-resource',
-  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet, LondonDatePipe, LondonTimePipe],
+  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet, LondonDatePipe, LondonTimePipe, DateField, TimeField],
   templateUrl: './admin-resource.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -44,6 +53,7 @@ export class AdminResource {
 
   protected readonly goTo = goTo;
   protected readonly roomFeatures = ROOM_FEATURES;
+  protected readonly formatDateTime = formatDateTime;
 
   protected readonly resource = signal<Resource | null>(null);
   protected readonly isLoading = signal(true);
@@ -76,6 +86,22 @@ export class AdminResource {
   protected readonly reasonIssue = signal<FieldIssue | null>(null);
   protected readonly retireProblem = signal<ApiProblem | null>(null);
   protected readonly retirement = writeAction(() => this.resources.retire(this.id(), this.reason.value.trim()));
+
+  // Block (RES-5): the same request twice at most, first asking nothing to be cancelled, then confirming it.
+  protected readonly today = toLondonParts(new Date()).date;
+  protected readonly blockFromDate = new FieldEntry();
+  protected readonly blockFromTime = new FieldEntry();
+  protected readonly blockToDate = new FieldEntry();
+  protected readonly blockToTime = new FieldEntry();
+  protected readonly blockReason = signal('');
+  protected readonly blockReasonError = signal<string | null>(null);
+  protected readonly blockStep = signal<BlockStep>('form');
+  protected readonly blockClashes = signal<Booking[]>([]);
+  protected readonly blockClashDetail = signal('');
+  protected readonly blockProblem = signal<ApiProblem | null>(null);
+  protected readonly blockDone = signal<BlockResult | null>(null);
+  protected readonly blocking = signal(false);
+  private readonly blockActions = new Map<string, WriteAction<BlockResult>>();
 
   constructor() {
     effect(() => {
@@ -154,6 +180,86 @@ export class AdminResource {
       },
       error: (problem: ApiProblem) => this.retireProblem.set(problem),
     });
+  }
+
+  protected typeBlockReason(event: Event): void {
+    this.blockReason.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  /** Block: the first press lists the bookings it clashes with and cancels nothing (RES-5). */
+  protected submitBlock(event: Event): void {
+    event.preventDefault();
+    if (this.blockStep() === 'preview') return;
+    const body = this.blockBody(false);
+    if (body === null) return;
+    this.blockDone.set(null);
+    this.blockStep.set('form');
+    this.sendBlock(body);
+  }
+
+  /** The admin has seen the clashing bookings: the same block again, cancelling them with its reason. */
+  protected confirmBlock(): void {
+    const body = this.blockBody(true);
+    if (body !== null) this.sendBlock(body);
+  }
+
+  protected changeBlock(): void {
+    this.blockStep.set('form');
+    this.blockProblem.set(null);
+  }
+
+  /** The POST body (api-contract C8.3) from the form, or null (the reasons are then shown beside the fields). */
+  private blockBody(cancelClashes: boolean): BlockInput | null {
+    const start = resolveInstant(this.blockFromDate, this.blockFromTime);
+    const end = resolveInstant(this.blockToDate, this.blockToTime);
+    const reason = this.blockReason().trim();
+    this.blockReasonError.set(reason === '' ? NO_REASON : null);
+    if (start === null || end === null || reason === '') return null;
+    return { start, end, reason, cancelClashes };
+  }
+
+  /** One write action, and so one Idempotency-Key, for each distinct body (API-5). Nothing shows as blocked until the
+   * server's 201 (UX-2). */
+  private sendBlock(body: BlockInput): void {
+    const signature = JSON.stringify(body);
+    let action = this.blockActions.get(signature);
+    if (!action) {
+      action = writeAction((key) => this.resources.block(this.id(), body, key));
+      this.blockActions.set(signature, action);
+    }
+    if (this.blocking()) return;
+    this.blocking.set(true);
+    this.blockProblem.set(null);
+    action.run().subscribe({
+      next: (result) => {
+        this.blocking.set(false);
+        this.blockDone.set(result);
+        this.blockStep.set('done');
+        this.resetBlockForm();
+      },
+      error: (problem: ApiProblem) => {
+        this.blocking.set(false);
+        this.blockRefused(problem);
+      },
+    });
+  }
+
+  private blockRefused(problem: ApiProblem): void {
+    if (isBookingClash(problem) && problem.clashingBookings.length > 0) {
+      this.blockClashes.set(problem.clashingBookings);
+      this.blockClashDetail.set(problem.detail ?? '');
+      this.blockStep.set('preview');
+      return;
+    }
+    this.blockProblem.set(problem);
+  }
+
+  private resetBlockForm(): void {
+    for (const entry of [this.blockFromDate, this.blockFromTime, this.blockToDate, this.blockToTime]) {
+      entry.value.set(null);
+      entry.error.set(null);
+    }
+    this.blockReason.set('');
   }
 
   private load(id: string): void {

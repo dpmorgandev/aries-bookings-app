@@ -14,6 +14,9 @@ public interface IResourceRepository
     /// <summary>The resource of this type whose name key (<see cref="Resource.NormaliseName"/>) matches, if any (RES-1).</summary>
     Task<Resource?> FindByNameAsync(string typeCode, string nameKey, CancellationToken ct);
 
+    /// <summary>Every resource of this type that is not retired (RES-3's search, BOOK-9's other resources).</summary>
+    Task<IReadOnlyList<Resource>> ListActiveOfTypeAsync(string typeCode, CancellationToken ct);
+
     /// <summary>Stages the insert; the use case's one <c>IUnitOfWork.SaveChangesAsync</c> writes it.</summary>
     void Add(Resource resource);
 

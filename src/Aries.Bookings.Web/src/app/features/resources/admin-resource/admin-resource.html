@@ -320,6 +320,117 @@
 
         <section class="s-stack" data-region="block" data-req="RES-5 UX-1" aria-labelledby="rs-block-title">
           <h2 class="s-section-title" id="rs-block-title">Block {{ current.name }} for maintenance</h2>
+          @if (blockDone(); as made) {
+            <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+              <ng-container *ngTemplateOutlet="checkIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Blocked</strong> {{ current.name }} from <span class="k-num">{{ formatDateTime(made.block.start) }}</span> to <span class="k-num">{{ formatDateTime(made.block.end) }}</span>.{{ made.clashingBookings.length > 0 ? ' ' + made.clashingBookings.length + (made.clashingBookings.length === 1 ? ' booking was' : ' bookings were') + ' cancelled with the block’s reason.' : '' }}</p>
+            </div>
+            @if (made.clashingBookings.length > 0) {
+              <section class="k-impact-list" data-comp="impact-list · pattern · some" aria-labelledby="rs-impact-blocked">
+                <h3 class="k-impact-list__title" id="rs-impact-blocked"><span class="k-num">{{ made.clashingBookings.length }}</span> {{ made.clashingBookings.length === 1 ? 'booking' : 'bookings' }} cancelled</h3>
+                <ng-container *ngTemplateOutlet="impactRows; context: { $implicit: made.clashingBookings }" />
+              </section>
+            }
+          }
+          <form class="s-stack" id="rs-block" novalidate (submit)="submitBlock($event)">
+            <p id="rs-block-intro">Bookings the block clashes with are listed first. Nothing is cancelled until you confirm; then they are cancelled with your reason.</p>
+            @if (blockProblem(); as failed) {
+              @if (failed.violations.length > 0) {
+                <section class="k-violation-list" aria-labelledby="rs-block-viol"
+                  [attr.data-comp]="failed.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
+                  <h3 class="k-violation-list__title" id="rs-block-viol"><span class="k-num">{{ failed.violations.length }}</span> {{ failed.violations.length === 1 ? 'rule stops' : 'rules stop' }} this block</h3>
+                  <ul class="k-violation-list__list">
+                    @for (violation of failed.violations; track $index) {
+                      <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
+                    }
+                  </ul>
+                </section>
+              } @else {
+                <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: failed }" />
+              }
+            }
+            <div class="s-measure">
+              <div class="s-columns">
+                <div class="k-field" [attr.data-comp]="blockFromDate.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+                  <label class="k-field__label" for="rs-block-from-date">From date</label>
+                  <ab-date-field inputId="rs-block-from-date" name="fromDate" [value]="blockFromDate.value()" [today]="today" [invalid]="blockFromDate.error() !== null"
+                    [describedBy]="blockFromDate.error() ? 'rs-block-from-date-error' : null" data-comp="date-field · primitive · default"
+                    (valueChange)="blockFromDate.accept($event)" (errorChange)="blockFromDate.fail($event)" />
+                  @if (blockFromDate.error(); as words) {
+                    <p class="k-field__error" id="rs-block-from-date-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+                  }
+                </div>
+                <div class="k-field" [attr.data-comp]="blockFromTime.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+                  <label class="k-field__label" for="rs-block-from-time">From time</label>
+                  <ab-time-field inputId="rs-block-from-time" name="fromTime" [value]="blockFromTime.value()" [invalid]="blockFromTime.error() !== null"
+                    [describedBy]="blockFromTime.error() ? 'rs-block-from-time-error' : null" data-comp="time-field · primitive · default"
+                    (valueChange)="blockFromTime.accept($event)" (errorChange)="blockFromTime.fail($event)" />
+                  @if (blockFromTime.error(); as words) {
+                    <p class="k-field__error" id="rs-block-from-time-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+                  }
+                </div>
+                <div class="k-field" [attr.data-comp]="blockToDate.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+                  <label class="k-field__label" for="rs-block-to-date">To date</label>
+                  <ab-date-field inputId="rs-block-to-date" name="toDate" [value]="blockToDate.value()" [today]="today" [invalid]="blockToDate.error() !== null"
+                    [describedBy]="blockToDate.error() ? 'rs-block-to-date-error' : null" data-comp="date-field · primitive · default"
+                    (valueChange)="blockToDate.accept($event)" (errorChange)="blockToDate.fail($event)" />
+                  @if (blockToDate.error(); as words) {
+                    <p class="k-field__error" id="rs-block-to-date-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+                  }
+                </div>
+                <div class="k-field" [attr.data-comp]="blockToTime.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+                  <label class="k-field__label" for="rs-block-to-time">To time</label>
+                  <ab-time-field inputId="rs-block-to-time" name="toTime" [value]="blockToTime.value()" [invalid]="blockToTime.error() !== null"
+                    [describedBy]="blockToTime.error() ? 'rs-block-to-time-error' : null" data-comp="time-field · primitive · default"
+                    (valueChange)="blockToTime.accept($event)" (errorChange)="blockToTime.fail($event)" />
+                  @if (blockToTime.error(); as words) {
+                    <p class="k-field__error" id="rs-block-to-time-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+                  }
+                </div>
+              </div>
+            </div>
+            <div class="s-measure">
+              <div class="k-field" [attr.data-comp]="blockReasonError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+                <label class="k-field__label" for="rs-block-reason">Reason (required)</label>
+                <textarea class="k-textarea" id="rs-block-reason" name="reason" rows="3" required [value]="blockReason()"
+                  [attr.aria-invalid]="blockReasonError() ? 'true' : null"
+                  [attr.aria-describedby]="blockReasonError() ? 'rs-block-intro rs-block-reason-error' : 'rs-block-intro'"
+                  [attr.data-comp]="blockReasonError() ? 'textarea · primitive · invalid' : 'textarea · primitive · default'"
+                  (input)="typeBlockReason($event)"></textarea>
+                @if (blockReasonError(); as words) {
+                  <p class="k-field__error" id="rs-block-reason-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+                }
+              </div>
+            </div>
+            @if (blockStep() === 'preview') {
+              <section class="k-impact-list" data-comp="impact-list · pattern · some" aria-labelledby="rs-impact-block">
+                <h3 class="k-impact-list__title" id="rs-impact-block"><span class="k-num">{{ blockClashes().length }}</span> {{ blockClashes().length === 1 ? 'booking clashes' : 'bookings clash' }} with this block</h3>
+                <p class="k-impact-list__lede k-num">{{ blockClashDetail() }}</p>
+                <ng-container *ngTemplateOutlet="impactRows; context: { $implicit: blockClashes() }" />
+              </section>
+              <div class="s-cluster">
+                <button type="button" class="k-button" [disabled]="blocking()" [attr.aria-busy]="blocking() ? 'true' : null"
+                  [attr.data-comp]="blocking() ? 'button · primitive · busy' : 'button · primitive · default'" (click)="confirmBlock()">
+                  @if (blocking()) {
+                    <ng-container *ngTemplateOutlet="spinnerIcon" />Blocking…
+                  } @else {
+                    Block {{ current.name }} and cancel {{ blockClashes().length }} {{ blockClashes().length === 1 ? 'booking' : 'bookings' }}
+                  }
+                </button>
+                <button type="button" class="k-button" data-comp="button · primitive · default" [disabled]="blocking()" (click)="changeBlock()">Change the block</button>
+              </div>
+            } @else {
+              <div class="s-cluster">
+                <button type="submit" class="k-button" [disabled]="blocking()" [attr.aria-busy]="blocking() ? 'true' : null"
+                  [attr.data-comp]="blocking() ? 'button · primitive · busy' : 'button · primitive · default'">
+                  @if (blocking()) {
+                    <ng-container *ngTemplateOutlet="spinnerIcon" />Blocking…
+                  } @else {
+                    Block {{ current.name }}
+                  }
+                </button>
+              </div>
+            }
+          </form>
         </section>
       }
     }

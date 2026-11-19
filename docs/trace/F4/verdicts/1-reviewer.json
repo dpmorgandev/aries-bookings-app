@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F4",
+  "round": 1,
+  "head_sha": "4b1996bc38b0a53a15aaace9e4360d567c5be2b6",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "BOOK-1",
+    "BOOK-2",
+    "BOOK-4",
+    "BOOK-5",
+    "BOOK-6",
+    "BOOK-9",
+    "RES-3",
+    "RES-5",
+    "UX-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "API-5"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-5",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Domain/Bookings/Booking.cs",
+      "line": 201,
+      "what": "Booking.Change accepts a Block. An admin PUT /api/bookings/{blockId} (attendees required, >= 1) writes attendees onto a Block row, ck_bookings_block refuses it (23514) and the API answers 500.",
+      "why": "api-contract C2.7 and C4 keep 500 for the unexpected; a refused request is a 4xx with a ruleId. Architecture says expected outcomes are Results, not exceptions. data-model C6 forbids attendees on a block. UnitOfWork maps only 23505 and 23P01, so the 23514 surfaces as a 500. The UI can reach it: booking.html:131 shows the change form whenever isActive(), and isActive() is true for state 'block' (booking.ts:101). BookingService.ChangeAsync (line 84) and no Domain, Services or Api test ever changes a block."
+    },
+    {
+      "id": "R2",
+      "rule_id": "BOOK-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Bookings/Booking.cs",
+      "line": 210,
+      "what": "Changing a cancelled, rejected or released booking returns 409 BOOK-5 ('This booking is cancelled, so it can't be changed'). No test covers this branch, and neither C4's 409 list nor C2.8 names it.",
+      "why": "This guard keeps a cancelled booking's history (BOOK-4) from being moved. Without a test, a regression goes unseen. api-contract C4's list of 409 state conflicts does not include a BOOK-5 conflict, so the behaviour is unpinned."
+    },
+    {
+      "id": "R3",
+      "rule_id": "BOOK-9",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Errors/ProblemCatalog.cs",
+      "line": 93,
+      "what": "BOOK-1's 409 puts the domain Alternative record and the Services ConflictSlot record on the wire unchanged. ToWire maps only BookingView lists to contract DTOs.",
+      "why": "api-contract C9 says DTOs live in Aries.Bookings.Api/Contracts/ and map explicitly. dotnet-api says the Api maps contract to domain. Today a rename in the Domain silently changes the alternatives[] and conflict shapes."
+    },
+    {
+      "id": "R4",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts",
+      "line": 147,
+      "what": "The retire preview sends from = today's London date. Bookings earlier today that have already started show as future, while affectedBookings uses StartsAt > now (BookingRepository.cs:96).",
+      "why": "api-contract C8.6 (F4/4) says the preview lists the same bookings that POST /api/resources/{id}/retirement returns in affectedBookings. RES-2 lists future bookings."
+    },
+    {
+      "id": "R5",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 15,
+      "what": "The bookings repository is nullable. The 5-argument primary constructor, kept only for older Services tests, makes retirement return an empty affectedBookings with no error.",
+      "why": "code-quality: no speculative generality, and no production path that only tests use. If DI ever picked the wrong constructor, RES-2's list would be hidden without any signal."
+    },
+    {
+      "id": "R6",
+      "rule_id": "BOOK-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/UnitOfWork.cs",
+      "line": 44,
+      "what": "UniqueConflictOf now also maps BOOK-1's 23P01 exclusion violation to ConflictReason.Overlap, but its name still says unique only.",
+      "why": "code-quality Names: intention-revealing."
+    },
+    {
+      "id": "R7",
+      "rule_id": "RES-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 81,
+      "what": "ListActiveOverlappingAsync is tracked, so the read-only availability search (BookingService.cs:155) and BOOK-9's alternatives load overlapping rows as tracked entities.",
+      "why": "dotnet-api EF Core: reads use AsNoTracking(). Only RES-5's lift of clashes needs tracked rows."
+    },
+    {
+      "id": "R8",
+      "rule_id": "BOOK-5",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Bookings/ChangeBookingEndpointTests.cs",
+      "line": 162,
+      "what": "Lesson F3/14 is applied only to POST /api/bookings. PUT /api/bookings/{id}, POST .../cancellation and POST .../blocks have no empty-body or literal-null 400 test keyed $.",
+      "why": "Lesson F3/14: test 400 keys with a raw empty body and a literal null, as well as with objects, on each write route."
+    },
+    {
+      "id": "R9",
+      "rule_id": "UX-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts",
+      "line": 156,
+      "what": "bookAlternative guards only the clicked card's write. While one alternative is booking the other cards stay enabled, so one refusal can produce two bookings.",
+      "why": "UX-2: while a write is in flight its control is disabled, so it can't be sent twice. BOOK-9 offers one-click booking of an alternative, not several. Only the pending card gets [busy]."
+    },
+    {
+      "id": "R10",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Services.Tests/Fakes/FakeBookingRepository.cs",
+      "line": 47,
+      "what": "Commit 726b2a1 carries the trailer 'Step: refactor' but changes a test file (the fake's status filter). No assertion changed.",
+      "why": "review-checklist section 2: Step: refactor commits change no test. Test-support changes belong under a tester's step."
+    }
+  ],
+  "notes": [
+    "head_sha is the worktree HEAD 4b1996b, as the stop hook requires. The prompt named b0517c9 as the code HEAD; the commits after it (d5fa8dc, 4b1996b) touch docs/trace only, so the code reviewed is the same.",
+    "Limitation: this review had only read and search tools, no git shell. I could not read each commit's diff on its own, so I could not prove that every red commit (016eaf5, c014810, 9277f0f, 6d1641d) touched only tests and throwing stubs. That part rests on the main...HEAD diff and HEAD itself; the gates.log red-scope lines were not used as evidence.",
+    "The one test edited after green (1a688bd, the BOOK-6 Services order fix) was checked at HEAD against prompt 04. It still asserts the Member's own two bookings and the forced UserId. It was not weakened.",
+    "No NotImplementedException is left in src/. No .skip, .only, fixme or Skip= in tests/ or the web specs. No new package or project reference. Migrations: only new files plus the model snapshot.",
+    "Acceptance 'two concurrent creates: one 201, one 409 (real Postgres)' is covered by BookingBurstTests (10 members, Task.WhenAll) and the deterministic BookingRaceTests (uncommitted holder, 23P01, no audit entry).",
+    "The F4/6 exception in parity/my-bookings.spec.ts:125 is the one David ruled (loading-state focus line, left to the app-shell node). It is named per width and does not hide any other axe, target or focus line.",
+    "C2.8 pinned words for BOOK-1, BOOK-2, BOOK-4, RES-2 and the block clash match the domain and service messages. Every 400 checked goes through ValidationProblems with exact key sets (F3/13). OpenAPI route-table and Idempotency-Key tests cover the new routes (F3/12, API-5)."
+  ]
+}

@@ -48,6 +48,66 @@ public static class SignedWords
     public static string AlreadyRetired(string name) =>
         $"{name} is already retired, so nothing changed. Pick a resource that is still active.";
 
+    /// <summary>409 BOOK-1, <c>POST /api/bookings</c> and <c>PUT /api/bookings/{id}</c>.</summary>
+    public const string ResourceAlreadyBookedTitle = "Resource already booked";
+
+    /// <summary>409 BOOK-1, <c>POST /api/resources/{id}/blocks</c> with <c>cancelClashes: false</c>.</summary>
+    public const string BlockClashTitle = "Bookings clash with the block";
+
+    /// <summary>409 BOOK-4, <c>POST /api/bookings/{id}/cancellation</c> twice (fixture <c>already-cancelled-409</c>).</summary>
+    public const string AlreadyCancelledTitle = "Booking already cancelled";
+
+    /// <summary>409 BOOK-4: the detail for a second cancellation.</summary>
+    public const string AlreadyCancelled = "This booking was already cancelled, so nothing changed.";
+
+    /// <summary>422 BOOK-4: an admin cancels another user's booking without a reason.</summary>
+    public const string CancelReasonNeeded = "A reason is needed to cancel someone else's booking. Add the reason and try again.";
+
+    /// <summary>
+    /// 409 BOOK-1: <paramref name="slot"/> is the clashing row's own slot in London time, UX-1 form
+    /// (<c>14:00–15:00 on 24/11/2026</c>, or <c>24/11/2026 22:00–25/11/2026 02:00</c> across days; fixture <c>clash-409</c>).
+    /// </summary>
+    public static string BookingClash(string resource, string slot, int bufferMinutes) =>
+        $"{resource} is booked {slot} (including a {bufferMinutes} min buffer). Pick another time or another room.";
+
+    /// <summary>409 BOOK-1 block clash, one booking (fixture <c>block-res5</c>).</summary>
+    public static string OneBookingClashesWithBlock(string resource) =>
+        $"1 booking on {resource} clashes with this block. Cancel it with the block's reason, or pick another period.";
+
+    /// <summary>409 BOOK-1 block clash, <paramref name="count"/> (2 or more) bookings.</summary>
+    public static string BookingsClashWithBlock(int count, string resource) =>
+        $"{count} bookings on {resource} clash with this block. Cancel them with the block's reason, or pick another period.";
+
+    /// <summary>
+    /// 409 RES-5, <c>PUT /api/bookings/{id}</c> on a block, active or cancelled (F4/8): <paramref name="resource"/> is the
+    /// block's resource name. Title <see cref="Conflict"/>.
+    /// </summary>
+    public static string BlockNeverChanged(string resource) =>
+        $"This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.";
+
+    /// <summary>403 BOOK-4, another user's booking: <paramref name="verb"/> is <c>view</c>, <c>change</c> or <c>cancel</c>.</summary>
+    public static string NotYourBooking(string verb) =>
+        $"This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.";
+
+    /// <summary>422 BOOK-2: the start is in the past. <paramref name="at"/> is London, <c>24/11/2026 14:10</c>.</summary>
+    public static string StartPassed(string at) => $"The start {at} has already passed. Choose a start from now on.";
+
+    /// <summary>422 BOOK-2: the end is not after the start. <paramref name="kind"/> is <c>booking</c> or <c>block</c>.</summary>
+    public static string EndNotAfterStart(string kind, string end, string start) =>
+        $"The {kind} ends at {end}, which is not after its start at {start}. Choose an end after the start.";
+
+    /// <summary>422 BOOK-2: the start is off the 15-minute grid.</summary>
+    public static string StartOffGrid(string at) =>
+        $"The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.";
+
+    /// <summary>422 BOOK-2: the end is off the 15-minute grid (C2.8: "the same for <c>The end {at}</c>").</summary>
+    public static string EndOffGrid(string at) =>
+        $"The end {at} is not on the 15-minute grid. Choose an end at :00, :15, :30 or :45.";
+
+    /// <summary>422 RES-2: a booking or block on a retired resource.</summary>
+    public static string RetiredResource(string name) =>
+        $"{name} is retired, so it can't be booked. Pick a resource that is still active.";
+
     /// <summary>422 RES-1 attribute: a type without features was given some.</summary>
     public static string HasNoFeatures(string type, string features) =>
         $"A {type} has no features, but {features} was given. Remove the features.";

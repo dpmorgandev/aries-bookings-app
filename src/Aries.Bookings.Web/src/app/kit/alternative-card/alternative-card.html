@@ -1,0 +1,18 @@
+@let alt = alternative();
+<th scope="row" class="k-alternative-card__name">{{ alt.resourceName }}</th>
+<td class="k-alternative-card__time k-num">{{ time() }}</td>
+<td class="k-alternative-card__fit-cell"><span class="k-alternative-card__boxes" aria-hidden="true">@for (box of personBoxes(); track $index) {<span class="k-alternative-card__person"></span>}@for (box of seatBoxes(); track $index) {<span class="k-alternative-card__seat"></span>}</span><span class="k-alternative-card__fit k-num"><span class="k-alternative-card__people">{{ attendees() }}</span><span class="k-alternative-card__of">/ {{ alt.seats }}</span></span></td>
+@switch (state()) {
+  @case ('booked') {
+    <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Booked for you</span></td>
+    <td class="k-alternative-card__action"><a class="k-link" [attr.href]="href()" (click)="onOpen($event)">Open booking</a></td>
+  }
+  @case ('gone') {
+    <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg></span>No longer free</span></td>
+    <td class="k-alternative-card__action"><span class="k-alternative-card__note">Pick another slot</span></td>
+  }
+  @default {
+    <td><span class="k-alternative-card__status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>Free</span></td>
+    <td class="k-alternative-card__action"><button type="button" class="k-button k-alternative-card__book" [disabled]="busy() || disabled()" [attr.aria-busy]="busy() ? 'true' : null" (click)="onBook()">@if (busy()) {<span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></span></span>Booking…} @else {Book {{ alt.resourceName }} <span class="k-num">{{ time() }}</span>}</button></td>
+  }
+}

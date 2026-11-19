@@ -1,5 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Aries.Bookings.Api.Tests.Support;
 
@@ -27,5 +29,22 @@ public sealed class ProbeApiFactory(PostgresFixture postgres) : ApiFactory(postg
     {
         services.AddControllers().AddApplicationPart(typeof(ProbeController).Assembly);
         services.AddSingleton<ILoggerProvider>(Logs);
+    }
+}
+
+/// <summary>
+/// A fresh database without the seed, the app's clock at seed.json's <c>now</c> (<see cref="DesignSeed.Now"/>,
+/// 2026-11-23T10:00:00Z, Mon 23/11/2026 10:00 London): for a criterion that names the seed day but brings its own
+/// rows (F4-4.3). <see cref="DayClock"/> is the app's <see cref="TimeProvider"/> here, not the base class's
+/// <see cref="ApiFactory.Clock"/>.
+/// </summary>
+public sealed class SeedDayClockApiFactory(PostgresFixture postgres) : ApiFactory(postgres)
+{
+    public FakeTimeProvider DayClock { get; } = new(DesignSeed.Now);
+
+    protected override void ConfigureExtraTestServices(IServiceCollection services)
+    {
+        services.RemoveAll<TimeProvider>();
+        services.AddSingleton<TimeProvider>(DayClock);
     }
 }

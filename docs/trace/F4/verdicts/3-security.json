@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F4",
+  "round": 3,
+  "head_sha": "b3ebea9a295af232083b1561d1aa0719e45aa47f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 78,
+      "what": "Skip((PageNumber - 1) * PageSize) is unchecked int maths. page=2147483647 with pageSize=100 wraps negative, so Postgres refuses the OFFSET and the list answers 500 instead of 400.",
+      "why": "The page parameter allows up to int.MaxValue (BookingsController.cs:36). An authenticated caller can trigger a generic 500 on demand. Nothing leaks, but the contract expects out-of-range paging to be a 400 (API4)."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/CreateBookingRequest.cs",
+      "line": 11,
+      "what": "Title, block Reason and cancel Reason (CreateBlockRequest.cs:9, CancelBookingRequest.cs:4) have no length limit. Only the 64 KB body cap bounds them. They are stored, audited and echoed in responses.",
+      "why": "Hardening. A member can store about 64 KB per booking and per audit entry. No contract limit exists, so this is not a P1."
+    }
+  ],
+  "notes": [
+    "head_sha is HEAD as the stop hook reports it (b3ebea9, the prompt commit after packet commit 6fd4ff8). The prompt said that commit touches docs/trace only. I reviewed the code as it stands in the worktree.",
+    "API1:2023 In, no hole. GET, PUT and cancel on /api/bookings/{id:guid} load the row in Services. MayAct (BookingService.cs:208) and Booking.Cancel (Booking.cs:263) require the owner or an Admin. A non-owner gets 403 before any state check, so cancelled-or-not is not leaked. A block has a null ForUserId, so a Member can never read, change or cancel one. ListAsync rejects a Member's other-user userId with 403 and otherwise forces UserId to the actor inside the query (BookingRepository.cs:66), so a Member's list never includes blocks. The 409 clash body gives a Member only a start/end slot and free alternatives, never another user's identity or title.",
+    "API2:2023 In, no hole. No new AllowAnonymous. The bookings, availability and blocks controllers sit under the fallback Authorize policy. HttpActorAccessor takes sub and role from the validated claims only. Write paths reload the user and refuse a deactivated one with 403 USER-3 (ActorChecks, used by Create, Change, Cancel and CreateBlock). The role is read from the token claim, as architecture C8 specifies, so a demoted admin keeps the role until the token expires. This is existing contract design, not an F4 defect.",
+    "API3:2023 In, no hole. Request bodies are the Api/Contracts records CreateBookingRequest, ChangeBookingRequest, CancelBookingRequest and CreateBlockRequest. None has forUserId, status, kind or id fields, so mass assignment is closed; unknown JSON fields are refused by the existing Disallow setting. BookingResponse carries only contract fields, with no hash, token or email. Domain types are not bound.",
+    "API4:2023 In. The list has pageSize Range(1,100) and page Range(1,int.MaxValue); see S1 and S2. The body cap is 64 KB. Availability is bounded by the number of resources. The status and features text is split and checked against a fixed set before use. Problem bodies echo the rejected value as JSON text, never as markup.",
+    "API5:2023 In, no hole. ResourceBlocksController has class-level Authorize(Roles=Admin). Retirement and its affectedBookings stay Admin. The admin-only cancel of another user's booking is enforced in the domain (a reason is required) and by ownership. The web guards are not relied on.",
+    "API6:2023 In, no hole. Both creates (POST /api/bookings and POST /api/resources/{id}/blocks) carry [Idempotent]. The filter checks key shape (^[A-Za-z0-9-]{1,64}$), scopes the reservation to actor, method, path and body hash, and releases the key when no 2xx was written. BOOK-1 is enforced by the ex_bookings_no_overlap exclusion constraint, and 23P01 maps to Overlap and a 409. A block and its clash cancellations are staged in one SaveChanges, with one audit entry each. Quotas (CON-8) are not part of this node.",
+    "API8:2023 In, no hole. No CORS (AddCors/UseCors not found). Cache-Control no-store is set in Program.cs. ProblemCatalog changes only add titles and map wire values for extensions; no exception text is added. The 500 handler is the existing generic one. Nothing is logged by the changed code (no logger calls in src).",
+    "API9:2023 In, no hole. The new routes are the BookingsController routes, GET /api/availability, and POST /api/resources/{id}/blocks. All sit under /api and have ProducesResponseType attributes with OpenApiBookingsTests; there are no debug or test-only routes.",
+    "API7:2023 Out: no outbound HTTP call and no route takes a URL. The web href bindings use server GUIDs with a literal prefix.",
+    "API10:2023 Out: no assistant or third-party API consumption in this node.",
+    "LLM01, LLM02, LLM05, LLM06, LLM07:2025 Out: F7 (the assistant node) is not in this diff.",
+    "Always: raw SQL. FromSql, ExecuteSql and SqlQuery appear only in the existing IdempotencyStore, which uses interpolated parameters. migrationBuilder.Sql in 20261119145801_Bookings.cs is constant DDL. The repository queries use LINQ with parameters (contains-lists and values are bound).",
+    "Always: secrets. No sk-, ghp_, github_pat_, PEM, Password= or OPENAI key literals in src. No tokens or passwords in the postman collection. The seed password comes only from Seed:DemoPassword, validated at start, and is hashed by IPasswordHasher before storage. SeedBookingData has no emails, paths or secrets, and the seed audit entries use Channel System.",
+    "Always: web. No innerHTML, bypassSecurityTrust, localStorage, eval, document.cookie or absolute URL under src/app other than SVG xmlns literals. Authorization is set only in auth.interceptor.ts. The Idempotency-Key and X-Client headers come from their interceptors. Navigation uses router.navigate or routerLink with app-defined routes and server GUIDs. API text (titles, reasons, names) is rendered by interpolation only.",
+    "Always: packages. No new package or project reference appears in the changed source files.",
+    "Since round 2: the F4/11 changes are kit CSS and display labels on the find page, with no API or security surface."
+  ]
+}

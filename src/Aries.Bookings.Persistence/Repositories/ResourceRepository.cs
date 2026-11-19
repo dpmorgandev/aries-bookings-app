@@ -50,6 +50,17 @@ internal sealed class ResourceRepository(BookingsDbContext db, TimeProvider cloc
         return record is null ? null : ResourceMapper.ToDomain(record);
     }
 
+    public async Task<IReadOnlyList<Resource>> ListActiveOfTypeAsync(string typeCode, CancellationToken ct)
+    {
+        var records = await db.Set<ResourceRecord>()
+            .AsNoTracking()
+            .Where(resource => resource.TypeCode == typeCode && !resource.IsRetired)
+            .OrderBy(resource => resource.Name)
+            .ThenBy(resource => resource.Id)
+            .ToListAsync(ct);
+        return [.. records.Select(ResourceMapper.ToDomain)];
+    }
+
     public void Add(Resource resource)
     {
         var record = ResourceMapper.ToRecord(resource);

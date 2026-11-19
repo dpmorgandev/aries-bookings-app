@@ -53,6 +53,24 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
 
 - 2026-11-17, David: Q1–Q21 answered one at a time (requirements §7). "approve counts for all specs": approving
   this plan approves all 16 specs.
+- 2026-11-19, David: "Yes approve" (B5 RULE CHANGE, finding F4/1). F4 seeds data-model C10's bookings with
+  seed.json's ids (past, future, cancelled with reasons, the Kew block) and their audit entries, so F4's e2e reads
+  them; DATA-2 moves into F4's touches. Catering lines and F6's utilisation shaping and acceptance stay in F6.
+- 2026-11-19, David: "Proceed with recommendations" (B5 SPEC FIX and RULE CHANGE, finding F4/4; findings F4/5 and
+  F4/6 option A). F4/4: api-contract C8.6's `status` takes a comma-separated list of C9 wire values, unknown → 400,
+  and the retire preview asks for `Active,Pending` (criteria F4-4.1–F4-4.5). F4/5: the my-bookings `cancelled`
+  parity state moves to F6 with its catering names; F4 keeps the BOOK-4 cancellation test. F4/6: a new node before
+  F5 builds the app-shell (skip link, header, nav); F4 leaves the my-bookings `loading` focus line to that node.
+  Correction, same day (orchestrator, told to David): F4/5's investigator found that no later node carries
+  my-bookings' booking-list (F6 lists neither), so moving the cancelled state would need a DAG change and leave
+  BOOK-4's history state unchecked. F4/5 instead follows its test-only fix (kind brief): the cancelled reach reads
+  the real seeded API and fills only `items[].catering` from seed.json (F4-5.1–F4-5.3); the catering ruling stands,
+  and the node that seeds catering removes the fill. David may still choose the deferral.
+- 2026-11-19, David: "Proceed with recommendations" (B5 SPEC FIX and RULE CHANGE, findings F4/8 and F4/10). F4/8:
+  `PUT /api/bookings/{id}` on a block is 409 RES-5 with the pinned words (api-contract C2.8, C4, C8.3); the
+  booking page shows no change form for a block (F4-8.1–F4-8.5). F4/10, option A: `startsAfterNow=true` on the
+  bookings list, the retire preview sends it with no `from`, and "future" means "starts after now" on both the
+  preview and `affectedBookings` (F4-10.1–F4-10.4).
 
 ## F10: Skeleton live
 

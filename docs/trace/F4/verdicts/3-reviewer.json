@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F4",
+  "round": 3,
+  "head_sha": "b3ebea9a295af232083b1561d1aa0719e45aa47f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "BOOK-1",
+    "BOOK-2",
+    "BOOK-4",
+    "BOOK-5",
+    "BOOK-6",
+    "BOOK-9",
+    "RES-3",
+    "RES-5",
+    "UX-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "API-5"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "RES-3",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/parity/find.spec.ts",
+      "line": 85,
+      "what": "The comment gives pre-fix geometry 'at HEAD' (region 24–366, empty state 24–386, action at 361). With the kit's minmax(0, 1fr) column it no longer describes the code.",
+      "why": "code-quality Comments: a comment says why the code is as it is. This one now reports a measurement the code no longer produces, which misleads the next reader of the F4-11.3/11.4 check."
+    },
+    {
+      "id": "R2",
+      "rule_id": "RES-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts",
+      "line": 108,
+      "what": "searchWithoutLast says it drops 'the feature ticked last', but search() orders features by ROOM_FEATURES (find.ts:126). It drops the last in list order, not the last ticked.",
+      "why": "code-quality: no side effects or behaviour a name or comment doesn't announce. F4/11's root cause flagged this and left it out of scope, and it is still open at HEAD."
+    },
+    {
+      "id": "R3",
+      "rule_id": "RES-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html",
+      "line": 162,
+      "what": "The new 'Try another time.' branch of the heading (no feature asked, no action button) has no Vitest. Only the two-feature case (F4-11.1, F4-11.2) is pinned.",
+      "why": "review-checklist 1: each branch the fix added should be pinned. F4/11's proposed_fix names this wording for the no-features case, so a regression in it would go unseen."
+    }
+  ],
+  "notes": [
+    "head_sha is the worktree HEAD, b3ebea9, as the stop hook requires. The prompt named 6fd4ff8, the packet commit. b3ebea9 after it touches docs/trace only, so the code reviewed is the same.",
+    "F4/11 is checked at HEAD. The empty-state button prints withoutLastLabel(), the ROOM_FEATURES label (find.ts:61, find.html:164). searchWithoutLast still filters on the wire value. The heading's second sentence names the same label. Both match docs/design/screens/find/empty.html:112-113 word for word. The Vitests at find.spec.ts:174 and :181 compare exact whitespace-normalised text and check that 'VideoConference' never shows.",
+    "Kit half of F4/11 at HEAD: .k-empty-state gets grid-template-columns minmax(0, 1fr) and children capped at max-width 100%. .k-empty-state__action gets white-space normal, text-align start and padding-block sp-1 (booking.css:977-996). .k-button is unchanged (forms.css:45). kit.css imports forms.css before booking.css, so the override wins on order at equal specificity.",
+    "The UiCheck tests for F4-11.3 and F4-11.4 (parity/find.spec.ts:142 and :158) run only in the 390 project (playwright.config grep ' · 390$'). They wait for document.fonts.ready. They check that the action sits inside the empty state's content box and that the empty state sits inside the results region. F4-11.4 replaces the label with a 60-character one and asserts more than one line and scrollWidth at most 390.",
+    "F4-11.5 asks for a pass on Docker Linux Chromium. gates.log has no Linux run after the fix. g4 at e311514 (184/184) and kit-f4-11 were run by hand on node@24, Windows by the prompts. The only Linux run is qa-6 at 288f490, before the fix, where find · empty · 390 failed at 394. The Linux proof is still owed, at QA run 2 or in CI.",
+    "Baselines: find.spec.ts-snapshots has no find-empty-390-linux.png, because qa-6 failed that state before it could write one. The kit change also touches the empty-state action on my-bookings, not-found, admin-resource and admin-users. g4 runs with --ignore-snapshots, so their Linux pixel baselines have not been checked against this change. Writing or refreshing them is the orchestrator's job, on David's ruling.",
+    "TDD order for F4/11: red fd9482b (Rule RES-3, Finding F4/11) comes before kit green beb3972 and page green e311514. gates.log red-web-f4-11 shows F4-11.1 and 11.2 failing in Vitest and F4-11.3 and 11.4 failing in e2e at red. kit-f4-11 shows 11.3 and 11.4 passing with the kit CSS alone. This review had no git shell, so I could not diff each commit on its own. The check that no test changed after red rests on the tests at HEAD matching prompt 48's criteria word for word.",
+    "The sync merge d4d2f89 brought nothing into src, tests or docs/contracts: the code patch-id at 19:47:13Z equals the one reviewed in round 2. Round 2's PASS for the API, persistence and the other screens therefore still holds, and none of those files changed after it.",
+    "No NotImplementedException in src/. No .skip, .only, fixme or Skip= in src or tests. No new package or project reference, and no migration change since round 2.",
+    "Lessons: F3/6 holds, because the new 390 checks keep the page scrollWidth limit as the hard bound (F4-11.4) and the existing parity check 4 is unchanged. F3/4 holds, because the empty-state words come from the signed screen, not the API. The others don't apply to this delta.",
+    "Round 2's P2 findings R1-R4 and round 1's carried P2s are unchanged at HEAD and are not refiled. F4/6 stays open by David's ruling (the app-shell moves to a new node before F5) and is not counted against this round."
+  ]
+}

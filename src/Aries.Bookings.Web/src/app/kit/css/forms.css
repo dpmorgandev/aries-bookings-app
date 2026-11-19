@@ -451,6 +451,49 @@
   color: var(--c-text-muted);
   pointer-events: none;
 }
+/* the combobox's listbox: the quarter hours of the window; focus stays in the input (aria-activedescendant), and the
+   active option is the selected one, drawn as the date-field's chosen day */
+.k-time-field__listbox {
+  box-sizing: border-box;
+  position: absolute;
+  top: calc(100% + var(--sp-2));
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  min-width: calc(var(--sp-8) * 2);
+  max-height: calc(var(--row-h) * 6 + var(--sp-2));
+  margin: 0;
+  padding: var(--sp-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-m);
+  background: var(--c-surface);
+}
+.k-time-field__option {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  min-height: var(--row-h);
+  padding: 0 var(--sp-2);
+  border-radius: var(--r-s);
+  color: var(--c-text);
+  font-size: var(--fs-3);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.k-time-field__option:hover {
+  background: color-mix(in oklab, var(--c-text) 10%, transparent);
+}
+.k-time-field__option[aria-selected="true"] {
+  background: var(--c-primary);
+  color: var(--c-on-primary);
+  font-weight: 600;
+}
 
 /* ---------- field: label, control, hint, error ---------- */
 

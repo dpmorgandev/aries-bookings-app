@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +29,7 @@ internal static class ProblemCatalog
     {
         [RuleIds.User1] = "Email already used",
         [RuleIds.Res1] = "Name already used",
+        [RuleIds.Book4] = "Booking already cancelled",
     };
 
     public static int StatusFor(ViolationKind kind) => kind switch
@@ -43,6 +45,11 @@ internal static class ProblemCatalog
 
     public static string TitleFor(RuleViolation violation)
     {
+        if (violation.RuleId == RuleIds.Book1 && violation.Extensions?.ContainsKey("clashingBookings") == true)
+        {
+            return "Bookings clash with the block";
+        }
+
         if (RuleTitles.TryGetValue(violation.RuleId, out var title))
         {
             return title;
@@ -83,7 +90,7 @@ internal static class ProblemCatalog
         {
             foreach (var (name, value) in first.Extensions)
             {
-                problem.Extensions[name] = value;
+                problem.Extensions[name] = BookingContractMapper.ToWire(value);
             }
         }
 

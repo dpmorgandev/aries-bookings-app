@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F4",
+  "round": 2,
+  "head_sha": "039fe91c40ece68500dbc0c49b7c0cba5d330169",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 78,
+      "what": "GET /api/bookings accepts page up to int.MaxValue, and (page-1)*pageSize is unchecked int maths. A huge page overflows to a negative OFFSET, so Postgres errors and the caller gets a 500.",
+      "why": "Missing upper bound on a paging parameter (API4). The 500 body is generic and leaks nothing. The same pattern is already in the users and resources lists, so one bound should fix all three."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/CreateBookingRequest.cs",
+      "line": 11,
+      "what": "title (create and change) and reason (block, cancel) have no length limit. Only the 64 KB body cap bounds them, and they are stored, audited and returned in lists of up to 100 rows.",
+      "why": "Resource consumption hardening (API4). Cap the free-text fields at the request-contract level."
+    }
+  ],
+  "notes": [
+    "head_sha is the HEAD the stop hook reported (039fe91, the prompt commit). The prompt named aa71c1a as the packet commit and said the commit after it touches docs/trace only. I reviewed the code at the worktree HEAD.",
+    "API1: every id route (GET, PUT, cancellation) loads the booking in Services. MayAct allows the booker or an Admin, and a block (null ForUserId) is therefore Admin-only. Cancel re-checks ownership in the domain and returns 403 BOOK-4. The list forces UserId to the actor for a Member in the query, and another userId returns 403. Verified.",
+    "API5: ResourceBlocksController carries [Authorize(Roles = \"Admin\")] on the class, and retirement is Admin-only. CreateBlockAsync has no Role check of its own, so the controller attribute is the only guard. This matches the existing pattern, where ResourceService/UserService have no role checks either. Note it for any later caller of the service, such as the assistant node.",
+    "API3: request records are in Api/Contracts, with no forUserId, status or ids. UnmappedMemberHandling.Disallow is set. BookingResponse has only PersonResponse id and name, with no email or hash. The 409 conflict extension carries only the slot times, and alternatives carry resource id, name, times and seats, so no other booker is identified.",
+    "API4: pageSize is bounded 1..100 and status is parsed against a fixed dictionary, so an unknown value is a 400. startsAfterNow is a bound bool. affectedBookings (retire) and clashingBookings (block) are unpaged, but they are Admin-only and bounded by one resource's bookings.",
+    "API6: the create routes carry [Idempotent]. The key is scoped by user id, hashed over method, path and body, and stored by parameterised SQL (ExecuteSqlInterpolated). BOOK-1 is backed by the DB exclusion constraint, and 23P01 maps to a 409 with alternatives.",
+    "API8: no AddCors, Cache-Control no-store is set in Program.cs, and the fallback policy is RequireAuthenticatedUser. The global handler returns a generic 500 and logs the redacted exception only. The test-only clock key is E2e-gated. Problem details carry no stack or exception text.",
+    "API9: the new routes (bookings, availability, resource blocks) are all under /api, with ProducesResponseType attributes for the OpenAPI document. No debug routes.",
+    "API2: Out, no auth, token or Program.cs auth change in this diff. I confirmed AllowAnonymous is not added to any booking route.",
+    "API7: Out, no outbound HTTP call or URL built from request data.",
+    "API10: Out, no assistant adapter or tool handler is touched in F4.",
+    "LLM01, LLM02, LLM05, LLM06, LLM07: Out, F4 is not the assistant node.",
+    "Raw SQL: the only migration SQL is constants (btree_gist, the exclusion constraint, ck_bookings_interval). The one interpolated SQL, IdempotencyStore.TryInsertAsync, is parameterised. Repositories use LINQ only.",
+    "Secrets: no key, token, password or connection string in src/. Seed:DemoPassword comes from config, is required at boot when seeding, and the seed writes only a hash. The generated seed data holds demo titles and reasons only. .env.example holds empty values.",
+    "Web: no innerHTML, bypassSecurityTrust, localStorage, eval or absolute URL in non-spec app code. API text renders through interpolation. [href] bindings take server ids or constants. Authorization is added only in auth.interceptor.ts. The Idempotency-Key header is added only on the create routes. No new package seen in the diff.",
+    "Logging: the only logger is UnexpectedExceptionHandler, which logs method, path and the redacted exception. No token, header or request body is logged by F4 code."
+  ]
+}

@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import type { Booking } from '../api/bookings.service';
 
 // web-architecture C7: the one shape every refused call reaches a screen in.
 
@@ -25,6 +26,8 @@ export interface ApiProblem {
   violations: Violation[];
   conflict?: { start: string; end: string };
   alternatives: Alternative[];
+  /** A block's 409 (api-contract C8.3): the bookings the block would cancel. */
+  clashingBookings: Booking[];
   errors: Record<string, string[]>;
 }
 
@@ -65,17 +68,18 @@ function conflictOf(body: Body): ApiProblem['conflict'] {
   return start && end ? { start, end } : undefined;
 }
 
-/** Missing arrays and maps become empty; a 422 with one violation and no `violations[]` gets one built from the
+/** Missing arrays (`alternatives`, `clashingBookings`) and maps become empty; a 422 with one violation and no `violations[]` gets one built from the
  * top-level `ruleId` and `detail`; a non-JSON body becomes `{ status, title: 'Something went wrong' }`. */
 export function toProblem(err: HttpErrorResponse): ApiProblem {
   const body: unknown = err.error;
-  if (!isJsonObject(body)) return { status: err.status, title: NOT_A_PROBLEM, violations: [], alternatives: [], errors: {} };
+  if (!isJsonObject(body)) return { status: err.status, title: NOT_A_PROBLEM, violations: [], alternatives: [], clashingBookings: [], errors: {} };
 
   const problem: ApiProblem = {
     status: err.status,
     title: text(body['title']) ?? NOT_A_PROBLEM,
     violations: violationsOf(body, err.status),
     alternatives: Array.isArray(body['alternatives']) ? (body['alternatives'] as Alternative[]) : [],
+    clashingBookings: Array.isArray(body['clashingBookings']) ? (body['clashingBookings'] as Booking[]) : [],
     errors: errorsOf(body),
   };
   const [detail, ruleId, traceId, conflict] = [text(body['detail']), text(body['ruleId']), text(body['traceId']), conflictOf(body)];

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "id": "F4/10",
+  "node": "F4",
+  "k": 10,
+  "rules": [
+    "RES-2"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R4 (docs/trace/F4/verdicts/1-reviewer.json:53-60, round 1, head 4b1996b, code b0517c9); named in F4/8's root_cause 'Also: R4'",
+  "what_failed": "Expected: the retire preview on admin-resource lists exactly the bookings that POST /api/resources/{id}/retirement then returns in affectedBookings, as api-contract C8.6 (F4/4) says, and both are RES-2's 'existing future bookings'. What happened: the preview reads from the start of today's London date. So a booking on the resource that started earlier today, whether it has ended (08:00-09:00) or is still running (09:30-10:30 at 10:00), is listed in the preview and counted in its totalCount. affectedBookings leaves it out, so the admin is told about bookings that the retirement does not report.",
+  "root_cause": "Confirmed. The cause is a spec gap left by F4/4's own spec fix. api-contract.md:217 now says 'RES-2's retire preview sends exactly that, so it lists the same bookings that POST /api/resources/{id}/retirement returns in affectedBookings'. 'That' covers only the status set. The two sides still use different lower bounds, and nothing in the contracts makes them the same. (1) Preview side: C1.4 (api-contract.md:12-13) makes from a YYYY-MM-DD office-local date, inclusive. The controller binds it as a DateOnly (src/Aries.Bookings.Api/Controllers/BookingsController.cs:32). BookingRepository.ListAsync turns it into OfficeTime.StartOfDay(from) (src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:60) and matches StartsAt >= that instant (:69). The web sends from = today's London date (src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:147, :149), as the 12-web-builder brief told it to (docs/trace/F4/prompts/12-web-builder.md:51). The Vitest pins that value at src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:302. So the preview's bound is midnight London today. (2) Retirement side: data-model.md:85 says retiring 'returns the future active bookings' without defining 'future'. ResourceService.RetireAsync passes its one now (src/Aries.Bookings.Services/ResourceService.cs:114, :137) to ListFutureActiveAsync (:142), and that method matches StartsAt > now (BookingRepository.cs:96). So the bound is the API's clock instant, strict. Under C1.4 no date value the web can send equals an instant, so the C8.6 sentence cannot hold on any day that has a booking before now. The web cannot close the gap alone: filtering out started rows in the browser would break web-architecture C4.3 (counts come from the API, F3/11). Why the tests missed it: F4-4.3's fixture (tests/Aries.Bookings.Api.Tests/Resources/RetirePreviewTests.cs:31-34) has only bookings on 26 and 27/11 with the clock at 23/11 10:00, so nothing falls between midnight and now. The Postman preview request (tests/postman/aries-bookings.postman_collection.json:3152) uses from={{f4Day}} against a room with no bookings. Checked and found consistent: the status sets match (Active,Pending against ActiveStatuses, BookingRepository.cs:18, after F4/4), and neither side filters by kind, so blocks show on both. Not a brief cause: the builders followed C1.4 and C8.6 as written. Not a repeat of F4/4 (key bookings-status-filter-active-means-confirmed-vs-pending-plus-confirmed). That cause was what the status filter means; this one is the time bound, which F4/4's spec_fix did not address. Options for David, one bound for both sides: (A, recommended) 'future' means starts after the API's now, the bound affectedBookings already uses. The list gets a query parameter, startsAfterNow=true, evaluated with the API's TimeProvider and the same strict comparison, and the preview sends it instead of from. Retirement is unchanged, a booking that already started today is in neither list, and the browser's clock no longer matters (a laptop's skewed clock cannot shift the preview). This follows RES-2's 'existing future bookings' and data-model C5's 'future active bookings' literally. (B) Let from also take an RFC 3339 instant, with the web sending its own now. This changes C1.4 for one route, depends on the browser's clock, and still needs the comparison (> or >=) pinned the same as :96. (C) Retirement lists from the start of today London. Rejected: it reports bookings that ended hours ago as affected, which is not 'future' under RES-2. (D) 'Not yet ended' on both sides (EndsAt > now). This lists a booking still running, for the admin to cancel or keep. It changes affectedBookings' meaning and stretches 'future' to cover a meeting already under way. Pick it only if David wants the running booking shown.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "retire-preview-from-day-start-vs-affected-after-now",
+  "layer": "api",
+  "files": [
+    "docs/contracts/api-contract.md:217",
+    "docs/contracts/api-contract.md:12",
+    "docs/contracts/api-contract.md:189",
+    "docs/contracts/data-model.md:85",
+    "src/Aries.Bookings.Api/Controllers/BookingsController.cs:32",
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:60",
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:69",
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:96",
+    "src/Aries.Bookings.Services/ResourceService.cs:114",
+    "src/Aries.Bookings.Services/ResourceService.cs:142",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:147",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:149",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:302",
+    "tests/Aries.Bookings.Api.Tests/Resources/RetirePreviewTests.cs:31",
+    "tests/postman/aries-bookings.postman_collection.json:3152",
+    "docs/trace/F4/prompts/12-web-builder.md:51"
+  ],
+  "proposed_fix": "Ask David first. This adds a query parameter and changes the preview's pinned request (B5), and he chooses the bound. Option A is recommended. With A: amend api-contract C8.6 as in spec_fix, add 'startsAfterNow=' to the route's query list at api-contract.md:217, and optionally pin 'future = starts after now' beside data-model C5's 'future active bookings'. Then (1) the api-tester writes F4-10.1, F4-10.2 and F4-10.4 as Api tests on real Postgres with the clock fixed. Bookings in the past are inserted as rows, as RetirePreviewTests does. The tester updates RetirePreviewTests' query to the new preview request, so F4-4.3 keeps proving the status set. The api-builder binds startsAfterNow as a bool on BookingsController's list action (any value other than true or false is a 400 keyed 'startsAfterNow' through ValidationProblems, F3/13). It carries the flag in BookingQuery. The list use case reads now once from TimeProvider and passes it in. BookingRepository.ListAsync adds 'StartsAt > now' when the flag is set, the same comparison as ListFutureActiveAsync. from, to, status, sort, paging and totalCount are unchanged, and the retirement is unchanged. Update the Postman preview request at :3152 to send startsAfterNow=true without from. No new status, so the C10.2 route-table test and [ProducesResponseType] need nothing (F3/12 checked). (2) The web-tester changes admin-resource.spec.ts:299-305 to expect F4-10.3's exact params, citing F4/10, because it changes F4-4.4's pinned value. The web-builder makes futureBookings send startsAfterNow 'true' and no from, and drops the toLondonParts call there. The doc comment at resources.service.ts:144 is updated to match. With D instead: ListFutureActiveAsync and the list's flag both use EndsAt > now, and the same criteria apply with the 09:30-10:30 booking listed on both sides. B and C are not recommended, for the reasons in root_cause.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-10.1",
+      "rule_id": "RES-2",
+      "effect": "adds",
+      "given": "Real Postgres, a fresh room Hampstead (6 seats), the API clock at 2026-11-23T10:00:00Z (Mon 23/11/2026 10:00 London, GMT), and four Confirmed bookings on Hampstead for a Member, inserted as rows: 08:00-09:00Z 'Early stand-up' (ended), 09:30-10:30Z 'Supplier call' (running), 14:00-15:00Z 'Budget review' (later today) and 2026-11-24T10:00:00Z-11:00:00Z 'Planning' (tomorrow). Priya Shah (Admin) is signed in.",
+      "when": "Priya sends GET /api/bookings?resourceId=<Hampstead>&status=Active,Pending&startsAfterNow=true&sort=start&pageSize=100, then POST /api/resources/<Hampstead>/retirement {reason: 'Floor L3 closing for refurbishment'}",
+      "then": "The read is 200 with item ids exactly ['Budget review', 'Planning'] in that order and totalCount 2. The retirement is 200, and its affectedBookings ids equal the read's ids in the same order, length 2. Neither list holds 'Early stand-up' or 'Supplier call'. At HEAD the read is 400 because startsAfterNow is an unknown query parameter. HEAD's preview request with from=2026-11-23 gives 4 items against 2 affected.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-10.2",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "Real Postgres, a fresh room Kew, the clock at 2026-11-23T10:00:00Z, and one Confirmed booking on Kew at exactly 2026-11-23T10:00:00Z-11:00:00Z plus one Pending at 2026-11-23T10:15:00Z... no: one Pending on 2026-11-25T09:00:00Z-10:00:00Z",
+      "when": "Priya sends GET /api/bookings?resourceId=<Kew>&status=Active,Pending&startsAfterNow=true&sort=start, then POST /api/resources/<Kew>/retirement {reason: 'Room handed back to landlord'}",
+      "then": "Both lists hold exactly the Pending 25/11 booking. The booking that starts at exactly now (10:00) is in neither, because both sides use the same strict 'start after now'. The read's totalCount (1) equals affectedBookings' length (1).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-10.3",
+      "rule_id": "RES-2",
+      "effect": "changes",
+      "given": "The admin-resource screen in Vitest for Hampstead, loaded, with the browser clock at 2026-11-23T10:00:00Z (Mon 23/11/2026 10:00 London)",
+      "when": "'Retire Hampstead' is clicked",
+      "then": "Exactly one GET /api/bookings is sent, and its params equal exactly {resourceId: [<Hampstead id>], status: ['Active,Pending'], startsAfterNow: ['true'], sort: ['start'], pageSize: ['100']}, with no from key. The heading still shows the API's totalCount. At HEAD the params hold from: ['2026-11-23'] and no startsAfterNow.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-10.4",
+      "rule_id": "RES-2",
+      "effect": "adds",
+      "given": "The seeded app with Priya Shah signed in",
+      "when": "she sends GET /api/bookings?resourceId=00000000-0000-4000-8000-200000000001&startsAfterNow=yes",
+      "then": "400 application/problem+json with no ruleId and an errors{} key set of exactly ['startsAfterNow']. The same query with startsAfterNow=false is 200 and lists what the query without the parameter lists.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "RES-2's retire preview sends exactly that, so it lists the same bookings that `POST /api/resources/{id}/retirement` returns in `affectedBookings` (F4/4)",
+    "new_wording": "`startsAfterNow=true` keeps only rows whose start is after the API's own clock (`TimeProvider`, read once per request), the same bound `affectedBookings` uses. It combines with `from` and `to` (all apply). `false` or absent means no such bound, and any other value is 400 naming `startsAfterNow`. RES-2's retire preview sends `status=Active,Pending&startsAfterNow=true&sort=start` and no `from`, so it lists the same bookings that `POST /api/resources/{id}/retirement` returns in `affectedBookings` (F4/4, F4/10). The retire preview and `affectedBookings` both mean 'future' as 'starts after now'. A booking that started earlier today, ended or still running, is in neither."
+  },
+  "tags": [
+    "api",
+    "persistence",
+    "web",
+    "res-2",
+    "retire-preview",
+    "time-range",
+    "office-time",
+    "c1-4",
+    "c8-6",
+    "contract-gap",
+    "tests"
+  ],
+  "lesson": "When a contract says two reads list the same rows, pin one bound, comparator and clock for both, and test it with a row before now on the clock's own day."
+}

@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "F4/3",
+  "node": "F4",
+  "k": 3,
+  "rules": [
+    "USER-2",
+    "RES-3"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "gate after green web, HEAD 8325f1f: npm run e2e -- --ignore-snapshots, 'USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read' failed with Expected substring: \"There is no page at /find.\" (docs/trace/F4/findings/1-evidence.md section 2 line 26, section 3 line 65)",
+  "what_failed": "The UiCheck test 'USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read' expected the [data-region=\"message\"] region to contain 'There is no page at /find.' after Enter on 'Back to find'. The app instead navigated to /find and showed the find screen, which has no message region, so the assertion at admin-resources.spec.ts:133 failed.",
+  "root_cause": "F4/2's cause is confirmed, and its kind is brief. The test asserts a fact that held only in F3, and F4 made it false as planned. tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts:113-115 says /find is answered by F3's '**' not-found page, and :133 expects not-found's message 'There is no page at /find.' (src/Aries.Bookings.Web/src/app/features/not-found/not-found/not-found.html:12 is that message region). This follows F3-7.3 (docs/trace/F3/findings/7.json:60), which ties the fact to its node in so many words: 'In F3 that URL is answered by the '**' route'. F4's green-web brief then told the builder to route /find (docs/trace/F4/prompts/12-web-builder.md:53). It is now src/Aries.Bookings.Web/src/app/app.routes.ts:19, the Find component, placed before the '**' route at :28. The same brief forbade any spec change (12-web-builder.md:63), so the builder rightly left the test alone and reported it. The tester was never told about it. 02-web-tester.md:40 lists find, book, my-bookings, booking and admin-resource as the screens in scope. :49-51 talks only about extending admin-resource's spec 'without changing F3's existing tests'. No line names admin-resources.spec.ts, or says F4's /find route makes F3-7.3's not-found assertion false. testing.md:61 forbids changing a test after its red commit unless someone allows it, and no contract line covers a later node invalidating an earlier node's assertion, so a tester could not have known to update this test without being told. The production behaviour is right. Back to find is a client-side link and still is: the 'same document' marker check at :134 and the single read at :135 did not fail, and Find makes no GET /api/resources on open (find.ts:115-130 calls only GET /api/availability, and only on submit, per resources.service.ts:155-162). Only the expected destination is out of date. The fix is in the test, sent through the tester's brief.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "earlier-node-test-asserts-fact-this-node-changes-unbriefed",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts:113",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts:133",
+    "src/Aries.Bookings.Web/src/app/app.routes.ts:19",
+    "src/Aries.Bookings.Web/src/app/app.routes.ts:28",
+    "src/Aries.Bookings.Web/src/app/features/not-found/not-found/not-found.html:12",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:20",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:27",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:115",
+    "docs/trace/F3/findings/7.json:60",
+    "docs/trace/F4/prompts/02-web-tester.md:40",
+    "docs/trace/F4/prompts/02-web-tester.md:49",
+    "docs/trace/F4/prompts/12-web-builder.md:53",
+    "docs/trace/F4/prompts/12-web-builder.md:63",
+    "docs/contracts/testing.md:61"
+  ],
+  "proposed_fix": "The orchestrator briefs the web-tester, explicitly allowing this change, to update the one F3 test in tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts. The reason is F4's /find route (app.routes.ts:19), cited as Finding: F4/3. Keep the test's title, its reach (states.forbidden), the check that the list was read once on reaching forbidden, the Back to find link check, the focus and Enter, the pathname /find check, the 'same document' marker check and the check that the list was read once after Back to find. Replace only the not-found expectation at :133 with the find screen's arrival: the find page header's h1 reads 'Find', the search-form region is visible, and there is no message region or 'There is no page at /find.' text. Rewrite the comment at :113-115: from F4 on, /find is the find screen, and F3-7.3's not-found answer was true only in F3. This changes the destination the test expects. It does not weaken the test, because it keeps every check and adds one. No production code changes. The orchestrator then reruns npm run e2e -- --ignore-snapshots -g \"admin-resources\". For later nodes: when a brief makes a node build a route or region that an earlier node's test describes as missing or not found, it names that test and permits updating it in the same round.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-3.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the seed's Admin is signed in on the seeded e2e app (Clock:FixedNow 2026-11-23T10:00:00Z), and GET /api/resources is answered 403 with the API's role refusal for /api/resources (roleRefused, api-contract C2.8). /admin/resources is in the forbidden state, the resource-table region shows its inline-alert, and exactly one GET /api/resources has been sent. The window marker '__f3BackToFind' is set to 'same document'.",
+      "when": "the test focuses the page-header link 'Back to find' (exactly one) and presses Enter",
+      "then": "the URL pathname is /find, and the window marker still reads 'same document', so this was a client-side navigation. The find page's [data-region=\"page-header\"] h1 reads 'Find', and its [data-region=\"search-form\"] is visible with the search form labelled 'Find a resource'. The page has no [data-region=\"message\"], and no text 'There is no page at /find.'. GET /api/resources has still been sent exactly once. The test fails if /find is answered by the '**' not-found page, as it was in F3.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F4/prompts/02-web-tester.md",
+    "what_was_missing": "The red-web brief did not say that F4's own /find route (planned for the builder in 12-web-builder.md:53) makes F3-7.3's assertion false. That assertion is in admin-resources.spec.ts:133: Enter on 'Back to find' shows the not-found message 'There is no page at /find.'. The brief also did not allow the tester to update that one F3 test to expect the find screen. Its only line about F3 tests (:49-51) covers admin-resource's spec and says not to change F3's existing tests. Meanwhile 12-web-builder.md:63 forbade the builder any spec change. So no agent was allowed to correct a test whose fact the node changed on purpose."
+  },
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "uicheck",
+    "routing",
+    "find",
+    "not-found",
+    "user-2",
+    "res-3",
+    "cross-node",
+    "brief"
+  ],
+  "lesson": "When a brief has a node build a route or region that an earlier node's test calls missing or not found, name that test in the tester's brief and allow updating its expectation in the same round."
+}
