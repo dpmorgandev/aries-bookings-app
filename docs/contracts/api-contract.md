@@ -214,7 +214,7 @@ resources free for `[start, end)` and allowed for this user (every CON rule pass
 **C8.6 Bookings (BOOK-1..10, UTIL-2)**
 | Route | Who | Success / errors |
 |---|---|---|
-| `GET /api/bookings?resourceId=&userId=&type=&status=&kind=&from=&to=&sort=&page=&pageSize=` | Any; members get their own only (a `userId` other than self → 403) | 200 `Page<Booking>`. `sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6) |
+| `GET /api/bookings?resourceId=&userId=&type=&status=&kind=&from=&to=&sort=&page=&pageSize=` | Any; members get their own only (a `userId` other than self → 403) | 200 `Page<Booking>`. `sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6). `status` is a comma-separated list of C9 `Booking.status` wire values: `Active` (stored Confirmed), `Pending`, `Cancelled` (stored Cancelled, Rejected or Released). A row matches when its wire status is in the list; any other value is 400 naming `status`. data-model C2's 'Active' (Pending and Confirmed, the rows that hold a slot) is asked for as `status=Active,Pending`. RES-2's retire preview sends exactly that, so it lists the same bookings that `POST /api/resources/{id}/retirement` returns in `affectedBookings` (F4/4) |
 | `GET /api/bookings/{id}` | Owner/Admin | 200 `Booking`; 403; 404 |
 | `POST /api/bookings` `{resourceId, start, end, attendees, title, catering?, forUserId?}` (`Idempotency-Key`, C11) | Any (`forUserId` Admin only, BOOK-10) | 201 `Booking`, `Location`; 409 BOOK-1 + alternatives; 422 + violations (+ alternatives per C2.5) |
 | `PUT /api/bookings/{id}` same body minus `resourceId`, `forUserId` | Owner/Admin | 200; same errors, the booking itself ignored in the overlap (BOOK-5) |

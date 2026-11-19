@@ -56,6 +56,11 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
 - 2026-11-19, David: "Yes approve" (B5 RULE CHANGE, finding F4/1). F4 seeds data-model C10's bookings with
   seed.json's ids (past, future, cancelled with reasons, the Kew block) and their audit entries, so F4's e2e reads
   them; DATA-2 moves into F4's touches. Catering lines and F6's utilisation shaping and acceptance stay in F6.
+- 2026-11-19, David: "Proceed with recommendations" (B5 SPEC FIX and RULE CHANGE, finding F4/4; findings F4/5 and
+  F4/6 option A). F4/4: api-contract C8.6's `status` takes a comma-separated list of C9 wire values, unknown → 400,
+  and the retire preview asks for `Active,Pending` (criteria F4-4.1–F4-4.5). F4/5: the my-bookings `cancelled`
+  parity state moves to F6 with its catering names; F4 keeps the BOOK-4 cancellation test. F4/6: a new node before
+  F5 builds the app-shell (skip link, header, nav); F4 leaves the my-bookings `loading` focus line to that node.
 
 ## F10: Skeleton live
 
