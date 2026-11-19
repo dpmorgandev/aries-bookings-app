@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F4",
+  "round": 2,
+  "head_sha": "039fe91c40ece68500dbc0c49b7c0cba5d330169",
+  "verdict": "PASS",
+  "rules_checked": [
+    "BOOK-1",
+    "BOOK-2",
+    "BOOK-4",
+    "BOOK-5",
+    "BOOK-6",
+    "BOOK-9",
+    "RES-3",
+    "RES-5",
+    "UX-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "API-5"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.spec.ts",
+      "line": 196,
+      "what": "Web red 8f98dbc missed two specs pinning from (this one, parity/admin-resource.spec.ts:271). They changed after green d8face2, in Step: work commits 1bb1b93 and dffc2a2.",
+      "why": "review-checklist section 2: test changes belong to a red step before green. Here the green gate (gates.log 19:25:35Z) and g4 (19:31:55Z) found the stale specs. Neither was weakened: both now pin startsAfterNow=true and no from, which is David's ruled change (F4-10.3)."
+    },
+    {
+      "id": "R2",
+      "rule_id": "BOOK-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Bookings/Booking.cs",
+      "line": 219,
+      "what": "Round 1's R2 is still open: changing a cancelled booking returns 409 BOOK-5 with no test, and neither C4's 409 list nor C2.8 names it.",
+      "why": "api-contract C4 and C2.8 leave this 409 unpinned. Without a test, a regression in the guard that keeps a cancelled booking's history (BOOK-4) from being moved would go unseen."
+    },
+    {
+      "id": "R3",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs",
+      "line": 62,
+      "what": "ToQuery now takes 11 positional parameters (startsAfterNow added), and several of them are adjacent nullable Guids or dates of the same type.",
+      "why": "code-quality Functions: at most three parameters, or a record. Two same-typed positional arguments in the wrong order would compile without a warning."
+    },
+    {
+      "id": "R4",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/support/fixture.ts",
+      "line": 87,
+      "what": "futureBookingsOf keeps only kind 'Booking', but the API's preview and affectedBookings include blocks. It holds for Board Room only because Board Room has no seeded block.",
+      "why": "api-contract C8.6 (F4/10): the preview lists exactly what affectedBookings returns, blocks included. If this helper is used for a resource with a block (Kew), the test's expectation disagrees with the contract."
+    }
+  ],
+  "notes": [
+    "head_sha is 039fe91, the worktree HEAD, as the stop hook requires. The prompt named aa71c1a, the packet commit; 039fe91 after it touches docs/trace only, so the code reviewed is the same.",
+    "F4/8 is checked at HEAD. Booking.Change refuses a Block first (Booking.cs:211), with RuleIds.Res5, ViolationKind.Conflict and the C2.8 words, before the BOOK-5 inactive check and every 422. ChangeAsync goes USER-3, then 404, then ownership 403, then the domain, and it returns before anything is staged. Tests cover each part: the Domain (BlockChangeTests, three cases including past and off-grid), Services (nothing staged, saved or audited) and real Postgres (BlockChangeEndpointTests: an active block, a lifted block, and a Member getting 403 before the block refusal, with exact audit actions and a full read-back). The booking page drops the change form for a block (isChangeable, booking.ts:103), and named() leaves out ', for null'. Both are pinned by two Vitests with a real C9 Block body.",
+    "F4/9 is checked at HEAD. isWriting covers the main submit and any pending alternative (book.ts:76). submit and bookAlternative both return while it is true, and each card gets [disabled]=isOtherWriting. The kit AlternativeCard has a disabled input that keeps aria-busy, the spinner and the label off, and onBook emits nothing. Vitests F4-9.1, F4-9.2 and F4-9.3 assert a click on a second card, a form submit, exact POST counts, separate Idempotency-Keys and the exact body.",
+    "F4/10 is checked at HEAD. startsAfterNow binds as a bool (a bad value is a 400 keyed startsAfterNow, exact key set, F3/13). The list use case reads the clock once and passes Now. The repository uses StartsAt > now, the same comparison as ListFutureActiveAsync. The web sends startsAfterNow=true with no from. RetirePreviewStartsAfterNowTests cover the rows that ended today, are running, or start exactly at now, against affectedBookings. RetirePreviewTests still prove the Pending status set. Postman is updated.",
+    "TDD order for round 2: red 29812a4 (F4/9) comes before green d2f3ae2 and d8face2, api red d3a8c39 before green edde9ea, and web red 8f98dbc before d8face2. Each FAIL-1 commit carries Finding: trailers. Refactor 049ca31 is described as a comment-only change. This review had no git shell, so I could not check each commit's own diff. That part rests on main...HEAD and the files at HEAD.",
+    "Lessons checked: F3/12 (no status added to any route, so the route table and ProducesResponseType are unchanged), F3/13 (exact errors{} key set for startsAfterNow), F3/4 and F3/8 (the RES-5 detail is pinned in C2.8 and asserted word for word, and web preview params are checked with exact equality). F3/14 is still only partly applied (round 1's R8).",
+    "No NotImplementedException in src/. No .skip, .only, fixme or Skip= in the test projects or web specs. No new package or project reference. No migration was changed in round 2.",
+    "Round 1's P2 findings R3 (domain Alternative and ConflictSlot on the wire), R5 (nullable bookings repository in ResourceService), R6 (UniqueConflictOf name), R7 (tracked ListActiveOverlappingAsync on reads), R8 (F3/14 on PUT, cancellation and blocks) and R10 (726b2a1 trailer) are unchanged at HEAD. They are listed in 1-reviewer.json for F8 and not refiled here.",
+    "F4/6 stays open by David's ruling: the app-shell moves to a new node before F5. It is not counted against this round."
+  ]
+}
