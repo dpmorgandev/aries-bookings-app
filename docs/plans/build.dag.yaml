@@ -186,7 +186,7 @@ nodes:
   title: 'Constraints, catering and the rules preview'
   kind: feature
   owner: loop
-  depends_on: [F4]
+  depends_on: [F4, F11]
   rules: [CON-1, CON-2, CON-3, CON-4, CON-5, CON-6, CON-7, CON-8, CON-10, BOOK-3, RES-4]
   cuttable: [BOOK-10, CON-11, CON-9]
   touches: [RES-3, BOOK-1, BOOK-5, AUDIT-1, UX-3]
@@ -343,11 +343,48 @@ nodes:
   signed_off: null
   cut: []
   acceptance: ["t1: a failing test reproduces the symptom, tagged Rule USER-2", "Given a signed-out visitor, When they open /, Then authGuard sends them to /sign-in (with returnUrl) and the not-found screen is not shown"]
+- id: F11
+  title: App shell
+  kind: feature
+  owner: loop
+  depends_on: [F4]
+  rules: []
+  cuttable: []
+  touches: [A11Y-1, USER-2]
+  fixes: []
+  design: false
+  screens: [find, book, my-bookings, booking, admin-users, admin-resources, admin-resource, not-found]
+  regions_in_scope: [page-header]
+  gates: []
+  release: false
+  parallel_safe: false
+  migrations: false
+  budget: 1.5h
+  status: pending
+  attempts: 0
+  signed_off: null
+  cut: []
+  acceptance: ['Given the seeded e2e app signed in as Sam (Member) with GET /api/bookings held, When /bookings is in its
+      loading state and one Tab is pressed from the top at 1440 and 390, Then "Skip to main content" has focus with a solid
+      outline of at least 2 px, and every my-bookings axe state returns [] (F4-6.1)', 'Given Sam on /bookings and Priya
+      (Admin) on /admin/resources at 1440, When each page has loaded, Then there is exactly one main landmark holding every
+      data-region, one header with a nav named Primary whose links are exactly Find, My bookings, Activity for Sam and Find,
+      My bookings, All bookings, Resources, Users, Utilisation, Activity for Priya, aria-current="page" on the current one,
+      "Sam Okafor · Member" or "Priya Shah · Admin", and a Sign out button; axe reports no landmark-* violation (F4-6.2)',
+    'Given Sam on /bookings ready at 390, When Tab focuses the skip link and Enter is pressed, Then focus moves to the
+      shell''s main and the next Tab reaches the first focusable element in the booking-list region, not a nav link
+      (F4-6.3)', 'Given Sam on /bookings, When he clicks Sign out and then opens /bookings, Then sessionStorage holds no
+      session, he lands on /sign-in with no shell drawn, and /bookings redirects to /sign-in?returnUrl=%2Fbookings with no
+      GET /api/bookings sent (F4-6.4)', 'Given the shell built and David''s baseline rulings for each changed screen, When
+      the e2e suite runs with baselines, Then every A11Y-1 axe test (sign-in, find, book, my-bookings, booking,
+      admin-users, admin-resources, admin-resource, not-found) returns [], every first Tab on a signed-in screen focuses
+      "Skip to main content", and test-ratchet passes (F4-6.5)', 'Given /sign-in and /kit, When opened, Then no shell is
+      drawn']
 - id: F9
   title: Handover
   kind: docs
   owner: session
-  depends_on: [F8, F10, bug1, bug2]
+  depends_on: [F8, F10, bug1, bug2, F11]
   rules: [HAND-1, HAND-2, HAND-3, HAND-4]
   cuttable: [HAND-5]
   touches: []

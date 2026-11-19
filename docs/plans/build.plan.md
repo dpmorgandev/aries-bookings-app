@@ -124,3 +124,22 @@ Rule: USER-2 ("so reviewers can try both roles in one click"), owned by F2. web-
 and every other route has `authGuard`, which sends a signed-out visitor to `/sign-in?returnUrl=…`. The route table has
 no `''` route, so `/` falls to the unguarded `**` not-found route. Introduced in 9b68d42 (F3, `app.routes.ts`).
 EXISTING: none. `/login` is not a route any contract names; only `/` is in scope.
+
+## F11: App shell
+
+> "Proceed with recommendations" (David, 2026-11-19, on finding F4/6: "a new node before F5 builds the app-shell
+> (skip link, header, nav)"; see Rulings above).
+
+Date: 2026-11-19.
+
+- EXISTING: requirements.md §7 (2026-11-18, F3 ruling 6): "an app shell [is] not built in F3; [it becomes its] own
+  node after F3". docs/trace/F4/findings/6.json: no node owns the shell (key app-shell-owned-by-no-node), with
+  criteria F4-6.1 to F4-6.5. docs/trace/F3/findings/7.json and F3's reviewer noted the same gap. The shell's
+  behaviour is already in the contracts (design-system C7 and landmarks, web-architecture C2, C5, C5a) and in every
+  signed screen's preamble snippet, so this node adds no rule and no redraw.
+- Rules: none new. The node delivers contract behaviour under A11Y-1 (skip link, one main landmark, focus) and
+  USER-2 (nav by role, sign-out).
+- Rejected alternative: build the shell inside F4 (F4/6 option A). Rejected by David's ruling: F4 shipped without it
+  and the shell gets its own review, QA and trail.
+- Spec: design-system C7 says the shell is "built in app/shell/" but no node is named and the one-main rule is
+  implicit. Amendment below.

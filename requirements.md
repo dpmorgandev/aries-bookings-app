@@ -353,3 +353,4 @@ constraints, blocks and bookings.
 - 2026-11-18 · F10 · David: "approve" · Skeleton live: CI green on main and F2 released to Render + Neon, finishing F2's unproven live acceptance lines.
 - 2026-11-19 · F10 · David: "yes" · Postman sign-in (F10/2): e2e C3 describes the collection's one sign-in path (per-role token cache, disabled X-Sign-In-As pin, no stored refusal, one Retry-After retry then signInBlockedUntil); a repository check pins its variables and pins (changes F10-2.4, HAND-2).
 - 2026-11-19 · F10 · David: "the database says neondb, use that" · Neon database is neondb (deployment C17). David: "and yes agree" · e2e C4 job sets up Node and installs the web packages (F10/1).
+- 2026-11-19 · F11 · David: "approve" · App shell node before F5 (finding F4/6): skip link, header, nav by role with aria-current, name · role, Sign out, the one main landmark; design-system C7 names F11 as its builder; no new rule.

@@ -203,7 +203,7 @@ test says otherwise.
 |---|---|---|
 | primitive | `button` (default, hover, focus, disabled, busy), `text-field` and `number-field` (one class), `select`, `checkbox`, `textarea`, `status-tag`, `rule-chip`, `spinner`, `skeleton`, `link` | `icon`, `date-field` (C14), `time-field` (C14) |
 | pattern | `resource-card`, `availability-strip`, `clash-panel`, `nudge`, `catering-addon`, `impact-list`, `data-table`, `filter-bar` (a GET form), `pagination` (`?page=` links), `success-banner`, `empty-state`, `meter`, `ranking-list`, `hour-bars`, `activity-entry`, `demo-picker`, `chat-log`, `chat-message`, `citation-list` | `field`, `error-summary`, `violation-list` (API-2), `rules-preview` (CON-10), `alternative-card` (BOOK-9), `booking-card`, `confirm-dialog` (plain, reason-required), `proposal-card` (AGENT-3) |
-| layout | `app-shell` (built in `app/shell/`), `page-header`, `form-with-aside`, `assistant-panel` (side panel at 1440, sheet at 390) | — |
+| layout | `app-shell` (built in `app/shell/` by F11: the skip link, the header with the product link, `primaryNav` for the session's role with `aria-current`, the user's name and role, Sign out (web-architecture C5, C5a), and the one `main` landmark every signed-in screen renders inside, so a screen's own root is not a `main`; not drawn on `/sign-in` or `/kit`; F7 adds the Assistant opener and the `assistant-panel` host), `page-header`, `form-with-aside`, `assistant-panel` (side panel at 1440, sheet at 390) | — |
 
 The sink also holds a type specimen (digits row `08:00 10:45 19:00 24/11/2026 1,234 40%`), every colour token as a
 named swatch, and every icon by name.
@@ -347,3 +347,9 @@ root and class comparison against the snippets (`screens` C10).
 
 - Decided by David, 2026-11-17 (Q9): dark theme only ("dark only"). The tokens are dark, AA pairs are checked on
   dark backgrounds, and light mode is a README next step.
+
+## Amendment 2026-11-19 (F11)
+
+C7's `app-shell` row names F11 as its builder and states what the shell holds and the one-`main` rule (finding F4/6:
+no node owned the shell). Options were (A) name F11 and state the shell in the contract, or (B) leave the contract and
+carry it in F11's acceptance. David approved A with the F11 plan: "approve".
