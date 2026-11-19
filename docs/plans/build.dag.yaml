@@ -299,11 +299,33 @@ nodes:
     'Given the live URL, When the demo picker signs in as Admin and then as Member, Then each lands signed in and lists
       the 9 seeded resources', 'Given David''s Neon and Render set-up (C21), Then UptimeRobot watches /health every 5
       min, and the onrender.com URL is recorded for the README']
+- id: bug1
+  title: "CI e2e: admin screens at 390 px differ from their baselines; admin-resource clicks time out"
+  kind: bug
+  owner: loop
+  depends_on: [F3]
+  rules: []
+  cuttable: []
+  touches: [A11Y-1]
+  fixes: [A11Y-1]
+  design: false
+  screens: [admin-users, admin-resource]
+  regions_in_scope: [user-table, add-user, deactivate, resource-form, retire]
+  gates: []
+  release: false
+  parallel_safe: false
+  migrations: false
+  budget: 45m
+  status: pending
+  attempts: 0
+  signed_off: null
+  cut: []
+  acceptance: ["t1: a failing test reproduces the symptom, tagged Rule A11Y-1", "Given the UiCheck run in CI's setup (app and browser in one Linux container, E2E_DATABASE to a postgres:17 service), When npm run e2e runs against the committed baselines, Then all its tests pass, admin-users at 390 matches its baselines and the admin-resource clicks complete", "Given the e2e job in the CI run on main, When the bug1 merge is pushed, Then it ends green"]
 - id: F9
   title: Handover
   kind: docs
   owner: session
-  depends_on: [F8, F10]
+  depends_on: [F8, F10, bug1]
   rules: [HAND-1, HAND-2, HAND-3, HAND-4]
   cuttable: [HAND-5]
   touches: []

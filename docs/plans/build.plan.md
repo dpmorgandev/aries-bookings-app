@@ -74,3 +74,22 @@ Findings F2/2, F2/4, F2/6 touch CI or deploy and are fixed; none covers this.
 Rules: none new. The work proves rules and contracts already decided (deployment C2-C21, HAND-2's live link).
 Rejected alternative: tag the CI bug with HAND-2 and run /plan-bug. Rejected because HAND-2 is F9's rule and the
 symptom does not break its wording; forcing it would make the trail lie about which rule failed.
+
+## bug1
+
+Opened by the orchestrator from CI on main (branching C5 step 5), 2026-11-19. Failing step: job `e2e`, step
+`npm run e2e` in `tests/Aries.Bookings.Web.UiCheck`, run https://github.com/dpmorgandev/aries-bookings-app/actions/runs/44450638491
+on d74780c (merge of F10), 10 of 99 failed:
+
+> admin-users · ready, busy, success, violation, confirm, deactivated · 390: toHaveScreenshot failed, "Expected an
+> image 390px by 866px, received 390px by 899px" (each 33 px taller than its baseline, 10-13% of pixels differ).
+> admin-resource · busy, success, confirm · 390: "locator.click: Test timeout of 30000ms exceeded".
+> A11Y-1 · admin-resource · axe (1440): "locator.click: Test timeout of 540000ms exceeded".
+> The app log also shows one "fail: Microsoft.EntityFrameworkCore.Database.Transaction[20205] An error occurred
+> using a transaction."
+
+Rule: A11Y-1 (checked by the UI check), owned by F3. Introduced: the baselines were made in F3's QA (94e2c10) with
+the app on the Windows host and the browser in the Playwright container; CI runs both in one Linux container. This is
+the first e2e run in CI (before F10 the workflow was rejected). Local g4 runs `--ignore-snapshots`, so no gate compares
+baselines. Related findings: F3/2 (e2e origin not a secure context), F3/3 (g4 UiCheck run undefined; baselines only at
+QA). David, 2026-11-19: "yes go with that, start plan-bug".
