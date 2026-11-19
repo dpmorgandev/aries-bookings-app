@@ -1,4 +1,6 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text;
 
 namespace Aries.Bookings.Api.Tests.Support;
 
@@ -21,6 +23,24 @@ public static class Http
         if (fromWebApp)
         {
             request.Headers.Add("X-Client", "web");
+        }
+
+        return client.SendAsync(request, ct);
+    }
+
+    /// <summary>
+    /// Sends <paramref name="rawBody"/> exactly as written (an empty string, the text <c>null</c>, <c>[]</c>, blanks) with
+    /// <c>Content-Type: application/json</c> and no charset, for bodies a serialised object can't make (F3/14).
+    /// </summary>
+    public static Task<HttpResponseMessage> SendRawJsonAsync(
+        HttpClient client, HttpMethod method, string path, string rawBody, CancellationToken ct, string? idempotencyKey = null)
+    {
+        var content = new StringContent(rawBody, Encoding.UTF8);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+        var request = new HttpRequestMessage(method, path) { Content = content };
+        if (idempotencyKey is not null)
+        {
+            request.Headers.Add(IdempotencyKey, idempotencyKey);
         }
 
         return client.SendAsync(request, ct);

@@ -246,3 +246,5 @@
 2026-11-19T00:32:21Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 9e14b08
 2026-11-19T00:32:21Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 9e14b08
 2026-11-19T00:32:37Z · review-5 · git diff main...HEAD | git patch-id --stable ( 77f99afb2c0e24dcbaf0702ee5a1b4d6f4111259 ) · exit 0 · HEAD adf437f
+2026-11-19T01:01:24Z · red-F3/14 · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD 52575ff
+2026-11-19T01:01:24Z · red-F3/14 · dotnet run --project tests/Aries.Bookings.Api.Tests ( failed: 16 succeeded: 211; the 16 empty and null body tests fail on keys [$., request]; the [], "x" and three-space guards pass ) · exit 2 · HEAD 52575ff
