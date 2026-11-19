@@ -177,7 +177,9 @@ Replaces `tests/qa/*.http`. Kept current by the **api-tester** in each node's re
 
 Deployment owns `.github/workflows/ci.yml` (testing C12 lists the other steps). **On pushes to `main` only**, a
 separate job: `container: mcr.microsoft.com/playwright:v1.65.1-noble`, a `postgres:17` service container,
-`actions/setup-dotnet`, then `npm ci` and `npm run e2e` in `tests/Aries.Bookings.Web.UiCheck` (every parity spec,
+`actions/setup-dotnet` with `global-json-file: global.json`, `actions/setup-node` with `node-version-file: .nvmrc`,
+`npm ci` in `src/Aries.Bookings.Web` (the web build that `npm run e2e` runs first, C1), then `npm ci` and
+`npm run e2e` in `tests/Aries.Bookings.Web.UiCheck` (every parity spec,
 every axe test, every journey, every baseline). Failure artefacts (`test-results/`, the HTML report) are uploaded.
 
 ## Open questions

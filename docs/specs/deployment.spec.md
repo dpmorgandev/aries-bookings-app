@@ -303,7 +303,7 @@ pausing it afterwards saves instance hours.
 ### Neon
 
 C17. One project `aries-bookings`, region `aws-eu-central-1` (Frankfurt, beside Render's Frankfurt), Postgres 17,
-default branch `main`, database `aries`, the default owner role. No dev branch on Neon: local and CI use their own
+default branch `main`, database `neondb` (Neon's default; David, 2026-11-19), the default owner role. No dev branch on Neon: local and CI use their own
 Postgres. One manual snapshot before F9 (the free plan's one).
 
 ### Local run
