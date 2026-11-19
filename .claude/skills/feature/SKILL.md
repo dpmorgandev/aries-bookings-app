@@ -167,7 +167,7 @@ main checkout `git merge --no-ff feature/<n> -m "merge(<n>): <title>" -m "$(prin
 **B1 mechanical** (g1, g5, scope check, a test passing on a stub): raw output to the producer that caused it,
 once. The same step failing mechanically again is behavioural. **Behavioural** (g2–g4 after green, a FAIL
 verdict, a QA fail row, David's change):
-1. `<k>` = count of `findings/*.json` + 1. A gate failed: before any other command, copy that run's reports, `test-results/` (error contexts, traces) and API log into `findings/<k>-evidence/`; no gate runs again until the investigator returns `environment`. Write `findings/<k>-evidence.md` (gate output, verdict paths, QA row or
+1. `<k>` = count of `findings/*.json` + 1. A gate failed: before any other command, copy that run's reports, `test-results/` (error contexts, traces) and API log raw to `artifacts/`, and into `findings/<k>-evidence/` with path prefixes, the machine name and the OS user name (e.g. xunit `computer=`, `user=`) as `<repo>`, `<machine>`, `<user>`, searched for both names before commit; no gate runs again until the investigator returns `environment`. Write `findings/<k>-evidence.md` (gate output, verdict paths, QA row or
    David's words verbatim). Increment the DAG's `attempts` in the working tree. Run `/save-context`.
 2. Dispatch `investigator`: evidence path, `docs/trace/<n>/prompts/`, earlier findings with `root_cause_key`s,
    rule rows. The stop hook writes `findings/<k>.json`; none written = FAIL, dispatch once more. If its notes name a
