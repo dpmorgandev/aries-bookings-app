@@ -140,8 +140,9 @@ export class ResourcesService {
     return this.http.post<ResourceRetirement>(`/api/resources/${id}/retirement`, { reason });
   }
 
-  /** `GET /api/bookings?resourceId=&status=Active,Pending` from today's London office date (api-contract C8.6, C1.4): the
-   * page as the API sends it, its `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
+  /** `GET /api/bookings?resourceId=&status=Active,Pending&startsAfterNow=true&sort=start`: the bookings starting after
+   * the API's now, the same set the retirement returns (api-contract C8.6, F4/10). The page as the API sends it, its
+   * `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
   futureBookings(resourceId: string): Observable<FutureBookings> {
     return this.http.get<Page<AffectedBooking>>('/api/bookings', {
       params: { resourceId, status: 'Active,Pending', startsAfterNow: 'true', sort: 'start', pageSize: LARGEST_PAGE },
