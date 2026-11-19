@@ -49,6 +49,14 @@ describe('app routes', () => {
     expect(TestBed.inject(Router).url).toBe('/sign-in?returnUrl=%2Fadmin%2Fusers');
   });
 
+  // bug2: `/` has no route of its own, so a signed-out visitor fell to the unguarded `**` and saw "There is no page at /".
+  it('USER-2 · a visitor with no session who opens / lands on sign-in with a returnUrl, not the not-found message', async () => {
+    await harness.navigateByUrl('/');
+
+    expect(TestBed.inject(Router).url, 'the router URL after opening /').toMatch(/^\/sign-in\?returnUrl=/);
+    expect(words(message()), 'the not-found message').not.toContain('There is no page at');
+  });
+
   it('USER-2 · a Member who opens /admin/users is turned away with a message naming the path', async () => {
     TestBed.inject(SessionStore).set(sam);
 

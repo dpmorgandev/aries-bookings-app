@@ -1,0 +1,1 @@
+2026-11-19T22:19:49Z · red-web · npm run build (exit 0); npm test (305: 304 passed, 1 failed: the new USER-2 / test, URL stays '/'); e2e --project=journeys --no-deps -g 'USER-2 · a signed-out visitor who opens /' (1 failed: URL stays '/', Not found shown) · exit 1 · HEAD 2bbeb61 (+ web-tester work, uncommitted)
