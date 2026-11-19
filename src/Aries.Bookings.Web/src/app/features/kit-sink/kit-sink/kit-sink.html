@@ -82,7 +82,7 @@
     <section class="s-stack" aria-labelledby="kit-alternative-card">
       <h2 class="s-section-title" id="kit-alternative-card">alternative-card</h2>
       <table class="k-clash-panel__table">
-        <caption class="k-clash-panel__caption">Default, busy, booked and gone, for {{ data.attendees }} people</caption>
+        <caption class="k-clash-panel__caption">Default, busy, disabled, booked and gone, for {{ data.attendees }} people</caption>
         <thead>
           <tr>
             <th scope="col">Room</th>
@@ -95,6 +95,7 @@
         <tbody>
           <tr ab-alternative-card [alternative]="alts['thames']" [attendees]="data.attendees"></tr>
           <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" [busy]="true"></tr>
+          <tr ab-alternative-card [alternative]="alts['thames']" [attendees]="data.attendees" [disabled]="true"></tr>
           <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" state="booked" href="/bookings" (opened)="open('/bookings')"></tr>
           <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" state="gone"></tr>
         </tbody>

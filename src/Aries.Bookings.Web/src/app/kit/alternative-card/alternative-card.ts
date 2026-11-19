@@ -8,7 +8,8 @@ export type AlternativeState = 'default' | 'booked' | 'gone';
 /** `tr[ab-alternative-card]` (design-system C7, C8, C15; BOOK-9): one alternative as a row of the clash panel's
  * table, so the host is the `<tr>` and carries `k-alternative-card`. Its button books it in one click: `book` emits
  * the alternative once; while `busy` the button is `disabled` with `aria-busy="true"`, the spinner and "Booking…",
- * and a second click emits nothing (UX-2). The signed parts are docs/design/stylekit/components/alternative-card/*.html. */
+ * and a second click emits nothing (UX-2). While `disabled` (another write for the same request is in flight) the
+ * button is `disabled` with its usual label and emits nothing. The signed parts are docs/design/stylekit/components/alternative-card/*.html. */
 @Component({
   // The kit's selector prefix is `ab` (design-system C3, C8); eslint.config.js allows only `app` elements so far.
   // An attribute on `tr` keeps the table's rows (the kit's CSS and the row header's scope need a real `<tr>`).
@@ -30,6 +31,9 @@ export class AlternativeCard {
   readonly attendees = input.required<number>();
   /** True while its booking write is in flight (C15). */
   readonly busy = input(false);
+  /** True while another write for the same request is in flight (another card or the screen's main submit): the
+   * button is `disabled` but not busy, so no `aria-busy`, no spinner and its usual label (UX-2, finding F4/9). */
+  readonly disabled = input(false);
   /** `booked` after the server confirms it, `gone` after a 409 says it was taken (no optimistic state). */
   readonly state = input<AlternativeState>('default');
   /** The new booking's page, on the booked state's "Open booking" link. */
@@ -53,7 +57,7 @@ export class AlternativeCard {
   protected readonly seatBoxes = computed(() => Array.from({ length: Math.max(0, this.alternative().seats - this.attendees()) }));
 
   protected onBook(): void {
-    if (this.busy() || this.state() !== 'default') return;
+    if (this.busy() || this.disabled() || this.state() !== 'default') return;
     this.book.emit(this.alternative());
   }
 
