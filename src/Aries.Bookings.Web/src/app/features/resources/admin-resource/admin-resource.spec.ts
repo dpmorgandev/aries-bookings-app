@@ -280,13 +280,29 @@ describe('AdminResource', () => {
     expect(words(alert)).toContain('Trace ID 00-f3-11-01');
   });
 
-  it('RES-2 · retire reads GET /api/bookings once with resourceId and status=Active, and the heading shows the API totalCount', async () => {
-    await startRetiringHampstead();
+  // F4/4 (criterion F4-4.4, David's ruling 2026-11-19): api-contract C8.6's `status` is a comma-separated list of C9
+  // wire values, and the retire preview asks for `Active,Pending`, the same set the retirement's affectedBookings
+  // lists. This changes F3-11.2's pinned `status=Active`. The params are checked with exact equality (F3/8), with the
+  // clock at Mon 23/11/2026 10:00 London (GMT) so `from` is that office date.
+  it('RES-2 · retire reads GET /api/bookings once with exactly resourceId, status=Active,Pending, from, sort=start and pageSize=100, and the heading shows the API totalCount', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-23T10:00:00Z'));
+    try {
+      await startRetiringHampstead();
+    } finally {
+      vi.useRealTimers();
+    }
 
     const reads = bookingReads();
     expect(reads.length, 'GET /api/bookings requests').toBe(1);
-    expect(reads[0].request.params.get('resourceId')).toBe(hampstead.id);
-    expect(reads[0].request.params.get('status')).toBe('Active');
+    const params = reads[0].request.params;
+    expect(Object.fromEntries(params.keys().map((key) => [key, params.getAll(key)]))).toEqual({
+      resourceId: [hampstead.id],
+      status: ['Active,Pending'],
+      from: ['2026-11-23'],
+      sort: ['start'],
+      pageSize: ['100'],
+    });
     reads[0].flush({ items: hampsteadFuture, page: 1, pageSize: 100, totalCount: 2 });
     await settle();
 
