@@ -24,3 +24,4 @@
 2026-11-19T17:28:00Z · finding-3 · npm run e2e -- --ignore-snapshots -g 'Back to find' (1 passed) · exit 0 · HEAD 4334919 (+ web-tester F4/3 work, uncommitted)
 2026-11-19T17:37:28Z · red-seed · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Seeded* (SeededBookingsTests 7 failed, SeededClashTests 1 failed, SeededBlockClashTests 1 failed; build -warnaserror 0) · exit 0 · HEAD 4fe865b (+ api-tester F4/1 work, uncommitted)
 2026-11-19T17:43:31Z · green-seed · build -warnaserror; format; dotnet run each test project ( Domain 113/113; Services 151/151; Architecture 37/37; Api 369/369;) · exit 0 · HEAD 05c8d44 (+ api-builder F4/1 work, uncommitted)
+2026-11-19T17:46:12Z · e2e · npm run e2e -- --ignore-snapshots (169 passed, 4 failed, 9 did not run) · exit 1 · HEAD e27b659
