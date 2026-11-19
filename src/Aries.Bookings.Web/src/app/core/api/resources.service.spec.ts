@@ -117,3 +117,91 @@ describe('ResourcesService', () => {
     expect(req.request.body).toMatchObject({ name: 'Hampstead', seats: 4, features: ['Screen'] });
   });
 });
+
+// F4: availability (RES-3, api-contract C8.4), blocks (RES-5, C8.3, C11) and the retire preview's read (RES-2, C8.6 with
+// C1.4's office dates). The search is find's signed ready state: Room, Tue 24/11/2026 14:00–15:00, 6, Screen; the
+// block is variant block-res5's (Board Room, Tue 24/11/2026 08:00–19:00, Projector replacement).
+describe('ResourcesService · F4', () => {
+  let resources: ResourcesService;
+  let backend: HttpTestingController;
+  const quietly = { error: () => undefined };
+  const boardRoom = '00000000-0000-4000-8000-200000000001';
+  const blocksUrl = `/api/resources/${boardRoom}/blocks`;
+  const block = { start: '2026-11-24T08:00:00Z', end: '2026-11-24T19:00:00Z', reason: 'Projector replacement', cancelClashes: false };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor])), provideHttpClientTesting()],
+    });
+    resources = TestBed.inject(ResourcesService);
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  const searches = () => backend.match((r) => r.method === 'GET' && r.url === '/api/availability');
+  const blocks = () => backend.match((r) => r.method === 'POST' && r.url === blocksUrl);
+
+  it('RES-3 · availability reads GET /api/availability with type, start, end, attendees and the features joined by commas', () => {
+    resources.availability({
+      type: 'Room', start: '2026-11-24T14:00:00Z', end: '2026-11-24T15:00:00Z', attendees: 6, features: ['Screen', 'VideoConference'],
+    }).subscribe(quietly);
+
+    const sent = searches();
+    expect(sent.length, 'GET /api/availability requests').toBe(1);
+    const params = sent[0].request.params;
+    expect(params.get('type')).toBe('Room');
+    expect(params.get('start')).toBe('2026-11-24T14:00:00Z');
+    expect(params.get('end')).toBe('2026-11-24T15:00:00Z');
+    expect(params.get('attendees')).toBe('6');
+    expect(params.get('features')).toBe('Screen,VideoConference');
+  });
+
+  it('UX-3 · availability is read fresh on every search, never from the session cache', () => {
+    const query = { type: 'Room' as const, start: '2026-11-24T14:00:00Z', end: '2026-11-24T15:00:00Z', attendees: 6, features: [] };
+    resources.availability(query).subscribe(quietly);
+    searches().forEach((r) => r.flush([]));
+    resources.availability(query).subscribe(quietly);
+
+    expect(searches().length, 'the second search is a second request').toBe(1);
+  });
+
+  it('RES-5 · block posts exactly {start, end, reason, cancelClashes} to /api/resources/{id}/blocks', () => {
+    resources.block(boardRoom, block, '1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b').subscribe(quietly);
+
+    const sent = blocks();
+    expect(sent.length, 'POST …/blocks requests').toBe(1);
+    expect(sent[0].request.body).toStrictEqual(block);
+  });
+
+  it('API-5 · block carries the action key as the Idempotency-Key header', () => {
+    resources.block(boardRoom, block, '1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b').subscribe(quietly);
+
+    expect(blocks()[0]?.request.headers.get('Idempotency-Key')).toBe('1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b');
+  });
+
+  it('API-5 · a retry of the same block after a network failure resends the same key', () => {
+    const save = TestBed.runInInjectionContext(() => writeAction((key) => resources.block(boardRoom, block, key)));
+    save.run().subscribe(quietly);
+    const first = blocks()[0];
+    const key = first?.request.headers.get('Idempotency-Key');
+    first?.error(new ProgressEvent('error'), { status: 0 });
+
+    save.run().subscribe(quietly);
+
+    expect(key, 'the first POST has a key').toBeTruthy();
+    expect(blocks()[0]?.request.headers.get('Idempotency-Key')).toBe(key);
+  });
+
+  it('RES-2 · the retire preview reads the future bookings from today as a London office date (api-contract C1.4)', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-23T10:00:00Z'));
+
+    resources.futureBookings(hampstead).subscribe(quietly);
+
+    const reads = backend.match((r) => r.method === 'GET' && r.url === '/api/bookings');
+    expect(reads.length, 'GET /api/bookings requests').toBe(1);
+    expect(reads[0].request.params.get('resourceId')).toBe(hampstead);
+    expect(reads[0].request.params.get('from')).toBe('2026-11-23');
+  });
+});

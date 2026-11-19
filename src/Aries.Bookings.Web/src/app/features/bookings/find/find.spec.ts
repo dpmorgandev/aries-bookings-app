@@ -1,0 +1,176 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { resources, serverError } from '../../../../testing/f4-bookings';
+import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
+import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
+import { errorInterceptor } from '../../../core/problem/error.interceptor';
+import { Find } from './find';
+
+// RES-3, UX-1, UX-2 on the find screen (docs/design/screens/find). The search is the signed ready state's: Room,
+// Tue 24/11/2026 14:00–15:00, 6 people, Screen. The results are seed.json's Kew and Thames as api-contract C8.4
+// `AvailabilityResult`s; the screen shows what the API returns and filters nothing itself (web-architecture C4.3).
+// The browser is en-US in New York (UX-1: whatever the browser's locale).
+const result = (resource: typeof resources.kew) => ({ resource, rules: [], smallerAlternative: null });
+
+describe('Find', () => {
+  asAnEnUsBrowserInNewYork();
+
+  let fixture: ComponentFixture<Find>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<Find>>;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [Find],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(Find);
+    s = screenOf(fixture);
+    await s.settle();
+  });
+
+  const form = () => s.region('search-form');
+  const results = () => s.region('results');
+  const searches = () => backend.match((r) => r.method === 'GET' && r.url === '/api/availability');
+  const cards = () => [...(results()?.querySelectorAll('[data-comp^="resource-card"]') ?? [])];
+
+  /** Fills the search form as a person does and presses Find rooms. */
+  async function search(slot: { date: string; start: string; end: string; people: string; features?: string[] }) {
+    const type = s.control(form(), 'Type') as unknown as HTMLSelectElement;
+    s.type(type, 'Room');
+    s.type(s.control(form(), 'Date'), slot.date);
+    s.type(s.control(form(), 'Start'), slot.start);
+    s.type(s.control(form(), 'End'), slot.end);
+    s.type(s.control(form(), 'People'), slot.people);
+    for (const box of [...(form()?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? [])]) {
+      if (box.checked !== (slot.features ?? []).includes(box.value)) box.click();
+    }
+    await s.settle();
+    s.button(form(), /^Find rooms$/).click();
+    await s.settle();
+  }
+
+  const tomorrowAt2 = { date: '24/11/2026', start: '14:00', end: '15:00', people: '6', features: ['Screen'] };
+
+  it('RES-3 · Find rooms sends one GET /api/availability with Room, the London slot as UTC instants, 6 and Screen', async () => {
+    await search(tomorrowAt2);
+
+    const sent = searches();
+    expect(sent.length, 'GET /api/availability requests').toBe(1);
+    const params = sent[0].request.params;
+    expect(params.get('type')).toBe('Room');
+    expect(instant(params.get('start'))).toBe('2026-11-24T14:00:00.000Z');
+    expect(instant(params.get('end'))).toBe('2026-11-24T15:00:00.000Z');
+    expect(params.get('attendees')).toBe('6');
+    expect(params.get('features')).toBe('Screen');
+  });
+
+  it('UX-1 · a June slot typed as 15/06/2027 14:00–15:00 is sent as 13:00Z–14:00Z (British Summer Time)', async () => {
+    await search({ ...tomorrowAt2, date: '15/06/2027' });
+
+    const params = searches()[0]?.request.params;
+    expect(instant(params?.get('start'))).toBe('2027-06-15T13:00:00.000Z');
+    expect(instant(params?.get('end'))).toBe('2027-06-15T14:00:00.000Z');
+  });
+
+  it('UX-1 · a date typed as 13/01/2027 is 13 January, not 1 of a thirteenth month', async () => {
+    await search({ ...tomorrowAt2, date: '13/01/2027' });
+
+    expect(instant(searches()[0]?.request.params.get('start'))).toBe('2027-01-13T14:00:00.000Z');
+  });
+
+  it('UX-1 · a date typed as 24/11/26 is taken as 24/11/2026', async () => {
+    await search({ ...tomorrowAt2, date: '24/11/26' });
+
+    expect(instant(searches()[0]?.request.params.get('start'))).toBe('2026-11-24T14:00:00.000Z');
+  });
+
+  it('UX-1 · a start typed as 1400 is taken as 14:00', async () => {
+    await search({ ...tomorrowAt2, start: '1400' });
+
+    expect(instant(searches()[0]?.request.params.get('start'))).toBe('2026-11-24T14:00:00.000Z');
+  });
+
+  it('UX-1 · a date typed as 31/02/2027 is refused with Enter a date as dd/mm/yyyy, and no search is sent', async () => {
+    await search({ ...tomorrowAt2, date: '31/02/2027' });
+
+    const date = s.control(form(), 'Date');
+    expect(date.getAttribute('aria-invalid')).toBe('true');
+    expect(s.describedBy(date)).toContain('Enter a date as dd/mm/yyyy');
+    expect(searches().length, 'GET /api/availability requests').toBe(0);
+  });
+
+  it('UX-1 · a start typed as 14:10 is refused with Times are on the quarter hour, e.g. 14:15, and no search is sent', async () => {
+    await search({ ...tomorrowAt2, start: '14:10' });
+
+    const start = s.control(form(), 'Start');
+    expect(start.getAttribute('aria-invalid')).toBe('true');
+    expect(s.describedBy(start)).toContain('Times are on the quarter hour, e.g. 14:15');
+    expect(searches().length, 'GET /api/availability requests').toBe(0);
+  });
+
+  it('UX-2 · the results region is aria-busy while the search is in flight, and not after', async () => {
+    await search(tomorrowAt2);
+    expect(results()?.getAttribute('aria-busy')).toBe('true');
+
+    s.mustFind(searches()[0], 'the search').flush([result(resources.kew)]);
+    await s.settle();
+
+    expect(results()?.getAttribute('aria-busy')).not.toBe('true');
+  });
+
+  it('RES-3 · the results are exactly the resources the API returned, in its order, each with its seats', async () => {
+    await search({ ...tomorrowAt2, start: '15:00', end: '16:00' });
+    s.mustFind(searches()[0], 'the search').flush([result(resources.kew), result(resources.thames)]);
+    await s.settle();
+
+    expect(cards().length, 'resource cards').toBe(2);
+    expect(words(cards()[0])).toContain('Kew');
+    expect(words(cards()[0])).toContain('6');
+    expect(words(cards()[1])).toContain('Thames');
+    expect(words(cards()[1])).toContain('8');
+  });
+
+  it('RES-3 · each result offers Book <name> that opens /book for that resource, the slot as UTC instants, and the people', async () => {
+    await search(tomorrowAt2);
+    s.mustFind(searches()[0], 'the search').flush([result(resources.kew)]);
+    await s.settle();
+
+    const book = s.mustFind(s.links(results(), /^Book Kew\b/)[0], 'the Book Kew link');
+    const href = new URL(book.getAttribute('href') ?? '', 'http://localhost/');
+    expect(href.pathname).toBe('/book');
+    expect(href.searchParams.get('resourceId')).toBe(resources.kew.id);
+    expect(instant(href.searchParams.get('start'))).toBe('2026-11-24T14:00:00.000Z');
+    expect(instant(href.searchParams.get('end'))).toBe('2026-11-24T15:00:00.000Z');
+    expect(href.searchParams.get('attendees')).toBe('6');
+  });
+
+  it('RES-3 · no free room shows the empty state, not a list', async () => {
+    await search({ ...tomorrowAt2, features: ['Screen', 'VideoConference'] });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    expect(cards().length).toBe(0);
+    expect(results()?.querySelector('[data-comp^="empty-state"]'), 'the empty state').toBeTruthy();
+  });
+
+  // F3/11: a failed read is shown as failed, with its trace ID, never as "0 rooms free".
+  it('RES-3 · a failed search shows The free rooms didn’t load. with the trace ID and Search again, never an empty result', async () => {
+    await search(tomorrowAt2);
+    s.mustFind(searches()[0], 'the search').flush(serverError('00-f4-find-500'), { status: 500, statusText: 'Server Error' });
+    await s.settle();
+
+    const alert = s.mustFind(results()?.querySelector('[data-comp^="inline-alert"]'), 'the inline alert');
+    expect(words(alert.querySelector('.k-inline-alert__title'))).toBe('The free rooms didn’t load.');
+    expect(words(alert)).toContain('Trace ID 00-f4-find-500');
+    expect(s.button(alert, /^Search again$/)).toBeTruthy();
+    expect(results()?.querySelector('[data-comp^="empty-state"]')).toBeNull();
+  });
+});

@@ -2,3 +2,7 @@
 2026-11-19T14:02:17Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD d85f40b
 2026-11-19T14:02:17Z · red-api · dotnet run each test project with xUnit XML; Rule-traited tests in new files: 267 fail, 0 pass (Domain 72, Services 67, Api 128); untraited passing in new files 0; Architecture 37/37 after removing F4 IDs from rule-coverage.pending.txt · exit 0 · HEAD d85f40b
 2026-11-19T14:02:17Z · red-rules · git grep --cached rule IDs: BOOK-1 94, BOOK-2 42, BOOK-4 44, BOOK-5 36, BOOK-6 31, BOOK-9 20, RES-3 28, RES-5 39, UX-1 21; missing none · exit 0 · HEAD d85f40b
+2026-11-19T14:47:13Z · red-web-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree) · exit 0 · HEAD f7da98d
+2026-11-19T14:47:13Z · red-web-build · npm run build; npm run lint in src/Aries.Bookings.Web · exit 0 · HEAD f7da98d
+2026-11-19T14:47:13Z · red-web-test · npm test ( Tests 82 failed | 159 passed (241); the 82 are the new F4 specs, the 159 existing ) · exit 1 · HEAD f7da98d
+2026-11-19T14:47:13Z · red-web-e2e · tester's run: npm run e2e -- --ignore-snapshots --no-deps on 5 parity files and 3 journeys: 73 failed, 4 did not run, 23 passed (F3's existing admin-resource tests) · reported, not rerun · HEAD f7da98d

@@ -3,7 +3,7 @@ import { secureOriginArgs } from './support/secure-context';
 
 // e2e C1: Chromium only, two workers, no retries, a browser that is deliberately not British (UX-1), dark theme,
 // one project per signed width. Each parity title ends in its width, so each project runs only its own; the axe
-// tests and journeys run once, in the 1440 project (an axe test sets both widths itself).
+// tests run once, in the 1440 project (an axe test sets both widths itself); journeys run once, in their own project.
 export default defineConfig({
   testDir: '.',
   // runner/: the UI check's own guards (F3/2, F3/3), unit-level, run once in the 1440 project.
@@ -38,8 +38,12 @@ export default defineConfig({
     deviceScaleFactor: 1,
     trace: 'retain-on-failure',
   },
+  // F4: journeys write to the one shared database (a booking made, changed, cancelled; a block that cancels a seed
+  // booking), so they run in their own project, at 1440, after both parity projects have finished; every parity
+  // state then reads the seed as it was. A run of journeys alone: `-- --project=journeys --no-deps`.
   projects: [
-    { name: '1440', use: { viewport: { width: 1440, height: 900 } }, grepInvert: / · 390$/ },
-    { name: '390', use: { viewport: { width: 390, height: 844 } }, grep: / · 390$/ },
+    { name: '1440', use: { viewport: { width: 1440, height: 900 } }, grepInvert: / · 390$/, testIgnore: 'journeys/**' },
+    { name: '390', use: { viewport: { width: 390, height: 844 } }, grep: / · 390$/, testIgnore: 'journeys/**' },
+    { name: 'journeys', use: { viewport: { width: 1440, height: 900 } }, testMatch: 'journeys/**/*.spec.ts', dependencies: ['1440', '390'] },
   ],
 });

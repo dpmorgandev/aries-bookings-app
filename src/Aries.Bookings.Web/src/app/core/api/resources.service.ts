@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SessionCache } from '../cache/session-cache';
 import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
+import type { Booking, ResourceSummary } from './bookings.service';
 import { Page } from './page';
 
 // api-contract C8.3, C9 (RES-1, RES-2). The list is reference data, cached for the session (UX-3).
@@ -69,6 +70,42 @@ export interface FutureBookings {
   totalCount: number;
 }
 
+/** `GET /api/availability` query (api-contract C8.4, RES-3): `start` and `end` are UTC instants. */
+export interface AvailabilityQuery {
+  type: ResourceType;
+  start: string;
+  end: string;
+  attendees: number;
+  features: RoomFeature[];
+}
+
+/** api-contract C8.5 `RuleText`. */
+export interface RuleText {
+  ruleId: string;
+  text: string;
+}
+
+/** api-contract C8.4 `AvailabilityResult`. */
+export interface AvailabilityResult {
+  resource: Resource;
+  rules: RuleText[];
+  smallerAlternative: ResourceSummary | null;
+}
+
+/** `POST /api/resources/{id}/blocks` body (api-contract C8.3, RES-5). */
+export interface BlockInput {
+  start: string;
+  end: string;
+  reason: string;
+  cancelClashes: boolean;
+}
+
+/** `POST /api/resources/{id}/blocks` → 201. */
+export interface BlockResult {
+  block: Booking;
+  clashingBookings: Booking[];
+}
+
 /** api-contract C4 (API-4): the largest page, so one read shows every resource the office has. */
 const LARGEST_PAGE = 100;
 
@@ -110,5 +147,17 @@ export class ResourcesService {
     return this.http.get<Page<AffectedBooking>>('/api/bookings', {
       params: { resourceId, status: 'Active', from, sort: 'start', pageSize: LARGEST_PAGE },
     });
+  }
+
+  /** `GET /api/availability?type=&start=&end=&attendees=&features=` (RES-3): only resources free and allowed for
+   * the slot, as the API sends them; never cached (UX-3). Red shell (F4): throws until green builds it. */
+  availability(query: AvailabilityQuery): Observable<AvailabilityResult[]> {
+    throw new Error(`ResourcesService.availability(${query.type}) is a red shell; F4 green builds it`);
+  }
+
+  /** `POST /api/resources/{id}/blocks` with `key` on the request's IDEMPOTENCY_KEY context (RES-5, API-5). Red shell
+   * (F4): throws until green builds it. */
+  block(id: string, body: BlockInput, key: string): Observable<BlockResult> {
+    throw new Error(`ResourcesService.block(${id}, ${body.cancelClashes}, ${key.length}) is a red shell; F4 green builds it`);
   }
 }

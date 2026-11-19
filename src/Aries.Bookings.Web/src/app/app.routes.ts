@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
+import { Book } from './features/bookings/book/book';
+import { BookingDetail } from './features/bookings/booking/booking';
+import { Find } from './features/bookings/find/find';
+import { MyBookings } from './features/bookings/my-bookings/my-bookings';
 import { NotFound } from './features/not-found/not-found/not-found';
 import { AdminResource } from './features/resources/admin-resource/admin-resource';
 import { AdminResources } from './features/resources/admin-resources/admin-resources';
@@ -11,6 +15,10 @@ import { AdminUsers } from './features/users/admin-users/admin-users';
 // `forbidden` is where roleGuard sends the wrong role: the not-found screen's forbidden state, naming the path.
 export const routes: Routes = [
   { path: 'sign-in', component: SignIn, title: 'Sign in · Aries bookings' },
+  { path: 'find', component: Find, canActivate: [authGuard], title: 'Find · Aries bookings' },
+  { path: 'book', component: Book, canActivate: [authGuard], title: 'Book · Aries bookings' },
+  { path: 'bookings', component: MyBookings, canActivate: [authGuard], title: 'My bookings · Aries bookings' },
+  { path: 'bookings/:id', component: BookingDetail, canActivate: [authGuard], title: 'Booking · Aries bookings' },
   { path: 'admin/users', component: AdminUsers, canActivate: [authGuard, roleGuard('Admin')], title: 'Users · Aries bookings' },
   { path: 'admin/resources', component: AdminResources, canActivate: [authGuard, roleGuard('Admin')], title: 'Resources · Aries bookings' },
   { path: 'admin/resources/:id', component: AdminResource, canActivate: [authGuard, roleGuard('Admin')], title: 'Resource · Aries bookings' },
