@@ -53,6 +53,9 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
 
 - 2026-11-17, David: Q1–Q21 answered one at a time (requirements §7). "approve counts for all specs": approving
   this plan approves all 16 specs.
+- 2026-11-19, David: "Yes approve" (B5 RULE CHANGE, finding F4/1). F4 seeds data-model C10's bookings with
+  seed.json's ids (past, future, cancelled with reasons, the Kew block) and their audit entries, so F4's e2e reads
+  them; DATA-2 moves into F4's touches. Catering lines and F6's utilisation shaping and acceptance stay in F6.
 
 ## F10: Skeleton live
 

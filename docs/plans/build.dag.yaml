@@ -166,7 +166,7 @@ nodes:
   depends_on: [F3]
   rules: [BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-9, RES-3, RES-5, UX-1]
   cuttable: []
-  touches: [RES-2, AUDIT-1, UX-2, API-5]
+  touches: [RES-2, AUDIT-1, UX-2, API-5, DATA-2]
   fixes: []
   design: false
   screens: [find, book, my-bookings, booking, admin-resource]
