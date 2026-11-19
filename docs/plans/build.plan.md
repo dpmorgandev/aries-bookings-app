@@ -66,6 +66,11 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
   BOOK-4's history state unchecked. F4/5 instead follows its test-only fix (kind brief): the cancelled reach reads
   the real seeded API and fills only `items[].catering` from seed.json (F4-5.1–F4-5.3); the catering ruling stands,
   and the node that seeds catering removes the fill. David may still choose the deferral.
+- 2026-11-19, David: "Proceed with recommendations" (B5 SPEC FIX and RULE CHANGE, findings F4/8 and F4/10). F4/8:
+  `PUT /api/bookings/{id}` on a block is 409 RES-5 with the pinned words (api-contract C2.8, C4, C8.3); the
+  booking page shows no change form for a block (F4-8.1–F4-8.5). F4/10, option A: `startsAfterNow=true` on the
+  bookings list, the retire preview sends it with no `from`, and "future" means "starts after now" on both the
+  preview and `affectedBookings` (F4-10.1–F4-10.4).
 
 ## F10: Skeleton live
 

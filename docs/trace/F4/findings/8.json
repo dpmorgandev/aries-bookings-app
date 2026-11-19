@@ -7,7 +7,7 @@
     "BOOK-5",
     "RES-5"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "reviewer",
   "source_ref": "R1 (docs/trace/F4/verdicts/1-reviewer.json, round 1, head 4b1996b, code b0517c9); R9 and R4 named in Also",
   "what_failed": "Expected: an admin's PUT /api/bookings/{id} on a row of kind Block is refused with a 4xx problem that has a ruleId and words saying how to fix it (api-contract C2.7 keeps 500 for the unexpected). What happened: Booking.Change accepts the Block and writes the request's attendees onto it. Postgres ck_bookings_block refuses the row with 23514, which no layer maps, so the API answers a generic 500. The booking page lets an admin reach this, because it shows the change form for a block.",
