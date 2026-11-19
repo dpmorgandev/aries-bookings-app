@@ -31,57 +31,79 @@ public sealed class Booking
         string? cancellationReason,
         DateTimeOffset? decidedAt,
         Guid? decidedByUserId,
-        DateTimeOffset? checkedInAt) =>
-        throw new NotImplementedException();
+        DateTimeOffset? checkedInAt)
+    {
+        Id = id;
+        Kind = kind;
+        ResourceId = resourceId;
+        Start = start;
+        End = end;
+        BufferMinutes = bufferMinutes;
+        OccupiedUntil = occupiedUntil;
+        Status = status;
+        ForUserId = forUserId;
+        MadeByUserId = madeByUserId;
+        Attendees = attendees;
+        SeatsAtBooking = seatsAtBooking;
+        Title = title;
+        Reason = reason;
+        CreatedAt = createdAt;
+        CancelledAt = cancelledAt;
+        CancelledByUserId = cancelledByUserId;
+        CancellationReason = cancellationReason;
+        DecidedAt = decidedAt;
+        DecidedByUserId = decidedByUserId;
+        CheckedInAt = checkedInAt;
+    }
 
-    public Guid Id => throw new NotImplementedException();
+    public Guid Id { get; }
 
-    public BookingKind Kind => throw new NotImplementedException();
+    public BookingKind Kind { get; }
 
-    public Guid ResourceId => throw new NotImplementedException();
+    public Guid ResourceId { get; }
 
-    public DateTimeOffset Start => throw new NotImplementedException();
+    public DateTimeOffset Start { get; }
 
-    public DateTimeOffset End => throw new NotImplementedException();
+    public DateTimeOffset End { get; }
 
-    public int BufferMinutes => throw new NotImplementedException();
+    public int BufferMinutes { get; }
 
-    public DateTimeOffset OccupiedUntil => throw new NotImplementedException();
+    public DateTimeOffset OccupiedUntil { get; }
 
-    public BookingStatus Status => throw new NotImplementedException();
+    public BookingStatus Status { get; }
 
     /// <summary>Who it is for (BOOK-6 lists by it); null for a block.</summary>
-    public Guid? ForUserId => throw new NotImplementedException();
+    public Guid? ForUserId { get; }
 
     /// <summary>Who made it: equal to <see cref="ForUserId"/> unless an admin booked on someone's behalf (BOOK-10).</summary>
-    public Guid MadeByUserId => throw new NotImplementedException();
+    public Guid MadeByUserId { get; }
 
-    public int? Attendees => throw new NotImplementedException();
+    public int? Attendees { get; }
 
     /// <summary>The resource's seats when booked, so a later seat change doesn't rewrite UTIL-4 history.</summary>
-    public int? SeatsAtBooking => throw new NotImplementedException();
+    public int? SeatsAtBooking { get; }
 
-    public string? Title => throw new NotImplementedException();
+    public string? Title { get; }
 
     /// <summary>A block's reason (RES-5); null for a booking.</summary>
-    public string? Reason => throw new NotImplementedException();
+    public string? Reason { get; }
 
-    public DateTimeOffset CreatedAt => throw new NotImplementedException();
+    public DateTimeOffset CreatedAt { get; }
 
-    public DateTimeOffset? CancelledAt => throw new NotImplementedException();
+    public DateTimeOffset? CancelledAt { get; }
 
-    public Guid? CancelledByUserId => throw new NotImplementedException();
+    public Guid? CancelledByUserId { get; }
 
-    public string? CancellationReason => throw new NotImplementedException();
+    public string? CancellationReason { get; }
 
-    public DateTimeOffset? DecidedAt => throw new NotImplementedException();
+    public DateTimeOffset? DecidedAt { get; }
 
-    public Guid? DecidedByUserId => throw new NotImplementedException();
+    public Guid? DecidedByUserId { get; }
 
-    public DateTimeOffset? CheckedInAt => throw new NotImplementedException();
+    public DateTimeOffset? CheckedInAt { get; }
 
     /// <summary><see cref="BookingStatus.Pending"/> or <see cref="BookingStatus.Confirmed"/>: the row holds its slot.</summary>
-    public bool IsActive => throw new NotImplementedException();
+    public bool IsActive => Status is BookingStatus.Pending or BookingStatus.Confirmed;
 
     /// <summary>
     /// A new confirmed booking, created at <paramref name="now"/>. Every 422 rule is collected together (architecture
@@ -98,8 +120,38 @@ public sealed class Booking
         int? attendees,
         string? title,
         int bufferMinutes,
-        DateTimeOffset now) =>
-        throw new NotImplementedException();
+        DateTimeOffset now)
+    {
+        var violations = RuleViolations(resource, start, end, now);
+        if (violations.Length > 0)
+        {
+            return Result<Booking>.Failure(violations);
+        }
+
+        var utcEnd = end.ToUniversalTime();
+        return Result<Booking>.Success(new Booking(
+            id,
+            BookingKind.Booking,
+            resource.Id,
+            start.ToUniversalTime(),
+            utcEnd,
+            bufferMinutes,
+            utcEnd.AddMinutes(bufferMinutes),
+            BookingStatus.Confirmed,
+            forUserId,
+            madeByUserId,
+            attendees,
+            resource.Seats,
+            title,
+            reason: null,
+            now,
+            cancelledAt: null,
+            cancelledByUserId: null,
+            cancellationReason: null,
+            decidedAt: null,
+            decidedByUserId: null,
+            checkedInAt: null));
+    }
 
     /// <summary>RES-5: a confirmed block with its reason, buffer 0, for nobody; BOOK-2's interval and grid checked as for a booking.</summary>
     public static Result<Booking> CreateBlock(
@@ -109,10 +161,43 @@ public sealed class Booking
         DateTimeOffset start,
         DateTimeOffset end,
         string reason,
-        DateTimeOffset now) =>
-        throw new NotImplementedException();
+        DateTimeOffset now)
+    {
+        var violations = IntervalViolations(start, end, now);
+        if (violations.Length > 0)
+        {
+            return Result<Booking>.Failure(violations);
+        }
 
-    /// <summary>BOOK-5: rescheduled, or its attendees and title changed, with every rule re-checked as if new.</summary>
+        var utcEnd = end.ToUniversalTime();
+        return Result<Booking>.Success(new Booking(
+            id,
+            BookingKind.Block,
+            resource.Id,
+            start.ToUniversalTime(),
+            utcEnd,
+            bufferMinutes: 0,
+            utcEnd,
+            BookingStatus.Confirmed,
+            forUserId: null,
+            madeByUserId,
+            attendees: null,
+            seatsAtBooking: null,
+            title: null,
+            reason,
+            now,
+            cancelledAt: null,
+            cancelledByUserId: null,
+            cancellationReason: null,
+            decidedAt: null,
+            decidedByUserId: null,
+            checkedInAt: null));
+    }
+
+    /// <summary>
+    /// BOOK-5: rescheduled, or its attendees and title changed, with every rule re-checked as if new. A booking that
+    /// no longer holds its slot can't be changed (a <c>Conflict</c>, like cancelling twice).
+    /// </summary>
     public Result<Booking> Change(
         Resource resource,
         DateTimeOffset start,
@@ -120,22 +205,103 @@ public sealed class Booking
         int? attendees,
         string? title,
         int bufferMinutes,
-        DateTimeOffset now) =>
-        throw new NotImplementedException();
+        DateTimeOffset now)
+    {
+        if (!IsActive)
+        {
+            return Result<Booking>.Failure(new RuleViolation(
+                RuleIds.Book5,
+                ViolationKind.Conflict,
+                $"This booking is {Status.ToString().ToLowerInvariant()}, so it can't be changed. Make a new booking instead."));
+        }
+
+        var violations = RuleViolations(resource, start, end, now);
+        if (violations.Length > 0)
+        {
+            return Result<Booking>.Failure(violations);
+        }
+
+        var utcEnd = end.ToUniversalTime();
+        return Result<Booking>.Success(new Booking(
+            Id,
+            Kind,
+            ResourceId,
+            start.ToUniversalTime(),
+            utcEnd,
+            bufferMinutes,
+            utcEnd.AddMinutes(bufferMinutes),
+            Status,
+            ForUserId,
+            MadeByUserId,
+            attendees,
+            SeatsAtBooking,
+            title,
+            Reason,
+            CreatedAt,
+            CancelledAt,
+            CancelledByUserId,
+            CancellationReason,
+            DecidedAt,
+            DecidedByUserId,
+            CheckedInAt));
+    }
 
     /// <summary>
     /// BOOK-4, in api-contract C4's order: someone else's booking cancelled by a Member is <c>Forbidden</c>; an
     /// inactive one is a <c>Conflict</c> (cancelling twice); an admin cancelling someone else's without a reason is a
     /// business-rule violation. The cancelled row frees its slot and stays in history.
     /// </summary>
-    public Result<Booking> Cancel(Guid byUserId, Role byRole, string? reason, DateTimeOffset now) =>
-        throw new NotImplementedException();
+    public Result<Booking> Cancel(Guid byUserId, Role byRole, string? reason, DateTimeOffset now)
+    {
+        var isOwn = ForUserId == byUserId;
+        if (!isOwn && byRole != Role.Admin)
+        {
+            return Refused(ViolationKind.Forbidden, "This booking belongs to someone else, so only they or an admin can cancel it.");
+        }
+
+        if (!IsActive)
+        {
+            return Refused(ViolationKind.Conflict, "This booking is already cancelled, so nothing changed. Pick an active booking to cancel.");
+        }
+
+        if (!isOwn && string.IsNullOrWhiteSpace(reason))
+        {
+            return Refused(ViolationKind.BusinessRule, "A reason is needed to cancel someone else's booking. Add the reason and try again.");
+        }
+
+        return Result<Booking>.Success(new Booking(
+            Id,
+            Kind,
+            ResourceId,
+            Start,
+            End,
+            BufferMinutes,
+            OccupiedUntil,
+            BookingStatus.Cancelled,
+            ForUserId,
+            MadeByUserId,
+            Attendees,
+            SeatsAtBooking,
+            Title,
+            Reason,
+            CreatedAt,
+            now,
+            byUserId,
+            string.IsNullOrWhiteSpace(reason) ? null : reason,
+            DecidedAt,
+            DecidedByUserId,
+            CheckedInAt));
+    }
 
     /// <summary>
     /// BOOK-1 (domain half): the first active row on the same resource, other than this booking itself (BOOK-5), whose
     /// <c>[Start, OccupiedUntil)</c> overlaps this one's; null when the slot is free. Touching intervals don't clash.
     /// </summary>
-    public Booking? FindClash(IEnumerable<Booking> others) => throw new NotImplementedException();
+    public Booking? FindClash(IEnumerable<Booking> others) => others
+        .Where(other => other.Id != Id && other.IsActive && other.ResourceId == ResourceId)
+        .Where(other => Start < other.OccupiedUntil && other.Start < OccupiedUntil)
+        .OrderBy(other => other.Start)
+        .FirstOrDefault();
 
     public static Booking Restore(
         Guid id,
@@ -159,5 +325,70 @@ public sealed class Booking
         DateTimeOffset? decidedAt,
         Guid? decidedByUserId,
         DateTimeOffset? checkedInAt) =>
-        throw new NotImplementedException();
+        new(
+            id,
+            kind,
+            resourceId,
+            start,
+            end,
+            bufferMinutes,
+            occupiedUntil,
+            status,
+            forUserId,
+            madeByUserId,
+            attendees,
+            seatsAtBooking,
+            title,
+            reason,
+            createdAt,
+            cancelledAt,
+            cancelledByUserId,
+            cancellationReason,
+            decidedAt,
+            decidedByUserId,
+            checkedInAt);
+
+    private static Result<Booking> Refused(ViolationKind kind, string message) =>
+        Result<Booking>.Failure(new RuleViolation(RuleIds.Book4, kind, message));
+
+    private static RuleViolation[] RuleViolations(Resource resource, DateTimeOffset start, DateTimeOffset end, DateTimeOffset now)
+    {
+        var violations = IntervalViolations(start, end, now);
+        return resource.IsRetired
+            ? [.. violations, new RuleViolation(
+                RuleIds.Res2,
+                ViolationKind.BusinessRule,
+                $"{resource.Name} is retired, so it can't be booked. Pick a resource that is still active.")]
+            : violations;
+    }
+
+    /// <summary>BOOK-2: every way the interval is wrong, together (architecture C4).</summary>
+    private static RuleViolation[] IntervalViolations(DateTimeOffset start, DateTimeOffset end, DateTimeOffset now)
+    {
+        var violations = new List<RuleViolation>();
+        if (end <= start)
+        {
+            violations.Add(Book2(
+                $"The booking ends at {OfficeTime.Describe(end)}, which is not after its start at {OfficeTime.Describe(start)}. Choose an end after the start."));
+        }
+
+        if (!OfficeTime.IsOnGrid(start))
+        {
+            violations.Add(Book2($"The start {OfficeTime.Describe(start)} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45."));
+        }
+
+        if (!OfficeTime.IsOnGrid(end))
+        {
+            violations.Add(Book2($"The end {OfficeTime.Describe(end)} is not on the 15-minute grid. Choose an end at :00, :15, :30 or :45."));
+        }
+
+        if (start < now)
+        {
+            violations.Add(Book2($"The start {OfficeTime.Describe(start)} has already passed. Choose a start from now on."));
+        }
+
+        return [.. violations];
+    }
+
+    private static RuleViolation Book2(string message) => new(RuleIds.Book2, ViolationKind.BusinessRule, message);
 }

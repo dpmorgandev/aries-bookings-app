@@ -1,0 +1,36 @@
+using System.Globalization;
+
+namespace Aries.Bookings.Domain.Common;
+
+/// <summary>
+/// The office's clock face (architecture C6): rules about days, hours and the 15-minute grid are read in
+/// Europe/London, so BST and GMT both count. Stored instants stay UTC.
+/// </summary>
+public static class OfficeTime
+{
+    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/London");
+
+    /// <summary>BOOK-2's grid: bookings start and end on a quarter of an hour.</summary>
+    public static readonly TimeSpan Grid = TimeSpan.FromMinutes(15);
+
+    public static DateTime ToLocal(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Zone).DateTime;
+
+    public static DateOnly DateOf(DateTimeOffset instant) => DateOnly.FromDateTime(ToLocal(instant));
+
+    /// <summary>The UTC instant London's <paramref name="date"/> begins at, so a 23 h or 25 h day is measured right.</summary>
+    public static DateTimeOffset StartOfDay(DateOnly date) =>
+        new(TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(TimeOnly.MinValue), Zone), TimeSpan.Zero);
+
+    /// <summary>BOOK-2: on a quarter of an hour exactly, seconds included.</summary>
+    public static bool IsOnGrid(DateTimeOffset instant) => ToLocal(instant).TimeOfDay.Ticks % Grid.Ticks == 0;
+
+    /// <summary>An instant as a message shows it: London time, for example <c>Wed 25 Nov 10:00</c>.</summary>
+    public static string Describe(DateTimeOffset instant) => ToLocal(instant).ToString("ddd d MMM HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>A slot as a message shows it: <c>14:00–15:00 on Thu 20 Nov</c>, or both ends in full when it spans days.</summary>
+    public static string DescribeSlot(DateTimeOffset start, DateTimeOffset end) => DateOf(start) == DateOf(end)
+        ? $"{Format(start, "HH:mm")}–{Format(end, "HH:mm")} on {Format(start, "ddd d MMM")}"
+        : $"{Describe(start)}–{Describe(end)}";
+
+    private static string Format(DateTimeOffset instant, string format) => ToLocal(instant).ToString(format, CultureInfo.InvariantCulture);
+}

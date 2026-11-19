@@ -23,6 +23,7 @@ services.AddScoped<IAuthService, AuthService>();
 services.AddScoped<IDemoAccountService, DemoAccountService>();
 services.AddScoped<IUserService, UserService>();
 services.AddScoped<IResourceService, ResourceService>();
+services.AddScoped<IBookingService, BookingService>();
 
 services.AddDemoAndSeedOptions();
 services.AddAuth();

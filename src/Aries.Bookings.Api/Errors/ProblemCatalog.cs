@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Common;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -83,7 +84,7 @@ internal static class ProblemCatalog
         {
             foreach (var (name, value) in first.Extensions)
             {
-                problem.Extensions[name] = value;
+                problem.Extensions[name] = BookingContractMapper.ToWire(value);
             }
         }
 

@@ -10,11 +10,14 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
 {
     private const string UniqueViolation = "23505";
 
+    /// <summary>23P01: BOOK-1's exclusion constraint refused an overlapping active booking.</summary>
+    private const string ExclusionViolation = "23P01";
+
     private IDbContextTransaction? transaction;
 
     public async Task BeginAsync(CancellationToken ct) => transaction ??= await db.Database.BeginTransactionAsync(ct);
 
-    /// <summary>Architecture C5: a unique index's refusal or a stale <c>xmin</c> becomes a <see cref="PersistenceConflictException"/>.</summary>
+    /// <summary>Architecture C5: a unique index's or the exclusion constraint's refusal, or a stale <c>xmin</c> becomes a <see cref="PersistenceConflictException"/>.</summary>
     public async Task SaveChangesAsync(CancellationToken ct)
     {
         try
@@ -38,13 +41,15 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
         }
     }
 
-    private static ConflictReason? UniqueConflictOf(DbUpdateException exception) =>
-        exception.InnerException is PostgresException { SqlState: UniqueViolation } violation
-            ? violation.ConstraintName switch
-            {
-                "ux_users_email" => ConflictReason.DuplicateEmail,
-                "ux_resources_type_name" => ConflictReason.DuplicateName,
-                _ => null,
-            }
-            : null;
+    private static ConflictReason? UniqueConflictOf(DbUpdateException exception) => exception.InnerException switch
+    {
+        PostgresException { SqlState: UniqueViolation } violation => violation.ConstraintName switch
+        {
+            "ux_users_email" => ConflictReason.DuplicateEmail,
+            "ux_resources_type_name" => ConflictReason.DuplicateName,
+            _ => null,
+        },
+        PostgresException { SqlState: ExclusionViolation, ConstraintName: "ex_bookings_no_overlap" } => ConflictReason.Overlap,
+        _ => null,
+    };
 }

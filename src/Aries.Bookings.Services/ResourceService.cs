@@ -12,6 +12,9 @@ public sealed class ResourceService(
 {
     private static readonly IReadOnlyDictionary<string, string?> NoFields = new Dictionary<string, string?>();
 
+    /// <summary>Null for the services built without bookings (the read-only and pre-F4 constructors): nothing is affected.</summary>
+    private readonly IBookingRepository? bookings;
+
     /// <summary>The read-only use cases need only the repository; the write use cases need the wider constructor.</summary>
     public ResourceService(IResourceRepository resources)
         : this(resources, null!, null!, null!, TimeProvider.System)
@@ -22,7 +25,7 @@ public sealed class ResourceService(
     public ResourceService(
         IResourceRepository resources, IBookingRepository bookings, IUserRepository users, IAuditLog auditLog, IUnitOfWork unitOfWork, TimeProvider clock)
         : this(resources, users, auditLog, unitOfWork, clock) =>
-        throw new NotImplementedException();
+        this.bookings = bookings;
 
     public async Task<Result<Page<Resource>>> ListAsync(Actor actor, ResourceQuery query, CancellationToken ct)
     {
@@ -131,9 +134,12 @@ public sealed class ResourceService(
         auditLog.Add(AuditEntries.For(actor, now, Target("resource.retired", resource), changes, reason));
         var saved = await SaveAsync(retired.Value, ct);
         return saved.IsSuccess
-            ? Result<ResourceRetirement>.Success(new ResourceRetirement(saved.Value))
+            ? Result<ResourceRetirement>.Success(new ResourceRetirement(saved.Value, await AffectedBookingsAsync(saved.Value, now, ct)))
             : Result<ResourceRetirement>.Failure([.. saved.Violations]);
     }
+
+    private async Task<IReadOnlyList<BookingView>> AffectedBookingsAsync(Resource resource, DateTimeOffset now, CancellationToken ct) =>
+        bookings is null ? [] : await bookings.ListFutureActiveAsync(resource.Id, now, ct);
 
     private static AuditTarget Target(string action, Resource resource) => new(action, "Resource", resource.Id, resource.Id);
 

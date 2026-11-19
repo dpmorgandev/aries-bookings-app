@@ -3,11 +3,7 @@ using Aries.Bookings.Domain.Resources;
 namespace Aries.Bookings.Services;
 
 /// <summary>
-/// RES-2's answer to a retirement: the retired resource. The future bookings it affects join this record when
-/// bookings exist (F4); api-contract C8.3's <c>affectedBookings</c>.
+/// RES-2's answer to a retirement (api-contract C8.3): the retired resource and its future active bookings, listed for
+/// the admin to cancel or keep. None is cancelled.
 /// </summary>
-public sealed record ResourceRetirement(Resource Resource)
-{
-    /// <summary>RES-2 (F4): the resource's future active bookings, listed for the admin to cancel or keep; none is cancelled.</summary>
-    public IReadOnlyList<BookingView> AffectedBookings => throw new NotImplementedException();
-}
+public sealed record ResourceRetirement(Resource Resource, IReadOnlyList<BookingView> AffectedBookings);

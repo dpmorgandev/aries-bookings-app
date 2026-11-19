@@ -1,3 +1,4 @@
+using System.Globalization;
 using Aries.Bookings.Domain.Audit;
 
 namespace Aries.Bookings.Services;
@@ -22,6 +23,10 @@ internal static class AuditEntries
 
     /// <summary>A boolean as the text an audit entry shows for it.</summary>
     public static string Text(bool value) => value ? "true" : "false";
+
+    /// <summary>An instant as the text an audit entry shows for it: UTC, as on the wire.</summary>
+    public static string Text(DateTimeOffset instant) =>
+        instant.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
     /// <summary>One change per field whose text differs; for a create <paramref name="before"/> is empty, so every set field shows.</summary>
     public static IReadOnlyList<FieldChange> Diff(

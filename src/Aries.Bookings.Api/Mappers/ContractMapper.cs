@@ -30,7 +30,8 @@ internal static partial class ContractMapper
     public static PageResponse<UserResponse> ToResponse(Page<User> page) =>
         new([.. page.Items.Select(ToResponse)], page.PageNumber, page.PageSize, page.TotalCount);
 
-    public static ResourceRetirementResponse ToResponse(ResourceRetirement retirement) => new(ToResponse(retirement.Resource), []);
+    public static ResourceRetirementResponse ToResponse(ResourceRetirement retirement) =>
+        new(ToResponse(retirement.Resource), [.. retirement.AffectedBookings.Select(BookingContractMapper.ToResponse)]);
 
     public static UserDetails ToDetails(UserRequest request) =>
         new(request.Name, request.Email, ToDomain(request.Role!.Value), request.IsDriver);

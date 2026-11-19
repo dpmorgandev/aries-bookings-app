@@ -1,3 +1,4 @@
+using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Domain.Resources;
 
 namespace Aries.Bookings.Domain.Bookings;
@@ -31,6 +32,60 @@ public static class BookingAlternatives
         IReadOnlyList<Resource> candidates,
         IReadOnlyList<Booking> bookings,
         Guid? ignoreBookingId,
+        DateTimeOffset now)
+    {
+        var holding = bookings.Where(booking => booking.IsActive && booking.Id != ignoreBookingId).ToList();
+        return
+        [
+            .. SameResourceOtherTimes(resource, start, end, holding, now),
+            .. OtherResourcesSameTime(resource, start, end, attendees, features, candidates, holding, now),
+        ];
+    }
+
+    private static IEnumerable<Alternative> SameResourceOtherTimes(
+        Resource resource, DateTimeOffset start, DateTimeOffset end, List<Booking> holding, DateTimeOffset now)
+    {
+        var length = end - start;
+        if (resource.IsRetired || length <= TimeSpan.Zero)
+        {
+            return [];
+        }
+
+        var day = OfficeTime.DateOf(start);
+        var dayStart = OfficeTime.StartOfDay(day);
+        var dayEnd = OfficeTime.StartOfDay(day.AddDays(1));
+        var slotCount = (int)((dayEnd - dayStart - length) / OfficeTime.Grid) + 1;
+        return Enumerable.Range(0, Math.Max(slotCount, 0))
+            .Select(step => dayStart + (step * OfficeTime.Grid))
+            .Where(slotStart => slotStart != start && slotStart >= now && IsFree(resource.Id, slotStart, slotStart + length, holding))
+            .OrderBy(slotStart => (slotStart - start).Duration())
+            .ThenBy(slotStart => slotStart)
+            .Take(MaxPerKind)
+            .Select(slotStart => new Alternative(
+                AlternativeKind.SameResourceOtherTime, resource.Id, resource.Name, slotStart, slotStart + length, resource.Seats));
+    }
+
+    private static IEnumerable<Alternative> OtherResourcesSameTime(
+        Resource resource,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        IReadOnlySet<RoomFeature> features,
+        IReadOnlyList<Resource> candidates,
+        List<Booking> holding,
         DateTimeOffset now) =>
-        throw new NotImplementedException();
+        start < now
+            ? []
+            : candidates
+                .Where(candidate => candidate.Id != resource.Id && candidate.TypeCode == resource.TypeCode && !candidate.IsRetired)
+                .Where(candidate => (candidate.Seats ?? 0) >= (attendees ?? 0) && features.IsSubsetOf(candidate.Features))
+                .Where(candidate => IsFree(candidate.Id, start, end, holding))
+                .OrderBy(candidate => candidate.Seats)
+                .ThenBy(candidate => candidate.Name, StringComparer.Ordinal)
+                .Take(MaxPerKind)
+                .Select(candidate => new Alternative(
+                    AlternativeKind.OtherResourceSameTime, candidate.Id, candidate.Name, start, end, candidate.Seats));
+
+    private static bool IsFree(Guid resourceId, DateTimeOffset from, DateTimeOffset to, List<Booking> holding) =>
+        !holding.Any(booking => booking.ResourceId == resourceId && booking.Start < to && booking.OccupiedUntil > from);
 }
