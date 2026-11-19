@@ -1,6 +1,6 @@
-import { Page, expect, test } from '@playwright/test';
+import { Page, Request, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
-import { apiUser, page as pageOf, user, variant } from '../support/fixture';
+import { apiUser, page as pageOf, seed, user, variant } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/admin-users, F3 regions: user-table, add-user, deactivate. Signed in as the seed's Admin.
@@ -122,4 +122,37 @@ test('USER-1 · admin-users · a duplicate email through the real API reads the 
   const signed = 'maya.chen@example.com is already used by another user. Enter a different email.';
   await expect(addForm(page).locator('.k-error-summary__list li')).toHaveText([signed]);
   await expect(addForm(page).locator('.k-field__error')).toHaveText([signed]);
+});
+
+// bug1 (CI run 44450638491): busy holds its writes unanswered so that the one shared database stays as seeded, but a
+// held request is no guarantee. In CI an axe test's busy page closed with its write still held and the write reached
+// the API (CI's trace: the next page's real read already had the change); every later state then read a database the
+// seed does not have (admin-users · ready · 390 listed Grace Owusu, its page 33 px taller), in whatever order the run
+// put them. Here the hold is let go on purpose with page.unrouteAll(), which sends a held request on (Playwright
+// 1.65.1), as the closing page did by chance; the next test, on the same worker and in this fixed order, must still
+// read the seed.
+test.describe.serial('admin-users · held writes and the shared database', () => {
+  test('A11Y-1 · admin-users · busy, then its held writes let go, as a closing page can let them go', async ({ page }) => {
+    const writes: Request[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname.startsWith('/api/users')) writes.push(r);
+    });
+    await preparePage(page);
+    await states.busy(page);
+    expect(writes.map((w) => new URL(w.url()).pathname), 'busy holds its two writes').toEqual(['/api/users', `/api/users/${ben.id}/deactivation`]);
+    await page.unrouteAll();
+    await Promise.all(writes.map((w) => w.response()));
+  });
+
+  test('A11Y-1 · admin-users · ready after busy lists exactly the seeded users, with Ben Carter still active', async ({ page }) => {
+    await preparePage(page);
+    await states.ready(page);
+    const listed = (await table(page).getByRole('rowheader').allInnerTexts()).map((n) => n.trim()).sort();
+    const seeded = seed.users.map((u) => u.name).sort();
+    expect(listed.filter((n) => !seeded.includes(n)),
+      'users on ready that the seed does not have: a busy state\'s held POST /api/users reached the shared database').toEqual([]);
+    expect(listed, 'ready lists exactly the seeded users').toEqual(seeded);
+    await expect(table(page).getByRole('button', { name: new RegExp(`Deactivate.*${ben.name}`) }),
+      `${ben.name} is still active as seeded (a busy state's held deactivation did not reach the shared database)`).toHaveCount(1);
+  });
 });
