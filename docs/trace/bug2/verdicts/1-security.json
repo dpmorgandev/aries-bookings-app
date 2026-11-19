@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug2",
+  "round": 1,
+  "head_sha": "cd0ceb153106a1c0d25318e81336a3c75b3baba5",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API5:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "head_sha restated to the HEAD the stop hook reported (cd0ceb1). The review was done on the code at the packet commit 28d2967, as the prompt says. The commits after it (28d2967 to cd0ceb1) are plan commits that the prompt says touch docs/trace/ only. I did not re-read them, so the source files are judged as they stood at 28d2967.",
+    "API2:2023 In. The new '' route is a full-match redirect to 'find', which has authGuard, so a signed-out visitor is sent to /sign-in?returnUrl=%2Ffind. The guard is unchanged. The sign-in page lands users on HOME (/find), so the redirect and the sign-in home agree.",
+    "API2:2023 returnUrl. sign-in.ts land() accepts only values that start with '/' and not '//', and passes them to router.navigateByUrl, which resolves inside the app and never to window.location. The guard builds returnUrl from the router's own state.url. This code is not in the diff, and no open redirect was found.",
+    "API5:2023 In (route-level only). Every route except /sign-in and /kit still has authGuard. The three admin routes still have authGuard then roleGuard('Admin'). '**' stays last and unguarded, as web-architecture C5 allows. The diff adds no route that bypasses a guard. The API enforces roles itself, and no API file is in the diff.",
+    "API1:2023 Out: no API route, id or list is touched; the diff is the Angular route table and two tests.",
+    "API3:2023 Out: no request or response shape is added or changed.",
+    "API4:2023 Out: no list, search, upload or assistant call is added.",
+    "API6:2023 Out: no booking flow, quota or confirmation is touched.",
+    "API7:2023 Out: no outbound call is added.",
+    "API8:2023 Out: no Program.cs, header, CORS, options or error-handling change.",
+    "API9:2023 Out: no API route is added; the new client route is not an API surface.",
+    "API10:2023 Out: the assistant adapter and tool handlers are not touched.",
+    "LLM01/02/05/06/07:2025 Out: this is not the assistant node and the diff has no assistant change.",
+    "Always checks over the changed files. Secrets: no key, token, connection string or local path in the added lines (routes, specs, trace docs, rule-counts.json). Raw SQL: none. Web sinks: no innerHTML, bypassSecurityTrust, localStorage, eval or absolute URL added; the xmlns hits under src/app are pre-existing SVG icons outside the diff. The new UiCheck spec uses only preparePage with no session, token or Authorization. Packages: no package or reference change. Logging: none added."
+  ]
+}

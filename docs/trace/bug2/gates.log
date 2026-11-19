@@ -23,3 +23,4 @@
 2026-11-19T22:31:16Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 11625b7
 2026-11-19T22:31:16Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 11625b7
 2026-11-19T22:31:32Z · g4 note · first run at 22:26 had 2 timeouts at 1440 (book clash 409, booking ready; 30 s each), not layout or rule checks; book.spec + booking.spec re-run 43/43 in 29.8 s; full g1-g5 re-run passes (e2e 185/185) · exit 0 · HEAD 11625b7
+2026-11-19T22:35:32Z · review-1 verdicts · reviewer FAIL (R1 P1: g4 failure after green re-run without FAIL-1; R2-R4 P2), security PASS, head_sha cd0ceb1 = HEAD · patch-id 35a4012f07b72b396cf02cfa6d7801fbc0067d3e · exit 1 · HEAD cd0ceb1

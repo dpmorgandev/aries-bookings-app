@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug2",
+  "round": 1,
+  "head_sha": "cd0ceb153106a1c0d25318e81336a3c75b3baba5",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-1",
+      "severity": "P1",
+      "file": "docs/trace/bug2/gates.log",
+      "line": 12,
+      "what": "g4 after green exited 1 (2 parity timeouts at 1440, book clash 409 and booking ready; 12 of 185 not passed, 10 unexplained) and was re-run until green. No finding or evidence file and no investigator.",
+      "why": "orchestration C6: a g2-g4 failure after green is behavioural. It goes to FAIL-1: evidence saved to findings/<k>-evidence.md, then the investigator. Only an investigator-classified environment cause permits one gate retry (C6 step 4). The note's claim that these were not layout or rule checks has no saved output behind it, and playwright.config retries: 0 exists so flakes surface rather than vanish."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/app.routes.spec.ts",
+      "line": 56,
+      "what": "The new tests check only that some returnUrl is present (regex), not its value. The redirect through /find gives returnUrl=%2Ffind, and no test pins it.",
+      "why": "web-architecture C5: authGuard redirects to /sign-in?returnUrl=…. The sibling /admin/users test pins the exact URL. A loose match would also pass if the returnUrl pointed at a wrong or not-found target."
+    },
+    {
+      "id": "R3",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/app.routes.ts",
+      "line": 19,
+      "what": "The new root redirect has no test for a signed-in user opening / (should land on /find, the sign-in home). Only the signed-out path is covered.",
+      "why": "The green brief and the route comment at app.routes.ts:17 both promise that a signed-in user at / lands on the sign-in page's home. That behaviour ships untested. The acceptance itself names only the signed-out case, so this is polish."
+    },
+    {
+      "id": "R4",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/app.routes.spec.ts",
+      "line": 52,
+      "what": "The comment says / has no route of its own. That was true at red and is false at HEAD: it is a change-log note, not a why.",
+      "why": "code-quality Comments: no change logs in files. A comment says why when the code cannot, and must stay true at HEAD."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 28d2967 (the packet commit). The stop hook reports HEAD as cd0ceb1 (plan(bug2): review round 1 prompts), which the prompt says touches docs/trace only. With no git tool I could not confirm that cd0ceb1 changes no file outside docs/trace. The review was done against the packet diff and the files at HEAD.",
+    "TDD order from the trailers: red 0df322a (Rule: USER-2) comes before green 11625b7 (Rule: USER-2). There is no refactor commit. Node:/Step:/Rule: trailers are present on red and green.",
+    "I could not inspect the per-commit diffs because this reviewer has no git or shell tool. The test titles named in the green prompt (written at red HEAD 0df322a) match HEAD word for word. The only production change in main...HEAD is app.routes.ts, the one line the green prompt asked for. I found no sign that a test was weakened between red and HEAD.",
+    "USER-2 has both kinds of test. Failure paths: signed-out at / (new Vitest at app.routes.spec.ts:53 and the journey at journeys/signed-out-root.spec.ts:7), signed-out at /admin/users, Member refused at admin routes. Success path: an Admin reaches /admin/users (existing). rule-counts.json moves from 111 to 113, matching the two new titled tests.",
+    "Acceptance is met in code. A '' route with pathMatch full redirects to find, which carries canActivate authGuard. auth.guard.ts:8 sends a visitor with no session to /sign-in with returnUrl. ** stays last and unknown paths keep the not-found screen (the existing /rooms test).",
+    "Red would fail for the right reason: at red, / matched ** (unguarded NotFound), so the router URL stays / and the first Vitest assertion fails on an assertion. The second Vitest assertion alone would pass on an empty region, but the URL assertion carries it.",
+    "Lessons: F4/3 applied (no earlier test expects / to be not found; grep found no goto('/') or 'There is no page at /' expectation outside this node's tests). F3/2 applied by the existing global setup (assertSecureContext). F4/6, F3/7, F3/4, F3/14, F3/10, F3/1 and F2/1 do not fit this route-only web fix.",
+    "Not applicable: API contract, architecture layers, migrations, stubs (no NotImplementedException in the diff), kit/UX-1/UX-2/UX-3 (no screen markup changed), innerHTML (none). No new package or project reference in the diff.",
+    "The two g4 timeouts are in BOOK-1/BOOK-9 parity specs (book clash 409, booking ready), not in this node's code. rule_id BOOK-1 on R1 names the rule those failing tests prove, not a breach by bug2's change."
+  ]
+}
