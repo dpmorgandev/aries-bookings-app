@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  ApplicationRef, ChangeDetectionStrategy, Component, EnvironmentInjector, createComponent, inputBinding, outputBinding, reflectComponentType, signal,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PINNED_PROBLEMS as PINNED } from '../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, screenOf, words } from '../../../testing/screen-harness';
@@ -166,6 +168,76 @@ describe('tr[ab-alternative-card]', () => {
     expect(mustBook().disabled).toBe(false);
     expect(mustBook().getAttribute('aria-busy')).not.toBe('true');
     expect(words(mustBook())).toBe('Book Thames 13:00–14:00');
+  });
+
+  // --- disabled (Finding F4/9, F4-9.3) -----------------------------------------------------------------------------
+  // The screen disables every other card while one card or its main submit is in flight. Disabled is not busy: no
+  // aria-busy, no spinner, the label stays. Mounted through createComponent with bindings on a real `<tr>`, so the
+  // spec compiles before the input exists and fails on the assertion that it does.
+
+  it('UX-2 · Finding F4/9 · disabled: the button is disabled with no aria-busy, no spinner and its label, and a click emits nothing; enabled again, one click emits once', async () => {
+    const bookOf = (row: HTMLElement) => {
+      const found = row.querySelector<HTMLButtonElement>('button.k-alternative-card__book');
+      expect(found, 'the book button').not.toBeNull();
+      return found as HTMLButtonElement;
+    };
+    const inputs = reflectComponentType(AlternativeCard)?.inputs.map((i) => i.templateName) ?? [];
+    expect(inputs, 'AlternativeCard has a disabled input').toContain('disabled');
+
+    const table = document.createElement('table');
+    table.className = 'k-clash-panel__table';
+    const tr = table.appendChild(document.createElement('tbody')).appendChild(document.createElement('tr'));
+    document.body.appendChild(table);
+    const disabled = signal(true);
+    const emitted: Alternative[] = [];
+    const ref = createComponent(AlternativeCard, {
+      environmentInjector: TestBed.inject(EnvironmentInjector),
+      hostElement: tr,
+      bindings: [
+        inputBinding('alternative', () => kew1400),
+        inputBinding('attendees', () => 6),
+        inputBinding('busy', () => false),
+        inputBinding('state', () => 'default'),
+        inputBinding('disabled', disabled),
+        outputBinding<Alternative>('book', (alternative) => emitted.push(alternative)),
+      ],
+    });
+    const appRef = TestBed.inject(ApplicationRef);
+    appRef.attachView(ref.hostView);
+    const settleCard = async () => {
+      appRef.tick();
+      await appRef.whenStable();
+    };
+    try {
+      await settleCard();
+      const button = bookOf(tr);
+
+      expect(tr.getAttribute('data-comp')).toBe('alternative-card · pattern · default');
+      expect(button.disabled).toBe(true);
+      expect(button.getAttribute('aria-busy')).toBeNull();
+      expect(button.querySelector('.k-spinner')).toBeNull();
+      expect(words(button)).toBe('Book Kew 14:00–15:00');
+
+      button.click();
+      button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+      await settleCard();
+
+      expect(emitted, 'a disabled card emits nothing').toEqual([]);
+      expect(tr.getAttribute('data-comp')).toBe('alternative-card · pattern · default');
+
+      disabled.set(false);
+      await settleCard();
+      const enabled = bookOf(tr);
+      expect(enabled.disabled).toBe(false);
+      enabled.click();
+      await settleCard();
+
+      expect(emitted).toEqual([kew1400]);
+    } finally {
+      appRef.detachView(ref.hostView);
+      ref.destroy();
+      table.remove();
+    }
   });
 
   // --- booked and gone (only after the server says so) -------------------------------------------------------------

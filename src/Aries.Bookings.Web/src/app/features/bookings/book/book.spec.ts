@@ -80,6 +80,23 @@ describe('Book', () => {
 
   const alternativeButton = (name: RegExp) => s.button(clash(), name);
 
+  /** The clash panel's alternative row for `name` at `time` (London), found by its cells, so it is still found while
+   * its button reads "Booking…" or after it turns gone. */
+  const card = (name: string, time: string) => s.mustFind(
+    [...(clash()?.querySelectorAll<HTMLElement>('[data-comp^="alternative-card"]') ?? [])].find((row) =>
+      words(row.querySelector('.k-alternative-card__name')) === name && words(row.querySelector('.k-alternative-card__time')) === time),
+    `the ${name} ${time} alternative`,
+  );
+  const cardButton = (name: string, time: string) =>
+    s.mustFind(card(name, time).querySelector<HTMLButtonElement>('button'), `the ${name} ${time} book button`);
+  /** A click as a person makes it, and one dispatched straight at the button (so a disabled button's own guard is tested too). */
+  const clickHard = (button: HTMLButtonElement) => {
+    button.click();
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+  };
+  /** The alternatives other than Kew 14:00–15:00, in PINNED.bookingClash's order. */
+  const thamesAlternatives = [['Thames', '13:00–14:00'], ['Thames', '15:00–16:00'], ['Thames', '12:45–13:45']] as const;
+
   it('UX-1 · the form shows the slot it was opened with as 24/11/2026, 14:00 and 15:00 under an en-US browser', async () => {
     await open();
 
@@ -257,6 +274,90 @@ describe('Book', () => {
     expect(kewButton().disabled).toBe(true);
     expect(kewButton().getAttribute('aria-busy')).toBe('true');
     expect(creates().length, 'POST /api/bookings requests').toBe(1);
+  });
+
+  // Finding F4/9 (F4-9.1, F4-9.2): one refusal, several write controls for the same request. While any one of them is
+  // in flight, every other one is disabled and sends nothing (UX-2); each alternative keeps its own key (API-5).
+
+  it('UX-2 · Finding F4/9 · while Kew’s alternative books, the other three are disabled and send nothing; after Kew’s 409 Thames 13:00–14:00 books with its own key', async () => {
+    await open();
+    await bookAndClash();
+
+    cardButton('Kew', '14:00–15:00').click();
+    await s.settle();
+    const first = creates();
+    expect(first.length, 'POST /api/bookings requests after the Kew click').toBe(1);
+    const kewPost = first[0];
+    const kewKey = kewPost.request.headers.get('Idempotency-Key');
+
+    const kewButton = cardButton('Kew', '14:00–15:00');
+    expect(kewButton.disabled, 'Kew disabled').toBe(true);
+    expect(kewButton.getAttribute('aria-busy'), 'Kew aria-busy').toBe('true');
+    expect(words(kewButton)).toBe('Booking…');
+    for (const [name, time] of thamesAlternatives) {
+      const other = cardButton(name, time);
+      expect(other.disabled, `${name} ${time} disabled while Kew books`).toBe(true);
+      expect(other.getAttribute('aria-busy'), `${name} ${time} not busy`).toBeNull();
+      expect(words(other)).toBe(`Book ${name} ${time}`);
+    }
+
+    clickHard(cardButton('Thames', '13:00–14:00'));
+    await s.settle();
+
+    expect(creates().length, 'new POST /api/bookings requests while Kew’s is open').toBe(0);
+    expect(kewPost.cancelled, 'Kew’s POST still open').toBe(false);
+
+    kewPost.flush(PINNED.bookingClash, { status: 409, statusText: 'Conflict' });
+    await s.settle();
+
+    expect(words(card('Kew', '14:00–15:00'))).toContain('No longer free');
+    for (const [name, time] of thamesAlternatives) {
+      const other = cardButton(name, time);
+      expect(other.disabled, `${name} ${time} enabled after Kew’s 409`).toBe(false);
+      expect(other.getAttribute('aria-busy'), `${name} ${time} not busy`).toBeNull();
+    }
+
+    cardButton('Thames', '13:00–14:00').click();
+    await s.settle();
+
+    const second = creates();
+    expect(second.length, 'POST /api/bookings requests after the second Thames 13:00–14:00 click').toBe(1);
+    expect(bodyOf(second[0])).toStrictEqual({
+      resourceId: thames.id, start: '2026-11-24T13:00:00.000Z', end: '2026-11-24T14:00:00.000Z', attendees: 6, title,
+    });
+    const key = second[0].request.headers.get('Idempotency-Key');
+    expect(key, 'Thames 13:00–14:00 carries a key').toBeTruthy();
+    expect(key, 'its own key, not Kew’s').not.toBe(kewKey);
+  });
+
+  it('UX-2 · Finding F4/9 · while Kew’s alternative books, the main Book Thames is disabled, a form submit sends nothing and the clash stays; after Kew’s 201 it stays disabled', async () => {
+    await open();
+    await bookAndClash();
+
+    cardButton('Kew', '14:00–15:00').click();
+    await s.settle();
+    const first = creates();
+    expect(first.length, 'POST /api/bookings requests after the Kew click').toBe(1);
+    const kewPost = first[0];
+
+    const main = bookButton();
+    expect(main.disabled, 'Book Thames disabled while Kew books').toBe(true);
+    expect(main.getAttribute('aria-busy'), 'Book Thames not busy').toBeNull();
+    expect(words(main)).toBe('Book Thames');
+
+    s.mustFind(form()?.querySelector('form'), 'the booking form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await s.settle();
+
+    expect(creates().length, 'new POST /api/bookings requests while Kew’s is open').toBe(0);
+    expect(kewPost.cancelled, 'Kew’s POST still open').toBe(false);
+    expect(clash(), 'the clash panel is still shown').not.toBeNull();
+    expect(cardButton('Kew', '14:00–15:00').getAttribute('aria-busy'), 'Kew still busy').toBe('true');
+
+    kewPost.flush(newBooking(kew, '2026-11-24T14:00:00Z', '2026-11-24T15:00:00Z'), { status: 201, statusText: 'Created' });
+    await s.settle();
+
+    expect(words(success()?.querySelector('[data-comp^="success-banner"]'))).toContain('Booked Kew');
+    expect(bookButton().disabled, 'Book Thames stays disabled after the 201').toBe(true);
   });
 
   it('BOOK-9 · after the alternative’s 201 the success shows Kew, and before it nothing is booked', async () => {

@@ -47,3 +47,4 @@
 2026-11-19T18:36:22Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD ceb3aea
 2026-11-19T18:36:22Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD ceb3aea
 2026-11-19T18:38:17Z · review-1 patch-id · git diff main...b0517c9 | git patch-id --stable (0a8c1540204134095f425390a1731f48c47ef2e6) · exit 0 · HEAD 4b1996b
+2026-11-19T19:01:07Z · red-web-f4-9 · npm test in src/Aries.Bookings.Web (300 total, 297 passed, 3 failed: the F4-9.1-9.3 specs) · exit 1 · HEAD b5c4301 (+ web-tester F4/9 work, uncommitted)
