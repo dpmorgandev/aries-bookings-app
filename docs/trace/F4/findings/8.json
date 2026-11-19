@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "id": "F4/8",
+  "node": "F4",
+  "k": 8,
+  "rules": [
+    "BOOK-5",
+    "RES-5"
+  ],
+  "status": "waiting",
+  "source": "reviewer",
+  "source_ref": "R1 (docs/trace/F4/verdicts/1-reviewer.json, round 1, head 4b1996b, code b0517c9); R9 and R4 named in Also",
+  "what_failed": "Expected: an admin's PUT /api/bookings/{id} on a row of kind Block is refused with a 4xx problem that has a ruleId and words saying how to fix it (api-contract C2.7 keeps 500 for the unexpected). What happened: Booking.Change accepts the Block and writes the request's attendees onto it. Postgres ck_bookings_block refuses the row with 23514, which no layer maps, so the API answers a generic 500. The booking page lets an admin reach this, because it shows the change form for a block.",
+  "root_cause": "The contracts never say what a change of a block answers, so no brief, test or code handled it. api-contract.md:194 says only that a block 'is lifted with POST /api/bookings/{id}/cancellation'. The PUT row at api-contract.md:220 ('Owner/Admin ... the booking itself ignored in the overlap') does not set blocks aside. C4's 409 list (api-contract.md:126) and C2.8 have no row for it. The data model implies a block is never changed: data-model.md:98 says a Block has attendees null, and data-model.md:128 lists only block.created|cancelled, with no block.changed. But nothing names the refusal. Following the contract as written, the builder let Change take every kind. Booking.Change (src/Aries.Bookings.Domain/Bookings/Booking.cs:201) checks only IsActive (:210) and BOOK-2/RES-2 (:218). It then rebuilds the row with its Kind kept (:227) and the request's attendees and title (:236, :238). BookingService.ChangeAsync (src/Aries.Bookings.Services/BookingService.cs:84) lets an admin through MayAct (:98, :207), because MayAct is true for any admin. It stages the update and would audit 'block.changed' (:117-118, through BookingAudit.cs:13), an action data-model C8 does not have. ChangeBookingRequest requires attendees of at least 1 ([Required, Range(1, int.MaxValue)], src/Aries.Bookings.Api/Contracts/ChangeBookingRequest.cs:9), so every valid PUT on a block sets attendees. That breaks ck_bookings_block (src/Aries.Bookings.Persistence/Configurations/BookingRecordConfiguration.cs:19). UnitOfWork maps only 23505 and the 23P01 from ex_bookings_no_overlap (src/Aries.Bookings.Persistence/Repositories/UnitOfWork.cs:46, :52), so 23514 becomes C2.7's 500. That is correct for a truly unexpected error, and mapping 23514 would not be the fix. The brief followed the contract: 03-api-builder.md:61-62 says a block reads back with attendees null and names block.created and block.cancelled, and says nothing about PUT. The Domain, Services and Api tests have no test that changes a block (no 'Block' in any *Change*Tests.cs). On the web side, the signed booking screen has no block state (docs/design/screens/booking/screen.json:9-23). The page added its own CardState 'block' (src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.ts:19, :98), counts it as active (:101), and so renders the change-form region for a block (booking.html:131). The cancel dialog's named() (booking.ts:156) writes 'for null' for a block, whose attendees are null. Checked against the contracts and found consistent: read and cancel of a block. GET by an admin is 200 and by a Member is 403 BOOK-4 'view' (BookingService.cs:46, :207), as C8.6 Owner/Admin says. An admin lifting a block with a reason gets Cancelled and an audit entry block.cancelled (Booking.cs:254-293; tested at tests/Aries.Bookings.Api.Tests/Resources/BlockEndpointTests.cs:149-162). An admin with no reason gets 422 BOOK-4 (Booking.cs:267), as AUDIT-1 requires a reason for an admin cancellation. A Member gets 403 (Booking.cs:257). Cancel leaves attendees null, so ck_bookings_block holds. Also: R9 (UX-2) is a separate cause, kind code, layer web, key 'book-page-alternatives-guard-only-clicked-card'. It is not R1's cause, and as a tightening of a MUST it belongs in this round. bookAlternative (src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:156-163) does not check pendingAlternative() or isBooking() before sending. send() guards only the writeAction for that one request body (book.ts:221-228), so a second card with a different resource or slot makes a second POST. book.html:19 gives [busy] only to isPending(alternative), and the kit alternative-card has no disabled input apart from busy (kit/alternative-card/alternative-card.ts:32). The booking page already does it right: every Move button is [disabled]=isSaving() (booking.html:261). It is fixed when a Vitest on the book page shows the following. After a 409 BOOK-1 offering three alternatives on Thu 26/11/2026 (Larch 14:00-15:00, Kew 13:00-14:00, Thames 13:00-14:00 London), with the first card's POST held open: every other card's book button is disabled and the main submit button too. Clicking the second card sends no request, so exactly one POST /api/bookings is sent. After the 201 the other cards stay unable to book. Also: R4 (RES-2) is a separate cause, kind spec, key 'retire-preview-from-day-start-vs-affected-after-now'. It is a gap left by F4/4's own spec fix, not a repeat of F4/4's status-meaning cause, and it needs David (B5), so it is not a round-1 fix without him. F4/4 added 'so it lists the same bookings that POST /api/resources/{id}/retirement returns in affectedBookings' (api-contract.md:217). But C1.4 (api-contract.md:12) makes from an office-local date, so the preview's from = today's London date (src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:147) matches StartsAt >= the start of today (src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:60, :69). affectedBookings uses StartsAt > now (BookingRepository.cs:96, called from src/Aries.Bookings.Services/ResourceService.cs:142). F4-4.3's fixture had no booking earlier on the clock's day, so the gap went untested. David chooses one bound for both sides: an instant from on the list, a retirement that lists from the start of today, or 'not yet ended' on both. It is fixed when an Api test passes with the clock at 2026-11-23T10:00:00Z and Board Room bookings at 08:00-09:00Z, 09:30-10:30Z and 14:00-15:00Z that day plus one on 2026-11-24: the preview query's item ids and totalCount equal affectedBookings' ids and length after POST .../retirement.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "block-change-unspecified-put-reaches-db-check",
+  "layer": "domain",
+  "files": [
+    "docs/contracts/api-contract.md:194",
+    "docs/contracts/api-contract.md:220",
+    "docs/contracts/api-contract.md:126",
+    "docs/contracts/api-contract.md:44",
+    "docs/contracts/data-model.md:98",
+    "docs/contracts/data-model.md:128",
+    "src/Aries.Bookings.Domain/Bookings/Booking.cs:201",
+    "src/Aries.Bookings.Domain/Bookings/Booking.cs:210",
+    "src/Aries.Bookings.Domain/Bookings/Booking.cs:236",
+    "src/Aries.Bookings.Services/BookingService.cs:84",
+    "src/Aries.Bookings.Services/BookingService.cs:98",
+    "src/Aries.Bookings.Services/BookingService.cs:118",
+    "src/Aries.Bookings.Services/BookingAudit.cs:13",
+    "src/Aries.Bookings.Api/Contracts/ChangeBookingRequest.cs:9",
+    "src/Aries.Bookings.Persistence/Configurations/BookingRecordConfiguration.cs:19",
+    "src/Aries.Bookings.Persistence/Repositories/UnitOfWork.cs:46",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.ts:98",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.ts:101",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.ts:156",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:131",
+    "docs/design/screens/booking/screen.json:9",
+    "docs/trace/F4/prompts/03-api-builder.md:61"
+  ],
+  "proposed_fix": "Ask David first: this adds a contract row (B5). He also chooses the rule ID. RES-5 is proposed, because the row is a block; BOOK-5 is the alternative, because the route is the change route. Amend api-contract as spec_fix sets out. A PUT /api/bookings/{id} on a block is 409 with ruleId RES-5, title 'Conflict' and the pinned detail. It is checked after 400 shape, 401/403 role, 404 and 403 ownership, and before the inactive-booking 409 and every 422. Nothing is written and no audit entry is made. Add the same row to C4's 409 list and to C2.8's table. With his yes: (1) The api-tester writes F4-8.1 to F4-8.4: a Domain test on Booking.Change for a block, a Services test that ChangeAsync on a block stages no update, no audit entry and no save, and Api tests on real Postgres for the admin 409, the cancelled block and the unchanged Member 403. 409 is already a declared status of the PUT, so the C10.2 route-table test and [ProducesResponseType] need no new status (F3/12 checked). (2) The api-builder makes Booking.Change refuse a row of kind Block first, before its IsActive check, with a Conflict violation under the chosen rule ID and the pinned words using the resource's name. ChangeAsync already returns domain failures before it stages anything, so it needs no other change. Leave UnitOfWork's mapping alone: 23514 stays an unexpected 500. (3) The web-tester writes F4-8.5 with a Vitest mock of a real Block body. The web-builder stops counting a block as active for the change form, so the change-form region is not rendered for kind Block. The cancel region stays, because a block is lifted by cancellation (C8.3). named() leaves out ', for {attendees}' when attendees is null. The signed booking screen has no block state, so the web adds no new words. A block state of its own on the booking page would be a designer change and David's call. (4) R9 and R4 are their own findings, as the Also lines in root_cause say.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-8.1",
+      "rule_id": "RES-5",
+      "effect": "adds",
+      "given": "Real Postgres, clock 2026-11-23T10:00:00Z (Mon 23/11/2026 10:00 London, GMT), an active test room Larch (6 seats). Priya Shah (Admin) has made a block on Larch Thu 26/11/2026 09:00-13:00 London (2026-11-26T09:00:00Z-13:00:00Z) with reason 'Refit: new carpet' through POST /api/resources/{id}/blocks.",
+      "when": "Priya sends PUT /api/bookings/{blockId} with body {start: '2026-11-26T10:00:00Z', end: '2026-11-26T12:00:00Z', attendees: 4, title: 'Moved'}",
+      "then": "409 application/problem+json with type '/problems/res-5', ruleId 'RES-5', title 'Conflict' and detail exactly 'This is a block on Larch, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.' There is no alternatives member, plus traceId and instance '/api/bookings/{blockId}'. Afterwards GET /api/bookings/{blockId} still shows kind Block, status Active, 2026-11-26T09:00:00Z-13:00:00Z, attendees null, title null and bookedFor null. The audit_entries for the block id are exactly one block.created, with no block.changed. At HEAD the answer is 500.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-8.2",
+      "rule_id": "RES-5",
+      "effect": "adds",
+      "given": "A Domain test: a block made by Booking.CreateBlock on Larch for 2026-11-26T09:00:00Z-13:00:00Z with reason 'Refit: new carpet', and now = 2026-11-23T10:00:00Z",
+      "when": "block.Change(Larch, 2026-11-26T10:00:00Z, 2026-11-26T12:00:00Z, attendees 4, title 'Moved', bufferMinutes 0, now) is called. Then the Services test calls BookingService.ChangeAsync with the Admin actor on that block.",
+      "then": "Change returns a failure with exactly one violation: RuleIds.Res5, ViolationKind.Conflict, and the pinned message with 'Larch'. No BOOK-2 or RES-2 violation is added. ChangeAsync returns the same single violation, and the fakes record no repository Update, no audit entry and no SaveChangesAsync call. At HEAD Change succeeds with Kind Block and Attendees 4.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-8.3",
+      "rule_id": "RES-5",
+      "effect": "adds",
+      "given": "The block of F4-8.1, lifted by Priya with POST /api/bookings/{blockId}/cancellation {reason: 'Refit postponed'} (200, status Cancelled)",
+      "when": "Priya sends the same PUT body as F4-8.1",
+      "then": "409 with ruleId 'RES-5' and the same pinned detail, not BOOK-5's 'This booking is cancelled, so it can't be changed.' The row is unchanged and no new audit entry is made.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-8.4",
+      "rule_id": "BOOK-4",
+      "effect": "tightens",
+      "given": "The block of F4-8.1, still active, and Jordan Lee (Member) signed in",
+      "when": "Jordan sends the PUT body of F4-8.1, and also GET /api/bookings/{blockId}",
+      "then": "The PUT is 403 with ruleId 'BOOK-4' and detail 'This booking belongs to someone else, so only its booker or an admin can change it. Sign in as the booker, or as an Admin.' The GET is 403 with the same words and verb 'view'. Ownership is checked before the block refusal, as C4's order says. Nothing is written.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-8.5",
+      "rule_id": "RES-5",
+      "effect": "adds",
+      "given": "The booking page in Vitest, signed in as Priya Shah (Admin). GET /api/bookings/{id} answers a C9 Booking with kind 'Block', status 'Active', resource Kew, start 2026-11-26T09:00:00Z, end 2026-11-26T13:00:00Z, attendees null, title null, bookedFor null and bookedBy Priya Shah.",
+      "when": "The page loads and Priya clicks 'Cancel booking'",
+      "then": "No element with data-region='change-form' is rendered, there is no 'Save change' button, and no PUT /api/bookings is ever sent. The cancel region is shown, and the confirm dialog's body reads 'Kew, Thu 26/11/2026, 09:00–13:00.' followed by the freed sentence, with no 'null' and no ', for '. At HEAD the change form renders and the dialog reads ', for null.'",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/bookings/{id}/cancellation`.",
+    "new_wording": "A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/bookings/{id}/cancellation` and is never changed. `PUT /api/bookings/{id}` on a block, active or not, is 409 `ruleId: \"RES-5\"`, title `Conflict`, detail `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` ({resource} = the block's resource name). It is checked after 404 and 403 ownership and before any other 409 or 422, with no `alternatives`, nothing written and no audit entry (F4/8). C4's 409 list names 'RES-5 changing a block', and C2.8 carries this row."
+  },
+  "tags": [
+    "domain",
+    "services",
+    "api",
+    "web",
+    "res-5",
+    "book-5",
+    "block",
+    "booking-kind",
+    "problem-details",
+    "500",
+    "contract-gap",
+    "c8-3",
+    "c8-6",
+    "ux-2",
+    "res-2",
+    "retire-preview"
+  ],
+  "lesson": "When one table holds several kinds (Booking and Block), pin in api-contract what every write route answers for each kind, and test each write route with each kind before green."
+}
