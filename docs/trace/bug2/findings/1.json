@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "bug2/1",
+  "node": "bug2",
+  "k": 1,
+  "rules": [
+    "BOOK-1"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 (gates.log:12), R1",
+  "what_failed": "After green at 11625b7, the full UiCheck run (gates.log:12) should have passed 185 of 185. It exited 1: two tests hit the 30 s test timeout at 1440, 'BOOK-1 · book · Thames 24/11/2026 14:00–15:00 … refused by the API with 409' (parity/book.spec.ts:123) and 'booking · ready · 1440' (support/suite.ts:19, booking.spec), and 10 tests did not run. The orchestrator then ran the gates again with no FAIL-1 (gates.log:13-22). That run passed, and it wrote over the failed run's full log, error contexts and traces.",
+  "root_cause": "The stall behind the two timeouts cannot be pinned to a file:line, because the run that showed it is gone. What the evidence does show: (1) It is not bug2's code. bug2 changed only app.routes.ts, neither failing test opens /, and in 4 of 4 later runs at the same HEAD these tests took 0.7 to 1.3 s (artifacts/bug2-evidence/e2e-run1.log:94 and :98, artifacts/bug2-g4-rerun.log:44 and :61). (2) A 30 s timeout is not too tight for tests that normally take about 1 s. (3) The 10 that did not run are the journeys project. It depends on the 1440 and 390 projects (tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:51), so a 1440 failure skips all 10 (e2e-run1.log:219-228). (4) The two failures were in two different files. With workers: 2 and fullyParallel: false (playwright.config.ts:11,13), each file runs on its own worker. F4 had the same pattern: two 30 s timeouts in two admin files at once. That points to something both workers share (the one API process from scripts/e2e.mjs:120, or the machine) more than to a race inside either test. It is still unproven: no Docker, network or process error line survives, so 'environment' has no evidence behind it. The main cause is the gate handling, and that is harness. The /feature skill's gate table (.claude/skills/feature/SKILL.md:93-99) has no full UiCheck run: g4 at :98 is only a grep for rule traits. So the e2e run happens 'by hand' (gates.log:12). No written step says how its output is kept, and nothing stopped a re-run before FAIL-1. That goes against orchestration C6, which allows one gate retry only after the investigator says 'environment' (docs/contracts/orchestration.md:124, SKILL.md:180). The tools made the re-run destroy the evidence. The JSON and HTML reports go to fixed paths (playwright.config.ts:17-18). There is no outputDir, so error-context.md and trace.zip go to the default test-results/, which Playwright clears at the start of every run. The API's own log goes into the same console stream (scripts/e2e.mjs:120, stdio inherit) that the hand-made e2e.log captured and the re-run overwrote. No dispatched agent's brief is involved. The tester and builder prompts (01, 02) ran only their own journey, and the reviewer (03-reviewer.md:28) was asked to judge the record, and did (R1). Also: test. Waits in the suite that have no limit of their own turn any stall into an anonymous 'Test timeout of 30000ms exceeded' that names no step and no request: page.waitForResponse plus the click at tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:126-128, and page.goto and actions in the reach functions, with no actionTimeout or navigationTimeout in playwright.config.ts:27-40. F3/2 gave only the demo sign-in a named, bounded wait (support/app.ts:48-60).",
+  "root_cause_kind": "harness",
+  "root_cause_key": "e2e-failed-run-evidence-overwritten-by-unscripted-g4-rerun",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/feature/SKILL.md:98",
+    ".claude/skills/feature/SKILL.md:180",
+    "docs/trace/bug2/gates.log:12",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:17",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:51",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:120",
+    "docs/contracts/orchestration.md:124"
+  ],
+  "proposed_fix": "Through /harness-change: put the full UiCheck run (npm run e2e -- --ignore-snapshots) in the /feature gate table as part of g4, marked behavioural. Say that when it fails after green, the orchestrator first copies that run's output folder into docs/trace/<n>/findings/<k>-evidence/ and then goes to FAIL-1. Say that no gate runs again until the investigator returns kind environment. Add a check to the trace tool that fails when a gates.log has a g2-g4 'exit 1' after green followed by another gate line with no findings/<k>-evidence.md for it. In the UiCheck runner (scripts/e2e.mjs, playwright.config.ts): write each run's JSON report, HTML report, Playwright output folder (error contexts, traces) and the API process's stdout and stderr into one folder per run, for example artifacts/e2e-runs/<UTC timestamp>/. No later run then clears or overwrites an earlier one.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug2-1.1",
+      "rule_id": "BOOK-1",
+      "effect": "adds",
+      "given": "one npm run e2e -- --ignore-snapshots run in tests/Aries.Bookings.Web.UiCheck in which one test fails (for example, a test made to time out)",
+      "when": "npm run e2e -- --ignore-snapshots is run a second time in the same worktree",
+      "then": "the first run's Playwright JSON report, the failing test's error-context.md and trace.zip, and the API process's log from that run are still on disk, unchanged, in a folder named for the first run, separate from the second run's folder",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-1.2",
+      "rule_id": "BOOK-1",
+      "effect": "adds",
+      "given": "a docs/trace/<n>/gates.log where a g4 line after green ends 'exit 1' and the next line is another g1-g4 run, with no docs/trace/<n>/findings/<k>-evidence.md committed between them",
+      "when": "dotnet run tools/trace/trace.cs -- plan-check (or the gate check it gains) is run on it",
+      "then": "the check fails and names the gates.log line of the unrouted failure. A log where the failure is followed by its evidence file and an investigator finding of kind environment before the single retry passes",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "gates",
+    "e2e",
+    "uicheck",
+    "evidence",
+    "timeout",
+    "flaky"
+  ],
+  "lesson": "Copy a failed e2e run's reports, error contexts, traces and API log into the finding's evidence before running anything else, and never re-run a gate after green until the investigator says environment."
+}
