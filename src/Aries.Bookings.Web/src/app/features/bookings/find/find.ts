@@ -58,6 +58,7 @@ export class Find {
   protected readonly featureWords = computed(() =>
     ROOM_FEATURES.filter((f) => this.asked()?.features.includes(f.value)).map((f) => f.label));
   protected readonly withoutLast = computed(() => this.asked()?.features.at(-1) ?? null);
+  protected readonly withoutLastLabel = computed(() => ROOM_FEATURES.find((f) => f.value === this.withoutLast())?.label ?? null);
 
   protected readonly formatTime = formatTime;
   protected readonly formatWeekdayDate = formatWeekdayDate;

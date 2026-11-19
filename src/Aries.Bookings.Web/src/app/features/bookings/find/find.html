@@ -159,8 +159,8 @@
           @let slot = asked();
           @if (results().length === 0 && slot) {
             <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="find-empty-title">
-              <h2 class="k-empty-state__title" id="find-empty-title">No {{ singular() }}{{ featureWords().length > 0 ? ' with ' + featureWords().join(' and ') : '' }} is free {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} for {{ slot.people }}. {{ featureWords().length > 0 ? 'Untick a feature or try another time.' : 'Try another time.' }}</h2>
-              @if (withoutLast(); as last) {
+              <h2 class="k-empty-state__title" id="find-empty-title">No {{ singular() }}{{ featureWords().length > 0 ? ' with ' + featureWords().join(' and ') : '' }} is free {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} for {{ slot.people }}. {{ withoutLastLabel() !== null ? 'Untick ' + withoutLastLabel() + ' or try another time.' : 'Try another time.' }}</h2>
+              @if (withoutLastLabel(); as last) {
                 <button type="button" class="k-button k-empty-state__action" (click)="searchWithoutLast()"><ng-container *ngTemplateOutlet="searchIcon" />Find {{ noun() }} without {{ last }}</button>
               }
             </section>
