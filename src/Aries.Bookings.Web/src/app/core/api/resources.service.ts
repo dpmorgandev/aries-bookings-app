@@ -141,12 +141,12 @@ export class ResourcesService {
     return this.http.post<ResourceRetirement>(`/api/resources/${id}/retirement`, { reason });
   }
 
-  /** `GET /api/bookings?resourceId=&status=Active` from today's London office date (api-contract C8.6, C1.4): the
+  /** `GET /api/bookings?resourceId=&status=Active,Pending` from today's London office date (api-contract C8.6, C1.4): the
    * page as the API sends it, its `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
   futureBookings(resourceId: string): Observable<FutureBookings> {
     const from = toLondonParts(new Date()).date;
     return this.http.get<Page<AffectedBooking>>('/api/bookings', {
-      params: { resourceId, status: 'Active', from, sort: 'start', pageSize: LARGEST_PAGE },
+      params: { resourceId, status: 'Active,Pending', from, sort: 'start', pageSize: LARGEST_PAGE },
     });
   }
 
