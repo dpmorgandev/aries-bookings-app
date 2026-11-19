@@ -57,7 +57,33 @@ public static class Problem
         return errors;
     }
 
-    /// <summary>True when some key of <c>errors{}</c> names the field (keys are JSON paths, e.g. <c>$.rememberMe</c>).</summary>
-    public static bool NamesField(JsonElement errors, string field) =>
-        errors.EnumerateObject().Any(error => error.Name.Contains(field, StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// True when <c>errors{}</c> has exactly this key, compared ordinally and case-sensitively (api-contract C2.6):
+    /// a body field is its JSON path (<c>$.reason</c>), a query or header error its wire name (<c>pageSize</c>,
+    /// <c>Idempotency-Key</c>). <c>Reason</c> does not name <c>$.reason</c> (F3/13).
+    /// </summary>
+    public static bool NamesField(JsonElement errors, string key) =>
+        errors.EnumerateObject().Any(error => string.Equals(error.Name, key, StringComparison.Ordinal));
+
+    /// <summary><c>errors{}</c>'s keys, sorted ordinally.</summary>
+    public static IReadOnlyList<string> Keys(JsonElement errors) =>
+        [.. errors.EnumerateObject().Select(error => error.Name).Order(StringComparer.Ordinal)];
+
+    /// <summary>
+    /// The complete set of <c>errors{}</c> keys, each exact and case-sensitive (api-contract C2.6; F3/13): no stray
+    /// key such as <c>request</c> beside the formatter's <c>$.&lt;field&gt;</c>, no C# member name such as <c>Reason</c>.
+    /// </summary>
+    public static void AssertKeys(JsonElement errors, params string[] keys) =>
+        Assert.Equal(keys.Order(StringComparer.Ordinal), Keys(errors));
+
+    /// <summary>
+    /// Every <c>errors{}</c> key starts with <paramref name="prefix"/> (ordinal, case-sensitive), for a body error whose
+    /// exact path includes an index the contract does not pin (e.g. <c>$.features[0]</c>; F3/13).
+    /// </summary>
+    public static void AssertEveryKeyStartsWith(JsonElement errors, string prefix)
+    {
+        var keys = Keys(errors);
+        Assert.NotEmpty(keys);
+        Assert.All(keys, key => Assert.StartsWith(prefix, key, StringComparison.Ordinal));
+    }
 }

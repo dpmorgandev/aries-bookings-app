@@ -104,7 +104,7 @@ public sealed class RetireResourceEndpointTests(ApiFactory factory) : IClassFixt
         var response = await Http.PostAsync(admin.Client, RetirementOf(room.Id), new { }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        Problem.AssertKeys(errors, "$.reason");
         await ReadBack.AssertResourceAsync(admin.Client, room, ct);
     }
 
@@ -119,7 +119,7 @@ public sealed class RetireResourceEndpointTests(ApiFactory factory) : IClassFixt
         var response = await Http.PostAsync(admin.Client, RetirementOf(room.Id), new { reason = "   " }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        Problem.AssertKeys(errors, "$.reason");
     }
 
     [Fact]

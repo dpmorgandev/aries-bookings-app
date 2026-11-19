@@ -154,7 +154,7 @@ public sealed class UpdateUserEndpointTests(SeededApiFactory factory) : IClassFi
             admin.Client, $"/api/users/{fern.Id}", new { name = "Fern Achebe", email = "fern.achebe@example.org", role = "Member", isDriver = false, active = false }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "active"), $"Expected an error naming active: {errors}");
+        Problem.AssertKeys(errors, "$.active");
     }
 
     [Fact]

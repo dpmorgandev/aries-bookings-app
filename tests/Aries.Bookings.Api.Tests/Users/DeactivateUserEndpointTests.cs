@@ -125,7 +125,7 @@ public sealed class DeactivateUserEndpointTests(SeededApiFactory factory) : ICla
         var response = await Http.PostAsync(admin.Client, DeactivationOf(noor.Id), new { }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        Problem.AssertKeys(errors, "$.reason");
         await ReadBack.AssertUserAsync(admin.Client, noor, ct);
         Assert.Empty(await AuditRows.ForEntityAsync(factory, noor.Id, ct));
     }
@@ -142,7 +142,7 @@ public sealed class DeactivateUserEndpointTests(SeededApiFactory factory) : ICla
         var response = await Http.PostAsync(admin.Client, DeactivationOf(odile.Id), new { reason = "   " }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "reason"), $"Expected an error naming reason: {errors}");
+        Problem.AssertKeys(errors, "$.reason");
         await ReadBack.AssertUserAsync(admin.Client, odile, ct);
         Assert.Empty(await AuditRows.ForEntityAsync(factory, odile.Id, ct));
     }

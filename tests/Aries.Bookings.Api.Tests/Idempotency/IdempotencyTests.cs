@@ -246,7 +246,7 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
         var response = await Http.PostAsync(admin.Client, "/api/users", UserBody("Yara Long", "yara.long@example.org"), ct, idempotencyKey: key);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, Http.IdempotencyKey), $"Expected an error naming Idempotency-Key: {errors}");
+        Problem.AssertKeys(errors, Http.IdempotencyKey);
         Assert.Equal(0, await factory.CountUsersWithEmailAsync("yara.long@example.org", ct));
     }
 
@@ -260,7 +260,7 @@ public sealed class IdempotencyTests(ApiFactory factory) : IClassFixture<ApiFact
         var response = await Http.PostAsync(admin.Client, "/api/resources", RoomBody("Zelkova"), ct, idempotencyKey: "f3_resources_key");
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, Http.IdempotencyKey), $"Expected an error naming Idempotency-Key: {errors}");
+        Problem.AssertKeys(errors, Http.IdempotencyKey);
         Assert.Equal(0, await factory.CountResourcesNamedAsync("Room", "Zelkova", ct));
     }
 

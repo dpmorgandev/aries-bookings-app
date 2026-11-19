@@ -202,7 +202,7 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
         var response = await Http.PostAsync(admin.Client, "/api/resources", body, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "type"), $"Expected an error naming type: {errors}");
+        Problem.AssertKeys(errors, "$.type");
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
         var response = await Http.PostAsync(admin.Client, "/api/resources", RoomBody("Poplar", features: ["Projector"]), ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "features"), $"Expected an error naming features: {errors}");
+        Problem.AssertEveryKeyStartsWith(errors, "$.features");
     }
 
     [Fact]
@@ -229,6 +229,6 @@ public sealed class CreateResourceEndpointTests(ApiFactory factory) : IClassFixt
         var response = await Http.PostAsync(admin.Client, "/api/resources", body, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "name"), $"Expected an error naming name: {errors}");
+        Problem.AssertKeys(errors, "$.name");
     }
 }

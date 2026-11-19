@@ -228,3 +228,6 @@
 2026-11-19T00:05:25Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (57.6s) ) · exit 0 · HEAD 0fa6be3
 2026-11-19T00:05:25Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 0fa6be3
 2026-11-19T00:05:25Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 0fa6be3
+2026-11-19T00:27:10Z · red-F3/13 · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD 8026415
+2026-11-19T00:27:10Z · red-F3/13 · dotnet run --project tests/Aries.Bookings.Api.Tests ( failed: 27 succeeded: 181; every failure an errors{} key assertion ) · exit 2 · HEAD 8026415
+2026-11-19T00:27:10Z · red-F3/13 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class *ValidationProblemKeysTests ( failed: 12 succeeded: 2; the two F3-13.8 query-key guards pass ) · exit 2 · HEAD 8026415

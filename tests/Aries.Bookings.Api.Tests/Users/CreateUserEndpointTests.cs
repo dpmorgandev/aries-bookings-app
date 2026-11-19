@@ -159,7 +159,7 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
         var response = await Http.PostAsync(admin.Client, "/api/users", new { name = "No Email", role = "Member", isDriver = false }, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "email"), $"Expected an error naming email: {errors}");
+        Problem.AssertKeys(errors, "$.email");
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
         var response = await Http.PostAsync(admin.Client, "/api/users", Body("Ada Quill", "ada.quill@example.org", "Owner"), ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "role"), $"Expected an error naming role: {errors}");
+        Problem.AssertKeys(errors, "$.role");
     }
 
     [Fact]
@@ -186,7 +186,7 @@ public sealed class CreateUserEndpointTests(ApiFactory factory) : IClassFixture<
         var response = await Http.PostAsync(admin.Client, "/api/users", body, ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "password"), $"Expected an error naming password: {errors}");
+        Problem.AssertKeys(errors, "$.password");
         Assert.Equal(0, await factory.CountUsersWithEmailAsync("ada.quill@example.org", ct));
     }
 }

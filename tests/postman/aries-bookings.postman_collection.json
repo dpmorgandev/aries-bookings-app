@@ -1195,7 +1195,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('names reason', () => pm.expect(Object.keys(pm.response.json().errors).join(' ').toLowerCase()).to.include('reason'));",
+                  "pm.test('errors{} keys are exactly $.reason', () => pm.expect(Object.keys(pm.response.json().errors)).to.eql(['$.reason']));",
                   "pm.test('no ruleId', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));"
                 ]
               }
@@ -1940,7 +1940,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 400', () => pm.response.to.have.status(400));",
-                  "pm.test('names reason', () => pm.expect(Object.keys(pm.response.json().errors).join(' ').toLowerCase()).to.include('reason'));",
+                  "pm.test('errors{} keys are exactly $.reason', () => pm.expect(Object.keys(pm.response.json().errors)).to.eql(['$.reason']));",
                   "pm.test('no ruleId', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));"
                 ]
               }
