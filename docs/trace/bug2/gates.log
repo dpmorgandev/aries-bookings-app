@@ -24,3 +24,4 @@
 2026-11-19T22:31:16Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 11625b7
 2026-11-19T22:31:32Z · g4 note · first run at 22:26 had 2 timeouts at 1440 (book clash 409, booking ready; 30 s each), not layout or rule checks; book.spec + booking.spec re-run 43/43 in 29.8 s; full g1-g5 re-run passes (e2e 185/185) · exit 0 · HEAD 11625b7
 2026-11-19T22:35:32Z · review-1 verdicts · reviewer FAIL (R1 P1: g4 failure after green re-run without FAIL-1; R2-R4 P2), security PASS, head_sha cd0ceb1 = HEAD · patch-id 35a4012f07b72b396cf02cfa6d7801fbc0067d3e · exit 1 · HEAD cd0ceb1
+2026-11-19T23:01:51Z · red-bug2-1 · node --test scripts/e2e-evidence.test.mjs in tests/Aries.Bookings.Web.UiCheck (fails: run 1 writes no folder under artifacts/e2e-runs); npm test in src/Aries.Bookings.Web 306/306 (R2-R4 pass) · exit 1 · HEAD 695f770 (+ web-tester bug2/1 work, uncommitted)

@@ -49,12 +49,21 @@ describe('app routes', () => {
     expect(TestBed.inject(Router).url).toBe('/sign-in?returnUrl=%2Fadmin%2Fusers');
   });
 
-  // bug2: `/` has no route of its own, so a signed-out visitor fell to the unguarded `**` and saw "There is no page at /".
+  // `/` is the address a visitor types first. It must reach authGuard like every other route (web-architecture C5),
+  // never the unguarded `**`, which would show a signed-out visitor "There is no page at /".
   it('USER-2 · a visitor with no session who opens / lands on sign-in with a returnUrl, not the not-found message', async () => {
     await harness.navigateByUrl('/');
 
-    expect(TestBed.inject(Router).url, 'the router URL after opening /').toMatch(/^\/sign-in\?returnUrl=/);
+    expect(TestBed.inject(Router).url, 'the router URL after opening /').toBe('/sign-in?returnUrl=%2Ffind');
     expect(words(message()), 'the not-found message').not.toContain('There is no page at');
+  });
+
+  it('USER-2 · a signed-in Member who opens / lands on /find', async () => {
+    TestBed.inject(SessionStore).set(sam);
+
+    await harness.navigateByUrl('/');
+
+    expect(TestBed.inject(Router).url, 'the router URL after opening / signed in').toBe('/find');
   });
 
   it('USER-2 · a Member who opens /admin/users is turned away with a message naming the path', async () => {

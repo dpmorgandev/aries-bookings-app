@@ -9,7 +9,7 @@ test('USER-2 · a signed-out visitor who opens / lands on /sign-in with a return
 
   await page.goto('/');
 
-  await expect(page, 'opening / signed out ends on sign-in with a returnUrl').toHaveURL(/\/sign-in\?returnUrl=/);
+  await expect(page, 'opening / signed out ends on sign-in with a returnUrl').toHaveURL('/sign-in?returnUrl=%2Ffind');
   await expect(page.locator('[data-region="demo-picker"]'), 'the sign-in screen’s demo picker').toBeVisible();
   await expect(page.getByRole('heading', { name: 'Not found' }), 'no not-found heading').toHaveCount(0);
   await expect(page.getByText('There is no page at'), 'no not-found message').toHaveCount(0);
