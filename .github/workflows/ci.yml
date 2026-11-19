@@ -94,6 +94,5 @@ jobs:
         if: failure()
         with:
           name: e2e-report
-          path: |
-            tests/Aries.Bookings.Web.UiCheck/test-results
-            tests/Aries.Bookings.Web.UiCheck/playwright-report
+          # scripts/e2e.mjs writes each run (reports, error contexts, traces, API log) to its own folder here (bug2/1).
+          path: artifacts/e2e-runs
