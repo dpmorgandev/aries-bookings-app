@@ -10,10 +10,21 @@ By-hand exploration of the API and the QA smoke check (e2e C3).
 3. Set `role` in the environment to `Member` or `Admin`.
 4. Open a folder (one per node, `F2 skeleton` first) and run it.
 
-You never type a password. Before each request the collection signs in through the demo picker
-(`GET /api/demo-accounts`, then `POST /api/demo-sessions`) as `{{role}}` and keeps the token until a minute before
-it expires. Requests that need one particular role sign in as that role themselves. No password or key is stored in
-these files.
+You never type a password. One pre-request script, on the collection, does every sign-in through the demo picker
+(`GET /api/demo-accounts`, then `POST /api/demo-sessions`). It keeps one token per role and signs in again only
+when that role's token is missing or expires within a minute, because the API allows 10 sign-ins a minute per client
+(429 after that):
+
+- A request that inherits the collection's auth runs as `{{role}}`.
+- A request that must run as one role whatever `{{role}}` is carries a **disabled** header `X-Sign-In-As: Admin`
+  (or `Member`). Postman never sends a disabled header; the script reads it and adds that role's token.
+- Anonymous requests (auth "No Auth", no `X-Sign-In-As`) sign in nothing.
+- The demo sign-in requests themselves keep the session they make, so the next request as that role reuses it.
+
+A refused sign-in is never stored as a token. On a 429 the script waits for `Retry-After` and tries once more; if that
+is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
+again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F10 skeleton live` 2, the whole
+collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
 
@@ -26,8 +37,14 @@ npx --yes newman@6.2.3 run tests/postman/aries-bookings.postman_collection.json 
 The app must run with the demo seed on (`Seed:Enabled=true`) and the picker on (`Demo:PickerEnabled=true`). QA
 never runs the collection against `live`; that environment is for exploring by hand.
 
-`F3 users and resources` runs in order (later requests use the user and room the first ones create) and signs in as
-Admin or Member itself, once each. It writes: each run adds a user and a room named with the run's timestamp, then
-deactivates and retires them, so it can run again against the same database. Its last two requests try the demo
-Admin's own change to Member and own deactivation (F3/9); both must be 422 and change nothing. Against an API built
-before F3/9's fix they would demote and deactivate the demo Admin, so run the folder only against a build that has it.
+`F3 users and resources` runs in order (later requests use the user and room the first ones create) and runs as
+Admin or Member through `X-Sign-In-As`, one sign-in each. It writes: each run adds a user and a room named with the
+run's timestamp, then deactivates and retires them, so it can run again against the same database. Its last two
+requests try the demo Admin's own change to Member and own deactivation (F3/9); both must be 422 and change nothing.
+Against an API built before F3/9's fix they would demote and deactivate the demo Admin, so run the folder only against
+a build that has it.
+
+`F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
+(UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its
+scripts, and the demo picker signs in as Priya Shah (Admin) and as Sam Okafor (Member), each landing signed in and
+listing the 9 seeded resources. It changes nothing. The first request after Render has slept can take about a minute.
