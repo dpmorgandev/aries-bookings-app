@@ -3,3 +3,15 @@
 2026-11-19T04:03:41Z · red-t1 · npm run e2e -- --ignore-snapshots --grep "held writes and the shared database" (2 write tests pass, 2 A11Y-1 read tests fail: Hampstead already retired; Grace Owusu not in the seed) · exit 1 · HEAD 320ef9f
 2026-11-19T04:17:20Z · green-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree; no baseline for the agent id) · exit 0 · HEAD d883bea
 2026-11-19T04:17:20Z · green-t1 · npm run e2e -- --ignore-snapshots --grep "held writes and the shared database" ( 4 passed ) · exit 0 · HEAD d883bea
+2026-11-19T04:17:49Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:00Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:08Z · g1 · npm run lint (node@24) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:13Z · g1 · npm run build (node@24) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:16Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 41 ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:20Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 84 ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:24Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:36Z · g2 · npm test -- --reporters=json (node@24) ( Tests  159 passed (159) ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:18:49Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 227 ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:19:59Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 103 passed (55.5s) ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:19:59Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 5cbc083
+2026-11-19T04:20:00Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 5cbc083
