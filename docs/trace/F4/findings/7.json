@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "F4/7",
+  "node": "F4",
+  "k": 7,
+  "rules": [
+    "BOOK-6",
+    "BOOK-9"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "e2e after findings 4-6, HEAD 7fa2ef7: journeys member-books.spec.ts:75 BOOK-6 failed, 178 passed, 1 failed, 3 did not run (docs/trace/F4/findings/7-evidence.md)",
+  "what_failed": "In journeys/member-books.spec.ts, the BOOK-6 step expected exactly one booking-card titled 'Team workshop' in Sam Okafor's My bookings, the Focus Pod 2 booking from step 1. It found two (member-books.spec.ts:82). Because the describe is serial, the three steps after it (UX-1, BOOK-5, BOOK-4) did not run.",
+  "root_cause": "This is a test defect: two journeys share one database. The member-books journey finds its own write by its title alone, and the clash-alternative journey writes a second booking with the same title for the same user. I checked the page snapshot of the failure (tests/Aries.Bookings.Web.UiCheck/test-results/journeys-member-books-a-me-a7be9-00–15-00-linked-to-its-page-journeys/error-context.md:59-92). The second card is Thames, Tue 24/11/2026 13:00–14:00, 6/8, 'Team workshop', For Sam Okafor, Confirmed, linked to /bookings/01a207d9-2100-770b-acb7-35b0ec6947aa. That is exactly the alternative that clash-alternative.spec.ts:57-60 books (Thames, 2026-11-24T13:00Z–14:00Z, 6 attendees, the same title). The other card is the Focus Pod 2 booking, 14:00–15:00, 2/2, id 01a207d9-2100-7c42-8b62-53379d64d67e. The two cards have different ids, resources, times and seat counts, so this is not a duplicate render. It is not a retried POST either: a retry would repeat the same resource, and step 1 already asserts one POST (member-books.spec.ts:64). The same title comes from both files: member-books.spec.ts:17 and clash-alternative.spec.ts:12 both take String(clashVariant.request['title']), which is 'Team workshop' (docs/design/fixture/variants/clash-409.json:7). Both sign in as the Member, Sam (member-books.spec.ts:37,78; clash-alternative.spec.ts:17). member-books.spec.ts:81 then filters the list by hasText: title alone and expects one card at :82. The setup makes the collision certain to happen sometimes: e2e C1 starts one server on one fresh database for the whole run (docs/contracts/e2e.md:41-44). playwright.config.ts:11-13 sets workers 2 and fullyParallel false, which hands whole files to the two workers in no fixed order. The config comment at playwright.config.ts:41-43 only keeps journeys away from parity tests, not from each other. The step passes only when clash-alternative's BOOK-9 test runs after it. With --workers=1 the files run in alphabetical order (admin-block, admin-resource-save, clash-alternative, member-books), so the failure reproduces every time. The other journeys do not share writes like this. admin-block.spec.ts writes as the Admin on Board Room, 02/12/2026 13:00–16:00, and cancels Ben Carter's seed 833 (:8-14, :53-59); no other journey reads Sam's list, 24/11 or Board Room. admin-resource-save.spec.ts saves Pool Car 1 unchanged as the Admin (:8-20). Its check in clash-alternative.spec.ts:70 filters by Thames and 13:00–14:00, which only its own write matches, so it passes today, but it also finds its write by values rather than by the id it holds. The brief is not the cause: 02-web-tester.md:56-57 asked for both journeys against the real API, and e2e C1 (e2e.md:44) says every test reuses one server. The tester chose to share the variant's title and to match on it.",
+  "root_cause_kind": "test",
+  "root_cause_key": "journeys-identify-own-write-by-shared-title-on-shared-db",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/journeys/member-books.spec.ts:17",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/member-books.spec.ts:81",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/member-books.spec.ts:82",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/clash-alternative.spec.ts:12",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/clash-alternative.spec.ts:60",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/clash-alternative.spec.ts:70",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:11",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:41",
+    "docs/design/fixture/variants/clash-409.json:7",
+    "docs/contracts/e2e.md:44"
+  ],
+  "proposed_fix": "Send this to the web-tester. No production code changes. This finding is the leave to change these tests after their red commit. (1) In member-books' BOOK-6 step, find the card by the booking id that step 1 took from the 201: the card whose Focus Pod 2 link goes to /bookings/<bookingId>, not a filter on the title. Then assert that exactly one such card exists and that it shows Focus Pod 2, 24/11/2026 and 14:00–15:00. The test must still check that the shown title equals the title it sent, but it must not use the title to tell its card apart. (2) For a second line of defence, give each journey a title of its own that no other journey or seed row uses. For example, keep clash-409's 'Team workshop' for clash-alternative, which reaches the variant's clash, and give member-books its own title. Update the exact-equality body check at member-books.spec.ts:67-69 to match. (3) Also make clash-alternative's My bookings check (clash-alternative.spec.ts:70-72) find its card by the id from its 201, the same way. (4) Optionally, extend the comment at playwright.config.ts:41-43 to say that journeys share the database with each other and that each one finds its own writes by the ids the API returns. That file is the UiCheck's config, not a harness file. To confirm the fix, the orchestrator reruns npm run e2e -- --ignore-snapshots in full (2 workers). It also runs the journeys alone with --workers=1 (-- --project=journeys --no-deps --workers=1), which runs clash-alternative before member-books and fails every time on HEAD.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-7.1",
+      "rule_id": "BOOK-6",
+      "effect": "tightens",
+      "given": "The seeded e2e app (Clock:FixedNow 2026-11-23T10:00:00Z) with a fresh database. The journeys project is run alone with one worker (npm run e2e -- --ignore-snapshots --project=journeys --no-deps --workers=1), so clash-alternative's BOOK-9 test has already booked Thames, Tue 24/11/2026 13:00–14:00 London, for Sam Okafor before member-books runs",
+      "when": "member-books books Focus Pod 2 for 24/11/2026 14:00–15:00 for 2 and its BOOK-6 step opens /bookings as Sam",
+      "then": "the BOOK-6 step finds exactly one booking-card whose Focus Pod 2 link goes to /bookings/<the id from step 1's 201>. That card shows Focus Pod 2, 24/11/2026 and 14:00–15:00. Its link opens /bookings/<that id>. The Thames 13:00–14:00 card has no effect on the count. All five member-books steps pass, and the UX-1, BOOK-5 and BOOK-4 steps run.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-7.2",
+      "rule_id": "BOOK-9",
+      "effect": "tightens",
+      "given": "the same seeded app, run in full with npm run e2e -- --ignore-snapshots (workers 2, the journeys project after both parity projects, either file order)",
+      "when": "clash-alternative and member-books both write a booking for Sam on 24/11/2026",
+      "then": "each journey finds its own booking in My bookings by the id from its own 201. Neither journey's count includes the other's booking. The run ends with 0 failed and 0 did not run, which is 182 tests.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "uicheck",
+    "e2e",
+    "journeys",
+    "shared-database",
+    "test-isolation",
+    "order-dependence",
+    "book-6",
+    "book-9"
+  ],
+  "lesson": "Have every e2e journey find its own write by the id the API returned, never by a title, name or slot that another journey on the one shared seeded database may also write, and prove it with a --workers=1 journeys-only run."
+}
