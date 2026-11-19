@@ -293,6 +293,46 @@ public sealed partial class CiWorkflowTests
     }
 
     [Fact]
+    public void E2e_job_installs_the_web_folder_packages_after_checkout_and_before_npm_run_e2e()
+    {
+        var job = Job("e2e");
+        var steps = Steps("e2e");
+        var checkout = IndexOfStep(steps, Uses("actions/checkout"), 0);
+        var e2eRun = IndexOfStep(steps, step => Runs("npm run e2e")(step) && WorkingDirectory(job, step) == UiCheck, 0);
+        Assert.True(checkout >= 0, "jobs.e2e has no actions/checkout step.");
+        Assert.True(e2eRun >= 0, $"jobs.e2e has no step running `npm run e2e` in {UiCheck}.");
+
+        var webInstall = IndexOfStep(steps, step => Runs("npm ci")(step) && WorkingDirectory(job, step) == WebFolder, checkout + 1);
+
+        // scripts/e2e.mjs runs `npm run build` (ng build) in the web folder first (e2e C1), so its packages must be in.
+        Assert.True(
+            webInstall >= 0 && webInstall < e2eRun,
+            $"jobs.e2e is missing the web-folder install: no `npm ci` with working-directory {WebFolder} after checkout and before `npm run e2e` in {UiCheck}. That run builds the web app first (e2e C1, C4), so `ng` is not found.");
+    }
+
+    [Fact]
+    public void E2e_job_sets_up_node_from_nvmrc_before_the_web_folder_install_and_npm_run_e2e()
+    {
+        var job = Job("e2e");
+        var steps = Steps("e2e");
+        var checkout = IndexOfStep(steps, Uses("actions/checkout"), 0);
+        var e2eRun = IndexOfStep(steps, step => Runs("npm run e2e")(step) && WorkingDirectory(job, step) == UiCheck, 0);
+        var webInstall = IndexOfStep(steps, step => Runs("npm ci")(step) && WorkingDirectory(job, step) == WebFolder, 0);
+        var setupNode = IndexOfStep(steps, With("actions/setup-node", "node-version-file", ".nvmrc"), 0);
+        Assert.True(checkout >= 0, "jobs.e2e has no actions/checkout step.");
+        Assert.True(e2eRun >= 0, $"jobs.e2e has no step running `npm run e2e` in {UiCheck}.");
+
+        Assert.True(
+            setupNode >= 0,
+            "jobs.e2e has no actions/setup-node step with node-version-file: .nvmrc, so the web build runs on the container's Node, not .nvmrc's (e2e C4).");
+        Assert.True(setupNode > checkout, "jobs.e2e sets up Node before checkout, so .nvmrc is not there to read.");
+        Assert.True(setupNode < e2eRun, $"jobs.e2e sets up Node from .nvmrc after `npm run e2e` in {UiCheck}; e2e C4 wants it before.");
+        Assert.True(
+            webInstall < 0 || setupNode < webInstall,
+            $"jobs.e2e sets up Node from .nvmrc after `npm ci` in {WebFolder}; e2e C4 wants it before.");
+    }
+
+    [Fact]
     public void E2e_job_uploads_the_test_results_and_html_report_on_failure()
     {
         var upload = Steps("e2e").Where(Uses("actions/upload-artifact")).ToList();

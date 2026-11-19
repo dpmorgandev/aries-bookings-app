@@ -18,3 +18,6 @@
 2026-11-19T02:08:29Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (54.0s) ) · exit 0 · HEAD 7da68b6
 2026-11-19T02:08:29Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 7da68b6
 2026-11-19T02:08:29Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 7da68b6
+2026-11-19T02:17:02Z · red-scope · node .claude/hooks/lib/roles.mjs check api-tester (whole tree) · exit 0 · HEAD 64f9583
+2026-11-19T02:17:02Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 64f9583
+2026-11-19T02:17:02Z · red-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *CiWorkflowTests (18: the 2 F10/1 tests fail, 16 pass) · exit 2 · HEAD 64f9583
