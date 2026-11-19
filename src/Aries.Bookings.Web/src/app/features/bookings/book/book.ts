@@ -72,6 +72,9 @@ export class Book {
   private readonly bookedAlternative = signal<string | null>(null);
   private readonly goneAlternatives = signal<readonly string[]>([]);
 
+  /** UX-2: one write at a time, the main Book or one alternative's. */
+  protected readonly isWriting = computed(() => this.isBooking() || this.pendingAlternative() !== null);
+
   protected readonly clash = computed(() => {
     const problem = this.problem();
     return problem && isBookingClash(problem) ? problem : null;
@@ -141,7 +144,7 @@ export class Book {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    if (this.isBooking()) return;
+    if (this.isWriting()) return;
     const body = this.requestBody();
     this.problem.set(null);
     this.showSummary.set(body === null);
@@ -154,6 +157,7 @@ export class Book {
 
   /** One click on an alternative: the same request with that resource and slot (BOOK-9), as its own action. */
   protected bookAlternative(alternative: Alternative): void {
+    if (this.isWriting()) return;
     const people = this.peopleCount();
     this.peopleError.set(people === null ? NO_PEOPLE : null);
     if (people === null) return;
@@ -168,6 +172,10 @@ export class Book {
 
   protected isPending(alternative: Alternative): boolean {
     return this.pendingAlternative() === this.alternativeKey(alternative);
+  }
+
+  protected isOtherWriting(alternative: Alternative): boolean {
+    return this.isWriting() && !this.isPending(alternative);
   }
 
   protected stateOf(alternative: Alternative): AlternativeState {

@@ -2,7 +2,6 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SessionCache } from '../cache/session-cache';
-import { toLondonParts } from '../time/london-time';
 import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import type { Booking, ResourceSummary } from './bookings.service';
 import { Page } from './page';
@@ -144,9 +143,8 @@ export class ResourcesService {
   /** `GET /api/bookings?resourceId=&status=Active,Pending` from today's London office date (api-contract C8.6, C1.4): the
    * page as the API sends it, its `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
   futureBookings(resourceId: string): Observable<FutureBookings> {
-    const from = toLondonParts(new Date()).date;
     return this.http.get<Page<AffectedBooking>>('/api/bookings', {
-      params: { resourceId, status: 'Active,Pending', from, sort: 'start', pageSize: LARGEST_PAGE },
+      params: { resourceId, status: 'Active,Pending', startsAfterNow: 'true', sort: 'start', pageSize: LARGEST_PAGE },
     });
   }
 

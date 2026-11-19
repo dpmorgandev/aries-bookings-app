@@ -99,6 +99,8 @@ export class BookingDetail {
     return current?.status === 'Pending' ? 'pending' : 'upcoming';
   });
   protected readonly isActive = computed(() => this.booking() !== null && this.state() !== 'cancelled');
+  /** BOOK-5: a maintenance block (RES-5) is cancelled, never changed. */
+  protected readonly isChangeable = computed(() => this.isActive() && this.booking()?.kind !== 'Block');
   protected readonly cateringCancelled = computed(() => this.booking()?.catering?.status === 'Cancelled');
 
   protected readonly save = writeAction(() => this.bookings.change(this.id(), this.pendingChange));
@@ -153,7 +155,8 @@ export class BookingDetail {
   /** "Board Room, Thu 03/12/2026, 10:00–12:00, for 10": the booking named in the cancel dialog. */
   protected named(current: Booking): string {
     const { date, time } = this.when(current);
-    return `${current.resource.name}, ${date}, ${time}, for ${current.attendees}`;
+    const people = current.attendees === null ? '' : `, for ${current.attendees}`;
+    return `${current.resource.name}, ${date}, ${time}${people}`;
   }
 
   /** "Board Room goes back on the board for that time, and the Sandwich platter for 10 is cancelled with it." */

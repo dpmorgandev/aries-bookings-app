@@ -128,7 +128,7 @@
     </section>
 
     @if (booking(); as current) {
-      @if (isActive() && !isAsking()) {
+      @if (isChangeable() && !isAsking()) {
         <section class="s-stack" data-region="change-form" data-req="BOOK-5 BOOK-3 BOOK-1 BOOK-9 API-2" aria-labelledby="chg-title">
           <h2 class="s-section-title" id="chg-title">Change this booking</h2>
           <div class="k-num">Change the date, time or people; the change is checked as a new booking.</div>

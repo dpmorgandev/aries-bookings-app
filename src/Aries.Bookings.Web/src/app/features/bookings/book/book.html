@@ -16,7 +16,7 @@
 <ng-template #alternativesRows let-offer>
   <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5"><span class="k-num">Free instead · {{ offer.alternatives.length }}</span></th></tr>
   @for (alternative of offer.alternatives; track alternativeKey(alternative)) {
-    <tr ab-alternative-card [alternative]="alternative" [attendees]="peopleCount() ?? 0" [busy]="isPending(alternative)"
+    <tr ab-alternative-card [alternative]="alternative" [attendees]="peopleCount() ?? 0" [busy]="isPending(alternative)" [disabled]="isOtherWriting(alternative)"
       [state]="stateOf(alternative)" [href]="hrefOf(alternative)" (book)="bookAlternative($event)" (opened)="open(booked()?.id ?? '')"></tr>
   }
 </ng-template>
@@ -159,9 +159,9 @@
             </div>
           </div>
           <div class="s-cluster">
-            <button type="submit" class="k-button k-button--primary" [disabled]="isBooking() || booked() !== null"
+            <button type="submit" class="k-button k-button--primary" [disabled]="isWriting() || booked() !== null"
               [attr.aria-busy]="isBooking() ? 'true' : null"
-              [attr.data-comp]="isBooking() ? 'button · primitive · busy' : booked() !== null ? 'button · primitive · disabled' : 'button · primitive · default'">
+              [attr.data-comp]="isBooking() ? 'button · primitive · busy' : isWriting() || booked() !== null ? 'button · primitive · disabled' : 'button · primitive · default'">
               @if (isBooking()) {
                 <ng-container *ngTemplateOutlet="spinnerIcon" />Booking…
               } @else {
