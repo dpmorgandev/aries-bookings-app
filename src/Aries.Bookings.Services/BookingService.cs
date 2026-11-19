@@ -31,7 +31,8 @@ public sealed class BookingService(
             return Result<Page<BookingView>>.Failure(NotYours("Only an admin can list another user's bookings. Remove userId, or sign in as an Admin."));
         }
 
-        var allowed = actor.Role == Role.Admin ? query : query with { UserId = actor.UserId };
+        var now = clock.GetUtcNow();
+        var allowed = (actor.Role == Role.Admin ? query : query with { UserId = actor.UserId }) with { Now = now };
         return Result<Page<BookingView>>.Success(await bookings.ListAsync(allowed, ct));
     }
 

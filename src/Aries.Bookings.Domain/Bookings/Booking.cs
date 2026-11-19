@@ -196,7 +196,8 @@ public sealed class Booking
 
     /// <summary>
     /// BOOK-5: rescheduled, or its attendees and title changed, with every rule re-checked as if new. A booking that
-    /// no longer holds its slot can't be changed (a <c>Conflict</c>, like cancelling twice).
+    /// no longer holds its slot can't be changed (a <c>Conflict</c>, like cancelling twice). A block is never changed
+    /// (RES-5, api-contract C8.3): it is lifted by cancelling it, whatever its status.
     /// </summary>
     public Result<Booking> Change(
         Resource resource,
@@ -207,6 +208,14 @@ public sealed class Booking
         int bufferMinutes,
         DateTimeOffset now)
     {
+        if (Kind == BookingKind.Block)
+        {
+            return Result<Booking>.Failure(new RuleViolation(
+                RuleIds.Res5,
+                ViolationKind.Conflict,
+                $"This is a block on {resource.Name}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period."));
+        }
+
         if (!IsActive)
         {
             return Result<Booking>.Failure(new RuleViolation(

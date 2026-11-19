@@ -59,6 +59,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         var statuses = query.Statuses?.Select(status => status.ToString()).ToArray();
         var from = query.From is { } fromDate ? OfficeTime.StartOfDay(fromDate) : (DateTimeOffset?)null;
         var before = query.To is { } toDate ? OfficeTime.StartOfDay(toDate.AddDays(1)) : (DateTimeOffset?)null;
+        var after = query.StartsAfterNow ? query.Now : null;
         var matching = Rows()
             .AsNoTracking()
             .Where(row => query.ResourceId == null || row.Booking.ResourceId == query.ResourceId)
@@ -67,7 +68,8 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             .Where(row => kind == null || row.Booking.Kind == kind)
             .Where(row => statuses == null || statuses.Contains(row.Booking.Status))
             .Where(row => from == null || row.Booking.StartsAt >= from)
-            .Where(row => before == null || row.Booking.StartsAt < before);
+            .Where(row => before == null || row.Booking.StartsAt < before)
+            .Where(row => after == null || row.Booking.StartsAt > after);
 
         var totalCount = await matching.CountAsync(ct);
         var ordered = query.NewestFirst

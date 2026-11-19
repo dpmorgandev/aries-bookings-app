@@ -32,6 +32,7 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
         [FromQuery] DateOnly? from,
         [FromQuery] DateOnly? to,
         [FromQuery, AllowedValues(BookingContractMapper.SortByStart, BookingContractMapper.SortByNewest, null)] string? sort,
+        [FromQuery] bool startsAfterNow = false,
         [FromQuery, Range(1, int.MaxValue)] int page = 1,
         [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
         CancellationToken ct = default)
@@ -44,7 +45,7 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
             return ValidationProblems.ForWireKeys(ControllerContext, modelState);
         }
 
-        var query = BookingContractMapper.ToQuery(resourceId, userId, type, statuses, kind, from, to, sort, page, pageSize);
+        var query = BookingContractMapper.ToQuery(resourceId, userId, type, statuses, kind, from, to, sort, page, pageSize, startsAfterNow);
         var result = await bookings.ListAsync(actors.Current, query, ct);
         return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
     }

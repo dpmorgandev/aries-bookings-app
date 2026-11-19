@@ -60,7 +60,7 @@ internal static class BookingContractMapper
         new(request.Start!.Value, request.End!.Value, request.Reason, request.CancelClashes);
 
     public static BookingQuery ToQuery(
-        Guid? resourceId, Guid? userId, string? type, IReadOnlySet<BookingStatus>? statuses, string? kind, DateOnly? from, DateOnly? to, string? sort, int page, int pageSize) =>
+        Guid? resourceId, Guid? userId, string? type, IReadOnlySet<BookingStatus>? statuses, string? kind, DateOnly? from, DateOnly? to, string? sort, int page, int pageSize, bool startsAfterNow) =>
         new(
             resourceId,
             userId,
@@ -71,7 +71,8 @@ internal static class BookingContractMapper
             to,
             sort == SortByNewest,
             page,
-            pageSize);
+            pageSize,
+            startsAfterNow);
 
     public static AvailabilityQuery ToQuery(string type, DateTimeOffset start, DateTimeOffset end, int? attendees, IReadOnlySet<RoomFeature> features) =>
         new(type, start, end, attendees, features);
