@@ -73,6 +73,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            src/Aries.Bookings.Web/package-lock.json
+            tests/Aries.Bookings.Web.UiCheck/package-lock.json
+      # scripts/e2e.mjs builds the web app first, so its packages must be installed too.
+      - run: npm ci
+        working-directory: src/Aries.Bookings.Web
       - run: npm ci
         working-directory: tests/Aries.Bookings.Web.UiCheck
       - run: npm run e2e
