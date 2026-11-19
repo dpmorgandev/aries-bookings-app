@@ -266,3 +266,15 @@
 2026-11-19T01:09:03Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 2bd9c79
 2026-11-19T01:09:04Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 2bd9c79
 2026-11-19T01:09:18Z · review-6 · git diff main...HEAD | git patch-id --stable ( b11f0c5c4cabce39508468fac57967aaeb59dcec ) · exit 0 · HEAD 98f9a53
+2026-11-19T01:23:18Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD c715098
+2026-11-19T01:23:29Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD c715098
+2026-11-19T01:23:35Z · g1 · npm run lint (node@24) · exit 0 · HEAD c715098
+2026-11-19T01:23:40Z · g1 · npm run build (node@24) · exit 0 · HEAD c715098
+2026-11-19T01:23:44Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 41 ) · exit 0 · HEAD c715098
+2026-11-19T01:23:48Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 84 ) · exit 0 · HEAD c715098
+2026-11-19T01:23:53Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 16 ) · exit 0 · HEAD c715098
+2026-11-19T01:24:03Z · g2 · npm test -- --reporters=json (node@24) ( Tests  159 passed (159) ) · exit 0 · HEAD c715098
+2026-11-19T01:24:16Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 227 ) · exit 0 · HEAD c715098
+2026-11-19T01:25:21Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (49.5s) ) · exit 0 · HEAD c715098
+2026-11-19T01:25:22Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD c715098
+2026-11-19T01:25:22Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD c715098
