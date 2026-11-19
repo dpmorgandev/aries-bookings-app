@@ -125,3 +125,7 @@
 2026-11-19T20:42:19Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 184 passed (1.9m) ) · exit 0 · HEAD 3b0f0ad
 2026-11-19T20:42:20Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 3b0f0ad
 2026-11-19T20:42:20Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 3b0f0ad
+2026-11-19T20:49:15Z · qa-run-2 app · qa-start-f4.sh: health 200, / 200 text/html app-root · exit 0 · HEAD 3b0f0ad
+2026-11-19T20:49:15Z · qa-run-2 calls · qa2-calls-f4.sh: every live row as expected (race 201/409, 409 RES-5 pinned words active and lifted, preview ids = affected ids, audit rows) · exit 0 · HEAD 3b0f0ad
+2026-11-19T20:49:15Z · qa-run-2 postman · F2 45/45, F3 87/87, F10 29/29, F4 97/97 assertions · exit 0 · HEAD 3b0f0ad
+2026-11-19T20:49:15Z · qa-run-2 uicheck · E2E_SHOTS=find,book,my-bookings,booking,admin-resource npm run e2e -- --update-snapshots=missing (Docker linux): 162 passed, 13 failed, 9 did not run; 12 admin-resource baselines changed (awaiting baseline: admin-resource); find · empty · 1440 changed (the F4/11 words: run 1 baselined the wire value); find · empty · 390 passes, first baseline written (F4-11.5 ok) · exit 1 · HEAD 3b0f0ad
