@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug2",
+  "round": 2,
+  "head_sha": "38bb9a538b0b1e2e4654fb1ef860d79798cd596f",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "API2:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P1",
+      "file": "docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml",
+      "line": 1,
+      "what": "The committed xunit report has the machine name (computer=\"<machine>\") and the local OS user name (user=\"<user>\") on its first line. The same text is copied into packet-2.md.",
+      "why": "CLAUDE.md says nothing private ships, and the evidence note says local paths were swapped for <repo> for that reason. The swap missed these two attributes and the pre-commit scan did not catch them. Committed evidence must hold no local identity."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 1742cbe8dedc1022441767b86141085282a6247a, the packet commit. The stop hook reports HEAD as 38bb9a538b0b1e2e4654fb1ef860d79798cd596f, the prompt commit after it. That commit touches docs/trace/ only, so this verdict covers the same code and evidence as the packet. I use the hook's HEAD.",
+    "Secrets in the diff: none. scripts/e2e.mjs makes the signing key, the demo password and the local Docker database password at random for each run. They go only into child-process environments. The Docker run passes E2E_SEED_PASSWORD by name (-e NAME), not by value. ci.yml has no secrets expression, and CI's Postgres uses trust auth with no password. No sk-, ghp_, PEM, JWT or base64 literal in the added lines.",
+    "CI-uploaded logs: the new api.stdout.log and api.stderr.log hold the API's console output. I found no code in src/Aries.Bookings.Api that logs a token, password or signing key. The one unhandled-exception log goes through SecretRedactor, which covers the signing key, demo password and connection strings. EF logging is at Warning and ASP.NET at Warning, so request and SQL parameters are not logged.",
+    "Playwright trace.zip files may hold the run's random demo password and short-lived bearer tokens from sign-in calls. They are random per run, the API and database are gone when the run ends, and CI uploaded test-results (traces) before this diff. The e2e job runs only on pushes to main. Not raised.",
+    "Spawn and shell use: spawn and spawnSync are called with argument arrays. A shell is used only for npm and npx on Windows, with a partial shellQuote. The only variable input is the developer's own argv (playwrightArgs) and values the script makes itself (port, timestamp folder, random secrets). CI passes no untrusted input. E2E_RUN_DIR comes from a UTC timestamp and goes through the environment, not argv. The Windows shellQuote does not escape every cmd metacharacter (for example %), which is a hardening point for operator argv only, not a finding.",
+    "Local Docker database secret: -e POSTGRES_PASSWORD=<random> shows in the local process list. It is throwaway, bound to 127.0.0.1, and was there before this diff. Not raised.",
+    "Evidence probe: runner/evidence-probe.spec.ts declares no test unless E2E_EVIDENCE_PROBE=1, which only the node --test check sets. It adds no route and no API code, so there is no exposure.",
+    "Routes: app.routes.ts adds only { path: '', pathMatch: 'full', redirectTo: 'find' }. The target is a constant, so there is no open redirect. find, book, bookings, bookings/:id, the admin routes and forbidden all keep authGuard, and the admin routes keep roleGuard('Admin'). Only sign-in and kit are unguarded. The ** not-found route stays public and shows no data. The API still enforces roles itself, as USER-2 requires.",
+    "API2:2023 is In because the diff touches the route guard path for /. API8:2023 is In because the diff touches logs, CI artifacts and committed evidence.",
+    "API1, API3, API4, API5, API6, API10 are Out: no API route, DTO, list, admin capability, booking flow or assistant code changed.",
+    "API7 is Out: no outbound HTTP call was added. The runner's fetch goes only to its own 127.0.0.1 /health.",
+    "API9 is Out: no route was added. The probe runs only inside Playwright.",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07 are Out: this is not the assistant node and no assistant code changed.",
+    "Raw SQL: none in the diff. Web XSS sinks (innerHTML, bypassSecurityTrust, localStorage, eval): none added. Bundle: the src/Aries.Bookings.Web change is one route line and a spec, with no key or password. CORS: none added. Packages: no new package or reference."
+  ]
+}

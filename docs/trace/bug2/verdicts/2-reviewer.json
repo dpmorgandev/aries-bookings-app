@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug2",
+  "round": 2,
+  "head_sha": "38bb9a538b0b1e2e4654fb1ef860d79798cd596f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/scripts/e2e-evidence.test.mjs",
+      "line": 100,
+      "what": "The bug2-1.1 check is not part of any gate, CI job, npm script or listed command. It was run only at red and green. A later change to outputDir or the reporter paths would pass every gate.",
+      "why": "bug2-1.1 adds a criterion that should stay proven after this node. testing C2-C10 and the ratchet guard only Rule-traited tests. The UiCheck package.json has only the e2e script, and CLAUDE.md lists only hooks.test.mjs as a node --test check."
+    },
+    {
+      "id": "R2",
+      "rule_id": "BOOK-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts",
+      "line": 18,
+      "what": "The comment says runner/ holds the UI check's own guards, run once in the 1440 project. runner/ now also holds the env-gated evidence probe, which is not a guard and declares no test in a normal run.",
+      "why": "code-quality Comments: a comment must stay true at HEAD. Someone reading the config would not learn that runner/evidence-probe.spec.ts exists only for scripts/e2e-evidence.test.mjs."
+    }
+  ],
+  "notes": [
+    "head_sha was restated to the HEAD the stop hook reported (38bb9a5, plan(bug2): review round 2 prompts). The prompt gave 1742cbe (the packet commit) and says the commit after it touches docs/trace only. I have no git tool, so I could not confirm that. The review was done on the packet diff and on the files at HEAD in the worktree.",
+    "Round 1 R1 (P1) is answered. Finding bug2/1 went through FAIL-1: evidence file, investigator (kind harness), David's ruling 'a' (bug2-1.2 dropped), and a harness change. .claude/skills/feature/SKILL.md:98 now puts the full UiCheck run in g4, and :170 says to copy the run's output before any other command. The new rule was followed at b9916d1: g2 failed, evidence was copied to findings/2-evidence/, and the investigator ran before any re-run. The final g1-g5 run at e58c4e5 passed e2e 185/185 under '/feature g4'.",
+    "Round 1 R2 is answered: the exact URL '/sign-in?returnUrl=%2Ffind' is pinned at app.routes.spec.ts:57 and at journeys/signed-out-root.spec.ts:10. R3 is answered: 'USER-2 · a signed-in Member who opens / lands on /find' at app.routes.spec.ts:61-67 uses the same SessionStore harness as its siblings. R4 is answered: the comment at app.routes.spec.ts:52-53 now says why the test exists, not what changed.",
+    "bug2-1.1 is met by a check that fails without the change. e2e-evidence.test.mjs runs the real scripts/e2e.mjs twice with the env-gated probe. It asserts one new folder per run. Each folder must hold one Playwright JSON report with the probe failed or timedOut, the probe's error-context.md with trace.zip beside it, and an API log containing 'Now listening on: <the run's base-url>'. It also checks that every file in run 1's folder has the same sha256 after run 2. At red there was no artifacts/e2e-runs folder, so the folder-count assertion failed on an assertion, not a crash. The probe declares no test unless E2E_EVIDENCE_PROBE=1, so the normal suite and e2e.json are unaffected.",
+    "bug2-2.1 and bug2-2.2: CiWorkflowTests.cs:340-351 keeps the single upload-artifact step and the if: failure() check. It now requires 'artifacts/e2e-runs' in the path list (trailing '/' trimmed, ordinal match), and the failure message names that path, scripts/e2e.mjs and e2e C4. It passes on HEAD's ci.yml:98. Against main's old pair of paths, the Contains check is false and Assert.True fails with a message naming artifacts/e2e-runs. That is bug2-2.2, but I confirmed it by reading the code; the packet records no run against the old ci.yml. The change went in as a protected-file request on David's yes (e58c4e5, Finding: bug2/2). The test stays untraited and keeps its name. A grep of tests/ and .github/ finds no other test pinning the old UiCheck/test-results or playwright-report paths.",
+    "The runner behaves as before. e2e.json: playwright.config.ts:9 writes the report to <runDir>/e2e.json, and e2e.mjs:195-199 copies it to artifacts/test-results/e2e.json in the finally block, after the API stops. Without E2E_RUN_DIR the old fixed path is used. If a run writes no report, the previous e2e.json stays, as before. Exit code: runAsync resolves with close's code ?? 1, the same as spawnSync's status ?? 1. A spawn error rejects into main().catch, which sets exit 1, the same as run() throwing result.error. process.exitCode = status is unchanged. Console: the API's stdout and stderr are still echoed to the console, and are also written to api.stdout.log and api.stderr.log. Docker: E2E_RUN_DIR is relative to UiCheck and is passed with -e, so it resolves under /work/artifacts/e2e-runs in the container. CI uploads from the workspace root, which matches repo = UiCheck/../.. in e2e.mjs.",
+    "TDD order from the trailers. Finding 1: red 69c7902 (Step: red, Rule: USER-2, Finding: bug2/1) comes before green 9c06c32 (Step: green, Rule: USER-2, Finding: bug2/1). Finding 2: a protected-file change in e58c4e5 (Step: work, Finding: bug2/2); the old test already failed at b9916d1. The original red 0df322a comes before green 11625b7. There are no refactor commits. I could not diff each commit because I have no git tool. The red and green prompts kept runner and test changes apart. At HEAD no Rule-traited assertion is weaker than at round 1, and R2 made two assertions stricter.",
+    "Trailer and rule values: finding bug2/1 and its criterion bug2-1.1 carry rule BOOK-1, but the red and green commits say Rule: USER-2. Finding bug2/2's criteria carry USER-2 for a CI test. Neither rule ID matches the behaviour it names. This affects only the trace matrix.",
+    "gates.log: the line '23:17:20Z · g4 … ( ) · exit 1 · HEAD 9c06c32' is the run the orchestrator stopped on purpose when HEAD moved to b9916d1, and the note at 23:17:09 explains it. No test failed in that run, so I do not count it as an unrouted behavioural failure like round 1's R1. With bug2-1.2 dropped, no tool would flag such a line.",
+    "The original g4 timeouts at 22:26 (book clash 409 and booking ready at 1440) still have no proven cause, and the investigator says so. All later full runs passed. If they happen again, the run's evidence is now kept under artifacts/e2e-runs/<ts>/.",
+    "artifacts/e2e-runs/ gains one folder per run and is never pruned. That is what bug2-1.1 asks for: no later run clears an earlier one. artifacts/ is git-ignored (testing C10).",
+    "Not applicable: API contract, architecture layers, migrations, packages (no new package or project reference), stubs (no NotImplementedException in the diff), kit/UX-1/UX-2/UX-3, innerHTML. The only production change is still the one route line at app.routes.ts:19. The acceptance still holds: '' with pathMatch full redirects to find, which has authGuard, and ** stays last.",
+    "rule-counts.json USER-2 goes from 111 to 114, which matches the three new USER-2 titled tests: two Vitest and one journey.",
+    "Lessons: F4/3 was missed in prompt 07, and that miss is finding bug2/2. Prompt 09 then applied it with a grep for the old paths, and I found no other pin. F3/2 holds: the probe runs through the same globalSetup secure-context check. F4/6, F3/7, F3/4, F3/14, F3/10, F3/1 and F2/1 do not fit this route and runner fix."
+  ]
+}

@@ -56,3 +56,4 @@
 2026-11-19T23:32:23Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 185 passed (2.6m) ) · exit 0 · HEAD e58c4e5
 2026-11-19T23:32:23Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD e58c4e5
 2026-11-19T23:32:24Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD e58c4e5
+2026-11-19T23:37:30Z · review-2 · verdicts/2-reviewer.json PASS (P2 R1, R2) · verdicts/2-security.json FAIL (P1 S1: machine and user name in committed evidence) · head_sha 38bb9a5 both · exit 1 · HEAD 38bb9a5
