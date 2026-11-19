@@ -20,7 +20,7 @@ Harness queue refused by /harness-change's own rule (no harness finding or repea
 fb08229 plan(F10): finding 1 evidence (e2e job installs no web packages)
 1a8e0a9 plan(F10): gates g1-g5 pass
 7da68b6 feat(F10): green api
-1ff0f77 plan(F10): green api prompt
+1a0168b plan(F10): green api prompt
 d3c1e41 test(F10): red api
 ef411f0 plan(F10): red api prompt
 fbed49e plan(F10): start
