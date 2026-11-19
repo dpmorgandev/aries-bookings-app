@@ -6,7 +6,7 @@
   "rules": [
     "HAND-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "orchestrator read while gating green at 7da68b6 (no gate covers it); docs/trace/F10/findings/1-evidence.md",
   "what_failed": "Expected: on the first push to main after merge, every job in the CI run ends green. What will happen: job e2e fails inside `npm run e2e`. scripts/e2e.mjs first runs `npm run build` (that is, `ng build`) in src/Aries.Bookings.Web, and no step of the job installs that folder's packages, so `ng` is not found. Locally the same failure appeared in this worktree before the web folder had node_modules: g1 `npm run lint` exited 1 with \"'ng' is not recognized\".",
