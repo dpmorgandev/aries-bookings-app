@@ -6,7 +6,7 @@
   "rules": [
     "RES-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R4 (docs/trace/F4/verdicts/1-reviewer.json:53-60, round 1, head 4b1996b, code b0517c9); named in F4/8's root_cause 'Also: R4'",
   "what_failed": "Expected: the retire preview on admin-resource lists exactly the bookings that POST /api/resources/{id}/retirement then returns in affectedBookings, as api-contract C8.6 (F4/4) says, and both are RES-2's 'existing future bookings'. What happened: the preview reads from the start of today's London date. So a booking on the resource that started earlier today, whether it has ended (08:00-09:00) or is still running (09:30-10:30 at 10:00), is listed in the preview and counted in its totalCount. affectedBookings leaves it out, so the admin is told about bookings that the retirement does not report.",

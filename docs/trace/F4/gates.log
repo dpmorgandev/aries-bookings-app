@@ -99,3 +99,15 @@
 2026-11-19T20:15:55Z · red-web-f4-11 · npm test (304: 302 passed, 2 failed: F4-11.1, 11.2); npm run e2e -- --ignore-snapshots (173 passed, 2 failed: F4-11.3, 11.4, 9 journeys did not run) · exit 1 · HEAD 774ad2e (+ web-tester F4/11 work, uncommitted)
 2026-11-19T20:28:30Z · kit-f4-11 · npm run e2e -- --ignore-snapshots (184/184; F4-11.3, 11.4 pass) · exit 0 · HEAD d5e4476 (+ designer F4/11 kit CSS, uncommitted)
 2026-11-19T20:30:23Z · green-web-f4-11 · npm test in src/Aries.Bookings.Web (304/304) · exit 0 · HEAD 630fdee (+ web-builder F4/11 work, uncommitted)
+2026-11-19T20:30:51Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD e311514
+2026-11-19T20:31:04Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD e311514
+2026-11-19T20:31:09Z · g1 · npm run lint (node@24) · exit 0 · HEAD e311514
+2026-11-19T20:31:15Z · g1 · npm run build (node@24) · exit 0 · HEAD e311514
+2026-11-19T20:31:19Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD e311514
+2026-11-19T20:31:22Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD e311514
+2026-11-19T20:31:27Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD e311514
+2026-11-19T20:31:38Z · g2 · npm test -- --reporters=json (node@24) ( Tests  304 passed (304) ) · exit 0 · HEAD e311514
+2026-11-19T20:31:55Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD e311514
+2026-11-19T20:33:58Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 184 passed (1.8m) ) · exit 0 · HEAD e311514
+2026-11-19T20:33:58Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD e311514
+2026-11-19T20:33:59Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD e311514
