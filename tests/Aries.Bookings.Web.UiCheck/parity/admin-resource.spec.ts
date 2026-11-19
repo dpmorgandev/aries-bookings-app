@@ -1,4 +1,4 @@
-import { Page, expect, test } from '@playwright/test';
+import { Page, Request, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { apiResource, futureBookingsOf, page as pageOf, resource, variant } from '../support/fixture';
 import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
@@ -141,4 +141,35 @@ test('USER-2 · admin-resource · forbidden shows its own signed line, not the A
   await expect(alert.locator('.k-inline-alert__text'))
     .toHaveText('Resource settings are for admins, and you are signed in as a member. Go back to find to book a room.');
   await expect(page.locator('main')).not.toContainText(ROLE_REFUSED_DETAIL);
+});
+
+// bug1 (CI run 44450638491): busy holds the retirement unanswered so that the one shared database keeps Hampstead in
+// service, but a held request is no guarantee. In CI's A11Y-1 · admin-resource · axe the busy page at 390 closed with
+// its POST still held; the next page's real read of Hampstead said retired (CI's trace, 03:22:57 false, 03:22:59
+// true), and every later Retire Hampstead click waited out its test (busy, success, confirm · 390; the axe test at its
+// 9-minute limit). Here the hold is let go on purpose with page.unrouteAll(), which sends a held request on
+// (Playwright 1.65.1), as the closing page did by chance; the next test, on the same worker and in this fixed order,
+// must still read the seed.
+test.describe.serial('admin-resource · held writes and the shared database', () => {
+  test('A11Y-1 · admin-resource · busy, then its held retirement let go, as a closing page can let it go', async ({ page }) => {
+    const writes: Request[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname.startsWith('/api/resources/')) writes.push(r);
+    });
+    await preparePage(page);
+    await states.busy(page);
+    expect(writes.map((w) => new URL(w.url()).pathname), 'busy holds one write').toEqual([`/api/resources/${hampstead.id}/retirement`]);
+    await page.unrouteAll();
+    await Promise.all(writes.map((w) => w.response()));
+  });
+
+  test('A11Y-1 · admin-resource · Hampstead after busy is still in service as seeded, its Retire button there', async ({ page }) => {
+    await preparePage(page);
+    const read = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === `/api/resources/${hampstead.id}`);
+    await openReady(page, hampstead.id, hampstead.name);
+    const body = (await (await read).json()) as { retired: boolean };
+    expect(body.retired, `GET /api/resources/${hampstead.id}: ${hampstead.name} is already retired, which the seed is not; a busy state's held POST /api/resources/${hampstead.id}/retirement reached the shared database`).toBe(false);
+    await expect(form(page).getByRole('button', { name: new RegExp(`^Retire ${hampstead.name}`) }),
+      `${hampstead.name}'s Retire button in resource-form (gone once it is retired)`).toHaveCount(1);
+  });
 });

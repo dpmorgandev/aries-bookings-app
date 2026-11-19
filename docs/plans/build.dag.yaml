@@ -316,9 +316,9 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 45m
-  status: pending
+  status: done
   attempts: 0
-  signed_off: null
+  signed_off: {on: '2026-11-19T12:14:24+00:00', words: 'sign off'}
   cut: []
   acceptance: ["t1: a failing test reproduces the symptom, tagged Rule A11Y-1", "Given the UiCheck run in CI's setup (app and browser in one Linux container, E2E_DATABASE to a postgres:17 service), When npm run e2e runs against the committed baselines, Then all its tests pass, admin-users at 390 matches its baselines and the admin-resource clicks complete", "Given the e2e job in the CI run on main, When the bug1 merge is pushed, Then it ends green"]
 - id: F9

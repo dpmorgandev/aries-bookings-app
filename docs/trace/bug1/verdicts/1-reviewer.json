@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug1",
+  "round": 1,
+  "head_sha": "4fc0ea76e4eb681d08d15af26fad9d1a9d92957c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "A11Y-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/support/app.ts",
+      "line": 95,
+      "what": "Two branches can never run: the request handler's not-open check (l.96) and the connection guard (l.99). letGo destroys every held socket and closes the server first.",
+      "why": "code-quality, no dead code: unreachable branches (slop list 1)."
+    },
+    {
+      "id": "R2",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/support/app.ts",
+      "line": 129,
+      "what": "hold() overwrites page.unrouteAll on the Page to let the sinks go. Only t1 calls it (its w.response() would hang otherwise); page.unroute and context.unrouteAll skip it.",
+      "why": "code-quality: no side effects a name does not announce, and no speculative generality. Patching a Playwright API object ties the support code to t1's own let-go mechanism, which is fragile."
+    },
+    {
+      "id": "R3",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/parity/admin-users.spec.ts",
+      "line": 143,
+      "what": "t1 lets the hold go with page.unrouteAll() (also admin-resource.spec.ts:162). CI's real trigger was page.close() in accessibilityOfEveryState, and no test drives that path.",
+      "why": "review-checklist 1, each acceptance criterion has a test whose arrange matches it: t1 reproduces the symptom's outcome by a neighbouring mechanism, not CI's own. The fix covers page.close too, but only the app.ts comment backs this."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 393148556b9d (the code HEAD). The stop hook requires the worktree HEAD, so this verdict uses 4fc0ea76e4eb. The prompt says 4fc0ea7 adds only the packet and prompts under docs/trace. I could not confirm that with read-only tools. The code reviewed is the same as at 3931485.",
+    "Rules and tests: the two t1 serial pairs carry A11Y-1 titles. Their names do not end in ' · 390', so they run once, in the 1440 project. Each read test asserts the outcome the symptom broke: no user outside seed.users, Ben still has his Deactivate button, GET Hampstead says retired false, and the Retire button count is 1. Each failure message names the leaked write. Reverting hold() would make them fail again, so t1 guards the fix.",
+    "Fix: hold() now sends each matching request straight away, with route.continue and a new url, to a sink server on 127.0.0.1 inside the worker that never answers. The API never sees a held request, whether the page closes or its routes are removed. The busy and loading UI stays in flight as before. No app code, contract or snapshot folder is touched. e2e C1 (one server, one fresh database) holds.",
+    "Reachability: in CI's container and on the Docker shot path (scripts/loopback.mjs runs Playwright inside the image), the test runner and the browser share a network namespace, so the 127.0.0.1 sink can be reached. On the --ignore-snapshots host path, both run on the host.",
+    "Other writes checked: journeys/admin-resource-save writes Pool Car 1 unchanged, and runner/ makes no writes. Nothing else changes users or Hampstead, so t1's read tests do not depend on order elsewhere.",
+    "TDD order from the trailers: red e1e54e9 (Node, Step: red, Rule: A11Y-1), then green 5cbc083 (Step: green, Rule: A11Y-1). No refactor commit. No src/ change. No NotImplementedException in src/.",
+    "Limit: with read-only tools I could not diff e1e54e9's spec files against HEAD on their own. I checked the cumulative main...HEAD diff, which only adds the t1 blocks and changes no existing test. The red-t1 gate line matches the failure messages at HEAD, and g5 (the ratchet) passed.",
+    "Lessons: F3/3 applied (every gate ran with --ignore-snapshots, no E2E_SHOTS was made up, no baseline was written). F3/2 still holds (the page origin is unchanged; only held subresource requests are redirected). F3/1, F3/5, F3/6 and F3/7 do not apply to this diff.",
+    "Not in this diff, as the prompt says: acceptance line 2 (compare against the committed baselines in CI's setup) is a QA run, and line 3 is the CI run on main after the merge. The green prompt also asked the tester for a shot-comparing npm run e2e. gates.log has no record of that run."
+  ]
+}

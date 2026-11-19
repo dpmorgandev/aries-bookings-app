@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Browser, Page, Request, Route, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+import { AddressInfo, Socket } from 'node:net';
 import { DESIGN_NOW } from './fixture';
 import { assertSecureContext } from './secure-context';
 
@@ -79,16 +81,80 @@ export const api = (method: string, path: string | RegExp, query: Record<string,
   (typeof path === 'string' ? url.pathname === path : path.test(url.pathname)) &&
   Object.entries(query).every(([k, v]) => url.searchParams.get(k) === v);
 
+// bug1: a held request must never reach the API. Left paused in the route, it is not held at all: page.unrouteAll()
+// sends it on, and so does page.close() (Playwright 1.65.1, Chromium: 10 of 10 paused POSTs reached the server on a
+// page close, 0 of 10 on a context close). So a held request is sent on at once, with its own path and query, to a
+// sink: a server in this worker that takes it and never answers. The page sees it in flight exactly as before; the
+// API never sees it, whatever lets it go. The sink lets it go (closes the connection: the request fails, no answer
+// is made up) when the page's routes are removed with page.unrouteAll() or the page closes.
+
+/** A server in this worker that takes every request sent to it and never answers until `letGo()`. */
+async function openSink(): Promise<{ origin: string; letGo: () => void }> {
+  const held = new Set<Socket>();
+  let open = true;
+  const server = createServer((request) => {
+    if (!open) request.socket.destroy();
+  });
+  server.on('connection', (socket) => {
+    if (!open) return void socket.destroy();
+    held.add(socket);
+    socket.on('close', () => held.delete(socket));
+  });
+  server.unref();
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => resolve());
+  });
+  const { port } = server.address() as AddressInfo;
+  return {
+    origin: `http://127.0.0.1:${port}`,
+    letGo: () => {
+      if (!open) return;
+      open = false;
+      for (const socket of held) socket.destroy();
+      server.close();
+    },
+  };
+}
+
+// The holds on each page, let go together when its routes are removed (page.unrouteAll) or it closes.
+const letGoes = new WeakMap<Page, (() => void)[]>();
+
+function letGoWithPage(page: Page, letGo: () => void) {
+  let list = letGoes.get(page);
+  if (!list) {
+    const all = (list = [] as (() => void)[]);
+    letGoes.set(page, all);
+    const letGoAll = () => all.splice(0).forEach((f) => f());
+    const unrouteAll = page.unrouteAll.bind(page);
+    page.unrouteAll = async (options) => {
+      try {
+        await unrouteAll(options);
+      } finally {
+        letGoAll();
+      }
+    };
+    page.once('close', letGoAll);
+  }
+  list.push(letGo);
+}
+
 /** Holds every request that matches, unanswered, so the screen stays in flight (busy and loading states). Resolves
- * once the first one has been sent. The held requests are dropped when the page closes. */
+ * once the first one has been sent. A held request goes to this worker's sink, never to the API, so a held write
+ * cannot change the shared database (bug1); it fails, unanswered, when the page's routes are removed or the page
+ * closes. */
 export async function hold(page: Page, matches: Matcher): Promise<{ sent: Promise<Request> }> {
   let markSent: (r: Request) => void = () => undefined;
   const sent = new Promise<Request>((resolve) => (markSent = resolve));
+  const sink = await openSink();
+  letGoWithPage(page, sink.letGo);
   await page.route((url) => url.pathname.startsWith('/api/'), async (route: Route) => {
     const request = route.request();
-    if (!matches(new URL(request.url()), request)) return route.fallback();
+    const url = new URL(request.url());
+    if (!matches(url, request)) return route.fallback();
     markSent(request);
-    // Never answered: the test ends with the request in flight.
+    // Never answered: the test ends with the request in flight, at the sink.
+    await route.continue({ url: `${sink.origin}${url.pathname}${url.search}` });
   });
   return { sent };
 }
