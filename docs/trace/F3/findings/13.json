@@ -9,7 +9,7 @@
     "USER-1",
     "RES-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "qa",
   "source_ref": "qa row 7",
   "what_failed": "Expected (api-contract C2.6, C8.2): a 400 shape error has errors{} keyed by JSON path. A missing or blank reason on POST /api/users/{id}/deactivation or POST /api/resources/{id}/retirement should be keyed `$.reason`, and an unknown field should be keyed `$.<field>` and nothing else. What happened on 0fa6be3: `{}` and `{\"reason\":\"  \"}` return errors {\"Reason\":[\"The Reason field is required.\"]}, which uses the C# member name. Every body that fails to deserialize (unknown field `active` on POST /api/users, `type` on PUT /api/resources/{id}) also carries a stray `request: [\"The request field is required.\"]` beside the real `$.active` / `$.type` entry.",

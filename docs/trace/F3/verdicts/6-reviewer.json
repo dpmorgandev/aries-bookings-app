@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F3",
+  "round": 6,
+  "head_sha": "98f9a537af566b1847740977ee45e738a4f8a5a0",
+  "verdict": "PASS",
+  "rules_checked": [
+    "USER-1",
+    "USER-3",
+    "RES-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "UX-3",
+    "API-5",
+    "A11Y-1",
+    "USER-2",
+    "UX-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Errors/ValidationProblemKeysTests.cs",
+      "line": 301,
+      "what": "The two F3-13.8 query guards (pageSize=0, colour=red on GET /api/resources) are traited RES-1. They prove query shape keys, not anything about adding resources.",
+      "why": "Carried from round 5 R2. tdd: the trait names the rule the test proves. These are API-3 checks, and the RES-1 trait raises RES-1's ratchet count."
+    },
+    {
+      "id": "R2",
+      "rule_id": "API-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Errors/ValidationProblems.cs",
+      "line": 41,
+      "what": "MapKeys still takes four parameters: errors, body names, other names and the naming policy.",
+      "why": "Carried from round 5 R3. code-quality Functions: at most three parameters, or a record."
+    },
+    {
+      "id": "R3",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/OpenApiUsersAndResourcesTests.cs",
+      "line": 109,
+      "what": "The retirement no-422 guard is traited RES-1, but it checks the RES-2 retirement route.",
+      "why": "Carried from round 5 R4. tdd: the trait names the rule the test proves."
+    },
+    {
+      "id": "R4",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 69,
+      "what": "The 404 state draws a 'message' region that screen.json doesn't have. app.routes.spec.ts:85 mocks that 404 with words the API never sends.",
+      "why": "Carried from round 5 R5. web-architecture C4.1 and lesson F3/10. P2 because this state is unsigned."
+    },
+    {
+      "id": "R5",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html",
+      "line": 48,
+      "what": "A 403 on the admin-users list read shows the API's detail.",
+      "why": "Carried from round 5 R6. web-architecture C7: a 403 on a screen's own read never shows the API detail. No signed line exists, so this is a contract gap."
+    },
+    {
+      "id": "R6",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/problem/error.interceptor.spec.ts",
+      "line": 11,
+      "what": "Mocks a 401 titled 'Sign in first'. write-action.spec.ts:130 mocks a 422 titled 'Not valid' with no violations.",
+      "why": "Carried from round 5 R7. api-contract C2.8 and lesson F3/10: web tests mock only the pinned words."
+    },
+    {
+      "id": "R7",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.spec.ts",
+      "line": 114,
+      "what": "The update test spreads a create input, so its body carries type. It and the create-body tests check with toMatchObject.",
+      "why": "Carried from round 5 R8. Lesson F3/8: check web request bodies with exact equality."
+    },
+    {
+      "id": "R8",
+      "rule_id": "USER-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UserService.cs",
+      "line": 12,
+      "what": "A second public constructor passes null! for the audit log and unit of work, and TimeProvider.System. ResourceService.cs:16 does the same.",
+      "why": "Carried from round 5 R9. code-quality slop list: speculative generality, and a hidden null path in Services."
+    },
+    {
+      "id": "R9",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/UserRepository.cs",
+      "line": 49,
+      "what": "Add reads the clock again for created_at. ResourceRepository.cs:57 does the same.",
+      "why": "Carried from round 5 R10. architecture C6: a use case reads GetUtcNow once and passes now down."
+    },
+    {
+      "id": "R10",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/ResourceRetirementResponse.cs",
+      "line": 4,
+      "what": "AffectedBookings is IReadOnlyList<object>, so OpenAPI gives it no Booking schema.",
+      "why": "Carried from round 5 R11. api-contract C8.3, C9 and C7."
+    },
+    {
+      "id": "R11",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 42,
+      "what": "Create checks for an unknown type (422) before a duplicate name (409).",
+      "why": "Carried from round 5 R12. api-contract C4 puts 409 before 422."
+    },
+    {
+      "id": "R12",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261118165833_AuditEntries.cs",
+      "line": 81,
+      "what": "No test proves the append-only trigger refuses UPDATE, DELETE or TRUNCATE on audit_entries.",
+      "why": "Carried from round 5 R13. AUDIT-1: entries are never edited or deleted."
+    },
+    {
+      "id": "R13",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/runner/runner.spec.ts",
+      "line": 74,
+      "what": "16 harness plumbing tests carry 'A11Y-1 · ' or 'USER-2 · ' titles.",
+      "why": "Carried from round 5 R14. tdd: plumbing tests carry no rule."
+    }
+  ],
+  "notes": [
+    "Round 6 judges finding F3/14 on top of round 5. Round 5 failed only on R1. I compared every index line in packet-5 and packet-6. Outside docs/, only these blobs differ: ValidationProblems.cs (976186f to 93ca1b1), Support/Http.cs (defa1dd to c072677), two new test classes (RefusedWholeBodyKeysTests 675e10f, RefusedSignInBodyKeysTests 314c64c), the Postman collection (baa212a to 822384f) and rule-counts.json. Every other src/ and tests/ blob, and every docs/contracts blob, is identical. So round 5's checks of the web side, Services, Persistence, architecture and the other lessons still hold, and the carried P2 line numbers are still correct.",
+    "Round 5 R1 is fixed at HEAD. In ValidationProblems.cs, line 49 now counts the empty ModelState key as a refused body when the action has a body parameter. Line 53 then drops the body parameter's 'request' key. Line 58 maps '' to '$' directly, without going through IsBodyMember or ToJsonPath. Line 61 merges the messages if the formatter also wrote '$'. ToJsonPath (line 82) now uses RemoveEmptyEntries, so it can no longer produce '$.'. Actions with no body, and ForWireKeys, are untouched. This meets api-contract C2.6.",
+    "Every F3-14.1 to 14.6 criterion has a matching test. RefusedWholeBodyKeysTests covers all six F3 body routes, each with an empty body and with null. Its three guards (array, string and three spaces) are named Guard_. RefusedSignInBodyKeysTests covers /api/sessions and /api/demo-sessions. Each test sends the body raw through Http.SendRawJsonAsync. It asserts 400 with no ruleId (Problem.AssertValidationAsync) and the exact key set ['$'] (Problem.AssertKeys, ordinal). It also checks that nothing changed: a GET read-back of Grace, Fern, Richmond or the seeded room, unchanged user and resource counts, and no audit entry for the entity or no rise in the total count. The sign-in tests check that no accessToken is issued. The new Postman deactivation item asserts the errors{} keys equal ['$'].",
+    "TDD order: red 58ca435 comes before the red fixture fix 5b8d408. That fix changed the Richmond fixture feature from 'VC' to the contract enum name 'VideoConference' (data-model C1). It changes fixture data, not an assertion. Green 2bd9c79 follows. All three carry Node, Step and Finding: F3/14, and the red and green commits carry Rule. gates.log shows 16 of 227 Api tests failing at red, every one on the keys [$., request], with the guards passing. All 227 pass at green and at g3. I have no git tool, so I could not read each commit's own diff.",
+    "rule-counts.json rose by exactly the new traits: RES-1 64 to 68, RES-2 35 to 37, USER-1 61 to 68, USER-2 100 to 104, USER-3 53 to 55. No count fell. The new F3/14 tests follow each acceptance row's rule_id, so they are traited on the write route's rule rather than API-3. This is the same pattern as carried R1, but each one also checks that the route's data is unchanged, so I did not raise it separately.",
+    "Rechecked at HEAD: no NotImplementedException in src/. No Skip, .skip, .only, xit, xdescribe or fixme in tests/ (node_modules excluded) or in the web specs.",
+    "Lessons: F3/14 and F3/13 are applied (one factory, exact key sets, raw empty and null bodies tested). F3/12 does not apply, since no route gained or lost a status. F3/4 to F3/11 stand as earlier rounds found them, because their files did not change."
+  ]
+}

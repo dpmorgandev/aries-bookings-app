@@ -10,7 +10,7 @@
     "RES-2",
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected (api-contract C2.6, docs/contracts/api-contract.md:40-43): every errors{} key in a 400 is a JSON path, and F3/13 says a refused body reports no `request` key. What happened on adf437f (the orchestrator reproduced it with Content-Type application/json and an Idempotency-Key): an empty body or a literal `null` body on POST /api/users, PUT /api/users/{id}, POST /api/users/{id}/deactivation and POST /api/resources/{id}/retirement returns 400 with errors{} keys [\"$.\",\"request\"]. `$.` is not a JSON path, and `request` is the parameter-level key. The bodies `[]` and `\"x\"` return [\"$\"], which is correct.",
