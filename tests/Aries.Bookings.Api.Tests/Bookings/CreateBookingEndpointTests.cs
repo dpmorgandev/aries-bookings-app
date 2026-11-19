@@ -33,10 +33,11 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
     private static DateTimeOffset Tomorrow(int hour, int minute = 0) => new(2026, 11, 25, hour, minute, 0, TimeSpan.Zero);
 
-    private static async Task<JsonElement> AssertBook2Async(HttpResponseMessage response)
+    /// <summary>A 422 with BOOK-2's one violation, its C2.8 words exact (<paramref name="detail"/> in London, UX-1 form).</summary>
+    private static async Task<JsonElement> AssertBook2Async(HttpResponseMessage response, string detail)
     {
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
-        Assert.Equal(["BOOK-2"], Problem.ViolationRuleIds(problem).Distinct());
+        Problem.AssertSingleViolation(problem, "BOOK-2", SignedWords.RuleNotMet, detail);
         return problem;
     }
 
@@ -102,7 +103,8 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z"), Ct);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
-        Assert.Equal("Resource already booked", Json.String(problem, "title"));
+        Problem.AssertWords(
+            problem, SignedWords.ResourceAlreadyBookedTitle, SignedWords.BookingClash("Laurel", "10:00–11:00 on 25/11/2026", 0));
         Assert.Equal(("2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z"), BookingApi.Conflict(problem));
         Assert.False(Json.Has(problem, "violations"), "A 409 has one violation and no violations[] (api-contract C2.4).");
         Assert.Equal(1, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
@@ -121,6 +123,8 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
         Assert.Equal(("2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z"), BookingApi.Conflict(problem));
+        Problem.AssertWords(
+            problem, SignedWords.ResourceAlreadyBookedTitle, SignedWords.BookingClash("Magnolia", "10:00–11:00 on 25/11/2026", 0));
     }
 
     [Fact]
@@ -170,6 +174,29 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
         Assert.Equal(("2026-11-25T09:00:00Z", "2026-11-25T13:00:00Z"), BookingApi.Conflict(problem));
+        Problem.AssertWords(
+            problem, SignedWords.ResourceAlreadyBookedTitle, SignedWords.BookingClash("Pine", "09:00–13:00 on 25/11/2026", 0));
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-1")]
+    [Trait("Rule", "RES-5")]
+    [Trait("Rule", "UX-1")]
+    public async Task A_slot_inside_a_block_across_two_days_is_409_BOOK_1_naming_both_days_of_its_slot()
+    {
+        var member = await factory.SharedMemberAsync();
+        var admin = await factory.SharedAdminAsync();
+        var room = await RoomAsync(30, "Quince");
+        var dayAfter = new DateTimeOffset(2026, 11, 26, 18, 0, 0, TimeSpan.Zero);
+        await BookingRows.InsertAsync(
+            factory, new TestBookingBuilder().WithId(Id(30)).OnResource(room.Id).From(Tomorrow(8), dayAfter).AsBlock(admin.User.Id, "Refit: new carpet").Build(), Ct);
+
+        var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z"), Ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
+        Assert.Equal(("2026-11-25T08:00:00Z", "2026-11-26T18:00:00Z"), BookingApi.Conflict(problem));
+        Problem.AssertWords(
+            problem, SignedWords.ResourceAlreadyBookedTitle, SignedWords.BookingClash("Quince", "25/11/2026 08:00–26/11/2026 18:00", 0));
     }
 
     [Fact]
@@ -182,7 +209,7 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T11:00:00Z", "2026-11-25T10:00:00Z"), Ct);
 
-        await AssertBook2Async(response);
+        await AssertBook2Async(response, SignedWords.EndNotAfterStart("booking", "25/11/2026 10:00", "25/11/2026 11:00"));
         Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
         Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
     }
@@ -196,7 +223,7 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:00:00Z", "2026-11-25T10:00:00Z"), Ct);
 
-        await AssertBook2Async(response);
+        await AssertBook2Async(response, SignedWords.EndNotAfterStart("booking", "25/11/2026 10:00", "25/11/2026 10:00"));
     }
 
     [Fact]
@@ -208,7 +235,20 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:05:00Z", "2026-11-25T11:00:00Z"), Ct);
 
-        await AssertBook2Async(response);
+        await AssertBook2Async(response, SignedWords.StartOffGrid("25/11/2026 10:05"));
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-2")]
+    public async Task An_end_at_11_10_off_the_15_minute_grid_is_422_BOOK_2_naming_the_end()
+    {
+        var member = await factory.SharedMemberAsync();
+        var room = await RoomAsync(31, "Rowan");
+
+        var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:10:00Z"), Ct);
+
+        await AssertBook2Async(response, SignedWords.EndOffGrid("25/11/2026 11:10"));
+        Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
     }
 
     [Fact]
@@ -220,7 +260,7 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-24T08:45:00Z", "2026-11-24T09:45:00Z"), Ct);
 
-        await AssertBook2Async(response);
+        await AssertBook2Async(response, SignedWords.StartPassed("24/11/2026 08:45"));
     }
 
     [Fact]
@@ -246,7 +286,7 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, "2026-11-25T10:05:00Z", "2026-11-25T11:00:00Z"), Ct);
 
-        await AssertBook2Async(response);
+        await AssertBook2Async(response, SignedWords.StartOffGrid("25/11/2026 10:05"));
     }
 
     [Fact]
@@ -260,7 +300,7 @@ public sealed class CreateBookingEndpointTests(ApiFactory factory) : IClassFixtu
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(retired.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z"), Ct);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-2", Ct);
-        Assert.Equal(["RES-2"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "RES-2", SignedWords.RuleNotMet, SignedWords.RetiredResource("Dogwood"));
     }
 
     [Fact]

@@ -104,7 +104,8 @@ public sealed class CancelBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await CancelAsync(member.Client, cancelled.Id, new { });
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-4", Ct);
+        Problem.AssertWords(problem, SignedWords.AlreadyCancelledTitle, SignedWords.AlreadyCancelled);
         var stored = await member.Client.GetAsync($"/api/bookings/{cancelled.Id}", Ct);
         var body = await Json.ReadAsync(stored, Ct);
         Assert.Equal("2026-11-24T07:00:00Z", Json.String(body, "cancelledAt"));
@@ -122,7 +123,8 @@ public sealed class CancelBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await CancelAsync(member.Client, booking.Id, new { reason = "Not mine" });
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.NotYourBooking("cancel"));
         Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, booking.Id, Ct));
     }
 
@@ -137,7 +139,7 @@ public sealed class CancelBookingEndpointTests(ApiFactory factory) : IClassFixtu
         var response = await CancelAsync(admin.Client, booking.Id, new { });
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-4", Ct);
-        Assert.Equal(["BOOK-4"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "BOOK-4", SignedWords.RuleNotMet, SignedWords.CancelReasonNeeded);
         Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, booking.Id, Ct));
     }
 

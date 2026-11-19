@@ -75,6 +75,8 @@ public sealed class ChangeBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
         Assert.Equal(("2026-11-25T14:00:00Z", "2026-11-25T15:00:00Z"), BookingApi.Conflict(problem));
+        Problem.AssertWords(
+            problem, SignedWords.ResourceAlreadyBookedTitle, SignedWords.BookingClash("Chestnut", "14:00–15:00 on 25/11/2026", 0));
         _ = BookingApi.Alternatives(problem); // present on every 409 BOOK-1 from PUT, maybe empty (api-contract C2.5)
         var stored = await member.Client.GetAsync($"/api/bookings/{booking.Id}", Ct);
         Assert.Equal(HttpStatusCode.OK, stored.StatusCode);
@@ -92,7 +94,7 @@ public sealed class ChangeBookingEndpointTests(ApiFactory factory) : IClassFixtu
         var response = await Http.PutAsync(member.Client, $"/api/bookings/{booking.Id}", BookingApi.ChangeBody("2026-11-25T10:00:00Z", "2026-11-25T11:10:00Z"), Ct);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
-        Assert.Equal(["BOOK-2"], Problem.ViolationRuleIds(problem).Distinct());
+        Problem.AssertSingleViolation(problem, "BOOK-2", SignedWords.RuleNotMet, SignedWords.EndOffGrid("25/11/2026 11:10"));
     }
 
     [Fact]
@@ -106,11 +108,12 @@ public sealed class ChangeBookingEndpointTests(ApiFactory factory) : IClassFixtu
         var response = await Http.PutAsync(member.Client, $"/api/bookings/{booking.Id}", BookingApi.ChangeBody("2026-11-24T08:45:00Z", "2026-11-24T09:45:00Z"), Ct);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
-        Assert.Equal(["BOOK-2"], Problem.ViolationRuleIds(problem).Distinct());
+        Problem.AssertSingleViolation(problem, "BOOK-2", SignedWords.RuleNotMet, SignedWords.StartPassed("24/11/2026 08:45"));
     }
 
     [Fact]
     [Trait("Rule", "BOOK-5")]
+    [Trait("Rule", "BOOK-4")]
     public async Task A_Member_changing_another_users_booking_is_403_and_nothing_changes()
     {
         var member = await factory.SharedMemberAsync();
@@ -119,8 +122,8 @@ public sealed class ChangeBookingEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PutAsync(member.Client, $"/api/bookings/{booking.Id}", BookingApi.ChangeBody("2026-11-25T14:00:00Z", "2026-11-25T15:00:00Z"), Ct);
 
-        var problem = await Problem.AssertAsync(response, HttpStatusCode.Forbidden, Ct);
-        Assert.Contains(Json.String(problem, "ruleId"), new[] { "BOOK-4", "USER-2" });
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.NotYourBooking("change"));
         Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, booking.Id, Ct));
     }
 

@@ -215,14 +215,15 @@ public sealed class ReadBookingsEndpointTests(ApiFactory factory) : IClassFixtur
 
     [Fact]
     [Trait("Rule", "BOOK-6")]
+    [Trait("Rule", "BOOK-4")]
     public async Task A_Member_reading_another_users_booking_is_403()
     {
         var w = await WorldAsync();
 
         var response = await w.Reader.Client.GetAsync($"/api/bookings/{w.Theirs.Id}", Ct);
 
-        var problem = await Problem.AssertAsync(response, HttpStatusCode.Forbidden, Ct);
-        Assert.Contains(Json.String(problem, "ruleId"), new[] { "BOOK-4", "USER-2" });
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.NotYourBooking("view"));
     }
 
     [Fact]

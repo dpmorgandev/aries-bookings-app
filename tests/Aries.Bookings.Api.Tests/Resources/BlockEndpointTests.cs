@@ -69,9 +69,30 @@ public sealed class BlockEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         Assert.Equal(
             new[] { morning.Id, afternoon.Id }.Order(),
             BookingReadBack.Ids(Json.Array(problem, "clashingBookings")).Order());
+        Assert.Equal(SignedWords.BlockClashTitle, Json.String(problem, "title"));
+        Assert.Equal(SignedWords.BookingsClashWithBlock(2, "Buckthorn"), Json.String(problem, "detail"));
         Assert.Equal(3, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
         Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, morning.Id, Ct));
         Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
+    }
+
+    [Fact]
+    [Trait("Rule", "RES-5")]
+    [Trait("Rule", "BOOK-1")]
+    public async Task A_block_over_one_booking_without_cancelClashes_is_409_BOOK_1_in_the_signed_one_booking_words()
+    {
+        var admin = await factory.SharedAdminAsync();
+        var room = await BookingApi.InsertRoomAsync(factory, Id(17), "Nikau", 6, null, Ct);
+        var someone = await BookingApi.InsertMemberAsync(factory, Ct);
+        var clashing = await BookedAsync(17, room.Id, someone.Id, On(26, 10), On(26, 11));
+
+        var response = await Http.PostAsync(admin.Client, BlocksOf(room.Id), BookingApi.BlockBody("2026-11-26T08:00:00Z", "2026-11-26T18:00:00Z", Reason), Ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-1", Ct);
+        Problem.AssertWords(problem, SignedWords.BlockClashTitle, SignedWords.OneBookingClashesWithBlock("Nikau"));
+        Assert.Equal([clashing.Id], BookingReadBack.Ids(Json.Array(problem, "clashingBookings")));
+        Assert.Equal(1, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
+        Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, clashing.Id, Ct));
     }
 
     [Fact]
@@ -155,7 +176,26 @@ public sealed class BlockEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
         var response = await Http.PostAsync(admin.Client, BlocksOf(room.Id), BookingApi.BlockBody("2026-11-26T18:00:00Z", "2026-11-26T08:00:00Z", Reason), Ct);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
-        Assert.Equal(["BOOK-2"], Problem.ViolationRuleIds(problem).Distinct());
+        Problem.AssertSingleViolation(
+            problem, "BOOK-2", SignedWords.RuleNotMet, SignedWords.EndNotAfterStart("block", "26/11/2026 08:00", "26/11/2026 18:00"));
+        Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
+    }
+
+    [Fact]
+    [Trait("Rule", "RES-5")]
+    [Trait("Rule", "BOOK-2")]
+    [Trait("Rule", "UX-1")]
+    public async Task A_block_in_BST_ending_before_it_starts_is_422_BOOK_2_naming_both_times_in_London_time()
+    {
+        var admin = await factory.SharedAdminAsync();
+        var room = await BookingApi.InsertRoomAsync(factory, Id(19), "Ponga", 6, null, Ct);
+
+        // Thu 1 Apr 2027 is BST (UTC+1): 17:00Z is 18:00 in London, 07:00Z is 08:00.
+        var response = await Http.PostAsync(admin.Client, BlocksOf(room.Id), BookingApi.BlockBody("2027-04-01T17:00:00Z", "2027-04-01T07:00:00Z", Reason), Ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
+        Problem.AssertSingleViolation(
+            problem, "BOOK-2", SignedWords.RuleNotMet, SignedWords.EndNotAfterStart("block", "01/04/2027 08:00", "01/04/2027 18:00"));
         Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
     }
 
@@ -169,7 +209,26 @@ public sealed class BlockEndpointTests(ApiFactory factory) : IClassFixture<ApiFa
 
         var response = await Http.PostAsync(admin.Client, BlocksOf(room.Id), BookingApi.BlockBody("2026-11-24T08:00:00Z", "2026-11-24T18:00:00Z", Reason), Ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-2", Ct);
+        Problem.AssertSingleViolation(problem, "BOOK-2", SignedWords.RuleNotMet, SignedWords.StartPassed("24/11/2026 08:00"));
+    }
+
+    [Fact]
+    [Trait("Rule", "RES-5")]
+    [Trait("Rule", "RES-2")]
+    public async Task A_block_on_a_retired_room_is_422_RES_2_and_writes_nothing()
+    {
+        var admin = await factory.SharedAdminAsync();
+        var retired = new TestResourceBuilder().WithId(Id(20)).WithName("Rimu").Retired(TestClock.Now.AddDays(-1)).Build();
+        await factory.InsertResourceAsync(retired, Ct);
+        var entriesBefore = await AuditRows.CountAsync(factory, Ct);
+
+        var response = await Http.PostAsync(admin.Client, BlocksOf(retired.Id), BookingApi.BlockBody("2026-11-26T08:00:00Z", "2026-11-26T18:00:00Z", Reason), Ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-2", Ct);
+        Problem.AssertSingleViolation(problem, "RES-2", SignedWords.RuleNotMet, SignedWords.RetiredResource("Rimu"));
+        Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, retired.Id, Ct));
+        Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
     }
 
     [Fact]

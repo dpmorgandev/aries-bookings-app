@@ -38,6 +38,17 @@ public static class Problem
         Assert.Equal(detail, Json.String(problem, "detail"));
     }
 
+    /// <summary>
+    /// A 422 with exactly one violation (api-contract C2.4, C2.8): <c>title</c>, top-level <c>detail</c>, and
+    /// <c>violations[]</c> holding that one rule and that one detail, each compared exactly.
+    /// </summary>
+    public static void AssertSingleViolation(JsonElement problem, string ruleId, string title, string detail)
+    {
+        AssertWords(problem, title, detail);
+        Assert.Equal([ruleId], ViolationRuleIds(problem));
+        Assert.Equal([detail], ViolationDetails(problem));
+    }
+
     /// <summary>A 422's <c>violations[]</c> rule IDs, in order (api-contract C2.4).</summary>
     public static IReadOnlyList<string?> ViolationRuleIds(JsonElement problem) =>
         [.. Json.Array(problem, "violations").Select(violation => Json.String(violation, "ruleId"))];
