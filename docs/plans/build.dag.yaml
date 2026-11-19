@@ -321,11 +321,33 @@ nodes:
   signed_off: {on: '2026-11-19T12:14:24+00:00', words: 'sign off'}
   cut: []
   acceptance: ["t1: a failing test reproduces the symptom, tagged Rule A11Y-1", "Given the UiCheck run in CI's setup (app and browser in one Linux container, E2E_DATABASE to a postgres:17 service), When npm run e2e runs against the committed baselines, Then all its tests pass, admin-users at 390 matches its baselines and the admin-resource clicks complete", "Given the e2e job in the CI run on main, When the bug1 merge is pushed, Then it ends green"]
+- id: bug2
+  title: Signed-out visitor at / sees Not found instead of /sign-in
+  kind: bug
+  owner: loop
+  depends_on: [F2]
+  rules: []
+  cuttable: []
+  touches: [USER-2]
+  fixes: [USER-2]
+  design: false
+  screens: [sign-in, not-found]
+  regions_in_scope: [demo-picker, sign-in-form, message]
+  gates: []
+  release: false
+  parallel_safe: false
+  migrations: false
+  budget: 45m
+  status: pending
+  attempts: 0
+  signed_off: null
+  cut: []
+  acceptance: ["t1: a failing test reproduces the symptom, tagged Rule USER-2", "Given a signed-out visitor, When they open /, Then authGuard sends them to /sign-in (with returnUrl) and the not-found screen is not shown"]
 - id: F9
   title: Handover
   kind: docs
   owner: session
-  depends_on: [F8, F10, bug1]
+  depends_on: [F8, F10, bug1, bug2]
   rules: [HAND-1, HAND-2, HAND-3, HAND-4]
   cuttable: [HAND-5]
   touches: []
