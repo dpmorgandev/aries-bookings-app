@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Aries.Bookings.Persistence.Seed;
 
 /// <summary>
-/// DATA-2, the part that exists in F2: demo users and resources (data-model C10). Writes records directly and only
+/// DATA-2, the part that exists so far: demo users, resources and bookings (data-model C10). Writes records directly and only
 /// into an empty <c>users</c> table, so a restart never duplicates anything. Every account shares one password,
 /// stored hashed; later features add their own seed rows beside these.
 /// </summary>
@@ -56,11 +56,14 @@ internal static class DemoSeed
         var passwordHash = hasher.Hash(demoPassword);
         db.Set<UserRecord>().AddRange(Users.Select(user => ToRecord(user, passwordHash, now)));
         db.Set<ResourceRecord>().AddRange(Resources.Select(resource => ToRecord(resource, now)));
+        var (bookings, audit) = SeedBookings.Build(now);
+        db.Set<BookingRecord>().AddRange(bookings);
+        db.Set<AuditEntryRecord>().AddRange(audit);
         await db.SaveChangesAsync(ct);
     }
 
     /// <summary>Fixed ids, so every fresh database looks the same and the design fixtures line up.</summary>
-    private static Guid SeedId(int kind, int number) => new($"00000000-0000-4000-8000-{kind}{number:D11}");
+    internal static Guid SeedId(int kind, int number) => new($"00000000-0000-4000-8000-{kind}{number:D11}");
 
     private static UserRecord ToRecord(SeedUser user, string passwordHash, DateTimeOffset now) => new()
     {
