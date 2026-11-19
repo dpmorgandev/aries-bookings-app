@@ -330,7 +330,7 @@
 
   <section aria-labelledby="forms-time-field" style="display: grid; gap: var(--sp-3)">
     <h3 id="forms-time-field" style="margin: 0; font-size: var(--fs-4); line-height: 1.2; font-weight: 600"><code>time-field</code> <span style="color: var(--c-text-muted); font-size: var(--fs-2); font-weight: 500">primitive · default, focus, invalid, disabled</span></h3>
-    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">24-hour HH:mm on the quarter hour (C14); typing 1400 or 14:00 is accepted.</p>
+    <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-2)">24-hour HH:mm on the quarter hour (C14); typing 1400 or 14:00 is accepted. Down Arrow opens the quarter hours of the window the screen gives; the active option is the selected one.</p>
     <div style="display: grid; gap: var(--sp-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-8) * 4)), 1fr)); align-items: start">
       <div style="display: grid; gap: var(--sp-2); align-content: start; min-width: 0">
         <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">default</p>
@@ -363,6 +363,61 @@
           <input class="k-time-field__input" id="fm-time-disabled" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" placeholder="HH:mm" value="14:00" disabled>
           <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
         </div>
+      <div style="display: grid; gap: var(--sp-2); align-content: start; grid-column: 1 / -1; width: min(100%, calc(var(--sp-8) * 4)); min-height: calc(var(--sp-8) * 6)">
+        <p style="margin: 0; color: var(--c-text-muted); font-size: var(--fs-1); font-weight: 600">focus, list open (Down Arrow)</p>
+        <label for="fm-time-list" style="font-size: var(--fs-2); font-weight: 500">Start</label>
+        <div class="k-time-field" data-comp="time-field · primitive · focus">
+          <input class="k-time-field__input" id="fm-time-list" name="start" type="text" inputmode="numeric" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="fm-time-list-list" aria-activedescendant="fm-time-list-list-0900" placeholder="HH:mm" value="09:00" data-sink="focus">
+          <span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+          <ul class="k-time-field__listbox" id="fm-time-list-list" role="listbox" aria-label="Choose time">
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0800" role="option" aria-selected="false">08:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0815" role="option" aria-selected="false">08:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0830" role="option" aria-selected="false">08:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0845" role="option" aria-selected="false">08:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0900" role="option" aria-selected="true">09:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0915" role="option" aria-selected="false">09:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0930" role="option" aria-selected="false">09:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-0945" role="option" aria-selected="false">09:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1000" role="option" aria-selected="false">10:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1015" role="option" aria-selected="false">10:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1030" role="option" aria-selected="false">10:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1045" role="option" aria-selected="false">10:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1100" role="option" aria-selected="false">11:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1115" role="option" aria-selected="false">11:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1130" role="option" aria-selected="false">11:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1145" role="option" aria-selected="false">11:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1200" role="option" aria-selected="false">12:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1215" role="option" aria-selected="false">12:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1230" role="option" aria-selected="false">12:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1245" role="option" aria-selected="false">12:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1300" role="option" aria-selected="false">13:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1315" role="option" aria-selected="false">13:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1330" role="option" aria-selected="false">13:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1345" role="option" aria-selected="false">13:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1400" role="option" aria-selected="false">14:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1415" role="option" aria-selected="false">14:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1430" role="option" aria-selected="false">14:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1445" role="option" aria-selected="false">14:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1500" role="option" aria-selected="false">15:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1515" role="option" aria-selected="false">15:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1530" role="option" aria-selected="false">15:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1545" role="option" aria-selected="false">15:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1600" role="option" aria-selected="false">16:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1615" role="option" aria-selected="false">16:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1630" role="option" aria-selected="false">16:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1645" role="option" aria-selected="false">16:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1700" role="option" aria-selected="false">17:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1715" role="option" aria-selected="false">17:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1730" role="option" aria-selected="false">17:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1745" role="option" aria-selected="false">17:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1800" role="option" aria-selected="false">18:00</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1815" role="option" aria-selected="false">18:15</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1830" role="option" aria-selected="false">18:30</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1845" role="option" aria-selected="false">18:45</li>
+            <li class="k-time-field__option k-num" id="fm-time-list-list-1900" role="option" aria-selected="false">19:00</li>
+          </ul>
+        </div>
+      </div>
       </div>
     </div>
   </section>

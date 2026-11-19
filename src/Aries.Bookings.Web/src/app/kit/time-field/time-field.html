@@ -1,0 +1,18 @@
+<input #field class="k-time-field__input" [id]="inputId()" [name]="name()" type="text" inputmode="numeric" autocomplete="off"
+  role="combobox" aria-autocomplete="list" [attr.aria-expanded]="isOpen() ? 'true' : 'false'"
+  [attr.aria-controls]="isOpen() ? listId() : null" [attr.aria-activedescendant]="activeId()" placeholder="HH:mm"
+  [value]="text()" [disabled]="disabled()" [attr.aria-invalid]="ariaInvalid() ? 'true' : null"
+  [attr.aria-describedby]="describedBy()" (input)="onInput($event)" (change)="onChange($event)" (blur)="onBlur()"
+  (keydown)="onKey($event)">
+<span class="k-icon" data-icon="clock" aria-hidden="true"><svg class="lucide lucide-clock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg></span>
+@if (isOpen()) {
+  <!-- The combobox's popup: focus stays in the input, which takes the keys; a pointer picks an option here. -->
+  <ul #list class="k-time-field__listbox" [id]="listId()" role="listbox" aria-label="Choose time">
+    @for (time of options(); track time) {
+      <!-- Options take no focus and no keys: the combobox input does, through aria-activedescendant (APG combobox). -->
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+      <li class="k-time-field__option k-num" [id]="optionId(time)" role="option" [attr.aria-selected]="optionId(time) === activeId() ? 'true' : 'false'"
+        (mousedown)="keepFocus($event)" (click)="pick(time)">{{ time }}</li>
+    }
+  </ul>
+}
