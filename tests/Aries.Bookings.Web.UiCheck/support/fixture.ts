@@ -79,10 +79,12 @@ export const apiBooking = (b: SeedBooking) => {
   };
 };
 
-/** The seed's future bookings of one resource that still hold (what retiring it affects, RES-2). */
+/** The seed's future bookings of one resource that still hold (what retiring it affects, RES-2). "Future" is "starts
+ * strictly after the API's now" (DESIGN_NOW, the app's Clock:FixedNow), the bound of `affectedBookings` and of the
+ * preview's `startsAfterNow=true` (F4/10). */
 export const futureBookingsOf = (resourceId: string) =>
   seed.bookings
-    .filter((b) => b.resourceId === resourceId && b.kind === 'Booking' && b.start >= DESIGN_NOW && (b.status === 'Confirmed' || b.status === 'Pending'))
+    .filter((b) => b.resourceId === resourceId && b.kind === 'Booking' && b.start > DESIGN_NOW &&(b.status === 'Confirmed' || b.status === 'Pending'))
     .sort((a, b) => a.start.localeCompare(b.start))
     .map(apiBooking);
 

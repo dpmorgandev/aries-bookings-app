@@ -266,7 +266,8 @@ test('UX-2 · admin-resource · block · a double click on Block Board Room and 
 });
 
 // RES-2 against the real API (F4 seeds bookings): retiring Board Room lists its future active bookings from the real
-// read, the seed's five, soonest first, read from today's London date (api-contract C8.6: `from` is a YYYY-MM-DD date).
+// read, the seed's five, soonest first. The read sends `startsAfterNow=true` and no `from` (api-contract C8.6, F4/10), so
+// "future" is "starts after the API's own clock", the bound `affectedBookings` uses; the app runs at Clock:FixedNow.
 test('RES-2 · admin-resource · retire preview reads Board Room’s future bookings from the real API: the seed’s five, soonest first', async ({ page }) => {
   const expected = futureBookingsOf(boardRoom.id);
   await preparePage(page);
@@ -275,7 +276,9 @@ test('RES-2 · admin-resource · retire preview reads Board Room’s future book
   await form(page).getByRole('button', { name: new RegExp(`^Retire ${boardRoom.name}`) }).click();
   const response = await read;
 
-  expect(new URL(response.url()).searchParams.get('from'), 'from is a London date').toBe('2026-11-23');
+  const params = new URL(response.url()).searchParams;
+  expect(params.get('startsAfterNow'), 'startsAfterNow is true (F4/10)').toBe('true');
+  expect(params.has('from'), 'no from: the bound is the API’s now, not a London date (F4/10)').toBe(false);
   expect(response.status(), `GET ${response.url()} answered ${await response.text()}`).toBe(200);
   const rows = retire(page).locator('[data-comp^="impact-list"] tbody tr');
   await expect(rows).toHaveCount(expected.length);
