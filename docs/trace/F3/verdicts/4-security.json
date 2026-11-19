@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F3",
+  "round": 4,
+  "head_sha": "b0f28e13129e412fef89ba610e3604c33f7d28a1",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ActorChecks.cs",
+      "line": 12,
+      "what": "Writes reload the actor only to check IsActive. The role comes from the token, so an admin demoted to Member keeps admin writes until the token expires (up to 8 hours).",
+      "why": "Hardening. The architecture contract sets 'role from the token' and an IsActive-only reload, so this is not a contract break. Comparing the reloaded user's role would close the stale-role window."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/UserRequest.cs",
+      "line": 6,
+      "what": "No per-field length limits on name, email, location, description, plate or reason in the request records, the domain or the persistence config. Only the 64 KB body cap bounds them.",
+      "why": "Hardening. An oversized email or resource name can exceed the Postgres unique-index row limit and end as a 500 rather than a 400. The routes are admin-only and the 500 leaks nothing."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API1:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 28,
+      "what": "GetAsync ignores the actor, so a Member can fetch a retired resource by id. The list hides retired resources from Members.",
+      "why": "Hardening. The contract's 'members never see retired' is written for the list only, and a resource's fields are reference data and not sensitive. A 404 for non-admins would match the list behaviour."
+    }
+  ],
+  "notes": [
+    "API1:2023 In: the user and resource {id:guid} routes are admin-only, and the services reload the target and the actor. The only route open to every role is GET resource by id (see S3).",
+    "API2:2023 In: AuthService gives the same 'Email or password not recognised' failure for an unknown email, a wrong password and a deactivated user, and the demo sign-in refuses deactivated users. AllowAnonymous appears only on the sign-in and demo controllers, OpenAPI, docs and health routes. The fallback policy is RequireAuthenticatedUser and the JWT settings are unchanged (issuer validation, 1 minute skew).",
+    "API3:2023 In: every [FromBody] type is an Api/Contracts record, and unknown JSON members are rejected (UnmappedMemberHandling.Disallow). The request records carry no id, active, passwordHash or status fields, and the edit body has no type. UserResponse and ResourceResponse carry no hash or token. The Idempotency-Key filter hashes the bound body, not raw input.",
+    "API4:2023 In: both list routes are paged with Range(1,100) on pageSize, the Kestrel body cap is 64 KB, and the user search escapes LIKE wildcards. Only the sign-in routes are rate limited, which is what the contract asks. Field lengths are covered by S2.",
+    "API5:2023 In: UsersController has [Authorize(Roles=\"Admin\")] at class level. ResourcesController puts it on create, update and retire. Services also refuse deactivated actors (403 USER-3) and refuse an admin's own deactivation or Admin-to-Member demotion (422).",
+    "API6:2023 In: POST /api/users and POST /api/resources carry [Idempotent]. Keys are scoped per user id and hashed with method, path and body. A reused key with a different body gets 422, and an in-progress key gets 409 with Retry-After. A refused first request releases its key. The store uses ExecuteSqlInterpolatedAsync, which is parameterised, plus ON CONFLICT DO NOTHING, so there is no injectable SQL. The CON-8 quota lock is not part of this node.",
+    "API8:2023 In: Program.cs sets no CORS, sets Cache-Control no-store on /api, and uses a single exception handler. The test-only keys are refused outside E2e, and the E2e-only sign-in limit lift is gated on the environment name. Problem bodies carry fixed or contract text and no exception text.",
+    "API9:2023 In: the new routes are all under /api, are declared with ProducesResponseType and appear in OpenAPI. There are no debug or test-only routes.",
+    "API7:2023 Out: no outbound HTTP, URL or host handling in the diff.",
+    "API10:2023 Out: no assistant adapter or tool handlers in this node, and no LLM checks apply (not F7).",
+    "Secrets: none in the added src lines. The only long base64 hits are package-lock integrity hashes. There is no .env file and no key or connection-string value.",
+    "Raw SQL: the only raw SQL is the parameterised ExecuteSqlInterpolatedAsync in IdempotencyStore, and the migrations use constants.",
+    "Web: no innerHTML, bypassSecurityTrust, localStorage, cookie, eval or absolute http(s) URL in the app code. The only hits are SVG xmlns attributes and a font licence file. Authorization is added only in auth.interceptor.ts. Free text such as names and reasons renders through {{ }}.",
+    "Packages: no package.json, csproj or lock changes beyond what was already approved.",
+    "Round 4 scope: only the [ProducesResponseType] 422 declarations changed since the round-3 security PASS, with no change to any control."
+  ]
+}

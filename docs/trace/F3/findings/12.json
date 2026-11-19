@@ -7,7 +7,7 @@
     "USER-1",
     "USER-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "api-contract C7 says a controller declares every status it returns, and C10.2 says the route-table test checks those statuses. Both routes return 422 since F3/9 (red 4e7bb6b, green d279a6e), but the OpenAPI document does not list it. PUT /api/users/{id} sends 422 USER-1 when an admin demotes themselves. POST /api/users/{id}/deactivation sends 422 USER-3 when an admin deactivates themselves. The Api tests check both 422 bodies (UpdateUserEndpointTests.cs:162, :170; DeactivateUserEndpointTests.cs:168, :176). Even so, /openapi/v1.json lists no 422 on either operation, and the route-table test does not expect one.",
