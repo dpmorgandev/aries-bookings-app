@@ -57,15 +57,52 @@ export function formatDateTime(instant: Instant): string {
   return `${formatDate(instant)} ${formatTime(instant)}`;
 }
 
-/** `'24/11/2026'` → `'2026-11-24'`; anything that isn't a real dd/mm/yyyy day → `null`. */
+/** `'24/11/2026'` or `'24/11/26'` (00-99 are 2000-2099) → `'2026-11-24'`; anything that isn't a real day → `null`. */
 export function parseUkDate(text: string): string | null {
-  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(text.trim());
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(text.trim());
   if (!match) return null;
-  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const yearText = match[3] ?? '';
+  const year = yearText.length === 2 ? 2000 + Number(yearText) : Number(yearText);
+  const [day, month] = [Number(match[1]), Number(match[2])];
   const check = new Date(Date.UTC(year, month - 1, day));
   const isRealDay = check.getUTCFullYear() === year && check.getUTCMonth() === month - 1 && check.getUTCDate() === day;
   if (!isRealDay) return null;
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+const LONDON_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** `Tue 24/11/2026`: the short English weekday and the date, for a London `yyyy-mm-dd` day or for an instant read in
+ * Europe/London. Whatever the browser's locale. */
+export function formatWeekdayDate(dayOrInstant: Instant): string {
+  const day = typeof dayOrInstant === 'string' && LONDON_DAY.test(dayOrInstant) ? dayOrInstant : toLondonParts(dayOrInstant).date;
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, date)).getUTCDay()] ?? '';
+  return `${weekday} ${String(date).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+}
+
+/** `November 2026` for a London `yyyy-mm-dd` day: the English month name and the year; `''` if not a day. */
+export function formatMonthHeading(day: string): string {
+  const match = LONDON_DAY.exec(day);
+  if (!match) return '';
+  return `${MONTHS[Number(match[2]) - 1] ?? ''} ${match[1]}`;
 }
 
 /** The London date and time of an instant. */
