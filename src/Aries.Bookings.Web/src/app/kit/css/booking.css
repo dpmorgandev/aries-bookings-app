@@ -973,13 +973,26 @@
 
 /* ---------- empty-state: says what to do next ---------- */
 
+/* One column that cannot grow past the content box, so a long title or action wraps inside it (finding F4/11). */
 .k-empty-state {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: var(--sp-3);
   padding: var(--sp-6) var(--sp-5);
   border: 1px dashed var(--c-border-strong);
   border-radius: var(--r-m);
+}
+.k-empty-state > * {
+  max-width: 100%;
+}
+
+/* The action wraps here only; .k-button stays on one line elsewhere. The block padding fits inside --row-h on one
+   line and keeps wrapped lines off the border. */
+.k-empty-state__action {
+  padding-block: var(--sp-1);
+  white-space: normal;
+  text-align: start;
 }
 
 .k-empty-state__title {
