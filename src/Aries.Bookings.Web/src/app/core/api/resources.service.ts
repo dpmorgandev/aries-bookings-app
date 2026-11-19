@@ -1,7 +1,8 @@
-import { HttpClient, HttpContext } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SessionCache } from '../cache/session-cache';
+import { toLondonParts } from '../time/london-time';
 import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import type { Booking, ResourceSummary } from './bookings.service';
 import { Page } from './page';
@@ -140,24 +141,29 @@ export class ResourcesService {
     return this.http.post<ResourceRetirement>(`/api/resources/${id}/retirement`, { reason });
   }
 
-  /** `GET /api/bookings?resourceId=&status=Active` from now on (api-contract C8.6, the bookings node's route): the
+  /** `GET /api/bookings?resourceId=&status=Active` from today's London office date (api-contract C8.6, C1.4): the
    * page as the API sends it, its `totalCount` included (web-architecture C4.3). Every error reaches the screen (C7). */
   futureBookings(resourceId: string): Observable<FutureBookings> {
-    const from = new Date().toISOString();
+    const from = toLondonParts(new Date()).date;
     return this.http.get<Page<AffectedBooking>>('/api/bookings', {
       params: { resourceId, status: 'Active', from, sort: 'start', pageSize: LARGEST_PAGE },
     });
   }
 
   /** `GET /api/availability?type=&start=&end=&attendees=&features=` (RES-3): only resources free and allowed for
-   * the slot, as the API sends them; never cached (UX-3). Red shell (F4): throws until green builds it. */
+   * the slot, as the API sends them; never cached (UX-3). */
   availability(query: AvailabilityQuery): Observable<AvailabilityResult[]> {
-    throw new Error(`ResourcesService.availability(${query.type}) is a red shell; F4 green builds it`);
+    let params = new HttpParams()
+      .set('type', query.type)
+      .set('start', query.start)
+      .set('end', query.end)
+      .set('attendees', query.attendees);
+    if (query.features.length > 0) params = params.set('features', query.features.join(','));
+    return this.http.get<AvailabilityResult[]>('/api/availability', { params });
   }
 
-  /** `POST /api/resources/{id}/blocks` with `key` on the request's IDEMPOTENCY_KEY context (RES-5, API-5). Red shell
-   * (F4): throws until green builds it. */
+  /** `POST /api/resources/{id}/blocks` with `key` on the request's IDEMPOTENCY_KEY context (RES-5, API-5). */
   block(id: string, body: BlockInput, key: string): Observable<BlockResult> {
-    throw new Error(`ResourcesService.block(${id}, ${body.cancelClashes}, ${key.length}) is a red shell; F4 green builds it`);
+    return this.http.post<BlockResult>(`/api/resources/${id}/blocks`, body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });
   }
 }

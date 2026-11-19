@@ -5,6 +5,7 @@ import { Book } from './features/bookings/book/book';
 import { BookingDetail } from './features/bookings/booking/booking';
 import { Find } from './features/bookings/find/find';
 import { MyBookings } from './features/bookings/my-bookings/my-bookings';
+import { KitSink } from './features/kit-sink/kit-sink/kit-sink';
 import { NotFound } from './features/not-found/not-found/not-found';
 import { AdminResource } from './features/resources/admin-resource/admin-resource';
 import { AdminResources } from './features/resources/admin-resources/admin-resources';
@@ -23,5 +24,6 @@ export const routes: Routes = [
   { path: 'admin/resources', component: AdminResources, canActivate: [authGuard, roleGuard('Admin')], title: 'Resources · Aries bookings' },
   { path: 'admin/resources/:id', component: AdminResource, canActivate: [authGuard, roleGuard('Admin')], title: 'Resource · Aries bookings' },
   { path: 'forbidden', component: NotFound, canActivate: [authGuard], data: { forbidden: true }, title: 'No access · Aries bookings' },
+  { path: 'kit', component: KitSink, title: 'Kit · Aries bookings' },
   { path: '**', component: NotFound, title: 'Not found · Aries bookings' },
 ];

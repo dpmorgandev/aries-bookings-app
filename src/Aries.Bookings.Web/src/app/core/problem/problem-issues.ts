@@ -29,6 +29,11 @@ export function fieldIssues(problem: ApiProblem, ruleFields: Readonly<Record<str
   return Object.entries(problem.errors).flatMap(([path, messages]) => messages.map((message) => ({ field: controlName(path), message })));
 }
 
+/** A 409 BOOK-1: the slot is taken (api-contract C2.5, BOOK-9). */
+export function isBookingClash(problem: ApiProblem): boolean {
+  return problem.status === 409 && problem.ruleId === 'BOOK-1';
+}
+
 /** An in-page link (`#signin-email`) that moves focus to its target. The app's `<base href="/">` would make a bare
  * `#fragment` href leave the page, so the click is handled here instead. */
 export function goTo(event: Event, id: string): void {

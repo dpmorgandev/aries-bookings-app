@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import { Page } from './page';
 import type { ResourceType } from './resources.service';
 
-// api-contract C8.6, C9 (BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6), C11 (API-5). Red shell (F4): every method throws
-// until green builds it.
+// api-contract C8.6, C9 (BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6), C11 (API-5). Bookings are never cached (UX-3).
 
 export type BookingKind = 'Booking' | 'Block';
 export type BookingStatus = 'Active' | 'Pending' | 'Cancelled';
@@ -80,34 +81,36 @@ export interface BookingQuery {
   pageSize?: number;
 }
 
-function notBuilt(method: string, ...args: unknown[]): never {
-  throw new Error(`BookingsService.${method} (${args.length} arguments) is a red shell; F4 green builds it`);
-}
-
 @Injectable({ providedIn: 'root' })
 export class BookingsService {
+  private readonly http = inject(HttpClient);
+
   /** `GET /api/bookings?…`: the signed-in member's own (BOOK-6); never cached (UX-3). */
   list(query: BookingQuery): Observable<Page<Booking>> {
-    return notBuilt('list', query);
+    let params = new HttpParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined) params = params.set(name, String(value));
+    }
+    return this.http.get<Page<Booking>>('/api/bookings', { params });
   }
 
   /** `GET /api/bookings/{id}`. */
   get(id: string): Observable<Booking> {
-    return notBuilt('get', id);
+    return this.http.get<Booking>(`/api/bookings/${id}`);
   }
 
   /** `POST /api/bookings` with `key` on the request's IDEMPOTENCY_KEY context (API-5). */
   create(body: BookingInput, key: string): Observable<Booking> {
-    return notBuilt('create', body, key);
+    return this.http.post<Booking>('/api/bookings', body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });
   }
 
   /** `PUT /api/bookings/{id}` (BOOK-5). */
   change(id: string, body: BookingChange): Observable<Booking> {
-    return notBuilt('change', id, body);
+    return this.http.put<Booking>(`/api/bookings/${id}`, body);
   }
 
   /** `POST /api/bookings/{id}/cancellation` `{reason?}` (BOOK-4). */
   cancel(id: string, reason?: string): Observable<Booking> {
-    return notBuilt('cancel', id, reason);
+    return this.http.post<Booking>(`/api/bookings/${id}/cancellation`, reason ? { reason } : {});
   }
 }

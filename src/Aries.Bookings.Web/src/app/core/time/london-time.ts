@@ -125,3 +125,9 @@ export function toUtcInstant(date: string, time: string): string | null {
   }
   return null;
 }
+
+/** A London `yyyy-mm-dd` day moved by `days` (negative for earlier days). */
+export function shiftDay(day: string, days: number): string {
+  const [year, month, date] = day.split('-').map(Number) as [number, number, number];
+  return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
+}

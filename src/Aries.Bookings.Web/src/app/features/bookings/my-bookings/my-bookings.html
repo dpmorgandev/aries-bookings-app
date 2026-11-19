@@ -1,0 +1,112 @@
+<ng-template #alertIcon>
+  <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+</ng-template>
+<ng-template #searchIcon>
+  <span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></span>
+</ng-template>
+<ng-template #pager let-listing let-key="key" let-noun="noun">
+  @if (pagesOf(listing); as pages) {
+    <nav class="k-pagination" aria-label="Pages" [attr.data-comp]="pages.current === 1 ? 'pagination · pattern · first' : pages.current === pages.last ? 'pagination · pattern · last' : 'pagination · pattern · middle'">
+      <p class="k-pagination__summary k-num">{{ pages.from }}–{{ pages.to }} of {{ listing.page.totalCount }} {{ noun }} bookings · page {{ pages.current }} of {{ pages.last }}</p>
+      <ul class="k-pagination__list">
+        <li>
+          @if (pages.current > 1) {
+            <a class="k-pagination__step" rel="prev" [routerLink]="[]" [queryParams]="query(key, pages.current - 1)" queryParamsHandling="merge"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span>Previous</a>
+          } @else {
+            <a class="k-pagination__step" role="link" aria-disabled="true"><span class="k-icon" data-icon="chevron-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg></span>Previous</a>
+          }
+        </li>
+        @for (link of pages.links; track $index) {
+          @if (link === null) {
+            <li class="k-pagination__gap" aria-hidden="true">…</li>
+          } @else {
+            <li><a class="k-pagination__page" [routerLink]="[]" [queryParams]="query(key, link)" queryParamsHandling="merge"
+              [attr.aria-current]="link === pages.current ? 'page' : null" [attr.aria-label]="'Page ' + link">{{ link }}</a></li>
+          }
+        }
+        <li>
+          @if (pages.current < pages.last) {
+            <a class="k-pagination__step" rel="next" [routerLink]="[]" [queryParams]="query(key, pages.current + 1)" queryParamsHandling="merge">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></a>
+          } @else {
+            <a class="k-pagination__step" role="link" aria-disabled="true">Next<span class="k-icon" data-icon="chevron-right" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg></span></a>
+          }
+        </li>
+      </ul>
+    </nav>
+  }
+</ng-template>
+
+<main class="s-page" id="main-my-bookings">
+  <div class="s-stack-loose">
+    <div class="s-stack" data-region="page-header" data-req="">
+      <header class="k-page-header" data-comp="page-header · layout · default">
+        <div class="k-page-header__row">
+          <div class="k-page-header__heading">
+            <h1 class="k-page-header__title">My bookings</h1>
+          </div>
+        </div>
+        <p class="k-page-header__meta">{{ userName() ? 'For ' + userName()?.name + ' · ' : '' }}Times are UK time.</p>
+      </header>
+    </div>
+
+    <section class="s-stack-loose" data-region="booking-list" data-req="BOOK-6 BOOK-4 CON-9 API-4 UX-1" [attr.aria-busy]="isLoading() && !failed() ? 'true' : null">
+      @if (failed(); as problem) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The bookings didn’t load.</p>
+            @if (problem.status === 0 || problem.status >= 500) {
+              <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+            } @else {
+              <p class="k-inline-alert__text">{{ problem.detail ?? problem.title }}</p>
+            }
+            @if (problem.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
+            }
+          </div>
+          <button type="button" class="k-button k-inline-alert__action" (click)="reload()">Load my bookings again</button>
+        </div>
+      } @else if (isLoading()) {
+        <div class="k-skeleton" data-comp="skeleton · primitive · default">
+          <span class="k-skeleton__label">Loading</span>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        </div>
+      } @else if (isEmpty()) {
+        <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="bk-empty-title">
+          <h2 class="k-empty-state__title" id="bk-empty-title">No bookings yet.</h2>
+          <a class="k-button k-empty-state__action" routerLink="/find"><ng-container *ngTemplateOutlet="searchIcon" />Find a room</a>
+        </section>
+      } @else {
+        @if (upcoming().page; as upcomingPageOfBookings) {
+          @if (upcomingPageOfBookings.totalCount > 0) {
+            <section class="s-stack" aria-labelledby="mb-upcoming">
+              <h2 class="s-section-title" id="mb-upcoming">Upcoming · <span class="k-num">{{ upcomingPageOfBookings.totalCount }}</span></h2>
+              <ol class="s-list s-stack-tight" aria-labelledby="mb-upcoming">
+                @for (booking of upcomingPageOfBookings.items; track booking.id) {
+                  <li><ab-booking-card [booking]="booking" [href]="'/bookings/' + booking.id" (opened)="open($event)" /></li>
+                }
+              </ol>
+              <ng-container *ngTemplateOutlet="pager; context: { $implicit: upcoming(), key: 'upcomingPage', noun: 'upcoming' }" />
+            </section>
+          }
+        }
+        @if (past().page; as pastPageOfBookings) {
+          @if (pastPageOfBookings.totalCount > 0) {
+            <section class="s-stack" aria-labelledby="mb-past">
+              <h2 class="s-section-title" id="mb-past">Past · <span class="k-num">{{ pastPageOfBookings.totalCount }}</span></h2>
+              <ol class="s-list s-stack-tight" aria-labelledby="mb-past">
+                @for (booking of pastPageOfBookings.items; track booking.id) {
+                  <li><ab-booking-card [booking]="booking" [href]="'/bookings/' + booking.id" [past]="true" (opened)="open($event)" /></li>
+                }
+              </ol>
+              <ng-container *ngTemplateOutlet="pager; context: { $implicit: past(), key: 'pastPage', noun: 'past' }" />
+            </section>
+          }
+        }
+      }
+    </section>
+  </div>
+</main>
