@@ -78,3 +78,95 @@ test('UX-1 · find · 24/11/2026 14:00–15:00 typed in an en-US browser stays 2
   await expect(form.getByLabel('Start', { exact: true })).toHaveValue('14:00');
   await expect(form.getByLabel('End', { exact: true })).toHaveValue('15:00');
 });
+
+// RES-3, finding F4/11 (F4-11.3, F4-11.4): at 390 the empty state's action stays inside the empty state's content box
+// (its border box minus border and padding), whatever the platform's fonts. F4-11.5 is 'find · empty · 390' above,
+// unchanged. Measured after document.fonts.ready, so a fallback font is never what is measured.
+// In the built app the one-line action does not cross the content box: it widens the empty state's auto grid column,
+// so the empty state itself grows past the results region (Windows Chromium at HEAD: region 24–366, empty state
+// 24–386, action ending exactly at the content box's 361). The content box is only a bound if the empty state keeps
+// to its region, so that is checked too.
+const EMPTY_STATE = '[data-comp^="empty-state"]';
+const ACTION = '.k-empty-state__action';
+const EMPTY_ACTION = `${EMPTY_STATE} ${ACTION}`;
+/** 60 characters: longer than any label the screen makes, so only an action that wraps fits at 390. */
+const LONG_LABEL = 'Find rooms without Video conference, Screen, or a Whiteboard';
+
+/** The signed empty state's search (Screen and Video conference: no room has both free then), its action on screen. */
+async function openEmptyAt390(page: Page) {
+  await openSignedIn(page);
+  await openFind(page, { ...READY_SEARCH, features: ['Screen', 'VideoConference'] });
+  const action = results(page).locator(EMPTY_ACTION);
+  await expect(action, 'the empty-state action').toBeVisible();
+  return action;
+}
+
+interface Edges { left: number; right: number }
+interface ActionGeometry { region: Edges; state: Edges; content: Edges; action: Edges; lines: number; scrollWidth: number }
+
+/** The results region's content box, the empty state's border and content boxes, the action's border box, the number
+ * of lines the action's text is laid out on, and the page's scrollWidth. */
+async function emptyActionGeometry(page: Page): Promise<ActionGeometry> {
+  await page.evaluate(async () => { await document.fonts.ready; });
+  return page.evaluate(([stateSelector, actionSelector]) => {
+    const px = (value: string) => Number.parseFloat(value) || 0;
+    const contentBox = (el: Element) => {
+      const css = getComputedStyle(el);
+      const outer = el.getBoundingClientRect();
+      return {
+        left: outer.left + px(css.borderLeftWidth) + px(css.paddingLeft),
+        right: outer.right - px(css.borderRightWidth) - px(css.paddingRight),
+      };
+    };
+    const regionEl = document.querySelector('[data-region="results"]') as HTMLElement;
+    const state = regionEl.querySelector(stateSelector) as HTMLElement;
+    const action = state.querySelector(actionSelector) as HTMLElement;
+    const region = contentBox(regionEl);
+    const outer = state.getBoundingClientRect();
+    const content = contentBox(state);
+    const box = action.getBoundingClientRect();
+    const tops = new Set<number>();
+    for (const node of action.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? '').trim() === '') continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) if (rect.width > 0) tops.add(Math.round(rect.top));
+    }
+    return {
+      region, state: { left: outer.left, right: outer.right }, content, action: { left: box.left, right: box.right },
+      lines: tops.size, scrollWidth: document.documentElement.scrollWidth,
+    };
+  }, [EMPTY_STATE, ACTION] as const);
+}
+
+test('RES-3 · Finding F4/11 · find · empty · the action’s right edge is at or left of the empty state’s content box · 390', async ({ page }) => {
+  await openEmptyAt390(page);
+
+  const g = await emptyActionGeometry(page);
+  expectInsideTheEmptyState(g);
+});
+
+/** The action inside the empty state's content box, and that box no wider than the results region it sits in. */
+function expectInsideTheEmptyState(g: ActionGeometry) {
+  expect(g.state.right, `the empty state's right edge (${g.state.right}) is at or left of the results region's content box (${g.region.right})`)
+    .toBeLessThanOrEqual(g.region.right + 0.5);
+  expect(g.action.left, 'the action starts inside the content box').toBeGreaterThanOrEqual(g.content.left - 0.5);
+  expect(g.action.right, `the action's right edge (${g.action.right}) is at or left of the content box's (${g.content.right})`)
+    .toBeLessThanOrEqual(g.content.right + 0.5);
+}
+
+test('RES-3 · Finding F4/11 · find · empty · a 60-character action label wraps inside the content box and the page does not scroll sideways · 390', async ({ page }) => {
+  expect(LONG_LABEL.length, 'the long label is 60 characters').toBe(60);
+  const action = await openEmptyAt390(page);
+
+  await action.evaluate((el, label) => {
+    for (const node of [...el.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.remove();
+    el.append(document.createTextNode(label));
+  }, LONG_LABEL);
+  await expect(action).toHaveText(LONG_LABEL);
+
+  const g = await emptyActionGeometry(page);
+  expect(g.lines, 'the 60-character label wraps onto more than one line').toBeGreaterThan(1);
+  expectInsideTheEmptyState(g);
+  expect(g.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(390);
+});

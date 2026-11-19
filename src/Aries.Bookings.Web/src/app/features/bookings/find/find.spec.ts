@@ -161,6 +161,30 @@ describe('Find', () => {
     expect(results()?.querySelector('[data-comp^="empty-state"]'), 'the empty state').toBeTruthy();
   });
 
+  // Finding F4/11 (F4-11.1, F4-11.2): the empty state names a feature by its display label (ROOM_FEATURES), never the
+  // wire value, word for word as the signed docs/design/screens/find/empty.html.
+  const emptyState = () => results()?.querySelector('[data-comp^="empty-state"]');
+  async function noRoomWithScreenAndVideoConference() {
+    await search({ ...tomorrowAt2, features: ['Screen', 'VideoConference'] });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+    return s.mustFind(emptyState(), 'the empty state');
+  }
+
+  it('RES-3 · Finding F4/11 · the empty state’s button reads Find rooms without Video conference, and no VideoConference shows', async () => {
+    const empty = await noRoomWithScreenAndVideoConference();
+
+    expect(words(empty.querySelector('button, a.k-button')), 'the empty-state button').toBe('Find rooms without Video conference');
+    expect(words(empty), 'the empty state’s text').not.toContain('VideoConference');
+  });
+
+  it('RES-3 · Finding F4/11 · the empty state’s heading reads No room with Screen and Video conference is free 14:00–15:00 for 6. Untick Video conference or try another time.', async () => {
+    const empty = await noRoomWithScreenAndVideoConference();
+
+    expect(words(empty.querySelector('.k-empty-state__title')), 'the empty-state heading')
+      .toBe('No room with Screen and Video conference is free 14:00–15:00 for 6. Untick Video conference or try another time.');
+  });
+
   // F3/11: a failed read is shown as failed, with its trace ID, never as "0 rooms free".
   it('RES-3 · a failed search shows The free rooms didn’t load. with the trace ID and Search again, never an empty result', async () => {
     await search(tomorrowAt2);
