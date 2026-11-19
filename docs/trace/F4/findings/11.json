@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "F4/11",
+  "node": "F4",
+  "k": 11,
+  "rules": [
+    "RES-3"
+  ],
+  "status": "open",
+  "source": "qa",
+  "source_ref": "qa row find · empty · 390",
+  "what_failed": "Expected: the find screen's empty state at 390 px does not scroll sideways, and its button reads \"Find rooms without Video conference\" as on the signed screen. Seen: in the Docker (Linux Chromium) UI check, document.documentElement.scrollWidth was 394 against a 390 viewport (parity.ts:145). The button read \"Find rooms without VideoConference\", the enum's wire value, while the heading above it says \"Video conference\". The same spec passed on Windows Chromium in g4.",
+  "root_cause": "Two faults on one element. (1) The label uses the wire value. find.ts:60 sets withoutLast to asked().features.at(-1), a raw RoomFeature ('VideoConference'), and find.html:164 prints it as-is ('Find {{ noun() }} without {{ last }}'). The display label already exists in ROOM_FEATURES (resources.service.ts:17, 'Video conference'), and featureWords in the heading uses it (find.ts:58-59). The signed screen reads 'Find rooms without Video conference' (docs/design/screens/find/empty.html:113). The brief sent the builder to the signed screens (docs/trace/F4/prompts/12-web-builder.md:44), so this is the code's mistake, not the brief's. Words: design-system C9 says buttons name the object (docs/contracts/design-system.md:133). api-contract:200 and data-model:21 define the enum names for the wire only. No contract allows showing them. (2) The overflow comes from the kit, and fixing the label alone does not end it. .k-button is white-space: nowrap (src/Aries.Bookings.Web/src/app/kit/css/forms.css:45), so the label is always one line. .k-empty-state is a grid with one implicit auto column and justify-items: start, and has no minmax(0, 1fr) or max-width on its children (src/Aries.Bookings.Web/src/app/kit/css/booking.css:976-983). The column therefore grows to the button's single-line width and pushes past the box. At 390 the empty state's content box is 308 px (390 minus 2×16 page padding, data-assistant.css:120-121, minus 2×1 border, minus 2×24 padding, booking.css:980). In the signed 390 shot (docs/design/screens/find/_shots/empty-390.png) the button already runs from about x=41 to x=354, roughly 5 px past that box's right edge at 349. Linux renders the line wider and pushes it to 394. 'Video conference' is about as wide as 'VideoConference' (one space more, one capital fewer), so the correct label would still overflow under nowrap. The evidence does not show why Linux draws the line about 40 px wider. Inter is bundled (kit/tokens.css:6-13), but settle() in parity.ts:47-52 does not wait for document.fonts.ready, so a measurement in the fallback font is possible. That is unproven, and the kit fault overflows whatever the font. Also: the heading's second sentence reads 'Untick a feature or try another time.' (find.html:162), where the signed screen names the feature: 'Untick Video conference or try another time.' (docs/design/screens/find/empty.html:112). The fix below folds this in, since it is the same element and the same display label. Also: find.ts:125 rebuilds features in ROOM_FEATURES order, not the order they were ticked, so the 'ticked last' that the comment at find.ts:107 promises is really the last in list order. This is a different cause and is not handled here.",
+  "root_cause_kind": "code",
+  "root_cause_key": "empty-state-action-nowrap-and-wire-value-label",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:60",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:164",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:162",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:17",
+    "src/Aries.Bookings.Web/src/app/kit/css/forms.css:45",
+    "src/Aries.Bookings.Web/src/app/kit/css/booking.css:976",
+    "docs/design/screens/find/empty.html:113",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:145"
+  ],
+  "proposed_fix": "In the find screen, keep searching without the raw feature value, but show its ROOM_FEATURES label wherever it appears. The empty-state button then reads 'Find rooms without Video conference', and the heading's second sentence names the same label as the signed screen does ('Untick Video conference or try another time.' when features were asked for, 'Try another time.' when none were). In the kit, let an empty state's content wrap inside its box. Give the .k-empty-state grid a column that cannot grow past its content box (a zero minimum with a full-width maximum), cap its children at 100% of that column, and let .k-empty-state__action wrap its text (normal white-space, text that starts at the left) instead of staying on one line. Make the change in the empty-state rules only, not in .k-button in general, because buttons in tight rows rely on staying on one line. Check that the kit sink (/kit) and every other screen with an empty-state action (my-bookings, not-found, admin-resource, admin-users) still look as signed, and refresh only the baselines that change because of this fix.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-11.1",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The find screen in Vitest, with ResourcesService.availability mocked to return [] for Room, Tue 24/11/2026 14:00–15:00 (London), 6 people, with Screen and Video conference ticked",
+      "when": "The search is submitted and the empty state shows",
+      "then": "The empty-state button's whitespace-normalised text is exactly 'Find rooms without Video conference', and the empty state's text contains no 'VideoConference'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-11.2",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The same Vitest setup (Room, 24/11/2026 14:00–15:00, 6 people, Screen and Video conference ticked, availability returns [])",
+      "when": "The empty state shows",
+      "then": "Its heading reads exactly 'No room with Screen and Video conference is free 14:00–15:00 for 6. Untick Video conference or try another time.', as on the signed empty state",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-11.3",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The find empty state reached on the seeded app at a 390×844 viewport (Room, 24/11/2026 14:00–15:00, 6 people, Screen and Video conference), in any Chromium, Windows or the Docker Linux image",
+      "when": "The UiCheck measures the empty-state button's bounding box against the empty state's content box (its border box minus its border and padding)",
+      "then": "The button's right edge is at or left of the content box's right edge (within 0.5 px). On HEAD this fails on Windows as well, since the signed geometry already puts the button about 5 px past it",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-11.4",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The find empty state at 390×844 in the Docker (Linux Chromium) UI check, with the button's text replaced in the page by a 60-character label (for example 'Find rooms without Video conference, Screen and Whiteboard now')",
+      "when": "The layout settles",
+      "then": "The button wraps onto more than one line and stays inside the empty state's content box, and document.documentElement.scrollWidth is at most 390",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-11.5",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The Docker (Linux Chromium) UI check run the way CI runs it",
+      "when": "The parity test 'find · empty · 390' runs",
+      "then": "It passes check 4: document.documentElement.scrollWidth is at most 390, and the empty-state component lies inside the viewport width",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "kit",
+    "empty-state",
+    "overflow-390",
+    "microcopy",
+    "enum-display-label",
+    "parity-check-4",
+    "linux-chromium"
+  ],
+  "lesson": "Show every enum in UI copy through its display label, never the wire value, and let kit buttons inside a bounded box (empty-state actions) wrap, so no label can push the page past 390 on any platform's fonts."
+}
