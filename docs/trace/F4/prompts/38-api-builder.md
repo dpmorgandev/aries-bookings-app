@@ -35,7 +35,7 @@ write and block records one entry in the same unit of work), UX-2 (web), API-5 (
 
 ## Task
 
-FAIL-1 green for findings F4/8 and F4/10 on the API side (David's yes 2026-11-19). The red commit (HEAD~1) adds:
+FAIL-1 green for findings F4/8 and F4/10 on the API side (David's yes 2026-11-19). The red commit (HEAD, d3a8c39) adds:
 `tests/Aries.Bookings.Domain.Tests/Bookings/BlockChangeTests.cs`,
 `tests/Aries.Bookings.Services.Tests/Bookings/BookingServiceBlockChangeTests.cs`,
 `tests/Aries.Bookings.Api.Tests/Resources/BlockChangeEndpointTests.cs`,
