@@ -80,3 +80,19 @@
 2026-11-19T19:46:24Z · review-2 verdicts · reviewer PASS, security PASS, head_sha 039fe91 = HEAD · exit 0 · HEAD 039fe91
 2026-11-19T19:46:55Z · sync patch-id · git diff main...HEAD | git patch-id --stable (917e94d9096476fbe06a9da431e6aaacec829079; reviewed 47a37be4a74f0c36c3bc0cc5db0266d338ed308b) · exit 0 · HEAD d4d2f89
 2026-11-19T19:47:13Z · sync code patch-id · git diff <base>...<rev> -- src tests docs/contracts | git patch-id --stable: reviewed 039fe91 c4ec5d0fec2369151dc602bc08a29e20b7ddab94 = synced HEAD c4ec5d0fec2369151dc602bc08a29e20b7ddab94 (whole-diff id differs only by docs/plans from main and docs/trace verdicts) · exit 0 · HEAD d4d2f89
+2026-11-19T19:47:38Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 288f490
+2026-11-19T19:47:52Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 288f490
+2026-11-19T19:47:58Z · g1 · npm run lint (node@24) · exit 0 · HEAD 288f490
+2026-11-19T19:48:03Z · g1 · npm run build (node@24) · exit 0 · HEAD 288f490
+2026-11-19T19:48:07Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD 288f490
+2026-11-19T19:48:13Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD 288f490
+2026-11-19T19:48:17Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 288f490
+2026-11-19T19:48:29Z · g2 · npm test -- --reporters=json (node@24) ( Tests  302 passed (302) ) · exit 0 · HEAD 288f490
+2026-11-19T19:48:47Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 288f490
+2026-11-19T19:50:50Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 182 passed (1.8m) ) · exit 0 · HEAD 288f490
+2026-11-19T19:50:51Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 288f490
+2026-11-19T19:50:51Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 288f490
+2026-11-19T19:58:43Z · qa-3 app · health 200, / 200 text/html with app-root (artifacts/qa-app on 5080, Postgres 5440) · exit 0 · HEAD 288f490
+2026-11-19T19:58:43Z · qa-4 live calls · artifacts/qa-calls.md (two passes; first pass's Jordan calls 401, demo picker offers Priya and Sam only; redone) · exit 0 · HEAD 288f490
+2026-11-19T19:58:43Z · qa-5 postman · F2 17/17 req 45/45 asserts; F3 30/30 87/87; F4 31/31 97/97; F10 13/13 25/29 (4 fail: 9 active resources expected, QA retired Focus Pod 2 earlier) · warn · HEAD 288f490
+2026-11-19T19:58:43Z · qa-6 uicheck · E2E_SHOTS=find,book,my-bookings,booking,admin-resource npm run e2e -- --update-snapshots=missing (Docker linux): 160 passed, 13 failed, 9 did not run; 12 admin-resource baselines changed (F3 baselines predate F4's block and retire regions); find · empty · 390 no sideways scroll 394 > 390; 49 new baselines (find 7, book 12, my-bookings 10, booking 20) · exit 1 · HEAD 288f490
