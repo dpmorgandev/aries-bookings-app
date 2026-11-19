@@ -111,8 +111,8 @@ test('A11Y-1 · admin-resources · axe', async ({ context }) => {
 });
 
 // F3/7 (F3-7.3): the forbidden page's "Back to find" (docs/design/screens/admin-resources/forbidden.html:33) is a link
-// out of the refused page. Enter on it navigates inside the app to /find, which F3 answers with the '**' route's
-// not-found page, and the refused list is not read again.
+// out of the refused page. Enter on it navigates inside the app to /find, and the refused list is not read again.
+// From F4 on, /find is the find screen (app.routes.ts, Finding: F4/3); F3-7.3's '**' not-found answer held only in F3.
 test('USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read', async ({ page }) => {
   const listReads: string[] = [];
   page.on('request', (request) => {
@@ -130,7 +130,12 @@ test('USER-2 · admin-resources · forbidden · Enter on Back to find opens /fin
   await page.keyboard.press('Enter');
 
   await expect(page).toHaveURL((url) => url.pathname === '/find');
-  await expect(page.locator('[data-region="message"]')).toContainText('There is no page at /find.');
+  await expect(page.locator('[data-region="page-header"] h1')).toHaveText('Find');
+  const searchForm = page.locator('[data-region="search-form"]');
+  await expect(searchForm).toBeVisible();
+  await expect(searchForm.getByRole('search', { name: 'Find a resource', exact: true })).toBeVisible();
+  await expect(page.locator('[data-region="message"]')).toHaveCount(0);
+  await expect(page.getByText('There is no page at /find.')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['__f3BackToFind'])).toBe('same document');
   expect(listReads.length, 'GET /api/resources reads after Back to find').toBe(1);
 });

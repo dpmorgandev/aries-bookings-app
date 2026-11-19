@@ -21,3 +21,4 @@
 2026-11-19T17:07:06Z · green-web · npm run build (0); npm run lint (0); npm test (Tests  1 failed | 296 passed (297)) · exit 1 · HEAD 2f0bbf3 (+ web-builder work, uncommitted)
 2026-11-19T17:10:28Z · e2e · npm run e2e -- --ignore-snapshots (tests/Aries.Bookings.Web.UiCheck) (146 passed, 25 failed, 9 did not run) · exit 1 · HEAD 8325f1f
 2026-11-19T17:25:38Z · finding-2 · npm test (Tests  297 passed (297)); npm run e2e -- --ignore-snapshots -g 'book · invalid|BOOK-2 · book' ( 4 passed (5.6s) ) · exit 0 · HEAD 3e9d251 (+ web-tester F4/2 work, uncommitted)
+2026-11-19T17:28:00Z · finding-3 · npm run e2e -- --ignore-snapshots -g 'Back to find' (1 passed) · exit 0 · HEAD 4334919 (+ web-tester F4/3 work, uncommitted)
