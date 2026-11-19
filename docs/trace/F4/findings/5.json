@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "id": "F4/5",
+  "node": "F4",
+  "k": 5,
+  "rules": [
+    "BOOK-4",
+    "BOOK-6"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "e2e after F4/1's seed fix, HEAD 5536aba: npx -y -p node@24 npm run e2e -- --ignore-snapshots, 169 passed / 4 failed / 9 did not run; 'my-bookings · cancelled · 1440' and '· 390' failed with 'booking-list shows seed.cateringItems[vegan-lunch-box].name', expected substring 'Vegan lunch box' (docs/trace/F4/findings/4-evidence.md lines 15-18)",
+  "what_failed": "The parity tests 'my-bookings · cancelled · 1440' and '· 390' expected the booking-list region, on page 2 of Sam Okafor's past list, to contain the text of every fixture field that screen.json lists for that state. It did not contain 'Vegan lunch box', the catering line on seed 698 (Board Room, Supplier meeting, Mon 16/11/2026 16:15-18:15). Every other check before check 6 passed, and the reach found the cancelled Retrospective card. Check 6 stops at the first missing field (parity.ts:180), so 'Fruit bowl' (seed 717, Budget review) and the fields after it were never checked. Fruit bowl must also be missing, for the same reason. The other fields (Focus Pod 1, Sam Okafor, Board Room, Pool Car 1, Hampstead, AR24 BKA) have not been checked by any run.",
+  "root_cause": "Confirmed, with one correction to F4/4's framing. The spec reaches the cancelled state on the real seeded API (tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts:47-52). The signed state lists two catering names as booking-list fixture fields: 'Vegan lunch box' (docs/design/screens/my-bookings/screen.json:306-311) and 'Fruit bowl' (:336-341). The signed page draws them as meta lines on seeds 698 and 717 (docs/design/screens/my-bookings/cancelled.html:163, :146), and seed.json carries those orders (docs/design/fixture/seed.json:28283 for 698 and :29038 for 717). e2e C1 check 6 (docs/contracts/e2e.md:32-35, built at tests/Aries.Bookings.Web.UiCheck/parity.ts:176-181) requires every one of them. The real API cannot supply them in F4. BookingContractMapper.ToResponse always sends catering null (src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs:30). The schema has no catering_items or catering_orders table: the model snapshot holds only the Catering resource_type row (src/Aries.Bookings.Persistence/Migrations/BookingsDbContextModelSnapshot.cs:427). DemoSeed writes no catering. David's ruling keeps catering lines out of F4 (docs/plans/build.plan.md:58). Why the gap was never caught: F4/1's fix, which led to that ruling, said 'F4's in-scope regions do not compare catering, so nothing in F4 needs them' (docs/trace/F4/findings/1.json:36). That is false for my-bookings · cancelled, whose region booking-list is in F4's regions_in_scope (docs/plans/build.dag.yaml:173). The briefs that followed carried the omission ('Catering lines are out', docs/trace/F4/prompts/18-api-tester.md:58 and 19-api-builder.md:55). No brief told the web-tester that the cancelled state compares data the seed would not hold. The web-tester's state-take rule (docs/trace/F4/prompts/02-web-tester.md:45-46) chooses states by their req tags alone. Cancelled carries BOOK-4, so it was taken, and its fixture sources were never checked against what the node serves. Correction to F4/4 'Also (b)': this is not a contract defect, and 'cannot pass check 6 in F4 whatever the screen does' is too strong. e2e C1 is right to require the fields. The web already renders a catering line when the API sends one (src/Aries.Bookings.Web/src/app/kit/booking-card/booking-card.html:17-19). F4's own booking spec already fills seed catering on a read (tests/Aries.Bookings.Web.UiCheck/parity/booking.spec.ts:22-28, through support/bookings.ts:34-41 apiBookingOf). The missing piece is how the spec reaches the state, not the screen or the contract. This repeats F4/1's cause: a node's e2e spec reads seed rows that the node's seed does not write.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "e2e-seed-has-no-bookings-node-specs-read-seed-bookings",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts:47",
+    "docs/design/screens/my-bookings/screen.json:306",
+    "docs/design/screens/my-bookings/screen.json:336",
+    "docs/design/screens/my-bookings/cancelled.html:146",
+    "docs/design/screens/my-bookings/cancelled.html:163",
+    "docs/design/fixture/seed.json:28283",
+    "docs/design/fixture/seed.json:29038",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:176",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:180",
+    "docs/contracts/e2e.md:32",
+    "docs/plans/build.plan.md:58",
+    "docs/plans/build.dag.yaml:173",
+    "docs/plans/build.dag.yaml:217",
+    "docs/plans/build.dag.yaml:262",
+    "docs/trace/F4/findings/1.json:36",
+    "docs/trace/F4/prompts/02-web-tester.md:45",
+    "docs/trace/F4/prompts/18-api-tester.md:58",
+    "docs/trace/F4/prompts/19-api-builder.md:55",
+    "src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs:30",
+    "src/Aries.Bookings.Persistence/Migrations/BookingsDbContextModelSnapshot.cs:427",
+    "src/Aries.Bookings.Web/src/app/kit/booking-card/booking-card.html:17",
+    "tests/Aries.Bookings.Web.UiCheck/parity/booking.spec.ts:22",
+    "tests/Aries.Bookings.Web.UiCheck/support/bookings.ts:34"
+  ],
+  "proposed_fix": "David has four options. Option 1 is recommended and needs no change to a rule, a contract or the DAG. Option 1 (tests only, keeps his ruling): the web-tester changes only the cancelled reach in my-bookings.spec.ts. The read of the past list's page 2 (GET /api/bookings with to=2026-11-22, sort=-start, page=2) still goes to the real seeded API. Before the page sees the response, the reach fills each item's catering field, and nothing else, from seed.json's row with the same id, using the same mapping apiBookingOf already uses. Every other field, the order and totalCount stay the API's own. The reach also asserts that the page's item ids, in order, are 740, 717, 698, 813 and 688, as the signed page draws them. A comment at the reach says why: F4's API sends catering null by David's ruling of 2026-11-19, and catering lines are seeded by the node that builds them. The BOOK-4 test ('Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online') keeps reading the unfilled real API. No web or API code changes, because the kit already renders the line. The orchestrator also proposes a one-line plan note: when the node that seeds catering lines runs (F6 by the ruling), it removes this fill and reads catering from the real API. Option 2: leave the cancelled parity state to a later node, as busy, released and pending already are (my-bookings.spec.ts:10-11), and keep the BOOK-4 test. This needs a DAG change, because no later node carries my-bookings with booking-list. F6 lists neither (build.dag.yaml:217-218). F8 lists the screen but not the region (:262-263). F4 would then sign off with no parity check of BOOK-4's history state. Option 3: bring catering lines forward into F4. That means the CateringItem and CateringOrder entities, a migration for catering_items and catering_orders, the seed's orders, and the catering mapping at BookingContractMapper.cs:30. That is RES-4 groundwork owned by F5, it reverses part of today's ruling, and it does not fit F4's 3 h budget. Not recommended. Option 4: amend e2e C1 so a DAG entry can defer named fixture fields. This is a spec change, broader than this failure needs, and option 1 already shows the contract can be met. Not recommended. Whichever option David picks, the orchestrator should, before the next e2e run, compare every in-scope state's screen.json fixture sources with what F4's seed and API serve, so that no other state carries the same gap.",
+  "different_approach": "F4/1 had the same cause: specs reading seed rows the seed did not write. Its fix seeded seed.json's bookings, and that held for bookings: e2e went from 25 failures to 4. But it left catering out on the claim that F4's in-scope regions compare no catering (docs/trace/F4/findings/1.json:36). Nobody checked that claim against screen.json, so the briefs and the ruling inherited it. This time the seed is not widened, because there are no catering tables and that work belongs to F5. Instead, the one field the API cannot yet serve is filled from seed.json at the read, and everything else stays the real API's. The check that was missing then, matching each in-scope state's fixture sources to what the node serves, is made an explicit step before the rerun.",
+  "acceptance": [
+    {
+      "id": "F4-5.1",
+      "rule_id": "BOOK-6",
+      "effect": "tightens",
+      "given": "the seeded e2e app (Seed:Enabled=true, Clock:FixedNow=2026-11-23T10:00:00Z, Mon 23/11/2026 10:00 London, GMT), Sam Okafor signed in through the demo picker, and the past list's page-2 read passing through to the real API with only items[].catering filled from seed.json's row of the same id",
+      "when": "'my-bookings · cancelled · 1440' and 'my-bookings · cancelled · 390' run under npm run e2e -- --ignore-snapshots",
+      "then": "both pass all seven e2e C1 checks. booking-list contains 'Vegan lunch box · 4' on the Board Room 'Supplier meeting' card dated Mon 16/11/2026 16:15–18:15. It contains 'Fruit bowl · 4' on the Board Room 'Budget review' card dated Tue 17/11/2026 14:15–15:15. It also contains every other cancelled-state fixture field: Focus Pod 1, Sam Okafor, Board Room, Pool Car 1, AR24 BKA and Hampstead. At HEAD both tests fail on seed.cateringItems[vegan-lunch-box].name.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-5.2",
+      "rule_id": "BOOK-6",
+      "effect": "tightens",
+      "given": "the same reach, with the real API's page-2 response captured before the fill",
+      "when": "the cancelled state is reached",
+      "then": "the body the page receives differs from the API's response only in items[].catering. The item ids in order are 00000000-0000-4000-8000-400000000740, …717, …698, …813 and …688. totalCount is the API's own (111). No item, start, end, status or title comes from the test rather than from the API.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-5.3",
+      "rule_id": "BOOK-4",
+      "effect": "tightens",
+      "given": "the seeded e2e app, with no read answered or filled",
+      "when": "'BOOK-4 · my-bookings · Sam’s cancelled Retrospective stays in the past list: Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online' runs",
+      "then": "it still passes against the real API: the Retrospective card on Focus Pod 1 reads 'Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F4/prompts/02-web-tester.md",
+    "what_was_missing": "The state-take rule at lines 45-46 decides by req tags alone. It never asks the tester to check each taken state's screen.json fixture sources against what the node's seed and API will serve. After F4/1, no web-tester brief said that F4's seed has bookings but no catering lines, and that the API sends catering null (David's ruling 2026-11-19, build.plan.md:58). The brief needed this line: 'For a taken state whose fixture fields name data a later node serves (catering, RES-4), reach it on the real read and fill only that field from seed.json, as booking.spec.ts does for 820, or leave the state and name the node.' The orchestrator's own source for the omission, F4/1's claim at findings/1.json:36 that no F4 region compares catering, should have been checked against screen.json before it went to David."
+  },
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "e2e",
+    "parity",
+    "check-6",
+    "fixture",
+    "seed",
+    "catering",
+    "res-4",
+    "my-bookings",
+    "book-4",
+    "book-6",
+    "brief",
+    "plan-ordering",
+    "repeat"
+  ],
+  "lesson": "Before you brief or rule on a node's seed scope, list every in-scope state's screen.json fixture sources and match each one to what the node's seed and API serve. Fill a later node's field (catering) from seed.json on the real read rather than dropping the state."
+}

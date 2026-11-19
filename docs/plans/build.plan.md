@@ -61,6 +61,11 @@ not yet done. If they don't fit, it proposes the next cut and David rules (plann
   and the retire preview asks for `Active,Pending` (criteria F4-4.1–F4-4.5). F4/5: the my-bookings `cancelled`
   parity state moves to F6 with its catering names; F4 keeps the BOOK-4 cancellation test. F4/6: a new node before
   F5 builds the app-shell (skip link, header, nav); F4 leaves the my-bookings `loading` focus line to that node.
+  Correction, same day (orchestrator, told to David): F4/5's investigator found that no later node carries
+  my-bookings' booking-list (F6 lists neither), so moving the cancelled state would need a DAG change and leave
+  BOOK-4's history state unchecked. F4/5 instead follows its test-only fix (kind brief): the cancelled reach reads
+  the real seeded API and fills only `items[].catering` from seed.json (F4-5.1–F4-5.3); the catering ruling stands,
+  and the node that seeds catering removes the fill. David may still choose the deferral.
 
 ## F10: Skeleton live
 
