@@ -6,7 +6,7 @@
   "rules": [
     "USER-2"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "gate",
   "source_ref": "g2 (gates.log:46), CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure",
   "what_failed": "After green at b9916d1, g2's Architecture.Tests run should have passed 37 of 37, as it did at 9c06c32 (gates.log:35). It passed 36 and exited 2 (gates.log:46). CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure failed at CiWorkflowTests.cs:345 with 'Assert.Contains() Failure: Item not found in collection'. The collection was [\"artifacts/e2e-runs\"] and the missing item was \"tests/Aries.Bookings.Web.UiCheck/test-results\" (2-evidence/Architecture.log:1-5).",
