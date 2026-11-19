@@ -3,3 +3,18 @@
 2026-11-19T02:03:17Z · red-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *CiWorkflowTests (16: 5 fail, 11 guards pass) · exit 2 · HEAD ef411f0
 2026-11-19T02:04:55Z · green-scope · node .claude/hooks/lib/roles.mjs check api-builder (whole tree) · exit 0 · HEAD 1a0168b
 2026-11-19T02:04:55Z · green-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *CiWorkflowTests (16/16) · exit 0 · HEAD 1a0168b
+2026-11-19T02:05:27Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7da68b6
+2026-11-19T02:05:38Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 7da68b6
+2026-11-19T02:05:41Z · g1 · npm run lint (node@24) · exit 1 · HEAD 7da68b6
+2026-11-19T02:06:13Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:25Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:35Z · g1 · npm run lint (node@24) · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:42Z · g1 · npm run build (node@24) · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:45Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 41 ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:49Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 84 ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:06:53Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 32 ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:07:06Z · g2 · npm test -- --reporters=json (node@24) ( Tests  159 passed (159) ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:07:19Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 227 ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:08:29Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (54.0s) ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:08:29Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 7da68b6
+2026-11-19T02:08:29Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 7da68b6
