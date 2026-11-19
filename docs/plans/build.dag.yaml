@@ -176,9 +176,9 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 3h
-  status: in_progress
+  status: done
   attempts: 5
-  signed_off: null
+  signed_off: {on: '2026-11-19T21:08:21+00:00', words: sign off}
   cut: []
   acceptance: ['two concurrent creates on one slot: exactly one 201, one 409 (real Postgres)', 'the kit''s date-field shows
       and takes dd/mm/yyyy, and its time-field 24-hour time, under an en-US browser locale']
