@@ -44,7 +44,9 @@ internal static class ValidationProblems
         HashSet<string> otherParameters,
         JsonNamingPolicy? naming)
     {
-        var bodyRefused = errors.Keys.Any(key => key.StartsWith(JsonPathRoot, StringComparison.Ordinal));
+        var hasBody = bodyParameters.Count > 0;
+        var bodyRefused = errors.Keys.Any(key => key.StartsWith(JsonPathRoot, StringComparison.Ordinal))
+            || (hasBody && errors.ContainsKey(string.Empty));
         var mapped = new Dictionary<string, string[]>(StringComparer.Ordinal);
         foreach (var (key, messages) in errors)
         {
@@ -53,7 +55,9 @@ internal static class ValidationProblems
                 continue;
             }
 
-            var wireKey = IsBodyMember(key, bodyParameters, otherParameters) ? ToJsonPath(key, naming) : key;
+            var wireKey = key.Length == 0 && hasBody ? JsonPathRoot
+                : IsBodyMember(key, bodyParameters, otherParameters) ? ToJsonPath(key, naming)
+                : key;
             mapped[wireKey] = mapped.TryGetValue(wireKey, out var existing) ? [.. existing, .. messages] : messages;
         }
 
@@ -74,7 +78,10 @@ internal static class ValidationProblems
 
     /// <summary><c>Features[0].Name</c> becomes <c>$.features[0].name</c>.</summary>
     private static string ToJsonPath(string key, JsonNamingPolicy? naming) =>
-        JsonPathRoot + "." + string.Join('.', key.Split('.').Select(segment => ConvertSegment(segment, naming)));
+        string.Concat(
+            key.Split('.', StringSplitOptions.RemoveEmptyEntries)
+                .Select(segment => "." + ConvertSegment(segment, naming))
+                .Prepend(JsonPathRoot));
 
     private static string ConvertSegment(string segment, JsonNamingPolicy? naming)
     {
