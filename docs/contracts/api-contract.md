@@ -58,12 +58,19 @@
    | 422 USER-3, own deactivation (C8.2) | `Rule not met` | `You can't deactivate your own account, {name}. Ask another admin to deactivate it.` |
    | 422 USER-1, own demotion (C8.2) | `Rule not met` | `You can't change your own role from Admin to Member, {name}. Ask another admin to change it.` |
    | 409 RES-2, `POST /api/resources/{id}/retirement` | `Conflict` | `{name} is already retired, so nothing changed. Pick a resource that is still active.` |
+   | 409 BOOK-1, `POST /api/bookings`, `PUT /api/bookings/{id}` | `Resource already booked` | `{resource} is booked {slot} (including a {buffer} min buffer). Pick another time or another room.` ({slot} = the clashing row's own slot in London time, `14:00–15:00 on 24/11/2026`, or `24/11/2026 22:00–25/11/2026 02:00` across days; fixture `clash-409`) |
+   | 409 BOOK-1, `POST /api/resources/{id}/blocks` with `cancelClashes: false` | `Bookings clash with the block` | `1 booking on {resource} clashes with this block. Cancel it with the block's reason, or pick another period.`, or `{n} bookings on {resource} clash with this block. …` (fixture `block-res5`) |
+   | 409 BOOK-4, `POST /api/bookings/{id}/cancellation` twice | `Booking already cancelled` | `This booking was already cancelled, so nothing changed.` (fixture `already-cancelled-409`) |
+   | 422 BOOK-4, an admin cancels another's booking without a reason | `Rule not met` | `A reason is needed to cancel someone else's booking. Add the reason and try again.` |
+   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change` or `cancel`) |
+   | 422 BOOK-2, one violation each | `Rule not met` | `The start {at} has already passed. Choose a start from now on.` · `The booking ends at {end}, which is not after its start at {start}. Choose an end after the start.` (a block: `The block ends at …`) · `The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.` · the same for `The end {at}` ({at} = London `24/11/2026 14:10`) |
+   | 422 RES-2, a booking or block on a retired resource | `Rule not met` | `{name} is retired, so it can't be booked. Pick a resource that is still active.` |
    | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
 
 **409 example** (BOOK-1):
 ```json
 { "type": "/problems/book-1", "title": "Resource already booked", "status": 409,
-  "detail": "Room 3 is booked 14:00–15:00 on Thu 20 Nov (including a 0 min buffer). Pick another time or another room.",
+  "detail": "Room 3 is booked 14:00–15:00 on 20/11/2026 (including a 0 min buffer). Pick another time or another room.",
   "instance": "/api/bookings", "ruleId": "BOOK-1",
   "conflict": { "start": "2026-11-20T14:00:00Z", "end": "2026-11-20T15:00:00Z" },
   "alternatives": [ { "kind": "SameResourceOtherTime", "resourceId": "…", "resourceName": "Room 3",
