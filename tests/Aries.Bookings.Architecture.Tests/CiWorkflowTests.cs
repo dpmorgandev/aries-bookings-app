@@ -12,6 +12,9 @@ public sealed partial class CiWorkflowTests
 {
     private const string WorkflowPath = ".github/workflows/ci.yml";
     private const string UiCheck = "tests/Aries.Bookings.Web.UiCheck";
+    // scripts/e2e.mjs, the `npm run e2e` runner, writes each run's e2e.json, playwright-report/ and test-results/ into a
+    // folder of its own under here (e2e C4: failure artefacts uploaded).
+    private const string E2eRuns = "artifacts/e2e-runs";
     private const string WebFolder = "src/Aries.Bookings.Web";
     private const string PlaywrightImage = "mcr.microsoft.com/playwright:v1.65.1-noble";
 
@@ -342,8 +345,9 @@ public sealed partial class CiWorkflowTests
         var step = Assert.Single(upload);
         Assert.Equal("failure()", Normalised(Text(step["if"])));
         var paths = Text(Mapping(step["with"], "upload-artifact with")["path"]).Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        Assert.Contains($"{UiCheck}/test-results", paths);
-        Assert.Contains($"{UiCheck}/playwright-report", paths);
+        Assert.True(
+            paths.Select(path => path.TrimEnd('/')).Contains(E2eRuns, StringComparer.Ordinal),
+            $"jobs.e2e's upload-artifact path is [{string.Join(", ", paths)}]; it must include {E2eRuns}, where scripts/e2e.mjs (`npm run e2e`) writes each run's test-results/ and HTML report (playwright-report/) (e2e C4: failure artefacts uploaded).");
     }
 
     [Fact]
