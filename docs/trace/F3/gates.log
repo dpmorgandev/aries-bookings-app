@@ -233,3 +233,15 @@
 2026-11-19T00:27:10Z · red-F3/13 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class *ValidationProblemKeysTests ( failed: 12 succeeded: 2; the two F3-13.8 query-key guards pass ) · exit 2 · HEAD 8026415
 2026-11-19T00:30:03Z · green-F3/13 · roles check api-builder; dotnet build -warnaserror · exit 0 · HEAD 34e3f23
 2026-11-19T00:30:03Z · green-F3/13 · dotnet run --project tests/Aries.Bookings.Api.Tests ( succeeded: 208 ) · exit 0 · HEAD 34e3f23
+2026-11-19T00:30:08Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:21Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:27Z · g1 · npm run lint (node@24) · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:33Z · g1 · npm run build (node@24) · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:37Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 41 ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:42Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 84 ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:46Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 16 ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:30:56Z · g2 · npm test -- --reporters=json (node@24) ( Tests  159 passed (159) ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:31:11Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 208 ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:32:20Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; by hand until the /feature g4 harness change) ( 99 passed (54.3s) ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:32:21Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 9e14b08
+2026-11-19T00:32:21Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 9e14b08
