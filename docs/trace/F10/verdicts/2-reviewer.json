@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F10",
+  "round": 2,
+  "head_sha": "c74e6f3d6c8f3e23c23b70f0e8a6e3adadd7f071",
+  "verdict": "PASS",
+  "rules_checked": [
+    "HAND-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "HAND-2",
+      "severity": "P2",
+      "file": "tests/postman/aries-bookings.postman_collection.json",
+      "line": 1850,
+      "what": "Two F10 folder request names start with 'C20 · ' (lines 1850 and 1894). C20 is a deployment contract item, not a rule ID.",
+      "why": "e2e C3 Structure says request names start with the rule ID. Polish only: the other nine F10 requests start with HAND-2."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 9b26fab32008ead1feabfdf79a613b7ccda5b619 as the code HEAD. The stop hook reports HEAD as c74e6f3d6c8f3e23c23b70f0e8a6e3adadd7f071, which the git log names 'plan(F10): review 2 packet and prompts'. The prompt says that commit touches docs/trace only, so this verdict carries the hook's HEAD in order to be recorded. Everything was read from the worktree at that HEAD. I could not check from here that c74e6f3 changes nothing outside docs/trace.",
+    "Finding F10/2 (round 1 R1) is resolved. e2e C3 at docs/contracts/e2e.md:98-99 now names every top-level collection variable (token, tokenExpiresAt, adminToken, adminTokenExpiresAt, memberToken, memberTokenExpiresAt, signInBlockedUntil). It describes the disabled X-Sign-In-As pin, the per-role cache, store-only-on-201, one retry after Retry-After capped at 65 s, then signInBlockedUntil, and the demo-picker requests keeping their own sessions. I read the collection script at tests/postman/aries-bookings.postman_collection.json:18-76 and the demo requests' tests at :202-205, :243-246, :1983-1984 and :2090-2091, and they match that text. The README at tests/postman/README.md:13-27 says the same.",
+    "F10-2.4 is PostmanCollectionTests.cs:103-155: every top-level variable key appears in backticks in the C3 section, every X-Sign-In-As header is disabled, spelled exactly and valued Admin or Member, and no folder pre-request script calls .set on 'role'. These checks passed at red (gates.log 02:54:54Z) on purpose, because the spec fix 8e55e39 landed first and the collection needed no change. The tester's claim that they fail on a mutated copy is not evidence, so I read the logic instead. An extra variable key, an enabled or mis-cased or wrongly valued header, or a folder script such as pm.variables.set('role', …) would each make its assertion fail. The checks are untraited plumbing, like CiWorkflowTests, which fits testing C2.",
+    "Round 1 P2 R3 is fixed. AssertStepsInOrder now takes the owning contract item (CiWorkflowTests.cs:129-147): 'e2e C4' for the e2e job (:288) and 'deployment C8' for api and web (:360, :379). No assertion changed. CiWorkflowTests.cs has 70 Assert/[Fact]/test-method lines at HEAD, the same count as in packet-1's diff, so nothing reads as weakened. No git history was available to compare commit by commit.",
+    "Round 1 P2 R2 is still open and is not raised again. Acceptance line 1 in docs/plans/build.dag.yaml still says the hashFiles check 'moves from the job-level if into a step'. ci.yml:55 has no such step, and e2e C4 asks for none. This is left for David to reconcile.",
+    "Lesson F10/2 was applied. The C3 change went to David before this review (8e55e39, on his yes). C3's stated run order (collection pre-request before folder and request scripts) matches Postman's documented order. Lesson F10/1 was applied in round 1: ci.yml:76-87 sets up Node from .nvmrc and installs in both npm folders. Lesson F0/1 does not apply, because no time.md is in this diff.",
+    "TDD trailers: red 9d2133c (Node F10, Step red, Rule HAND-2, Finding F10/2) needed no green, because the fix was spec-side. Earlier pairs: red d3c1e41 before green 7da68b6, and red 5d68a87 before green 1a4b22e. There are no refactor commits.",
+    "There is no NotImplementedException under src/. PostmanCollectionTests uses only System.Text.Json and System.Text.RegularExpressions (BCL), with no new package or project reference. No migrations changed, and nothing under src/ changed.",
+    "Not checked from the repo, and left for QA: F10-1.3 (the e2e job green on main), F10-2.1 to F10-2.3 (newman runs: sign-in counts, role per run, 429 behaviour), and whether pm.request.auth is falsy on a request that inherits the collection auth (collection:27). F10-2.2 tests that point.",
+    "Observation, not a finding: the F3 folder scripts set run-state collection variables (f3Run, f3Email, f3UserId, f3ReplayKey and others) that are not declared in the top-level variable array, so F10-2.4's check does not cover them. They predate F10, and C3's Structure bullet allows the API-5 key variable. The criterion asks only about declared keys.",
+    "Acceptance lines 2-5 (the release to live, C20 #9, /health on live with Neon idle, the demo picker on live, UptimeRobot and the README URL) are later steps of this node and are not in this diff."
+  ]
+}
