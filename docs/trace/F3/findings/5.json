@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "F3/5",
+  "node": "F3",
+  "k": 5,
+  "rules": [
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Expected: the A11Y-1 axe tests of admin-users, admin-resources and admin-resource pass, where one Tab shows a visible 2 px focus outline. What happened: each test reported 'focus: nothing took focus' after one Tab. The failing states are admin-users busy, success and deactivated; admin-resource busy and success; admin-resources busy, success and forbidden; all at 1440 and 390. Axe found no violations and no target was under 24 px.",
+  "root_cause": "The Tab check does not do what the contract asks. docs/contracts/e2e.md:62 says the check is 'a `Tab` from the top'. But tests/Aries.Bookings.Web.UiCheck/support/app.ts:132 presses Tab from wherever the state's reach function left focus (suite.ts:40-41 calls reach and then the check straight away). The check never puts focus back at the start of the document. In every failing state except forbidden, the reach function's last click is on the last focusable control in the document. Then that control is disabled (UX-2) or removed. admin-users busy: the 'Add user' submit (admin-users.html:193), then the dialog's 'Deactivate Ben' confirm (admin-users.html:226), disabled while busy along with the 'Keep active' button after it (:234). admin-users success: the 'Add user' submit is the last control in main, because the deactivate section (:205) is not drawn. admin-users deactivated: the confirm button is removed when admin-users.ts:149 clears `target` and the dialog goes. admin-resources busy and success: the 'Add resource' submit (admin-resources.html:230) is last. admin-resource busy and success: the retire dialog's confirm (admin-resource.html:289) is last, because the block section at :311-313 has nothing focusable. With nothing focusable after that point, one Tab leaves the document and document.activeElement is body. The pass/fail pattern fits this. States whose reach function leaves focus at the top or mid-page pass: ready, loading, empty and error never focus anything; violation's focus moves to the error summary (admin-users.ts:172); confirm's focus is on the dialog textarea (admin-users.ts:130), so Tab reaches the confirm button. This is not a keyboard trap: a real user's next Tab goes to the browser bar and then back to the top of the page. The app does drop focus to body when a focused control is disabled or a dialog closes, but no contract asks for focus to be restored, so that alone is not an A11Y-1 fault under the current contracts. Also: admin-resources forbidden fails for a different reason. Even when the check starts from the top, that page has nothing focusable: admin-resources.html:19 and :42 hide the 'Add a resource' link and the 'Load resources again' button on a 403, the add form is hidden at :114, and F3 has no app shell (app.html:1 is only the router outlet). The signed docs/design/screens/admin-resources/forbidden.html:33 draws a 'Back to find' link in the page header, and the build leaves it out. That is a real keyboard dead end, with the cause at src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:13-23.",
+  "root_cause_kind": "test",
+  "root_cause_key": "tab-check-starts-from-reach-focus-not-top",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:132",
+    "tests/Aries.Bookings.Web.UiCheck/support/suite.ts:40",
+    "docs/contracts/e2e.md:62",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.ts:149",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:226",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:230",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:289"
+  ],
+  "proposed_fix": "In accessibilityProblems (tests/Aries.Bookings.Web.UiCheck/support/app.ts), before the one Tab, put focus back at the start of the document, as e2e C1 says. Blur the active element and move the browser's sequential focus starting point to the top of the body. One way is to focus a temporary element with tabindex -1 as the first child of body, then remove it. Then press Tab and run the same outline test on whatever takes focus. Do not change how the states are reached, and do not change the axe or target checks. Keep 'nothing took focus' as a real failure for a page that has no focusable element at all. That is what the admin-resources forbidden state will still report until its own finding is fixed.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-5.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "admin-users reached in the deactivated state at 1440 (Ben's POST /api/users/{id}/deactivation answered 200 with the deactivate-ben variant, the success banner showing, and the dialog's confirm button gone)",
+      "when": "accessibilityProblems(page, 'admin-users · deactivated · 1440') runs its Tab check",
+      "then": "the element that takes focus is the first focusable element in document order (the Users data-table region with tabindex 0), not body, and no 'focus: nothing took focus' line is returned for that state",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-5.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "admin-users reached in the busy state at 390 (POST /api/users and POST /api/users/{id}/deactivation both held, the 'Adding user…' button and the dialog's 'Deactivating Ben Carter…' button both disabled with aria-busy=\"true\")",
+      "when": "accessibilityProblems runs its Tab check",
+      "then": "focus lands on the first focusable element of the page and shows a 2 px outline, so the A11Y-1 · admin-users · axe test returns an empty list for busy, success and deactivated at both widths",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-5.3",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "a page whose only focusable element is a button styled outline: none, and a second page with no focusable element at all",
+      "when": "accessibilityProblems runs its Tab check on each, after focus was left on the last control of the page",
+      "then": "the first page reports 'has no visible 2 px outline' for that button, and the second page reports 'focus: nothing took focus'. The reset to the top does not hide a real missing outline or a page with nothing to focus.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-5.4",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "admin-resource reached in the success state at 1440 (Hampstead's POST /api/resources/{id}/retirement answered 200, the 'Retired' success banner showing)",
+      "when": "accessibilityProblems runs its Tab check",
+      "then": "focus lands on the first focusable element of the page with a 2 px outline, and the A11Y-1 · admin-resource · axe test returns an empty list for busy and success at both widths",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "uicheck",
+    "a11y-1",
+    "focus",
+    "playwright",
+    "tests"
+  ],
+  "lesson": "Reset focus to the top of the document before an accessibility Tab check, so it measures the page and not where the last click left focus."
+}

@@ -7,7 +7,7 @@ using Riok.Mapperly.Abstractions;
 
 namespace Aries.Bookings.Api.Mappers;
 
-/// <summary>Domain → contract. Responses are the contract records only, never an entity (api-contract C9).</summary>
+/// <summary>Domain ↔ contract. Responses are the contract records only, never an entity (api-contract C9).</summary>
 [Mapper]
 internal static partial class ContractMapper
 {
@@ -26,6 +26,34 @@ internal static partial class ContractMapper
 
     public static PageResponse<ResourceResponse> ToResponse(Page<Resource> page) =>
         new([.. page.Items.Select(ToResponse)], page.PageNumber, page.PageSize, page.TotalCount);
+
+    public static PageResponse<UserResponse> ToResponse(Page<User> page) =>
+        new([.. page.Items.Select(ToResponse)], page.PageNumber, page.PageSize, page.TotalCount);
+
+    public static ResourceRetirementResponse ToResponse(ResourceRetirement retirement) => new(ToResponse(retirement.Resource), []);
+
+    public static UserDetails ToDetails(UserRequest request) =>
+        new(request.Name, request.Email, ToDomain(request.Role!.Value), request.IsDriver);
+
+    public static UserQuery ToQuery(string? search, string? role, bool? active, int page, int pageSize) =>
+        new(search, role is null ? null : Enum.Parse<Role>(role), active, page, pageSize);
+
+    public static string TypeCodeOf(CreateResourceRequest request) => request.Type!.Value.ToString();
+
+    public static ResourceDetails ToDetails(CreateResourceRequest request) =>
+        new(request.Name, request.Location, request.Description, request.Seats, FeatureSet(request.Features), request.Plate);
+
+    public static ResourceDetails ToDetails(UpdateResourceRequest request) =>
+        new(request.Name, request.Location, request.Description, request.Seats, FeatureSet(request.Features), request.Plate);
+
+    [MapEnum(EnumMappingStrategy.ByName)]
+    private static partial Role ToDomain(UserRole role);
+
+    [MapEnum(EnumMappingStrategy.ByName)]
+    private static partial RoomFeature ToDomain(ResourceFeature feature);
+
+    private static HashSet<RoomFeature> FeatureSet(IReadOnlyList<ResourceFeature>? features) =>
+        [.. (features ?? []).Select(ToDomain)];
 
     private static bool IsDriver(User user) => user.Flags.Contains(User.DriverFlag);
 

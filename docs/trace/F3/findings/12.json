@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "id": "F3/12",
+  "node": "F3",
+  "k": 12,
+  "rules": [
+    "USER-1",
+    "USER-3"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "api-contract C7 says a controller declares every status it returns, and C10.2 says the route-table test checks those statuses. Both routes return 422 since F3/9 (red 4e7bb6b, green d279a6e), but the OpenAPI document does not list it. PUT /api/users/{id} sends 422 USER-1 when an admin demotes themselves. POST /api/users/{id}/deactivation sends 422 USER-3 when an admin deactivates themselves. The Api tests check both 422 bodies (UpdateUserEndpointTests.cs:162, :170; DeactivateUserEndpointTests.cs:168, :176). Even so, /openapi/v1.json lists no 422 on either operation, and the route-table test does not expect one.",
+  "root_cause": "Confirmed against HEAD. The code sends 422 BusinessRule at UserService.cs:73-76 (own demotion, USER-1) and UserService.cs:105-108 (own deactivation, USER-3). C8.2 gives both routes that 422 (docs/contracts/api-contract.md:172, :173), and the C4 row repeats it (api-contract.md:121). C7 says controllers declare [ProducesResponseType] for each problem status they return (api-contract.md:150-151). C10.2 says the route-table test asserts every C8 route with its statuses (api-contract.md:269). But UsersController.Update declares only 200, 400, 401, 403, 404 and 409 (src/Aries.Bookings.Api/Controllers/UsersController.cs:69-74). Deactivate declares the same six (UsersController.cs:82-87). The C10.2 test expects the same lists (tests/Aries.Bookings.Api.Tests/Platform/OpenApiUsersAndResourcesTests.cs:53, :54). The contract was right; the briefs never passed it on. The F3/9 finding gave the fix as Services code plus Services and Api Users tests only (docs/trace/F3/findings/9.json:32, steps 2 and 3). It never said that a new status on a route also changes the controller's declarations and the OpenAPI route-table test. The red brief copied that scope. It names only UserServiceDeactivateTests, UserServiceUpdateTests, DeactivateUserEndpointTests and UpdateUserEndpointTests (docs/trace/F3/prompts/32-api-tester.md:40-46). It never names C7, C10.2 or OpenApiUsersAndResourcesTests, so no red test failed for the missing declaration. The green brief points the builder only at UserService.DeactivateAsync and UpdateAsync (docs/trace/F3/prompts/34-api-builder.md:42-46). It says to make the red tests pass with no test changed (34-api-builder.md:55), so nothing pushed the builder to UsersController's attributes. The reviewer is right on every point. No other F3 route in C8 sends a status it does not declare. POST /api/users declares 201, 400, 401, 403, 409 and 422, which covers the 409 duplicate email and the C11 key paths (UsersController.cs:51-56). GET /api/users, GET /api/users/{id}, GET /api/resources and GET /api/resources/{id} send nothing undeclared (UsersController.cs:22-25, :39-42; ResourcesController.cs:22-24, :39-41). POST /api/resources and PUT /api/resources/{id} declare 422 for the RES-1 attribute and unknown-type refusals (ResourcesController.cs:56, :76; ResourceService.cs:151-154). POST /api/resources/{id}/retirement sends only 409 RES-2 among the rule refusals (Resource.cs:93-97) and declares 200, 400, 401, 403, 404 and 409 (ResourcesController.cs:85-90). The gap is only on the two F3/9 routes.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "new-problem-status-not-carried-to-openapi-declaration-and-route-table-test",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:69",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:82",
+    "tests/Aries.Bookings.Api.Tests/Platform/OpenApiUsersAndResourcesTests.cs:53",
+    "tests/Aries.Bookings.Api.Tests/Platform/OpenApiUsersAndResourcesTests.cs:54",
+    "src/Aries.Bookings.Services/UserService.cs:73",
+    "src/Aries.Bookings.Services/UserService.cs:105",
+    "docs/contracts/api-contract.md:150",
+    "docs/contracts/api-contract.md:172",
+    "docs/contracts/api-contract.md:173",
+    "docs/contracts/api-contract.md:269",
+    "docs/trace/F3/findings/9.json:32",
+    "docs/trace/F3/prompts/32-api-tester.md:40",
+    "docs/trace/F3/prompts/34-api-builder.md:42"
+  ],
+  "proposed_fix": "1. Red, in the tests layer: in OpenApiUsersAndResourcesTests, add 422 to the expected statuses for PUT /api/users/{id} (line 53) and POST /api/users/{id}/deactivation (line 54). Also check that each of those 422 entries carries the problem media type, as the 409 entry on the same operation does. Both checks fail on HEAD. Leave the other route lines as they are; they pass on HEAD and guard against over-declaring. 2. Green, in the api layer: on UsersController.Update and UsersController.Deactivate, add the ProblemDetails 422 declaration with ProblemCatalog.MediaType, next to the 409 line, the same way Create (line 56) and ResourcesController.Update (line 76) already do it. Change nothing in Services and no response body. Do not add 422 to retirement, which never sends it. 3. The briefs for this round must name api-contract C7 and C10.2 and the OpenApiUsersAndResourcesTests file, so the tester changes that test and the builder changes the controller attributes. No contract change is needed; C7, C8.2 and C10.2 already say this.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-12.1",
+      "rule_id": "USER-1",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/users/{id}'].put.responses",
+      "then": "the responses include 422, whose content is application/problem+json, alongside 200, 400, 401, 403, 404 and 409. This covers the 422 USER-1 own demotion of C8.2.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-12.2",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/users/{id}/deactivation'].post.responses",
+      "then": "the responses include 422, whose content is application/problem+json, alongside 200, 400, 401, 403, 404 and 409. This covers the 422 USER-3 own deactivation of C8.2.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-12.3",
+      "rule_id": "RES-1",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json",
+      "then": "GET /api/users declares 200, 400, 401 and 403. POST /api/users declares 201, 400, 401, 403, 409 and 422. GET /api/users/{id} declares 200, 401, 403 and 404. POST /api/resources declares 201, 400, 401, 403, 409 and 422. PUT /api/resources/{id} declares 200, 400, 401, 403, 404, 409 and 422. POST /api/resources/{id}/retirement declares 200, 400, 401, 403, 404 and 409 and does not declare 422. This guard passes on HEAD and shows the fix touches only the two F3/9 routes.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F3/prompts/32-api-tester.md",
+    "what_was_missing": "F3/9 added a 422 to two routes. The red brief (32-api-tester.md:40-46) listed only the Services and Api Users test classes. It did not say that api-contract C10.2's route-table test (tests/Aries.Bookings.Api.Tests/Platform/OpenApiUsersAndResourcesTests.cs:53-54) must now expect 422 on PUT /api/users/{id} and POST /api/users/{id}/deactivation. The green brief (34-api-builder.md:42-46, :55) pointed only at UserService. It did not say that C7 needs a matching [ProducesResponseType] 422 on UsersController.Update and Deactivate. Both briefs took their scope from F3/9's proposed_fix (findings/9.json:32), which left out the OpenAPI side. Any brief that changes the set of statuses a route returns must name C7 (controller declarations) and C10.2 (the OpenAPI route-table test) and the files for each."
+  },
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "openapi",
+    "route-table",
+    "c7",
+    "c10-2",
+    "user-1",
+    "user-3",
+    "brief",
+    "status-codes"
+  ],
+  "lesson": "When a fix adds or removes a status on a route, brief the tester to update the C10.2 OpenAPI route-table test and the builder to update that action's [ProducesResponseType] list (C7) in the same round."
+}

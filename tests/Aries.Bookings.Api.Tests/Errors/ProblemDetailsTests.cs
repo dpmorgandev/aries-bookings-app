@@ -26,7 +26,8 @@ public sealed class ProblemDetailsTests(ProbeApiFactory factory) : IClassFixture
 
         var response = await member.Client.GetAsync("/api/test-probe/admin-only", ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "USER-2", ct);
+        Problem.AssertWords(problem, SignedWords.NotAllowed, SignedWords.WrongRole);
     }
 
     [Fact]

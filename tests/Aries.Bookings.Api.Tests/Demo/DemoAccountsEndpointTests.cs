@@ -130,7 +130,7 @@ public sealed class DemoAccountsEndpointTests(ApiFactory factory) : IClassFixtur
         var response = await factory.CreateClient().PostAsync("/api/demo-sessions", RawJson("""{"userId":"theo"}"""), ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "userId"), $"errors{{}} should name userId: {errors}");
+        Problem.AssertKeys(errors, "$.userId");
     }
 
     [Fact]
@@ -143,6 +143,6 @@ public sealed class DemoAccountsEndpointTests(ApiFactory factory) : IClassFixtur
             "/api/demo-sessions", RawJson("""{"userId":"0193b2c0-0000-7000-8000-000000000611","role":"Admin"}"""), ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "role"), $"errors{{}} should name role: {errors}");
+        Problem.AssertKeys(errors, "$.role");
     }
 }

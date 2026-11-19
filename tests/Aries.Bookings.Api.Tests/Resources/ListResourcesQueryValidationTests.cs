@@ -25,7 +25,7 @@ public sealed class ListResourcesQueryValidationTests(ApiFactory factory) : ICla
         var response = await GetAsMemberAsync("?type=Boat");
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "type"), $"errors{{}} should name type: {errors}");
+        Problem.AssertKeys(errors, "type");
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class ListResourcesQueryValidationTests(ApiFactory factory) : ICla
         var response = await GetAsMemberAsync("?colour=red");
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "colour"), $"errors{{}} should name colour: {errors}");
+        Problem.AssertKeys(errors, "colour");
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class ListResourcesQueryValidationTests(ApiFactory factory) : ICla
         var response = await GetAsMemberAsync("?pageSize=101");
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "pageSize"), $"errors{{}} should name pageSize: {errors}");
+        Problem.AssertKeys(errors, "pageSize");
     }
 
     [Fact]
@@ -92,6 +92,6 @@ public sealed class ListResourcesQueryValidationTests(ApiFactory factory) : ICla
         var response = await GetAsMemberAsync("?page=0");
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "page"), $"errors{{}} should name page: {errors}");
+        Problem.AssertKeys(errors, "page");
     }
 }

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "F3/7",
+  "node": "F3",
+  "k": 7,
+  "rules": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Expected: the test 'A11Y-1 · admin-resources · axe' passes in every state, and in each state one Tab from the top of the document lands on an element that shows a visible 2 px outline. What happened: in the forbidden state only, at 1440 and 390, the test reported 'admin-resources · forbidden · <width> · focus: nothing took focus'. All other states passed, and 91 of 92 e2e tests passed.",
+  "root_cause": "F3/5's candidate cause is confirmed. On a 403, the built admin-resources page has nothing a keyboard can reach. The signed forbidden page draws a 'Back to find' link at the top of its page header (docs/design/screens/admin-resources/forbidden.html:33: class k-link k-page-header__back, href /find, written before the title row). The build's page header has no such link. src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:13-23 draws only the h1 and the 'Add a resource' link, and :19 hides that link when the status is 403. The two other focusable things are also hidden on a 403. The 'Load resources again' button is hidden by :42. The add-resource section is hidden by :114, and the signed screen.json agrees it is absent in forbidden (screen.json:75-81). The data table, which has tabindex 0, is replaced by the alert at :27. There is no app shell to fall back on, because src/Aries.Bookings.Web/src/app/app.html:1 is only <router-outlet />. The signed page relies on its shell and on this back link. The result is a real keyboard dead end. The signed link only describes the forbidden state: no other admin-resources state page has a k-page-header__back. Why the parity check missed it: the signed link carries no data-comp. tests/Aries.Bookings.Web.UiCheck/parity.ts:62 builds the list of signed components from [data-comp] only, so check 3 (parity.ts:120-121) never asks for a 'link' in the forbidden page header. The Tab check is the first check that sees the gap, and it is right. Comparison with the sibling screens. (1) admin-users has no forbidden state in its screen.json (states run from ready to violation, with no forbidden entry), so no test reaches its in-page 403. Its add-user section (admin-users.html:131) is not wrapped in any 403 condition, so the page would still have focusable controls on a 403. That screen has no gap. A Member who opens /admin/users goes through roleGuard to /forbidden (app.routes.ts:14, :17). There, not-found.html:21 draws a 'Go to find' button that links to /find, so the not-found forbidden test passes. (2) admin-resource passes because its page header always draws a back link (admin-resource.html:53). But that link reads 'Back to resources' and goes to /admin/resources in every state. The signed admin-resource forbidden page (docs/design/screens/admin-resource/forbidden.html:33) says 'Back to find' and goes to /find, and only its other eight states say 'Back to resources'. So the cause is the same, building the forbidden header like the ready header, but the result there is only a wrong target, not a dead end. Sending a refused user to /admin/resources sends them to a page that is also admin-only. Where 'Back to find' should lead: /find. It is a contracted route for both roles (docs/contracts/ui-research.md:92). Both signed forbidden pages link there. F3's own not-found page already links its 'Go to find' button to /find (not-found.html:21). Until the find node lands, /find is caught by the '**' route (app.routes.ts:18) and shows 'There is no page at /find.', which is how not-found's own link already behaves today. No other target fits: /admin/resources would 403 again, and /sign-in would wrongly suggest a sign-out. The brief was not the cause. docs/trace/F3/prompts/04-web-builder.md:37-39 told the builder to build each signed screen.json 'with its state pages'.",
+  "root_cause_kind": "code",
+  "root_cause_key": "forbidden-state-omits-signed-back-to-find-link",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:13",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:19",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:42",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:114",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:53",
+    "src/Aries.Bookings.Web/src/app/app.html:1",
+    "src/Aries.Bookings.Web/src/app/app.routes.ts:18",
+    "src/Aries.Bookings.Web/src/app/features/not-found/not-found/not-found.html:21",
+    "docs/design/screens/admin-resources/forbidden.html:33",
+    "docs/design/screens/admin-resource/forbidden.html:33",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:62"
+  ],
+  "proposed_fix": "In admin-resources.html, when the list load fails with status 403, draw the signed back link inside the k-page-header header, before the title row, as forbidden.html:33 has it. Use the k-link k-page-header__back classes, the arrow-left icon (aria-hidden), the text 'Back to find', and a router link to /find. admin-resource.html:53 already builds this link with the same markup, so reuse that pattern. Draw the link only in the 403 state. Every other state keeps today's header: the h1 plus the 'Add a resource' link, and no back link. In admin-resource.html, make the header's back link depend on the state. When the resource read fails with status 403, it reads 'Back to find' and links to /find. In every other state it stays 'Back to resources', linking to /admin/resources. Do not add an app shell in F3 (that is a later node's region), and do not change the test, the parity check or the guards. Do not make /find redirect anywhere: until the find screen exists, the '**' not-found page answers it, as it already does for not-found's 'Go to find'.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-7.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the seed's Admin is signed in, and GET /api/resources is answered 403 with problem title \"You don't have access to this\", ruleId USER-2 and detail 'Only admins can see and change resources.', at 1440 and at 390",
+      "when": "/admin/resources has loaded and the resource-table region shows the inline-alert 'You don’t have access to this.'",
+      "then": "the page-header region holds exactly one link named 'Back to find', with an href that resolves to /find, drawn before the h1 'Resources'. The 'Add a resource' link, the 'Load resources again' button and the add-resource region are absent.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-7.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "admin-resources reached in the forbidden state as in F3-7.1",
+      "when": "accessibilityProblems(page, 'admin-resources · forbidden · 1440') and then the 390 run press one Tab from the top of the document",
+      "then": "the 'Back to find' link takes focus and shows a visible 2 px outline, no 'focus: nothing took focus' line is returned, and 'A11Y-1 · admin-resources · axe' returns an empty list for all nine states at both widths",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-7.3",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "admin-resources in the forbidden state as in F3-7.1",
+      "when": "the user focuses 'Back to find' and presses Enter",
+      "then": "the app navigates client-side to /find. In F3 that URL is answered by the '**' route, and the not-found message region shows 'There is no page at /find.'. No second GET /api/resources is sent.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-7.4",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the seed's Admin is signed in, and GET /api/resources/{Board Room's id} is answered 403 with ruleId USER-2 and detail 'Resource settings are for admins.'",
+      "when": "/admin/resources/{Board Room's id} has loaded and the resource-form region shows the inline-alert",
+      "then": "the page header's back link reads 'Back to find' and its href resolves to /find, and no link named 'Back to resources' is on the page. In the ready state of the same screen, the back link still reads 'Back to resources' and goes to /admin/resources.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "a11y-1",
+    "user-2",
+    "focus",
+    "forbidden-state",
+    "page-header",
+    "parity",
+    "uicheck"
+  ],
+  "lesson": "Build each state's page header from that state's signed page, not from ready, and check that a refused state still has a link out."
+}

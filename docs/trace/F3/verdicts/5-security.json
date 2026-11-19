@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F3",
+  "round": 5,
+  "head_sha": "adf437f30ae3bd7cd26e370b5584c988d7d3050c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ActorChecks.cs",
+      "line": 12,
+      "what": "Write checks reload the actor for IsActive only. Role comes from the JWT claim, so an admin demoted by another admin keeps admin routes until the token expires (up to 8 h).",
+      "why": "Hardening. Architecture C8 asks only for the IsActive reload, so this matches the contract. USER-2 and API5 would be stronger if admin writes also compared the stored role."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/UserRequest.cs",
+      "line": 6,
+      "what": "No length limit on name, email, location, description, plate, reason or features in the create and edit bodies. Only the 64 KB body cap bounds them.",
+      "why": "Hardening. No contract sets field lengths, and the 64 KB body cap and admin-only routes limit the exposure. Large text could still reach the users, resources and audit tables."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API6:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Filters/IdempotencyFilter.cs",
+      "line": 50,
+      "what": "The filter reserves or replays the key before the service's USER-3 check. A deactivated admin repeating an old key gets the stored 2xx back instead of a 403.",
+      "why": "Hardening. The replay is the caller's own earlier result and writes no business data, but USER-3 and architecture C8 imply a 403 for any change by a deactivated user. A first request also writes then deletes a key row."
+    }
+  ],
+  "notes": [
+    "API7:2023 Out: the diff adds no outbound HTTP call and no route takes a URL or host.",
+    "API10:2023 Out: no assistant adapter or tool handler is touched, and no model output reaches this code.",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07:2025 Out: F3 is not the assistant node and changes no assistant code.",
+    "API1:2023 In: every {id:guid} route is admin-only for users, and for resource PUT and retirement. GET resource by id is 'Any' in api-contract C8. There is no per-owner data in F3, so no ownership check applies. The idempotency store is keyed by (user id, key), so one user's key cannot replay another's response.",
+    "API2:2023 In: UsersController has a class-level Authorize(Roles = Admin) and ResourcesController writes carry it. AuthService returns one 401 for an unknown email, a wrong password and a deactivated user. An admin-created user has an empty hash, and the Identity hasher returns Failed for it, so that account cannot sign in. The E2e-only clock and sign-in limit lift are enforced in TestOnlySettings, which throws at boot outside E2e. The Web UiCheck runner makes its signing key, DB password and seed password at run time.",
+    "API3:2023 In: every [FromBody] type is a record in Api/Contracts, never a Domain type. UserRequest has no password, active or id field, and unknown JSON fields are refused (UnmappedMemberHandling.Disallow). UserResponse and ResourceResponse carry no hash or token. Audit field diffs hold only name, email, role, isDriver and active.",
+    "API4:2023 In: list routes are paged with pageSize 1 to 100, and the 64 KB body cap is kept. Nothing was found that rate-limits writes, and the contract does not ask for it.",
+    "API5:2023 In: POST, PUT and retirement on resources and every users route are Admin-only, and Services also rejects a deactivated actor with 403 USER-3. F3/9 blocks self-demotion and self-deactivation.",
+    "API6:2023 In: the Idempotency-Key filter is on user and resource creates. The key is 1 to 64 letters, digits or hyphens. The hash covers the method, path and the canonical body, so a different body gives 422 reused. A refused first request frees its key. The store insert is ON CONFLICT DO NOTHING, so concurrent first requests are safe.",
+    "API8:2023 In: no AddCors, Cache-Control no-store on /api, and problem bodies are built from the problem catalog, not exception text. Idempotency:Hours below 1 stops the app at boot.",
+    "API9:2023 In: the new routes are all under /api and carry ProducesResponseType. The OpenAPI route-table tests cover the users and resources routes, and no debug or test-only route was added.",
+    "Raw SQL: the only raw SQL in src is ExecuteSqlInterpolatedAsync in IdempotencyStore.TryInsertAsync, which is parameterised. The user search uses EF ILike with the LIKE metacharacters escaped. The audit migration SQL is constant, and the append-only triggers also block TRUNCATE.",
+    "Web: no innerHTML, bypassSecurityTrust, localStorage, eval or document.cookie in the Web src, and no absolute http(s) URL in app code. The only hits are static SVG xmlns attributes and a font licence file. Authorization is set only in auth.interceptor.ts. sessionStorage holds the one session key. The idempotency and cache interceptors touch /api/ routes only.",
+    "Secrets and bundle: no sk- key, GitHub token, PEM header or committed .env found in src. Long-base64 hits were package-lock integrity hashes. No signing key or connection string sits under src/Aries.Bookings.Web.",
+    "Packages: no new project or package reference was seen in the diff."
+  ]
+}

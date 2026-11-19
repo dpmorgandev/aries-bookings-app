@@ -193,4 +193,71 @@ public class ApiFactory(PostgresFixture postgres) : WebApplicationFactory<Progra
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return client;
     }
+
+    private readonly SemaphoreSlim sharedSignIn = new(1, 1);
+    private SignedInUser? sharedAdmin;
+    private SignedInUser? sharedMember;
+
+    /// <summary>
+    /// One Admin per factory (one class), signed in once: sign-in allows 10 a minute per client (api-contract C3.8),
+    /// so a class signs in fresh users only where a test needs its own.
+    /// </summary>
+    public async Task<SignedInUser> SharedAdminAsync()
+    {
+        await sharedSignIn.WaitAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            return sharedAdmin ??= await SignInAs(Role.Admin);
+        }
+        finally
+        {
+            sharedSignIn.Release();
+        }
+    }
+
+    /// <summary>One Member per factory, signed in once (see <see cref="SharedAdminAsync"/>).</summary>
+    public async Task<SignedInUser> SharedMemberAsync()
+    {
+        await sharedSignIn.WaitAsync(TestContext.Current.CancellationToken);
+        try
+        {
+            return sharedMember ??= await SignInAs(Role.Member);
+        }
+        finally
+        {
+            sharedSignIn.Release();
+        }
+    }
+
+    /// <summary>Signs an existing user in again through the real <c>POST /api/sessions</c> (e.g. after the clock moved past the token).</summary>
+    public async Task<HttpClient> SignInAgainAs(TestUser user)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var response = await CreateClient().PostAsJsonAsync(
+            "/api/sessions", new { email = user.Email, password = user.Password }, ct);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var token = Json.String(await Json.ReadAsync(response, ct), "accessToken");
+        Assert.False(string.IsNullOrWhiteSpace(token));
+        return CreateClientWithToken(token!);
+    }
+
+    /// <summary>How many <c>users</c> rows hold this (normalised) email.</summary>
+    public async Task<long> CountUsersWithEmailAsync(string email, CancellationToken ct)
+    {
+        await using var connection = await OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT count(*) FROM users WHERE email = @email", connection);
+        command.Parameters.AddWithValue("email", email);
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
+
+    /// <summary>How many <c>resources</c> rows of this type hold this name, in any case.</summary>
+    public async Task<long> CountResourcesNamedAsync(string type, string name, CancellationToken ct)
+    {
+        await using var connection = await OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT count(*) FROM resources WHERE type_code = @type AND lower(name) = lower(@name)", connection);
+        command.Parameters.AddWithValue("type", type);
+        command.Parameters.AddWithValue("name", name);
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
 }

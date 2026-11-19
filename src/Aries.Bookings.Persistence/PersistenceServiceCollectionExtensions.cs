@@ -19,6 +19,8 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IDemoAccountRepository, DemoAccountRepository>();
         services.AddScoped<IResourceRepository, ResourceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddHealthChecks().AddDbContextCheck<BookingsDbContext>("database");
         return services;
     }

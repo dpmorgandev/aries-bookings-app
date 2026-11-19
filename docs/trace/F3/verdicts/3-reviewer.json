@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F3",
+  "round": 3,
+  "head_sha": "dd074254c1cd1193b5dec4b75ada366d3bd12982",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "USER-1",
+    "USER-3",
+    "RES-1",
+    "RES-2",
+    "AUDIT-1",
+    "UX-2",
+    "UX-3",
+    "API-5",
+    "A11Y-1",
+    "USER-2",
+    "UX-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "USER-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Api/Controllers/UsersController.cs",
+      "line": 69,
+      "what": "PUT /api/users/{id} (69-74) and POST /api/users/{id}/deactivation (82-87) return 422 since F3/9 but declare no 422. OpenApiUsersAndResourcesTests.cs:53-54 doesn't expect 422 on either route.",
+      "why": "api-contract C7: controllers declare ProducesResponseType for every problem status they return, so the document lists it. C8.2 gives these routes a 422 (own demotion USER-1, own deactivation USER-3). C10.2's route-table test must assert each C8 route's statuses, and it missed this. A contract item is broken and a required check is missing, which makes this P1."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 69,
+      "what": "The 404 state draws a 'message' region (USER-2) that screen.json doesn't have, and uses the API detail as its heading. app.routes.spec.ts:85 mocks that 404 with words the API never sends.",
+      "why": "Carried from round 2 R1 (file unchanged). web-architecture C4.1 says data-region must match the signed screen.json. api-contract C2.8 and lesson F3/10 say web tests mock only pinned words. This state is unsigned, so P2."
+    },
+    {
+      "id": "R3",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html",
+      "line": 48,
+      "what": "A 403 on the admin-users list read shows the API's detail under 'You don't have access to this.'.",
+      "why": "Carried from round 2 R2. web-architecture C7 (F3/10): a 403 on a screen's own read never shows the API detail. admin-users has no signed forbidden line, so this is a contract gap to rule on."
+    },
+    {
+      "id": "R4",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/problem/error.interceptor.spec.ts",
+      "line": 11,
+      "what": "Mocks a 401 titled 'Sign in first' (the API sends 'Not signed in'). write-action.spec.ts:130 mocks a 422 RES-1 titled 'Not valid' with no violations.",
+      "why": "Carried from round 2 R3. api-contract C2.8 and lesson F3/10: web tests mock only the pinned words. Neither test asserts these words, so this is P2."
+    },
+    {
+      "id": "R5",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/resources.service.spec.ts",
+      "line": 114,
+      "what": "The update test spreads a create input, so its body carries type, and checks with toMatchObject. The create-body tests (:79, admin-resources.spec.ts:136) also use toMatchObject.",
+      "why": "Carried from round 2 R4. Lesson F3/8: check web request bodies with exact equality. The component's PUT body is checked exactly, and a UiCheck save runs against the real API."
+    },
+    {
+      "id": "R6",
+      "rule_id": "USER-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UserService.cs",
+      "line": 12,
+      "what": "A second public constructor passes null! for the audit log and unit of work, with TimeProvider.System. ResourceService.cs:16 does the same.",
+      "why": "Carried from round 2 R5. code-quality slop list: speculative generality, and a null path hidden in Services."
+    },
+    {
+      "id": "R7",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/UserRepository.cs",
+      "line": 49,
+      "what": "Add reads the clock again for created_at, and so does ResourceRepository.cs:57, instead of using the use case's single now.",
+      "why": "Carried from round 2 R6. architecture C6: a use case reads GetUtcNow once and passes now down."
+    },
+    {
+      "id": "R8",
+      "rule_id": "RES-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/ResourceRetirementResponse.cs",
+      "line": 4,
+      "what": "AffectedBookings is IReadOnlyList<object>, so OpenAPI gives it no Booking schema.",
+      "why": "Carried from round 2 R7. api-contract C8.3 and C9 say affectedBookings is Booking[]. C7 says the document lists the shapes."
+    },
+    {
+      "id": "R9",
+      "rule_id": "RES-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 42,
+      "what": "Create checks for an unknown type (422) before a duplicate name (409).",
+      "why": "Carried from round 2 R8. api-contract C4 order puts 409 before 422. Impact is low: an unknown type fails as a 400 at the enum first."
+    },
+    {
+      "id": "R10",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261118165833_AuditEntries.cs",
+      "line": 81,
+      "what": "No test proves the append-only trigger refuses UPDATE, DELETE or TRUNCATE on audit_entries.",
+      "why": "Carried from round 2 R9. AUDIT-1 says entries are never edited or deleted. testing C6 doesn't require this test, so it is polish."
+    },
+    {
+      "id": "R11",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/runner/runner.spec.ts",
+      "line": 74,
+      "what": "16 harness plumbing tests carry 'A11Y-1 · ' or 'USER-2 · ' titles.",
+      "why": "Carried from round 2 R10. tdd: plumbing tests carry no rule. These titles inflate the per-rule ratchet."
+    }
+  ],
+  "notes": [
+    "How I checked that only docs changed since round 2: packet-2 and packet-3 both list 179 non-docs file diffs. Five src/tests diffs spread across the range sit at the same line gaps in both packets (2588, 5271, 5736, 3708 lines). The blob hashes I compared are identical: ApiServiceCollectionExtensions, UserService, ResourceService, SignedDetails, admin-resource.ts, admin-users.ts, parity.ts, suite.ts, rule-coverage.pending.txt. The docs/contracts blob hashes are also identical. Only docs/plans/build.dag.yaml (F3 status and attempts) and the trace and context files differ. I did this myself and did not rely on the packet's patch-id note.",
+    "R1 is new in this round, but the code is not. It came in with F3/9 (red 4e7bb6b, green d279a6e) and round 2's PASS missed it. Round 3 code equals round 2's, so the gap was there at 532d87c too. It is narrow: the routes work and the Api tests assert the 422 bodies (UpdateUserEndpointTests.cs:162, DeactivateUserEndpointTests.cs:168). But C7 is explicit, and the C10.2 route-table test never caught it, so by this agent's severity rules it is P1. David may judge it worth a short FAIL-1 round, or not.",
+    "Rechecked at HEAD: no NotImplementedException in src, and no Skip, .skip, .only or fixme in the .cs or .ts tests. UserService and ResourceService follow load, now, domain, Add/Update, audit Add, one SaveChangesAsync, with the 23505 race mapped to the C2.8 words. ProblemCatalog gives the 409-only titles and 'Rule not met' for the F3/9 422s. IdempotencyFilter replays a 2xx with Idempotent-Replayed, releases the key on a refusal, and sends 422 API-5 on a reuse. Only the four UX-3 cache keys exist, and the cache clears on any 2xx non-GET /api response. Every admin-users write goes through writeAction with a disabled, aria-busy control.",
+    "No git tool here, so I could not read each commit's own diff. The TDD order and trailers in the packet log are correct: each red comes before its green, and Node, Step, Rule and Finding trailers are on the red and green commits.",
+    "Lessons F3/2-F3/11 stand as round 2 found them; the code is unchanged. Lesson F3/10 (pin every signed problem in one table) is met for the F3/9 words. R1 is the OpenAPI side of F3/9, which neither the lesson nor the red step covered."
+  ]
+}

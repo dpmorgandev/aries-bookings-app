@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "id": "F3/14",
+  "node": "F3",
+  "k": 14,
+  "rules": [
+    "USER-1",
+    "USER-3",
+    "RES-1",
+    "RES-2",
+    "USER-2"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "Expected (api-contract C2.6, docs/contracts/api-contract.md:40-43): every errors{} key in a 400 is a JSON path, and F3/13 says a refused body reports no `request` key. What happened on adf437f (the orchestrator reproduced it with Content-Type application/json and an Idempotency-Key): an empty body or a literal `null` body on POST /api/users, PUT /api/users/{id}, POST /api/users/{id}/deactivation and POST /api/resources/{id}/retirement returns 400 with errors{} keys [\"$.\",\"request\"]. `$.` is not a JSON path, and `request` is the parameter-level key. The bodies `[]` and `\"x\"` return [\"$\"], which is correct.",
+  "root_cause": "The reviewer is right. src/Aries.Bookings.Api/Errors/ValidationProblems.cs does not handle the empty ModelState key `\"\"`, which ASP.NET Core writes for the whole body. When the request has an empty body, or the body is JSON `null` (the input formatter treats a deserialized null as no value), the body model binder records 'A non-empty request body is required.' under key `\"\"`. That is the top-level key, because these body parameters have no binder model name. The model stays null, and the implicit required check on the non-nullable parameter then adds `request`. The parameters are at UsersController.cs:58, :76, :90 and ResourcesController.cs:58, :77, :91. The file goes wrong in three places. (1) Line 47 sets bodyRefused only when a key starts with `$`, so `\"\"` never counts as a refused body, and line 51 therefore keeps `request`. (2) Lines 56 and 63-67: IsBodyMember returns true for `\"\"`, because it does not start with `$`, is not a body parameter name, and its Root is not a query or header name. So `\"\"` goes to ToJsonPath as if it were a member. (3) Lines 76-77: ToJsonPath always adds `$` and a dot before the converted segments, so the empty key becomes `$.`. `[]` and `\"x\"` behave differently because the JSON formatter itself throws and keys them `$`. That key passes through unchanged (line 56) and sets bodyRefused, so `request` is dropped. What a refused empty or `null` body should report is exactly one key, `$`, the JSON path of the document root. The whole body is what was refused: an empty body has no members, and a `null` body's root value is null. It is also the key the API already sends for `[]` and `\"x\"`, so all four non-object bodies give the same answer. The message can stay as the framework writes it. Why F3/13 and its briefs missed these two bodies: F3/13's root cause (docs/trace/F3/findings/13.json:16) names only two framework paths, (a) data-annotation member keys and (b) formatter `$` keys plus the implicit `request`. It misses a third path, the binder's no-value key `\"\"`. Its proposed_fix steps (1)-(3) (13.json:40) say only that `$` keys stay, member keys become paths, and `request` is dropped when a `$` error is present. The red brief repeats that (docs/trace/F3/prompts/46-api-tester.md:39-42), as does the builder brief (47-api-builder.md:46-48), and criteria F3-13.1 to 13.8 use only object bodies (`{}`, a blank reason, an unknown field, a missing field, a bad enum). The test helper also cannot send either body: tests/Aries.Bookings.Api.Tests/Support/Http.cs:11-15 always sends JsonContent.Create of a non-null object, so no Api test can produce an empty body or the text `null`. The builder applied the brief's rules literally, but C2.6 already rules out `$.`, so the fix goes in the code. Other body shapes that hit the same gap: any formatter error recorded under `\"\"` takes the same wrong path. The JSON formatter keys FormatException and OverflowException errors under `\"\"`, and a JsonException with no Path falls back to `\"\"`. The app's one converter, Serialization/UtcDateTimeOffsetConverter.cs:25, throws JsonException, which carries a path, so I found no F3 body that reaches this today. I did not reproduce a whitespace-only body or a chunked empty body; I expect the formatter keys both `$`. The same gap affects the two F2 body routes in the same factory: SessionsController.cs:24 (SessionRequest request) and DemoController.cs:41 (DemoSessionRequest request) should also give [\"$.\",\"request\"] for an empty or `null` body. Their code path is identical, but I have not run them. Object bodies, nested members, indexed members, and query and header keys map correctly at HEAD. This is a new cause, not a repeat of F3/13: F3/13's cause was that the factory did not exist, and its fix held for every case F3/13 named.",
+  "root_cause_kind": "code",
+  "root_cause_key": "validation-problems-empty-body-key-not-mapped-to-root-path",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Errors/ValidationProblems.cs:47",
+    "src/Aries.Bookings.Api/Errors/ValidationProblems.cs:51",
+    "src/Aries.Bookings.Api/Errors/ValidationProblems.cs:56",
+    "src/Aries.Bookings.Api/Errors/ValidationProblems.cs:63",
+    "src/Aries.Bookings.Api/Errors/ValidationProblems.cs:76",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:58",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:76",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:90",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:58",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:77",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:91",
+    "src/Aries.Bookings.Api/Controllers/SessionsController.cs:24",
+    "src/Aries.Bookings.Api/Controllers/DemoController.cs:41",
+    "tests/Aries.Bookings.Api.Tests/Support/Http.cs:11",
+    "docs/trace/F3/findings/13.json:40",
+    "docs/trace/F3/prompts/47-api-builder.md:46"
+  ],
+  "proposed_fix": "In ValidationProblems.MapKeys, when the action has a body parameter, treat the empty key `\"\"` as the error for the whole body. Map it to the root path `$` directly. Do not pass it through IsBodyMember or ToJsonPath. If the formatter has also written `$` errors, merge the messages under `$`. Count `\"\"` toward bodyRefused (line 47), the same as a `$`-prefixed key, so line 51 drops the body parameter's implicit-required entry (`request`). Make ToJsonPath unable to produce a trailing dot: an empty key never becomes `$.`. Leave every other mapping as it is: `$` keys unchanged, member keys to `$.camelCase` paths, query and header wire names, and ForWireKeys untouched. Do not make any body optional and do not change the status, which stays 400 with no ruleId and no write or audit entry. Tests: add a raw-body send to tests/Aries.Bookings.Api.Tests/Support/Http.cs that takes the body as a literal string with Content-Type application/json, so a test can send an empty body and the text `null`. Then write the criteria below with the exact key set (Problem.AssertKeys). Cover all six F3 body routes and the two F2 routes, and keep the `[]` and `\"x\"` cases as guards. Add a Postman item for the empty-body deactivation that asserts errors{} keys equal ['$'].",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-14.1",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "An active Member Grace and a signed-in Admin",
+      "when": "The Admin sends POST /api/users/{Grace's id}/deactivation with Content-Type application/json, once with an empty body and once with the body text null",
+      "then": "Each is a 400 application/problem+json ValidationProblemDetails with no ruleId, and its errors{} keys are exactly [`$`] (no `$.`, no `request`). Grace is still active on GET /api/users/{id}, and no audit entry exists for her",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-14.2",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "The active seeded room 00000000-0000-4000-8000-200000000003 and a signed-in Admin",
+      "when": "The Admin sends POST /api/resources/{id}/retirement with Content-Type application/json, once with an empty body and once with the body text null",
+      "then": "Each is a 400 with no ruleId and errors{} keys exactly [`$`]. The room is still active on GET /api/resources/{id}",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-14.3",
+      "rule_id": "USER-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin and an existing Member Fern",
+      "when": "The Admin sends POST /api/users (with an Idempotency-Key) and PUT /api/users/{Fern's id}, each once with an empty body and once with the body text null, Content-Type application/json",
+      "then": "All four are 400s with no ruleId and errors{} keys exactly [`$`]. The user count is unchanged and Fern is unchanged on GET /api/users/{id}",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-14.4",
+      "rule_id": "RES-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin and the active room Richmond",
+      "when": "The Admin sends POST /api/resources (with an Idempotency-Key) and PUT /api/resources/{Richmond's id}, each once with an empty body and once with the body text null, Content-Type application/json",
+      "then": "All four are 400s with no ruleId and errors{} keys exactly [`$`]. No resource is created and Richmond is unchanged",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-14.5",
+      "rule_id": "USER-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin",
+      "when": "The Admin sends POST /api/users with Content-Type application/json and an Idempotency-Key, once with the body [], once with \"x\" and once with a body of three spaces",
+      "then": "Each is a 400 with errors{} keys exactly [`$`]. This is a guard: [] and \"x\" already pass on HEAD, so name them as guards in the test, and the whitespace body must also give [`$`]",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-14.6",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "No signed-in user",
+      "when": "POST /api/sessions and POST to the demo-sessions route are each sent with Content-Type application/json, once with an empty body and once with the body text null",
+      "then": "Each is a 400 with no ruleId and errors{} keys exactly [`$`] (no `$.`, no `request`), and no token is issued",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "validation",
+    "problem-details",
+    "api-3",
+    "json-path",
+    "empty-body",
+    "user-3",
+    "res-2",
+    "test-helper-gap"
+  ],
+  "lesson": "Map the empty ModelState key (an empty or null body) to the root path `$`, count it as a refused body so `request` is dropped, and test 400 keys with a raw empty body and a literal null as well as with objects."
+}

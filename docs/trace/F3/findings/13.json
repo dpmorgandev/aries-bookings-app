@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "id": "F3/13",
+  "node": "F3",
+  "k": 13,
+  "rules": [
+    "USER-3",
+    "RES-2",
+    "USER-1",
+    "RES-1"
+  ],
+  "status": "fixed",
+  "source": "qa",
+  "source_ref": "qa row 7",
+  "what_failed": "Expected (api-contract C2.6, C8.2): a 400 shape error has errors{} keyed by JSON path. A missing or blank reason on POST /api/users/{id}/deactivation or POST /api/resources/{id}/retirement should be keyed `$.reason`, and an unknown field should be keyed `$.<field>` and nothing else. What happened on 0fa6be3: `{}` and `{\"reason\":\"  \"}` return errors {\"Reason\":[\"The Reason field is required.\"]}, which uses the C# member name. Every body that fails to deserialize (unknown field `active` on POST /api/users, `type` on PUT /api/resources/{id}) also carries a stray `request: [\"The request field is required.\"]` beside the real `$.active` / `$.type` entry.",
+  "root_cause": "The 400 normaliser that the contract names was never built. api-contract C2.6 (docs/contracts/api-contract.md:40-41) sends 400s through `Api/Errors/ValidationProblems.cs` (ported), but that file does not exist at HEAD: src/Aries.Bookings.Api/Errors/ has only HttpContextProblemExtensions, SecretRedactor, UnexpectedExceptionHandler, ResultExtensions and ProblemCatalog. Nothing sets ApiBehaviorOptions.InvalidModelStateResponseFactory either. src/Aries.Bookings.Api/Configuration/ApiServiceCollectionExtensions.cs:44-55 sets up only the JSON options and StrictQueryFilter, and ProblemCatalog.Stamp (src/Aries.Bookings.Api/Errors/ProblemCatalog.cs:142-146) adds only instance and traceId. So the stock [ApiController] response puts raw ModelState keys on the wire. Raw keys cause both symptoms, through two framework paths. (a) Data-annotation errors are keyed by CLR member name: `[Required] string Reason` at src/Aries.Bookings.Api/Contracts/DeactivationRequest.cs:6 and RetirementRequest.cs:6 gives `Reason`. RequiredAttribute also rejects whitespace, which is why the blank case gives the same key. (b) With <Nullable>enable</Nullable> (Directory.Build.props:5), every non-nullable body parameter is implicitly required. When System.Text.Json refuses the body (UnmappedMemberHandling.Disallow at ApiServiceCollectionExtensions.cs:49, or a bad enum), the formatter records `$.<field>`, the model is null, and the implicit [Required] then adds `request` under the parameter name. That happens at UsersController.cs:58, :76, :90 and ResourcesController.cs:58, :77, :91. One cause, one fix point: these keys never pass through the ValidationProblems factory that maps them to JSON paths and keeps only the formatter's error when the body failed. Other F3 400s keyed by something other than a JSON path: POST and PUT /api/users with name, email or role missing or blank give `Name`, `Email`, `Role` (Contracts/UserRequest.cs:6). POST /api/resources gives `Name`, `Type`, `Location`, `Description` (Contracts/CreateResourceRequest.cs:7-10). PUT /api/resources/{id} gives `Name`, `Location`, `Description` (Contracts/UpdateResourceRequest.cs:7-9). Every unknown-field, wrong-type or unknown-enum 400 on those six routes adds `request`. That includes type `Catering` and feature `Projector`, which CreateResourceEndpointTests.cs:205 and :218 exercise. The same cause outside F3: SessionRequest(string Email, string Password) at Contracts/Sessions.cs:3 is implicitly required and keys `Email` and `Password` (SessionsController.cs:24). Query parameters are already keyed by their wire name: `role`, `page`, `pageSize` (UsersController.cs:28-31), `type`, `page`, `pageSize` (ResourcesController.cs:26-30), unknown names as sent (StrictQueryFilter.cs:21), and `Idempotency-Key` (IdempotencyFilter.cs:101-102). Those are correct as they are, since a query parameter has no body path. Why the gates passed: tests/Aries.Bookings.Api.Tests/Support/Problem.cs:61-62 `NamesField` matches any key that contains the field, ignoring case. `Reason` contains `reason`, and the extra `request` key is never checked. Every 400 test relies on it: DeactivateUserEndpointTests.cs:128, :145; RetireResourceEndpointTests.cs:107, :122 (the evidence's :98 is the test's name line); CreateUserEndpointTests.cs:162, :175, :189; UpdateUserEndpointTests.cs:157; CreateResourceEndpointTests.cs:205, :218, :232. The web masks it too: src/Aries.Bookings.Web/src/app/core/problem/problem-issues.ts:17-18 strips `$.` and lower-cases the first letter, so `Reason` still lands on the reason field. Correction to the brief: the JSON path is `$.reason`, the same form as the formatter's `$.active` and the `$.email` the web and the test helper document, not a bare `reason`.",
+  "root_cause_kind": "code",
+  "root_cause_key": "validation-problems-not-ported-model-state-keys-raw",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Configuration/ApiServiceCollectionExtensions.cs:44",
+    "src/Aries.Bookings.Api/Configuration/ApiServiceCollectionExtensions.cs:49",
+    "src/Aries.Bookings.Api/Contracts/DeactivationRequest.cs:6",
+    "src/Aries.Bookings.Api/Contracts/RetirementRequest.cs:6",
+    "src/Aries.Bookings.Api/Contracts/UserRequest.cs:6",
+    "src/Aries.Bookings.Api/Contracts/CreateResourceRequest.cs:7",
+    "src/Aries.Bookings.Api/Contracts/UpdateResourceRequest.cs:7",
+    "src/Aries.Bookings.Api/Contracts/Sessions.cs:3",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:58",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:76",
+    "src/Aries.Bookings.Api/Controllers/UsersController.cs:90",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:58",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:77",
+    "src/Aries.Bookings.Api/Controllers/ResourcesController.cs:91",
+    "src/Aries.Bookings.Api/Filters/StrictQueryFilter.cs:29",
+    "src/Aries.Bookings.Api/Filters/IdempotencyFilter.cs:103",
+    "tests/Aries.Bookings.Api.Tests/Support/Problem.cs:61",
+    "Directory.Build.props:5"
+  ],
+  "proposed_fix": "Add Api/Errors/ValidationProblems.cs as the one place a ModelState becomes a ValidationProblemDetails. Wire it as the [ApiController] invalid-model-state response in AddStrictControllers, and have StrictQueryFilter and IdempotencyFilter's bad-key path build their 400s through it too, so traceId and instance still come from ProblemCatalog.Stamp. When it builds the errors: (1) leave keys that already start with `$` unchanged. (2) Turn a body-member key into its JSON path using the app's serializer naming policy: `Reason` becomes `$.reason`, `Email` becomes `$.email`, a nested or indexed member such as `Features[0]` becomes `$.features[0]`. Body-bound keys are those under a parameter whose binding source is Body. (3) When any `$`-keyed error is present for a body parameter, drop the parameter-level implicit-required entry (the key that equals the body parameter's name, such as `request`), so a refused body reports only the formatter's error. (4) Keep query and header keys as their wire names (`pageSize`, `colour`, `Idempotency-Key`). Do not change the contracts or the required-ness of any field. A missing or blank reason stays a 400 with no ruleId and writes no audit entry. Tests: replace the substring match in Problem.NamesField with an exact, case-sensitive key comparison, plus a helper that asserts the complete set of errors{} keys. Move every caller to the JSON-path key (`$.reason`, `$.email`, `$.role`, `$.password`, `$.active`, `$.type`, `$.features…`, `$.name`, and for F2's sessions and demo routes `$.rememberMe`, `$.password`, `$.userId`, `$.role`). Keep the bare wire names for query and header errors. The web's controlName (problem-issues.ts:17-18) can stay; once the API sends `$.`-paths, its first-letter lower-casing is a no-op.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-13.1",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "An active Member Grace and a signed-in Admin",
+      "when": "The Admin sends POST /api/users/{Grace's id}/deactivation with body {}",
+      "then": "400 application/problem+json ValidationProblemDetails with no ruleId, and errors{} has exactly one key, `$.reason` (no `Reason`, no `request`). Grace is still active on GET /api/users/{id}, and no audit entry exists for her",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.2",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "An active Member Grace and a signed-in Admin",
+      "when": "The Admin sends POST /api/users/{Grace's id}/deactivation with body {\"reason\":\"   \"}",
+      "then": "400 with no ruleId, errors{} keys exactly [`$.reason`], Grace still active, no audit entry",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.3",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "An active room (seed id 00000000-0000-4000-8000-200000000003) and a signed-in Admin",
+      "when": "The Admin sends POST /api/resources/{id}/retirement once with {} and once with {\"reason\":\"  \"}",
+      "then": "Each is a 400 with no ruleId and errors{} keys exactly [`$.reason`]. The room is still active on GET /api/resources/{id}",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.4",
+      "rule_id": "USER-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin",
+      "when": "The Admin sends POST /api/users with an Idempotency-Key and body {\"name\":\"X Y\",\"email\":\"x.y@example.com\",\"role\":\"Member\",\"isDriver\":false,\"active\":false}",
+      "then": "400 with no ruleId and errors{} keys exactly [`$.active`] (no `request` key). No user with email x.y@example.com exists afterwards",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.5",
+      "rule_id": "USER-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin and an existing Member Fern",
+      "when": "The Admin sends POST /api/users without email, POST /api/users with role \"Owner\", and PUT /api/users/{Fern's id} with name \"   \"",
+      "then": "The errors{} keys are exactly [`$.email`], [`$.role`] and [`$.name`] respectively. None contains a key starting with an upper-case letter or equal to `request`",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.6",
+      "rule_id": "RES-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin and the active room Richmond",
+      "when": "The Admin sends PUT /api/resources/{Richmond's id} with the full edit body plus \"type\":\"Room\", and POST /api/resources with a room body that has no name",
+      "then": "The first is a 400 with errors{} keys exactly [`$.type`] (no `request`). The second is a 400 with errors{} keys exactly [`$.name`]. Richmond is unchanged and no resource is created",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.7",
+      "rule_id": "RES-1",
+      "effect": "tightens",
+      "given": "A signed-in Admin",
+      "when": "The Admin sends POST /api/resources with type \"Catering\", and separately a room body with features [\"Projector\"]",
+      "then": "Each 400's errors{} has no `request` key, and every key starts with `$.`: exactly one key `$.type` for the first, and only keys starting with `$.features` for the second",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-13.8",
+      "rule_id": "RES-1",
+      "effect": "tightens",
+      "given": "A signed-in Member",
+      "when": "They call GET /api/resources?pageSize=0 and GET /api/resources?colour=red",
+      "then": "Each is a 400 with no ruleId and errors{} keys exactly [`pageSize`] and [`colour`] respectively (query errors keep the wire name)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "validation",
+    "problem-details",
+    "api-3",
+    "json-path",
+    "tests-weak-assertion",
+    "user-3",
+    "res-2"
+  ],
+  "lesson": "Build every 400 through the one Api/Errors/ValidationProblems.cs factory (errors{} keyed `$.<camelCase>` for body fields, wire names for query and header), and assert the exact errors{} key set, never a case-insensitive substring."
+}

@@ -1,18 +1,35 @@
+using Aries.Bookings.Services;
 using Aries.Bookings.Services.Ports;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 
 namespace Aries.Bookings.Persistence.Repositories;
 
 internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
 {
+    private const string UniqueViolation = "23505";
+
     private IDbContextTransaction? transaction;
 
     public async Task BeginAsync(CancellationToken ct) => transaction ??= await db.Database.BeginTransactionAsync(ct);
 
+    /// <summary>Architecture C5: a unique index's refusal or a stale <c>xmin</c> becomes a <see cref="PersistenceConflictException"/>.</summary>
     public async Task SaveChangesAsync(CancellationToken ct)
     {
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new PersistenceConflictException(ConflictReason.Concurrency, exception);
+        }
+        catch (DbUpdateException exception) when (UniqueConflictOf(exception) is { } reason)
+        {
+            throw new PersistenceConflictException(reason, exception);
+        }
+
         if (transaction is not null)
         {
             await transaction.CommitAsync(ct);
@@ -20,4 +37,14 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
             transaction = null;
         }
     }
+
+    private static ConflictReason? UniqueConflictOf(DbUpdateException exception) =>
+        exception.InnerException is PostgresException { SqlState: UniqueViolation } violation
+            ? violation.ConstraintName switch
+            {
+                "ux_users_email" => ConflictReason.DuplicateEmail,
+                "ux_resources_type_name" => ConflictReason.DuplicateName,
+                _ => null,
+            }
+            : null;
 }

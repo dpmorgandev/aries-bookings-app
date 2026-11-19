@@ -201,8 +201,9 @@ Import rules (enforced by `no-restricted-imports` in `eslint.config.js`; `npm ru
 - `/sign-in` is public. Every other route has `canActivate: [authGuard]`.
 - Admin-only routes add `canActivate: [roleGuard('Admin')]`: resource admin, constraints admin, user admin,
   utilisation, activity (all users). Members reach search, book, my bookings, their own activity, the assistant.
-- `authGuard`: no live session → redirect to `/sign-in?returnUrl=…`. `roleGuard`: wrong role → redirect to `/` and
-  show "Admins only".
+- `authGuard`: no live session → redirect to `/sign-in?returnUrl=…`. `roleGuard`: wrong role → redirect to
+  `/forbidden?path=<url>`, the not-found screen's forbidden state, whose message names the path (the signed screen
+  and flow FL-1; David, 2026-11-18).
 - **Guards are for the user, not for security.** The API checks every route (401/403). A test proves the API refuses
   a Member token on an Admin route even if the guard is bypassed (testing C6).
 - The nav in `shell/` shows only links the role may use, read from `session.store`.
@@ -282,8 +283,12 @@ const save = writeAction((key) => this.bookings.create(body, key)); // in the co
   - **409** → `ab-conflict`: the clashing slot from `conflict` (shown in London time) and `detail`, then
     `ab-alternatives`. Clicking one alternative sends the same create-booking request with that resource and slot.
     One click, no re-typing (BOOK-9).
-  - **400** → each `errors{}` entry next to its form field (keys are JSON paths). **403** → `detail`, or "You don't
-    have access to this". **404** → "Not found". **429** → "Too many tries, wait N s" from `Retry-After`.
+  - **400** → each `errors{}` entry next to its form field (keys are JSON paths). **403** on a write → `detail`. **403** on a screen's own read (its
+    forbidden state) → the title "You don’t have access to this." and that screen's own signed line, never the API's
+    `detail` (one route-wide sentence cannot name the screen; F3/10, David 2026-11-18). **404** → "Not found". **429** → "Too many tries, wait N s" from `Retry-After`.
+  - **401 on sign-in** (`POST /api/sessions`) → the sign-in error summary: `detail` as its title ("Email or password
+    not recognised", api-contract C3.5) and the screen's own line "Check your email and password, then sign in
+    again". No `traceId`: a refused sign-in is an expected answer, not a bug report (F3/4).
   - Any other status → a banner with the `traceId`, so a bug report can name the request.
 - A screen never invents an error message for a rule. The words come from the API.
 

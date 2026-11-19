@@ -84,7 +84,12 @@ screen and extended by each later node that adds regions to it. One test per sta
 2. **Tags.** Each region's `data-req` equals its `req` in `screen.json`.
 3. **Components.** Each component `screen.json` lists for the region has a `[data-comp="<name>"]` inside it.
 4. **Visible.** Each region and component root passes `toBeVisible()`, has a box of at least 1×1 px, and lies inside
-   the viewport width (no sideways scroll).
+   the viewport width (no sideways scroll of the page: `document.documentElement.scrollWidth` is at most the
+   viewport width). A component root inside a frame built to scroll sideways (its nearest ancestor with computed
+   `overflow-x: auto` or `scroll`, such as the kit's `k-data-table` at 390) is first scrolled into view within that
+   frame, then must lie inside both that frame's visible box and the viewport width. A component clipped by an
+   ancestor that cannot scroll still fails. Region roots and the scrolling frame itself are always checked against
+   the viewport width (F3/6).
 5. **Not a placeholder.** After the page settles (no `[aria-busy="true"]`, no `ab-spinner`): each region's trimmed
    text is not empty (unless the state is `empty` for it); it contains none of `lorem`, `ipsum`, `TODO`, `TBD`,
    `placeholder`, `{{`, `undefined`, `null`, `NaN`, `Invalid Date`; every `img` has `naturalWidth > 0`.
@@ -92,6 +97,10 @@ screen and extended by each later node that adds regions to it. One test per sta
    `docs/design/fixture/seed.json`, appears in the region's text. Dates and times are compared in UX-1's form
    (`24/11/2026`, `14:00`), formatted by `parity.ts`'s own en-GB formatter, never by importing the app's helper.
    Generated figures from `derived.json` are not compared.
+7. **Signed message lines (F3/10).** Each message line of the signed state page (`.k-error-summary__title`,
+   `.k-error-summary__list li`, `.k-field__error`, `.k-inline-alert__title`, `.k-inline-alert__text`; not
+   `.k-inline-alert__trace`) appears, whitespace-normalised, as an exact sentence in the same `data-region` of the
+   live page, or the check fails naming the line.
 
 **The app under test.** One run builds once: `npm run e2e` (in the UiCheck folder) runs `npm run build` in
 `src/Aries.Bookings.Web`, `dotnet publish src/Aries.Bookings.Api -c Release -o artifacts/e2e-app`, copies
@@ -104,8 +113,14 @@ Never `ng serve`.
   '<screen>-<state>-<width>.png', { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001 })`. Other
   screens are not shot in that node's run (`E2E_SHOTS=<ids>`; CI on `main` shoots every screen with a baseline).
 - **Linux only.** Shots run inside `mcr.microsoft.com/playwright:v1.65.1-noble`, locally through Docker
-  (`BASE_URL=http://host.docker.internal:<port>`, the app on the host) and in CI as the job's container, so fonts and
+  (the app on the host at `E2E_APP_ORIGIN=http://host.docker.internal:<port>`, the browser on loopback as below) and in CI as the job's container, so fonts and
   anti-aliasing match. Baselines live where Playwright puts them, `parity/<screen>.spec.ts-snapshots/*-linux.png`.
+- **Secure context (F3/2).** The browser must see the app's origin as a secure context, as CI on 127.0.0.1 and live
+  over HTTPS do. On the Docker path the container forwards `127.0.0.1:<port>` to the app on the host
+  (`scripts/loopback.mjs`, to `E2E_APP_ORIGIN`), so the browser's `BASE_URL` is `http://127.0.0.1:<port>` and
+  secure-context APIs such as `crypto.randomUUID()` (web-architecture C5a) behave as they do in CI and on live.
+  (Chromium's `--unsafely-treat-insecure-origin-as-secure` has no effect in the image's headless shell.) The run stops at once, naming
+  the origin, if a page of the app reports `isSecureContext` false.
 - **First baseline** for a screen is made at the node's QA (`--update-snapshots=missing`) and shown in the QA table
   next to the signed mockup shot; David's "sign off" accepts it.
 - **A changed baseline** needs David's `baseline: <screen>` in the terminal. The orchestrator adds

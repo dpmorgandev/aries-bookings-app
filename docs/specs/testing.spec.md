@@ -322,7 +322,13 @@ component tests. Expect about 45 to 55 tests in total.
 Every `dotnet test` in gates 2 and 3 adds `-- --report-xunit --report-xunit-filename <project>.xml
 --results-directory artifacts/test-results`, and `npm test` adds `-- --reporters=default --reporters=json
 --output-file=../../artifacts/test-results/web.json` (`ng test` options, angular.dev/cli/test, fetched 2026-11-17). `artifacts/` is git-ignored. Parity, journeys and Postman
-(e2e) run at QA (C11), not as gates.
+(e2e) run at QA (C11), not as gates, with one exception (F3/3): for a node with `screens`, g4 (orchestration C4,
+rule coverage) runs `npm run e2e -- --ignore-snapshots` in `tests/Aries.Bookings.Web.UiCheck` and counts a rule's
+passed tests from the xUnit XML and, by title prefix `X · `, from `artifacts/test-results/web.json` and
+`e2e.json` (as C10a does). A gate run takes no pixel shots and writes no snapshot file. Baselines are made only at
+QA (`E2E_SHOTS=<the node's screens> npm run e2e -- --update-snapshots=missing`, e2e C1), and Playwright never
+writes a snapshot without an explicit `--update-snapshots`. `E2E_SHOTS` set but empty names no screen and shoots
+none; only an unset `E2E_SHOTS` (CI on `main`) shoots every screen with a baseline.
 
 The rule-coverage check is a test inside Architecture.Tests, so `dotnet test` runs it; it has no separate command.
 

@@ -13,9 +13,13 @@ public static class ResultExtensions
     internal static ObjectResult ToUnauthenticated(this ControllerBase controller, string detail) =>
         controller.ProblemResult(ProblemCatalog.Unauthenticated(detail));
 
-    private static ObjectResult ProblemResult(this ControllerBase controller, ProblemDetails problem)
+    /// <summary>Answers a problem from an action filter, stamped and typed as a controller's would be.</summary>
+    internal static ObjectResult ToProblemResult(this HttpContext http, ProblemDetails problem)
     {
-        ProblemCatalog.Stamp(controller.HttpContext, problem);
+        ProblemCatalog.Stamp(http, problem);
         return new ObjectResult(problem) { StatusCode = problem.Status, ContentTypes = { ProblemCatalog.MediaType } };
     }
+
+    private static ObjectResult ProblemResult(this ControllerBase controller, ProblemDetails problem) =>
+        controller.HttpContext.ToProblemResult(problem);
 }

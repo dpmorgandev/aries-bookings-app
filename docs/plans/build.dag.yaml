@@ -149,9 +149,9 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 150m
-  status: pending
-  attempts: 0
-  signed_off: null
+  status: done
+  attempts: 9
+  signed_off: {on: '2026-11-19T01:36:06+00:00', words: 'sign off'}
   cut: []
   acceptance: [every write in F3 records an AUDIT-1 entry in the same transaction, the one en-GB time helper shows dd/mm/yyyy
       and 24-hour time under an en-US browser locale, every write control is disabled and busy while in flight; the list shows

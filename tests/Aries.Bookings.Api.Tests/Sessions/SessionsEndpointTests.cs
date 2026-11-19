@@ -126,7 +126,7 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
             ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "rememberMe"), $"errors{{}} should name rememberMe: {errors}");
+        Problem.AssertKeys(errors, "$.rememberMe");
     }
 
     [Fact]
@@ -139,6 +139,6 @@ public sealed class SessionsEndpointTests(ApiFactory factory) : IClassFixture<Ap
             "/api/sessions", RawJson("""{"email":"ines.okoro@example.org"}"""), ct);
 
         var errors = await Problem.AssertValidationAsync(response, ct);
-        Assert.True(Problem.NamesField(errors, "password"), $"errors{{}} should name password: {errors}");
+        Problem.AssertKeys(errors, "$.password");
     }
 }

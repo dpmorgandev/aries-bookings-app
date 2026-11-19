@@ -17,7 +17,7 @@ public sealed class AuthService(IUserRepository users, IPasswordHasher passwordH
             : Result<User>.Failure(new RuleViolation(
                 RuleIds.User2,
                 ViolationKind.Forbidden,
-                "The email or password is wrong. Check both and try again."));
+                "Email or password not recognised"));
     }
 
     public async Task<Result<User>> SignInDemoAsync(Guid userId, CancellationToken ct)

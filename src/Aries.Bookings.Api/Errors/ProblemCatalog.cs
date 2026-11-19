@@ -13,12 +13,21 @@ internal static class ProblemCatalog
     public const string UnauthenticatedType = "/problems/unauthenticated";
     public const string RateLimitedType = "/problems/rate-limited";
     public const string ConcurrencyType = "/problems/concurrency";
+    public const string IdempotencyKeyReusedType = "/problems/idempotency-key-reused";
+    public const string IdempotencyKeyInProgressType = "/problems/idempotency-key-in-progress";
 
     private static readonly Dictionary<string, string> RuleTitles = new(StringComparer.Ordinal)
     {
         [RuleIds.Book1] = "Resource already booked",
         [RuleIds.Con1] = "Booking too long",
         [RuleIds.Con4] = "Outside booking hours",
+    };
+
+    /// <summary>C2.8: these titles belong to the 409 only, so the same rule's 404 or 422 keeps its kind's title.</summary>
+    private static readonly Dictionary<string, string> ConflictTitles = new(StringComparer.Ordinal)
+    {
+        [RuleIds.User1] = "Email already used",
+        [RuleIds.Res1] = "Name already used",
     };
 
     public static int StatusFor(ViolationKind kind) => kind switch
@@ -32,14 +41,26 @@ internal static class ProblemCatalog
 
     public static string TypeFor(string ruleId) => "/problems/" + ruleId.ToLowerInvariant();
 
-    public static string TitleFor(RuleViolation violation) =>
-        RuleTitles.TryGetValue(violation.RuleId, out var title) ? title : violation.Kind switch
+    public static string TitleFor(RuleViolation violation)
+    {
+        if (RuleTitles.TryGetValue(violation.RuleId, out var title))
+        {
+            return title;
+        }
+
+        if (violation.Kind == ViolationKind.Conflict && ConflictTitles.TryGetValue(violation.RuleId, out var conflictTitle))
+        {
+            return conflictTitle;
+        }
+
+        return violation.Kind switch
         {
             ViolationKind.NotFound => "Not found",
             ViolationKind.Forbidden => "Not allowed",
             ViolationKind.Conflict => "Conflict",
             _ => "Rule not met",
         };
+    }
 
     /// <summary>Status from the first violation's kind; a 422 lists every violation, a single violation's extensions go on the body.</summary>
     public static ProblemDetails FromViolations(IReadOnlyList<RuleViolation> violations)
@@ -84,6 +105,29 @@ internal static class ProblemCatalog
         Title = "Too many requests",
         Status = StatusCodes.Status429TooManyRequests,
         Detail = detail,
+    };
+
+    /// <summary>Api-contract C11.5: carries <c>ruleId</c> API-5.</summary>
+    public static ProblemDetails IdempotencyKeyReused()
+    {
+        var problem = new ProblemDetails
+        {
+            Type = IdempotencyKeyReusedType,
+            Title = "Idempotency key reused",
+            Status = StatusCodes.Status422UnprocessableEntity,
+            Detail = "This Idempotency-Key was already used for a different request. Send a new key.",
+        };
+        problem.Extensions["ruleId"] = RuleIds.Api5;
+        return problem;
+    }
+
+    /// <summary>Api-contract C11.6, sent with <c>Retry-After: 2</c>.</summary>
+    public static ProblemDetails IdempotencyKeyInProgress() => new()
+    {
+        Type = IdempotencyKeyInProgressType,
+        Title = "Idempotency key in progress",
+        Status = StatusCodes.Status409Conflict,
+        Detail = "A request with this Idempotency-Key is still running. Wait 2 seconds and send the same request again.",
     };
 
     public static ProblemDetails Concurrency() => new()

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F3",
+  "round": 2,
+  "head_sha": "532d87cea3e999f9c1833d581c57f9385ca236a9",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ActorChecks.cs",
+      "line": 12,
+      "what": "Admin writes re-check only that the actor is active, not that they are still an Admin. A demoted admin's token keeps admin write power until it expires (8 h).",
+      "why": "Hardening: the controller [Authorize(Roles)] reads the token's role claim. Contract C3 accepts this by design, but the F3 admin-demotion path (USER-1) makes it reachable. A deactivated admin can also still read /api/users."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/DeactivationRequest.cs",
+      "line": 6,
+      "what": "Name, email, location, description and reason have no maximum length. The 64 KB body cap is the only bound, and the text columns and audit entries accept all of it.",
+      "why": "Hardening: admin-only writes limit the exposure. A per-field cap (Reason in DeactivationRequest and RetirementRequest, the User and Resource fields) would keep audit rows and list payloads small."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API1:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ResourceService.cs",
+      "line": 28,
+      "what": "GetAsync returns a retired resource to a Member by id. ListAsync hides retired resources from Members (C8.3).",
+      "why": "Hardening: the contract says GET /api/resources/{id} is open to any role, so this is not a contract break. It is inconsistent with the list rule, and the response carries no sensitive field."
+    }
+  ],
+  "notes": [
+    "API1:2023 In: UsersController has [Authorize(Roles = \"Admin\")] at class level. ResourcesController guards each write route. {id:guid} routes load the object in Services. Users and resources are not owner-scoped, so admin-only is the correct rule. Lists are filtered in the query.",
+    "API2:2023 In: the diff touches the test-only settings but not the token code. The fallback policy is RequireAuthenticatedUser. AllowAnonymous appears only on sessions, demo, OpenAPI, docs, health and the static fallback. Sign-in gives one failure for unknown email, wrong password and deactivated user. Admin-created users have an empty password hash, which PasswordHasher verifies as Failed, so they cannot sign in. The demo sign-in needs the demo flag, which no write path can set.",
+    "API3:2023 In: every [FromBody] type is a record in Api/Contracts. UserRequest has no active, flags or password. UpdateResourceRequest has no type. Unknown JSON fields are a 400 (UnmappedMemberHandling.Disallow). Integer enums are refused. UserResponse has no password hash.",
+    "API4:2023 In: list pageSize is limited to 1-100, and the body cap is 64 KB. See S2 for field lengths.",
+    "API5:2023 In: Services re-check that the actor is active (USER-3 403) on every write. See S1.",
+    "API6:2023 In: [Idempotent] is on POST /api/users and POST /api/resources. The key is scoped per user and the request hash covers method, path and body. A different body gives 422, a refused first request frees its key, and the key shape is validated 1-64 chars. The idempotency SQL is ExecuteSqlInterpolated with parameters, so request data is not concatenated into SQL. Only the actor's own expired rows are purged on reserve, a growth point that is not exploitable.",
+    "API8:2023 In: there is no CORS. Cache-Control: no-store is set on /api. Clock:FixedNow and the script path are honoured only in E2e. Problem handling goes through the redacting global exception handler. The 64 KB limit is configured.",
+    "API9:2023 In: all new routes are under /api with ProducesResponseType metadata, so they appear in OpenAPI. No debug or test-only routes.",
+    "API7:2023 Out: no outbound HTTP call or client-supplied URL in the diff.",
+    "API10:2023 Out: no assistant adapter or model output in this node. The LLM items are out because F3 is not the assistant node.",
+    "Always: no secrets in src/. The only literal key is the test-only signing key in tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs, used by an ephemeral test factory. Seed:DemoPassword comes from environment or Render secret. Raw SQL is limited to constant migration statements and the parameterised insert above. Web: no innerHTML, bypassSecurityTrust, localStorage, eval or absolute URLs in non-spec code. The only http:// strings are SVG xmlns attributes and a font licence file. Authorization is not set outside the interceptor. The idempotency interceptor only adds the header. The only new packages are devDependencies in tests/Aries.Bookings.Web.UiCheck (Playwright, axe), which the packet's gates.log shows David approved."
+  ]
+}

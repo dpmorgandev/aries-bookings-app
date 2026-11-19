@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "F3/2",
+  "node": "F3",
+  "k": 2,
+  "rules": [
+    "USER-2",
+    "USER-3",
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4 | docs/trace/F3/findings/2-evidence.md (second UiCheck run at ee977f2, after the F3/1 fix: 71 failed. Console: 'TypeError: crypto.randomUUID is not a function at Object.run (http://host.docker.internal:59271/main-3CVKGYSW.js) at e.signInAs'. No POST /api/demo-sessions was sent.)",
+  "what_failed": "Expected: with the sign-in page now rendering, clicking 'Sign in as Admin' or 'Sign in as Member' in the demo picker sends POST /api/demo-sessions and writes sessionStorage['aries.session']. Then the 66 parity tests and the 5 A11Y-1 axe tests reach their states. Actual: the click does nothing. The page throws 'TypeError: crypto.randomUUID is not a function', no write request goes out, no session is stored, and all 71 tests fail. Playwright runs in mcr.microsoft.com/playwright:v1.65.1-noble and reaches the app at http://host.docker.internal:<port>.",
+  "root_cause": "The page runs on an origin that is not a secure context, and the app uses an API that exists only in a secure context. The two contracts collide. web-architecture C5a (docs/contracts/web-architecture.md:120) requires writeAction to make the key with crypto.randomUUID(). The app does this at src/Aries.Bookings.Web/src/app/core/write/write-action.ts:39, on every run(), before busy is set, for every write including sign-in. The fallback is src/Aries.Bookings.Web/src/app/core/write/idempotency.interceptor.ts:26. crypto.randomUUID is a [SecureContext] Web Crypto member: on a page served over plain HTTP from a host other than localhost/127.0.0.1, the browser does not define it. e2e C1 (docs/contracts/e2e.md:42-43) sends the off-Linux shot path through Docker with BASE_URL=http://host.docker.internal:<port>. The runner does exactly that at tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:27 (inDocker whenever the host isn't Linux), e2e.mjs:123 (BASE_URL) and e2e.mjs:127 (host-gateway). tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:20-28 launches Chromium with no secure-origin treatment, and neither contract says the browser must see a secure context. That plain-HTTP, non-localhost origin is the only one the app is ever served on. Live is HTTPS. CI on Linux and the E2E_DOCKER=0 / --ignore-snapshots path use http://127.0.0.1, which counts as potentially trustworthy. So the app is correct wherever it runs for real. The runner, following C1, is the one place that differs from CI and live. Making the app avoid randomUUID would only prove that it works on an origin no user ever has, and would leave the next secure-context API exposed to the same trap. Treating the Docker origin as secure proves the local run matches CI and live. The symptoms all follow from this one cause. src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:48-49 routes both demo and email sign-in through writeAction, and sign-in.ts:79 and :94 call run(), which throws synchronously. (a) 58 signed-in parity tests hang at tests/Aries.Bookings.Web.UiCheck/support/app.ts:36. That waitForFunction has no timeout of its own, so they hit the 30 s test timeout, and context.close at app.ts:41 then reports 'Target page ... closed'. The 2 sign-in 'busy' tests wait forever on demo.sent at tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:39, because the request is never sent. (b) The 4 toBeVisible failures are sign-in 'error' and 'deactivated' at both widths: no POST /api/sessions goes out, so the error summary at sign-in.spec.ts:29 never shows. (c) The 5 long timeouts are the axe tests. tests/Aries.Bookings.Web.UiCheck/support/suite.ts:32 sets states × 2 widths × 30 s, and each test hangs on its first sign-in state: 9 states gives 540 s (admin-users, admin-resource, admin-resources), sign-in's 4 give 240 s, and not-found's 2 give 120 s. That is 58 + 8 sign-in + 5 axe = 71. The per-test split of the 60 timeouts between app.ts:41 and sign-in.spec.ts:39 is inferred from the specs, not read from every trace. The saved briefs did not cause this: they carry the contracts, and the contracts themselves pair the two. Also: a distinct second cause, the 2 'writing actual' failures on sign-in · ready. tests/Aries.Bookings.Web.UiCheck/parity.ts:159-160 reads an empty E2E_SHOTS as unset and shoots every screen. e2e C1 (docs/contracts/e2e.md:41) gives no value that means 'no shots'. On Windows an empty variable forwarded by e2e.mjs:129 cannot be told apart from an unset one, so a gate run cannot skip shots. Those 2 tests passed parity and failed only on the missing baseline.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "e2e-docker-origin-not-secure-context",
+  "layer": "tests",
+  "files": [
+    "docs/contracts/e2e.md:42",
+    "docs/contracts/e2e.md:43",
+    "docs/contracts/web-architecture.md:120",
+    "src/Aries.Bookings.Web/src/app/core/write/write-action.ts:39",
+    "src/Aries.Bookings.Web/src/app/core/write/idempotency.interceptor.ts:26",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:48",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:79",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:27",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:123",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:127",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:20",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:36",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:41",
+    "tests/Aries.Bookings.Web.UiCheck/support/suite.ts:32",
+    "tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:29",
+    "tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:39",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:160"
+  ],
+  "proposed_fix": "Fix the runner, not the app. Leave write-action.ts, idempotency.interceptor.ts and web-architecture C5a unchanged: crypto.randomUUID is right on every origin the app ships to. Amend e2e C1 as in spec_fix. Then, in tests/Aries.Bookings.Web.UiCheck, make Chromium treat the run's BASE_URL origin as a secure context when that origin is not localhost or 127.0.0.1, which is the off-Linux Docker path. The direct way: add Chromium's --unsafely-treat-insecure-origin-as-secure switch, set to the BASE_URL origin, to the launch options in playwright.config.ts, only when BASE_URL's host is host.docker.internal or another non-loopback host. BASE_URL keeps the form C1 names, and the Linux/CI and 127.0.0.1 runs are untouched. If the switch has no effect in the image's headless Chromium, use the other mechanism instead: forward a loopback port inside the container to the host's port, so the browser sees http://127.0.0.1:<port>. In that case the C1 wording names that form instead. Either way, add a fail-fast guard before any test reaches a state, for example in signInThroughPicker or a global setup. After the first page.goto it reads window.isSecureContext. If that is false, it fails at once with one message naming the origin and saying it is not a secure context, rather than letting every test time out. Also give app.ts:36's waitForFunction a bounded timeout (for example 10 s) with a message saying the demo picker did not store a session, so a sign-in fault reads as one clear error, not a 540 s axe timeout. Then rerun npm run e2e for g4, with --update-snapshots=missing (or the shot fix of the second cause) so sign-in · ready does not fail on a missing baseline. The empty-E2E_SHOTS cause is a separate finding.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-2.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "a Windows host with Docker running, at the fixed HEAD, tests/Aries.Bookings.Web.UiCheck run through npm run e2e (Playwright inside mcr.microsoft.com/playwright:v1.65.1-noble, BASE_URL=http://host.docker.internal:<port>, the app in the E2e environment with Clock__FixedNow=2026-11-23T10:00:00Z)",
+      "when": "a test opens /sign-in and evaluates window.isSecureContext and typeof crypto.randomUUID in the page",
+      "then": "window.isSecureContext is true and typeof crypto.randomUUID is 'function'. At HEAD they are false and 'undefined'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-2.2",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the same Docker run as F3-2.1, a fresh page at /sign-in with the demo picker visible",
+      "when": "the test clicks 'Sign in as Admin' (Priya Shah) in [data-region=\"demo-picker\"]",
+      "then": "exactly one POST /api/demo-sessions is sent (counted with page.on('request')) and answers 200. sessionStorage['aries.session'] is non-empty within 10 s, and the console has no TypeError. The same holds for 'Sign in as Member' (Sam Okafor). At HEAD no POST is sent and the console shows 'crypto.randomUUID is not a function'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-2.3",
+      "rule_id": "USER-3",
+      "effect": "tightens",
+      "given": "the same Docker run as F3-2.1, at /sign-in",
+      "when": "the email form is submitted, first with seed user maya-chen's email and a password that is not the run's seed password, then with deactivated seed user lucy-evans's email and the run's seed password",
+      "then": "each submit sends exactly one POST /api/sessions, which answers 401, and [data-region=\"sign-in-form\"] [data-comp^=\"error-summary\"] is visible with the same 'not recognised' words for both. At HEAD no POST is sent and the error summary never shows (the 4 toBeVisible failures).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-2.4",
+      "rule_id": "A11Y-1",
+      "effect": "adds",
+      "given": "the UiCheck run pointed at an origin the browser does not treat as a secure context (the Docker path with the secure-origin treatment switched off)",
+      "when": "npm run e2e starts the tests",
+      "then": "the run fails within 60 s with one error naming the BASE_URL origin and saying it is not a secure context. It does not show 71 per-test timeouts, and no test waits the 540 s, 240 s or 120 s axe timeout of suite.ts:32 on a sign-in that never happens.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/e2e.md",
+    "quote": "(`BASE_URL=http://host.docker.internal:<port>`, the app on the host)",
+    "new_wording": "(`BASE_URL=http://host.docker.internal:<port>`, the app on the host). The browser must see that origin as a secure context, as CI on 127.0.0.1 and live over HTTPS do: on that path Chromium is launched with `--unsafely-treat-insecure-origin-as-secure=<BASE_URL origin>`, so secure-context APIs such as `crypto.randomUUID()` (web-architecture C5a) behave as they do in CI and on live. The run stops at once, naming the origin, if a page of the app reports `isSecureContext` false."
+  },
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "docker",
+    "secure-context",
+    "web-crypto",
+    "idempotency",
+    "api-5",
+    "ux-2",
+    "user-2",
+    "a11y-1",
+    "deployment-parity"
+  ],
+  "lesson": "Have every e2e browser see the app on a secure-context origin (localhost, 127.0.0.1 or HTTPS, or a Chromium flag that treats the origin as secure), the same as CI and live, and fail fast when window.isSecureContext is false."
+}

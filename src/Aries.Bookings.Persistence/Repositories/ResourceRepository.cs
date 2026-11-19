@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Aries.Bookings.Persistence.Repositories;
 
-internal sealed class ResourceRepository(BookingsDbContext db) : IResourceRepository
+internal sealed class ResourceRepository(BookingsDbContext db, TimeProvider clock) : IResourceRepository
 {
     public async Task<Page<Resource>> ListAsync(ResourceQuery query, CancellationToken ct)
     {
@@ -26,5 +26,42 @@ internal sealed class ResourceRepository(BookingsDbContext db) : IResourceReposi
             .ToListAsync(ct);
 
         return new Page<Resource>([.. records.Select(ResourceMapper.ToDomain)], query.PageNumber, query.PageSize, totalCount);
+    }
+
+    /// <summary>Tracked, so a later <see cref="Update"/> changes this very record and the <c>xmin</c> check sees what was read.</summary>
+    public async Task<Resource?> GetByIdAsync(Guid id, CancellationToken ct)
+    {
+        var record = await db.Set<ResourceRecord>().SingleOrDefaultAsync(resource => resource.Id == id, ct);
+        return record is null ? null : ResourceMapper.ToDomain(record);
+    }
+
+    public async Task<ResourceType?> GetTypeAsync(string code, CancellationToken ct)
+    {
+        var record = await db.Set<ResourceTypeRecord>().AsNoTracking().SingleOrDefaultAsync(type => type.Code == code, ct);
+        return record is null
+            ? null
+            : new ResourceType(record.Code, record.Name, record.IsTimeExclusive, record.HasSeats, record.HasFeatures, record.HasPlate);
+    }
+
+    public async Task<Resource?> FindByNameAsync(string typeCode, string nameKey, CancellationToken ct)
+    {
+        var record = await db.Set<ResourceRecord>().AsNoTracking()
+            .SingleOrDefaultAsync(resource => resource.TypeCode == typeCode && resource.NameKey == nameKey, ct);
+        return record is null ? null : ResourceMapper.ToDomain(record);
+    }
+
+    public void Add(Resource resource)
+    {
+        var record = ResourceMapper.ToRecord(resource);
+        record.NameKey = Resource.NormaliseName(resource.Name);
+        record.CreatedAt = clock.GetUtcNow();
+        db.Set<ResourceRecord>().Add(record);
+    }
+
+    public void Update(Resource resource)
+    {
+        var record = db.Set<ResourceRecord>().Local.Single(stored => stored.Id == resource.Id);
+        ResourceMapper.Apply(resource, record);
+        record.NameKey = Resource.NormaliseName(resource.Name);
     }
 }

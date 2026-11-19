@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "id": "F3/6",
+  "node": "F3",
+  "k": 6,
+  "rules": [
+    "USER-1",
+    "USER-3",
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4 | docs/trace/F3/findings/6-evidence.md: 'admin-users · ready · 390 / Error: user-table › button ends inside the viewport width / Expected: <= 390.5 / Received: 665 / at parity.ts:151'; busy, confirm and deactivated fail on 'user-table › button starts inside the viewport' (x = -73). Command: 'E2E_SHOTS= npx -y -p node@24 node scripts/e2e.mjs' at HEAD d46a20f.",
+  "what_failed": "Expected: the admin-users parity tests pass at 390, as they do at 1440 and as admin-resources' table does at 390. The built table matches the signed 390 pages. Actual: five admin-users states at 390 (ready, busy, success, confirm, deactivated) fail e2e C1 check 4 for 'user-table › button'. In ready and success the first button's right edge is at 665 px against a 390 px viewport. In busy, confirm and deactivated its left edge is at x = -73.",
+  "root_cause": "Check 4 of the parity check measures a button against the viewport, but the kit lets that button sit inside a table frame that scrolls sideways by design at 390. The built page and the signed design agree. (1) The kit allows the frame to scroll. src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:508-509 says data-table 'may scroll sideways inside its own frame at 390, the page never does (PA-15)', and :512-514 gives .k-data-table 'max-width: 100%; overflow-x: auto'. (2) The signed screen puts the buttons in the 4th and 5th columns: Driver and Sign-in (docs/design/screens/admin-users/ready.html:46, :63-64). The signed shots _shots/ready-390.png and _shots/confirm-390.png show the table clipped after the Email column, with no button in view. (3) The build matches the signed page: the k-data-table frame is at src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:77, and the buttons are in the same columns at :103 and :117. (4) The page itself does not scroll sideways, because parity.ts:103-104's documentElement.scrollWidth check passes before line 151. (5) screen.json lists 'button' as a component of user-table (docs/design/screens/admin-users/screen.json:46-48). tests/Aries.Bookings.Web.UiCheck/parity.ts:120-123 takes the region's first [data-comp^='button ·'], which is 'Set driver flag for Priya Shah' in the Driver column. It then calls expectVisibleInside, whose box checks at parity.ts:150-151 compare that button's box with the viewport and ignore the frame that contains it. So a button that is correctly placed inside the scroll frame fails. In busy, confirm and deactivated, admin-users.spec.ts:42 clicks 'Deactivate Ben Carter' in the last column. Playwright's scroll-into-view before the click scrolls the frame right, which moves Priya's button to x = -73. That part is inferred from the click and the reported x; I did not see it in a trace. (6) admin-resources passes because its resource-table lists only data-table and inline-alert (docs/design/screens/admin-resources/screen.json:45-48). Its frame root is max-width 100%, so no component inside the frame is checked. (7) parity.ts follows its contract literally. docs/contracts/e2e.md:22-23 says 'Each region and component root … lies inside the viewport width (no sideways scroll)' and makes no exception for a component inside a frame that scrolls sideways. The other contracts ban only page-level sideways scroll: design-system.md:175 says 'the page scrolls sideways at 390', and screens.md:89 says 'sideways scroll at 390 or 1440'. The kit allows frame scroll. So e2e C1 check 4 contradicts the kit and the signed screens it is meant to check. This is a spec gap, carried into parity.ts.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "parity-viewport-check-ignores-data-table-scroll-frame",
+  "layer": "tests",
+  "files": [
+    "docs/contracts/e2e.md:22",
+    "docs/contracts/e2e.md:23",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:103",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:120",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:123",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:150",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:151",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-users.spec.ts:42",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:508",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:514",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:77",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:103",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:117",
+    "docs/design/screens/admin-users/ready.html:63",
+    "docs/design/screens/admin-users/screen.json:48",
+    "docs/design/screens/admin-resources/screen.json:45",
+    "docs/contracts/design-system.md:175",
+    "docs/contracts/screens.md:89"
+  ],
+  "proposed_fix": "Change nothing in the app, the kit CSS or the signed screens. They agree with each other, and C9 freezes them. (a) Contract, per spec_fix: e2e C1 check 4 forbids sideways scroll of the page, not of a frame built to scroll. A component root whose nearest ancestor has computed overflow-x 'auto' or 'scroll' (the kit's k-data-table) is first scrolled into view inside that frame. It must then lie inside both the frame's visible box and the viewport width. Content clipped by a frame that cannot scroll still fails. Region roots and the frame itself are still checked against the viewport as now. Note in screens C10's summary (screens.md:172) that e2e C1 has the full wording. (b) Runner, web-tester first, then builder: in parity.ts's check 3/4 path (lines 120-123 and expectVisibleInside at 143-151), find the component's nearest ancestor that scrolls sideways. If there is one, scroll the component into view inside that frame, then compare its box with the frame's bounding box and with [0, viewport width]. If there is none, keep today's viewport comparison. Keep the page scrollWidth check at lines 103-104. Do not change admin-users.spec.ts or the built admin-users page to work around this; the build already matches the signed page.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F3-6.1",
+      "rule_id": "USER-3",
+      "effect": "changes",
+      "given": "the seeded app (Clock:FixedNow 2026-11-23T10:00:00Z, eight users) at viewport 390×844, signed in as the seed's Admin on /admin/users. The user-table's first button, 'Set driver flag for Priya Shah', is in the Driver column, past the right edge of the k-data-table frame. document.documentElement.scrollWidth is 390.",
+      "when": "the parity test 'admin-users · ready · 390' calls expectParity(page, 'admin-users', 'ready', regionsInScope)",
+      "then": "check 4 passes for 'user-table › button', because the button is scrolled into view inside its frame and then lies inside both the frame's box and 0-390 px. The test passes. At HEAD it fails at parity.ts:151 with 665 > 390.5.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-6.2",
+      "rule_id": "USER-3",
+      "effect": "changes",
+      "given": "the same 390×844 admin-users page after 'Deactivate Ben Carter' (Sign-in column) was clicked and its confirm dialog is open, so the frame has scrolled right and Priya's driver button starts at x < 0",
+      "when": "'admin-users · confirm · 390', '· busy · 390' and '· deactivated · 390' run expectParity",
+      "then": "each passes check 4 for 'user-table › button'. At HEAD they fail with 'user-table › button starts inside the viewport' (x = -73).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-6.3",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "a page at 390×844 set with page.setContent. It has one [data-region='probe'] with overflow-x: hidden (clipped, not scrollable) and a button [data-comp='button · primitive · default'] absolutely placed at left 500 px inside it. document.documentElement.scrollWidth stays 390.",
+      "when": "the check 4 helper of parity.ts runs on that button",
+      "then": "it fails with '› button ends inside the viewport width'. Content clipped out of reach is still caught; only a frame that can scroll sideways is accepted.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F3-6.4",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "a page at 390×844 set with page.setContent: a 600 px wide table inside a div with overflow-x: auto and max-width 100%, and a button in its last column",
+      "when": "the check 4 helper runs on that button",
+      "then": "it passes, and after the helper the button's box lies within the scroll frame's bounding box and within 0-390 px. If the same table is put in a div with overflow-x: visible, so the page's scrollWidth becomes over 390, expectParity fails on 'no sideways scroll'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/e2e.md",
+    "quote": "the viewport width (no sideways scroll).",
+    "new_wording": "the viewport width (no sideways scroll of the page: `document.documentElement.scrollWidth` is at most the viewport width). A component root inside a frame built to scroll sideways (its nearest ancestor with computed `overflow-x: auto` or `scroll`, such as the kit's `k-data-table` at 390) is first scrolled into view within that frame, then must lie inside both that frame's visible box and the viewport width. A component clipped by an ancestor that cannot scroll still fails. Region roots and the scrolling frame itself are always checked against the viewport width."
+  },
+  "tags": [
+    "tests",
+    "web",
+    "uicheck",
+    "parity",
+    "e2e",
+    "data-table",
+    "responsive-390",
+    "a11y-1",
+    "user-3"
+  ],
+  "lesson": "In parity check 4, measure a component inside a sideways-scrolling frame (k-data-table) against that frame after scrolling it into view, and keep the page-level no-sideways-scroll check as the hard limit."
+}

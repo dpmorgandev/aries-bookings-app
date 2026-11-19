@@ -25,3 +25,9 @@ npx --yes newman@6.2.3 run tests/postman/aries-bookings.postman_collection.json 
 
 The app must run with the demo seed on (`Seed:Enabled=true`) and the picker on (`Demo:PickerEnabled=true`). QA
 never runs the collection against `live`; that environment is for exploring by hand.
+
+`F3 users and resources` runs in order (later requests use the user and room the first ones create) and signs in as
+Admin or Member itself, once each. It writes: each run adds a user and a room named with the run's timestamp, then
+deactivates and retires them, so it can run again against the same database. Its last two requests try the demo
+Admin's own change to Member and own deactivation (F3/9); both must be 422 and change nothing. Against an API built
+before F3/9's fix they would demote and deactivate the demo Admin, so run the folder only against a build that has it.

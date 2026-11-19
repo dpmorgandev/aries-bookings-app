@@ -318,4 +318,36 @@ constraints, blocks and bookings.
   to voiceover"); budgets accepted with a cut check per node (Q20); e2e split into its own spec (Q21).
 - 2026-11-17 15:45, plan approved (planning C8). David: "approve lets make a start on the build". Per his ruling
   "approve counts for all specs", this also approves all 16 specs. The build starts at F0.
+- 2026-11-18, F3 rulings. David: "0yes to all", taking every recommendation on one screen. (1) The 422
+  `idempotency-key-reused` carries `ruleId` API-5, so every refusal names its rule (api-contract C11.5 now agrees
+  with testing C6). (2) A deactivation reason is required, as the signed screen shows, the same as a retirement
+  (400 naming `reason`). (3) Until F4 seeds bookings, F3's specs answer the retire preview's `GET /api/bookings` from
+  the design fixture; F4 replaces that answer with the real read. (4) A Member on an admin route sees the not-found
+  screen's forbidden state naming the path (web-architecture C5 now says so). (5) Users an admin adds have no
+  password and can't sign in yet; a later node gives them one, and the README says so. (6) Angular kit components
+  and an app shell are not built in F3; they become their own node after F3. (7) The UiCheck packages
+  (@playwright/test 1.65.1, @axe-core/playwright 4.14.0) are added.
+- 2026-11-18, F3 findings 2 and 3. David: "proceed with the fixes", on the screen asking yes to all. (1) e2e C1: the
+  UI check's browser sees the app as a secure context on the Docker path too (Chromium treats the BASE_URL origin
+  as secure), and the run stops at once naming the origin when a page reports isSecureContext false (adds F3-2.4,
+  A11Y-1). (2) testing C10: for a node with screens, g4 runs `npm run e2e -- --ignore-snapshots`; a gate takes no
+  shots and writes no snapshot; baselines only at QA; an empty E2E_SHOTS shoots none (adds F3-3.3, A11Y-1).
+- 2026-11-18, F3 findings 4 and 6 and the F3/2 mechanism. David: "yes to all", on one screen. (1) e2e C1: the Docker
+  path forwards 127.0.0.1:<port> in the container to the app on the host, so the browser is on loopback (the
+  Chromium switch has no effect in the image). (2) api-contract C3.5: a refused sign-in (unknown email, wrong
+  password, deactivated) answers detail "Email or password not recognised", the signed screen's words. (2b)
+  web-architecture C7: a sign-in 401 shows those words and the screen's line, with no traceId. (3) e2e C1 check 4: a
+  component inside a sideways-scrolling frame (k-data-table at 390) is checked inside that frame after scrolling it
+  into view; the page itself still may not scroll sideways (changes F3-6.1, F3-6.2, USER-3 admin-users at 390).
+- 2026-11-18, F3 findings 8 to 11 (review 1) and David's change request. David, on the change request: "admin cannot
+  deactivate or demote themselves they can to another admin". David, on the one screen: "yes to all". (1) api-contract
+  C8.3: PUT /api/resources/{id} takes {name, location, description, seats, features, plate}, no type (a type is a
+  400); POST lists its body (F3/8). (2) api-contract C8.2: an admin's own deactivation is 422 USER-3 and an admin's own
+  change from Admin to Member is 422 USER-1; other self-edits stay 200, and an admin may deactivate or demote another
+  admin (adds F3-9.1 to F3-9.6, USER-3, USER-1). (3) api-contract C2.8: every problem title and detail a signed screen,
+  a variant or a web mock shows is pinned in one table and sent word for word; web-architecture C7: a 403 on a
+  screen's own read shows the title "You don't have access to this." and that screen's signed line (changes F3-10.6,
+  USER-2); e2e C1 check 7: parity compares each signed message line exactly (F3/10). (4) The admin-resource retire
+  region shows its error alert when the future-bookings read fails, takes counts from the API, and keeps "Retire
+  <name>" reachable after a failed read, with a confirm line that gives no count (adds F3-11.3, RES-2).
 - 2026-11-18 · F10 · David: "approve" · Skeleton live: CI green on main and F2 released to Render + Neon, finishing F2's unproven live acceptance lines.

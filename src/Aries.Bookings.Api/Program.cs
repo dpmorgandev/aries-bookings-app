@@ -12,7 +12,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 
-services.AddSingleton(TimeProvider.System);
+services.AddSingleton(TestOnlySettings.ClockFor(builder));
 services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
 services.AddSingleton(provider => new SecretRedactor(
     new[] { "Auth:SigningKey", "OpenAI:ApiKey", "Seed:DemoPassword", "ConnectionStrings:Bookings", "ConnectionStrings:Migrations" }
@@ -28,7 +28,16 @@ services.AddDemoAndSeedOptions();
 services.AddAuth();
 services.AddStrictControllers();
 services.AddProblemHandling();
-services.AddSignInRateLimit();
+services.AddIdempotency();
+if (builder.Environment.IsEnvironment(TestOnlySettings.E2eEnvironment))
+{
+    services.AddSignInRateLimit(TestOnlySettings.E2eSignInPermitsPerMinute);
+}
+else
+{
+    services.AddSignInRateLimit();
+}
+
 services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -71,7 +80,7 @@ app.MapOpenApi().AllowAnonymous();
 app.MapScalarApiReference("/docs").AllowAnonymous();
 app.MapGet("/health", () => Results.Json(new { status = "ok" })).AllowAnonymous().ExcludeFromDescription();
 app.MapHealthChecks("/health/ready").AllowAnonymous();
-app.MapFallbackToFile("{*path:regex(^(?!api(/|$)).*$)}", "index.html").AllowAnonymous();
+app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(/|$)).*$)}", "index.html").AllowAnonymous();
 
 app.Run();
 
