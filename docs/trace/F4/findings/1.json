@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "id": "F4/1",
+  "node": "F4",
+  "k": 1,
+  "rules": [
+    "BOOK-1",
+    "BOOK-4",
+    "BOOK-5",
+    "BOOK-6",
+    "BOOK-9",
+    "RES-2",
+    "RES-5"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "gate after green web, HEAD 8325f1f: npm test 296/297, npm run e2e 146 passed / 25 failed / 9 did not run (docs/trace/F4/findings/1-evidence.md)",
+  "what_failed": "F4's parity specs and journeys were expected to reach their states on the seeded e2e app (Seed:Enabled=true, Clock:FixedNow=2026-11-23T10:00:00Z) and compare text with seed.json's bookings. 20 of the 25 failures instead found no seeded bookings. my-bookings showed no cards when 9 were expected. The change-form never showed seed 828's 25/11/2026. GET /api/bookings/...0820 answered 404, not 403. The Board Room block preview answered 201 with nothing to clash with. The retire preview listed no rows when it expected 5. book · clash found no taken Thames slot. Because the parity project failed, the 9 journeys never ran.",
+  "root_cause": "The e2e app's seed has no bookings, and no F4 dispatch asked for them. src/Aries.Bookings.Persistence/Seed/DemoSeed.cs:57-58 adds only users and resources. Its header at DemoSeed.cs:10-12 calls this 'DATA-2, the part that exists in F2' and says 'later features add their own seed rows beside these'. The contracts already expect booking rows from F4: e2e.md:13-14 says each parity test 'reaches the state on the seeded app', check 6 at e2e.md:32-34 compares region text with docs/design/fixture/seed.json, and e2e.md:82 gives F4 the clash-alternative journey that books 'the seed's taken slot (Thames tomorrow 14:00-15:00)'. data-model.md:174-182 defines those bookings (past, future, the Kew block, their audit entries). But the DAG gives DATA-2 to F6 (docs/plans/build.dag.yaml:212), and F4's rules and touches (build.dag.yaml:167-169) leave out the C10 bookings. Nothing in F4 was told to seed them. The api-builder brief docs/trace/F4/prompts/03-api-builder.md:38-42 lists data-model C2, C4-C8 and not C10. The web-tester brief docs/trace/F4/prompts/02-web-tester.md:52-53 says 'reaching each state on the seeded app' and does not say that this app holds no bookings yet. So the tester correctly wrote specs that read seed rows by id (tests/Aries.Bookings.Web.UiCheck/support/bookings.ts:17-28: 820, 828, 833, 817), and the API can never return those rows. The specs cannot work around this through the API: my-bookings' past list and seed.json's fixed ids cannot be created through POST (BOOK-2 refuses past starts). One correction to the evidence: its section 3 says DemoSeed writes catering items, but DemoSeed.cs:57-58 writes none. Also: three test defects, separate from the seed: (1) the my-bookings UX-2 unit spec calls backend.match through reads() at my-bookings.spec.ts:43. That removes the pending reads, so answer() at :50-51 has nothing to flush and aria-busy stays 'true' (:75). (2) book · invalid types the off-grid start 14:10 at tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:79. The kit time-field refuses it, so no request is sent and the signed 'End must be after the start' line never appears. (3) F3's admin-resources forbidden test at tests/Aries.Bookings.Web.UiCheck/parity/admin-resources.spec.ts:133 still expects 'There is no page at /find.', but F4 now routes /find.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "e2e-seed-has-no-bookings-node-specs-read-seed-bookings",
+  "layer": "persistence",
+  "files": [
+    "src/Aries.Bookings.Persistence/Seed/DemoSeed.cs:10",
+    "src/Aries.Bookings.Persistence/Seed/DemoSeed.cs:57",
+    "docs/plans/build.dag.yaml:167",
+    "docs/plans/build.dag.yaml:212",
+    "docs/contracts/data-model.md:174",
+    "docs/contracts/e2e.md:13",
+    "docs/contracts/e2e.md:32",
+    "docs/contracts/e2e.md:82",
+    "docs/trace/F4/prompts/03-api-builder.md:40",
+    "docs/trace/F4/prompts/02-web-tester.md:53",
+    "tests/Aries.Bookings.Web.UiCheck/support/bookings.ts:17"
+  ],
+  "proposed_fix": "Ask David first: this brings part of DATA-2 forward from F6 into F4. With his yes, add the C10 bookings part to F4's touches in the DAG. Then brief an api-tester and an api-builder to extend DemoSeed with data-model C10's bookings. Write them as records, the way C10 says, so past rows skip BOOK-2. The rows must be exactly seed.json's bookings: the same fixed ids (SeedId kind 4), resource, booked-for and made-by users, start and end, status, kind (the Kew Block included), title, attendees, seats at booking, and the cancellation fields with their reasons. Add one booking.created audit entry per seeded row, plus the cancellation entries, with channel System and reason 'Seeded demo data'. Seed only when users is empty, as DemoSeed already checks. Leave catering lines to the node that builds catering. F4's in-scope regions do not compare catering, so nothing in F4 needs them. Keep F6's other DATA-2 parts (utilisation shaping, its acceptance) in F6. Once this is in, the F4 parity specs and journeys need no change for this cause. The orchestrator then reruns npm run e2e. Separately, the three test defects named in root_cause go back to the web-tester as their own finding.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-1.1",
+      "rule_id": "BOOK-6",
+      "effect": "adds",
+      "given": "a fresh database with Seed:Enabled=true and Clock:FixedNow=2026-11-23T10:00:00Z (Monday 23/11/2026 10:00 London, GMT)",
+      "when": "Sam Okafor, the demo Member, sends GET /api/bookings?from=2026-11-23&sort=start and GET /api/bookings?to=2026-11-22&sort=-start",
+      "then": "both answer 200. Their ids, resourceIds, starts, ends, statuses and titles equal, in order, seed.json's bookings for Sam in those ranges. Upcoming starts with Interview prep, and Sam's cancelled Retrospective is in the past list with status Cancelled.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-1.2",
+      "rule_id": "BOOK-1",
+      "effect": "adds",
+      "given": "the same freshly seeded app",
+      "when": "a Member sends POST /api/bookings for Thames on 24/11/2026 14:00-15:00 London (2026-11-24T14:00:00Z to 15:00:00Z)",
+      "then": "409 with ruleId BOOK-1, conflict {start 2026-11-24T14:00:00Z, end 2026-11-24T15:00:00Z} (the seed's Thames booking), and a non-empty alternatives[]",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-1.3",
+      "rule_id": "BOOK-4",
+      "effect": "adds",
+      "given": "the same freshly seeded app",
+      "when": "Sam Okafor sends GET /api/bookings/00000000-0000-4000-8000-400000000820, and Priya Shah (Admin) then sends the same request",
+      "then": "Sam gets 403 with the ownership ruleId the builder chose, not 404. Priya gets 200 with seed.json's row 820: Board Room, 2026-12-03T10:00:00Z to 12:00:00Z, for Jordan Lee, made by Priya Shah.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-1.4",
+      "rule_id": "RES-5",
+      "effect": "adds",
+      "given": "the same freshly seeded app, signed in as Priya Shah",
+      "when": "she previews a block on Board Room covering 24/11/2026 13:00-16:00 London with cancelClashes false, and separately reads Board Room's future bookings for the retire preview (from=2026-11-23)",
+      "then": "the block preview answers 409 with ruleId BOOK-1, its clashingBookings[] lists Priya Shah's Supplier meeting 2026-11-24T13:00:00Z to 16:00:00Z first, and nothing is written. The retire preview lists seed.json's five future Board Room bookings, soonest first.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-1.5",
+      "rule_id": "BOOK-9",
+      "effect": "tightens",
+      "given": "the seed from F4-1.1 to F4-1.4 in place and HEAD's F4 UiCheck specs unchanged",
+      "when": "npm run e2e -- --ignore-snapshots runs in tests/Aries.Bookings.Web.UiCheck",
+      "then": "no test fails because a seed booking is missing. The my-bookings ready and cancelled states at 1440 and 390 show 9 booking cards. The booking change-form shows Date 25/11/2026 for seed 828. book · clash · 1440 shows the clash-panel. The journeys project runs (none left 'did not run').",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F4/prompts/03-api-builder.md",
+    "what_was_missing": "F4's own e2e specs and journeys read seed bookings (e2e C1 check 6, C2 clash-alternative), but the brief never asked for data-model C10's bookings to be seeded. Its data-model list (C2, C4-C8) leaves out C10, and the DAG puts DATA-2 in F6. The web-tester brief (02-web-tester.md:52-53) said 'reaching each state on the seeded app' without saying that the seed has no bookings yet. It needed one of two things: a step for the api-builder to seed C10's bookings with seed.json's ids (raised with David as a DAG change), or a decision that F4's specs cannot read seed bookings."
+  },
+  "spec_fix": null,
+  "tags": [
+    "persistence",
+    "seed",
+    "data-2",
+    "e2e",
+    "parity",
+    "journeys",
+    "plan-ordering",
+    "brief"
+  ],
+  "lesson": "Before you brief a node whose e2e specs read seed.json rows, check that the app's seed writes those rows by then. If DATA-2 puts them in a later node, get David's yes to bring that part forward and brief the api-builder to seed them with seed.json's ids."
+}
