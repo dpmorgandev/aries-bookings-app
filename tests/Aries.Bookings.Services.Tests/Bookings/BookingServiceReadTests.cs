@@ -36,7 +36,9 @@ public sealed class BookingServiceReadTests
         var result = await harness.BookingService().ListAsync(BookingPeople.Member, Query(), Ct);
 
         Assert.True(result.IsSuccess);
-        Assert.Equal([PastBookingId, SecondBookingId], result.Value.Items.Select(view => view.Booking.Id).Order());
+        Assert.Equal(
+            new[] { PastBookingId, SecondBookingId }.Order(),
+            result.Value.Items.Select(view => view.Booking.Id).Order());
         Assert.Equal(BookingPeople.MemberId, harness.Bookings.LastQuery?.UserId);
     }
 
