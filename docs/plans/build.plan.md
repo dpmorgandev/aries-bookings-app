@@ -111,3 +111,16 @@ the app on the Windows host and the browser in the Playwright container; CI runs
 the first e2e run in CI (before F10 the workflow was rejected). Local g4 runs `--ignore-snapshots`, so no gate compares
 baselines. Related findings: F3/2 (e2e origin not a secure context), F3/3 (g4 UiCheck run undefined; baselines only at
 QA). David, 2026-11-19: "yes go with that, start plan-bug".
+
+## bug2
+
+Reported 2026-11-19 on the live app after the F10 release. David: "I see Not found There is no page at /login."
+(the orchestrator had given him `/login`; the sign-in page is `/sign-in`). The orchestrator's symptom for the node:
+
+> On the live app, https://aries-bookings.onrender.com/ shows "Not found" instead of taking a signed-out visitor to
+> /sign-in; /login also shows "Not found · There is no page at /login."
+
+Rule: USER-2 ("so reviewers can try both roles in one click"), owned by F2. web-architecture C5: `/sign-in` is public
+and every other route has `authGuard`, which sends a signed-out visitor to `/sign-in?returnUrl=…`. The route table has
+no `''` route, so `/` falls to the unguarded `**` not-found route. Introduced in 9b68d42 (F3, `app.routes.ts`).
+EXISTING: none. `/login` is not a route any contract names; only `/` is in scope.
