@@ -193,7 +193,7 @@ describe('ResourcesService · F4', () => {
     expect(blocks()[0]?.request.headers.get('Idempotency-Key')).toBe(key);
   });
 
-  it('RES-2 · the retire preview reads the future bookings from today as a London office date (api-contract C1.4)', () => {
+  it('RES-2 · the retire preview reads the future bookings as starting after the API\'s now, with no from (api-contract C8.6, F4/10)', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-23T10:00:00Z'));
 
@@ -202,6 +202,7 @@ describe('ResourcesService · F4', () => {
     const reads = backend.match((r) => r.method === 'GET' && r.url === '/api/bookings');
     expect(reads.length, 'GET /api/bookings requests').toBe(1);
     expect(reads[0].request.params.get('resourceId')).toBe(hampstead);
-    expect(reads[0].request.params.get('from')).toBe('2026-11-23');
+    expect(reads[0].request.params.get('startsAfterNow')).toBe('true');
+    expect(reads[0].request.params.has('from'), 'the preview sends no from').toBe(false);
   });
 });

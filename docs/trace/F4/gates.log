@@ -53,3 +53,4 @@
 2026-11-19T19:18:50Z · red-web-f4-8-10 · npm test in src/Aries.Bookings.Web (302 total, 296 passed, 6 failed: F4/9's three and the new F4-8.5 x2 and F4-10.3) · exit 1 · HEAD 0130172 (+ web-tester F4/8,10 work, uncommitted)
 2026-11-19T19:23:20Z · kit-f4-9 · npm test in src/Aries.Bookings.Web (302 total, 297 passed, 5 failed: F4-9.1, 9.2, 8.5 x2, 10.3; F4-9.3 now passes); npm run lint exit 0 · exit 1 (expected reds) · HEAD 4ab9eb6 (+ designer F4/9 kit work, uncommitted)
 2026-11-19T19:25:35Z · green-web-f4-9-8-10 · npm test in src/Aries.Bookings.Web (302 total, 301 passed, 1 failed: resources.service.spec 'RES-2 · the retire preview reads ... from today', pins from=2026-11-23, stale under F4/10) · exit 1 · HEAD 7d9a413 (+ web-builder F4/9,8,10 work, uncommitted)
+2026-11-19T19:27:23Z · web-f4-10-stale-spec · npm test in src/Aries.Bookings.Web (302/302) · exit 0 · HEAD fce4896 (+ web-tester F4/10 spec update, uncommitted)
