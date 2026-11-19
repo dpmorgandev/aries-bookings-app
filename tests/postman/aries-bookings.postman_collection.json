@@ -3121,6 +3121,120 @@
           }
         },
         {
+          "name": "RES-2 · Admin reads the run's room's future bookings with status=Active,Pending → 200, none, as the retirement below affects none",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('every listed booking holds its slot (Active or Pending)', () => pm.response.json().items.forEach(b => pm.expect(['Active', 'Pending']).to.include(b.status)));",
+                  "pm.test('every booking on it is cancelled, so none is listed (F4/4: the preview equals affectedBookings)', () => pm.expect(pm.response.json().totalCount).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?resourceId={{f4RoomId}}&status=Active,Pending&from={{f4Day}}&sort=start&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "resourceId",
+                  "value": "{{f4RoomId}}"
+                },
+                {
+                  "key": "status",
+                  "value": "Active,Pending"
+                },
+                {
+                  "key": "from",
+                  "value": "{{f4Day}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "start"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "RES-2 · status=Active,Confirmed → 400 naming status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('no ruleId on a shape error', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('errors{} names status only', () => pm.expect(Object.keys(pm.response.json().errors)).to.eql(['status']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?resourceId={{f4RoomId}}&status=Active,Confirmed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "resourceId",
+                  "value": "{{f4RoomId}}"
+                },
+                {
+                  "key": "status",
+                  "value": "Active,Confirmed"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "RES-2 · Admin retires the run's room (cleanup) → 200, no affected bookings",
           "event": [
             {

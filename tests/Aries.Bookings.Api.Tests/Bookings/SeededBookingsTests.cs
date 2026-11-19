@@ -19,6 +19,9 @@ public sealed class SeededBookingsTests(DesignSeedApiFactory factory) : IClassFi
     /// <summary>F4-1.3's row: Board Room, 03/12/2026 10:00–12:00, for Jordan Lee, made by Priya Shah.</summary>
     private static readonly Guid BoardMeeting = new("00000000-0000-4000-8000-400000000820");
 
+    /// <summary>F4-4.1's row: Board Room, Pending, 'Design review', 26/11/2026 14:00–16:00.</summary>
+    private static readonly Guid DesignReview = new("00000000-0000-4000-8000-400000000821");
+
     /// <summary>Monday 23/11/2026 00:00 in London (GMT in November): where <c>from=2026-11-23</c> starts and <c>to=2026-11-22</c> ends (api-contract C1.4).</summary>
     private static readonly DateTimeOffset StartOfSeedDay = new(2026, 11, 23, 0, 0, 0, TimeSpan.Zero);
 
@@ -178,6 +181,78 @@ public sealed class SeededBookingsTests(DesignSeedApiFactory factory) : IClassFi
 
         Assert.Equal(5, expected.Count);
         AssertListed(expected, future);
+    }
+
+    /// <summary>
+    /// Finding F4/4, F4-4.1 (RES-2, api-contract C8.6): <c>status</c> is a comma-separated list of C9 wire values.
+    /// <c>Active,Pending</c> on Board Room from today is seed.json's five future bookings of kind Booking that hold
+    /// their slot, Pending 821 'Design review' among them; <c>Active</c> alone is the four Confirmed ones, and
+    /// <c>Pending</c> alone is 821 only.
+    /// </summary>
+    [Fact]
+    [Trait("Rule", "RES-2")]
+    [Trait("Finding", "F4/4")]
+    public async Task Status_Active_Pending_on_Board_Room_from_today_lists_seed_jsons_five_future_bookings_with_Pending_821_and_each_value_alone_lists_its_own()
+    {
+        var priya = await factory.SignedInAsAsync(PriyaShah);
+        var boardRoom = DesignSeed.Resource(BoardRoom);
+        var expected = DesignSeed.Bookings
+            .Where(row => row.ResourceId == boardRoom.Id && row.Kind == "Booking" && row.IsActive && row.StartsAt >= StartOfSeedDay)
+            .OrderBy(row => row.StartsAt)
+            .ToList();
+        var query = $"/api/bookings?resourceId={boardRoom.Id}&from=2026-11-23&sort=start&pageSize=100";
+
+        var both = await PageAsync(priya, $"{query}&status=Active,Pending");
+
+        Assert.Equal(5, expected.Count);
+        Assert.Equal(5, Json.Property(both, "totalCount").GetInt32());
+        var items = Json.Array(both, "items");
+        Assert.Equal(expected.Select(row => row.Id), items.Select(booking => Json.Property(booking, "id").GetGuid()));
+        Assert.Equal(expected.Select(row => row.Start), items.Select(booking => Json.String(booking, "start")));
+        Assert.Equal(expected.Select(row => row.Title), items.Select(booking => Json.String(booking, "title")));
+        var designReview = Assert.Single(items, booking => Json.Property(booking, "id").GetGuid() == DesignReview);
+        Assert.Equal("Pending", Json.String(designReview, "status"));
+        Assert.Equal("Design review", Json.String(designReview, "title"));
+        Assert.Equal("2026-11-26T14:00:00Z", Json.String(designReview, "start"));
+        Assert.Equal("2026-11-26T16:00:00Z", Json.String(designReview, "end"));
+
+        var active = await PageAsync(priya, $"{query}&status=Active");
+
+        Assert.Equal(4, Json.Property(active, "totalCount").GetInt32());
+        Assert.DoesNotContain(DesignReview, Json.Array(active, "items").Select(booking => Json.Property(booking, "id").GetGuid()));
+
+        var pending = await PageAsync(priya, $"{query}&status=Pending");
+
+        Assert.Equal(1, Json.Property(pending, "totalCount").GetInt32());
+        Assert.Equal(DesignReview, Json.Property(Assert.Single(Json.Array(pending, "items")), "id").GetGuid());
+    }
+
+    /// <summary>
+    /// Finding F4/4, F4-4.2 (RES-2, api-contract C8.6, C2.6; lesson F3/13): <c>Confirmed</c> is a stored status, not
+    /// a C9 wire value, so a list holding it is 400 with <c>errors{}</c> keyed exactly <c>status</c> (the query's
+    /// wire name). The refusal is the value's, not the list's: the same query with <c>Active,Pending</c> lists.
+    /// </summary>
+    [Fact]
+    [Trait("Rule", "RES-2")]
+    [Trait("Finding", "F4/4")]
+    public async Task Status_Active_Confirmed_on_Board_Room_is_400_naming_status_because_Confirmed_is_not_a_wire_status()
+    {
+        var priya = await factory.SignedInAsAsync(PriyaShah);
+        var boardRoom = DesignSeed.Resource(BoardRoom);
+
+        var response = await priya.GetAsync($"/api/bookings?resourceId={boardRoom.Id}&status=Active,Confirmed", Ct);
+
+        var errors = await Problem.AssertValidationAsync(response, Ct);
+        Problem.AssertKeys(errors, "status");
+        var listed = await priya.GetAsync($"/api/bookings?resourceId={boardRoom.Id}&status=Active,Pending", Ct);
+        Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
+    }
+
+    private static async Task<JsonElement> PageAsync(HttpClient client, string path)
+    {
+        var response = await client.GetAsync(path, Ct);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await Json.ReadAsync(response, Ct);
     }
 
     [Fact]
