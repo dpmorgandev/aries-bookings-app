@@ -44,7 +44,7 @@ public sealed class FakeBookingRepository(FakeUserRepository users, FakeResource
             .Where(booking => query.UserId is null || booking.ForUserId == query.UserId)
             .Where(booking => query.ResourceId is null || booking.ResourceId == query.ResourceId)
             .Where(booking => query.Kind is null || booking.Kind == query.Kind)
-            .Where(booking => query.Status is null || booking.Status == query.Status)
+            .Where(booking => query.Statuses is null || query.Statuses.Contains(booking.Status))
             .Where(booking => query.TypeCode is null || ResourceOf(booking).TypeCode == query.TypeCode)
             .Where(booking => query.From is null || booking.Start >= LondonMidnight(query.From.Value))
             .Where(booking => query.To is null || booking.Start < LondonMidnight(query.To.Value.AddDays(1)));
