@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "id": "F10/1",
+  "node": "F10",
+  "k": 1,
+  "rules": [
+    "HAND-2"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "orchestrator read while gating green at 7da68b6 (no gate covers it); docs/trace/F10/findings/1-evidence.md",
+  "what_failed": "Expected: on the first push to main after merge, every job in the CI run ends green. What will happen: job e2e fails inside `npm run e2e`. scripts/e2e.mjs first runs `npm run build` (that is, `ng build`) in src/Aries.Bookings.Web, and no step of the job installs that folder's packages, so `ng` is not found. Locally the same failure appeared in this worktree before the web folder had node_modules: g1 `npm run lint` exited 1 with \"'ng' is not recognized\".",
+  "root_cause": "Confirmed. Contract e2e C4 (docs/contracts/e2e.md:114-117) lists the e2e job's steps as `actions/setup-dotnet`, then `npm ci` and `npm run e2e` in tests/Aries.Bookings.Web.UiCheck. It leaves out what its own C1 (docs/contracts/e2e.md:41-45) makes `npm run e2e` do first, which is `npm run build` in src/Aries.Bookings.Web. Everything downstream followed C4 to the letter. ci.yml's e2e job (.github/workflows/ci.yml:71-82) has checkout, setup-dotnet, `npm ci` in UiCheck only (:76-77) and `npm run e2e` (:78-82). It has no setup-node and no `npm ci` in the web folder. scripts/e2e.mjs:97-98 runs `must('npm', ['run', 'build'], { cwd: web })` unless E2E_SKIP_BUILD=1, and src/Aries.Bookings.Web/package.json:7 makes that `ng build`, which needs @angular/cli from that folder's node_modules (package.json:24). The UiCheck lockfile installs only @axe-core/playwright and @playwright/test (tests/Aries.Bookings.Web.UiCheck/package.json:8-11). The guard CiWorkflowTests.cs:281-293 pins C4's list, so it passes on the broken job. The red brief (docs/trace/F10/prompts/01-api-tester.md:35-40) asked for C4 to be pinned. The green brief (02-api-builder.md:29-43) limited the change to E2E_DATABASE and the job-level if. Neither was wrong against the contract. Locally, g4 at 7da68b6 (docs/trace/F10/gates.log:18) ran on Windows with --ignore-snapshots and node_modules already present in the web folder, so CI's Linux path was never run. Same cause, no failure proven: the job has no setup-node, so its Angular build runs on whatever Node the Playwright image ships rather than .nvmrc's 24 (.nvmrc:1). The web job (ci.yml:44-46) and the Dockerfile (docs/contracts/deployment.md:18, 'Node major from .nvmrc') both use .nvmrc's Node. The rest of the e2e path, checked and refuted as causes: (a) .NET SDK: ci.yml:73-75 runs setup-dotnet from global.json:1 (10.0.402), so `dotnet publish` at e2e.mjs:100 has its SDK. (b) Database: e2e.mjs:62 appends Database=e2e_<timestamp> to Host=postgres;Username=aries (ci.yml:82). MigrateAsync (src/Aries.Bookings.Persistence/PersistenceServiceCollectionExtensions.cs:50) creates a missing database. aries is the service's POSTGRES_USER (ci.yml:62), its superuser, and auth is trust (ci.yml:64). (c) Port: on Linux inDocker is false (e2e.mjs:28), so the app binds http://127.0.0.1:<free port> (e2e.mjs:110). (d) Browser origin: Playwright runs as `npx playwright test` in the same job container (e2e.mjs:136) against BASE_URL http://127.0.0.1:<port> (e2e.mjs:126). That is loopback and a secure context, which global-setup.ts:18 asserts. (e) Shots: with E2E_SHOTS unset, every screen with a baseline is shot (tests/Aries.Bookings.Web.UiCheck/parity.ts:239-245), and all five parity specs have -linux.png baselines in parity/*-snapshots. Not checked from the repo: whether the image provides ICU for .NET.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "e2e-ci-job-skips-web-build-prerequisites",
+  "layer": "tests",
+  "files": [
+    ".github/workflows/ci.yml:71",
+    ".github/workflows/ci.yml:76",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:98",
+    "src/Aries.Bookings.Web/package.json:7",
+    "tests/Aries.Bookings.Web.UiCheck/package.json:8",
+    "tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs:282",
+    "docs/contracts/e2e.md:116",
+    "docs/contracts/e2e.md:42",
+    ".nvmrc:1"
+  ],
+  "proposed_fix": "Spec side: change e2e C4's step list so that, before the UiCheck install, the job sets up Node from .nvmrc and runs `npm ci` in src/Aries.Bookings.Web, the folder whose build C1 says `npm run e2e` runs. Then re-extract the contracts. API side, tests: extend CiWorkflowTests so the e2e job's ordered steps are checkout, then setup-dotnet with global.json, then setup-node with node-version-file .nvmrc, then `npm ci` with working-directory src/Aries.Bookings.Web, then `npm ci` in UiCheck, then `npm run e2e` in UiCheck. API side, builder: change only .github/workflows/ci.yml. In job e2e, add an actions/setup-node step with node-version-file .nvmrc. Optionally use npm caching with both lockfiles as cache-dependency-path. Add an `npm ci` step with working-directory src/Aries.Bookings.Web. Both go after setup-dotnet and before the UiCheck `npm ci`. Leave E2E_DATABASE, the job-level if, the container, the service and the upload step as they are. Do not set E2E_SKIP_BUILD in CI: C1 requires the run to build once.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F10-1.1",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "`.github/workflows/ci.yml` at HEAD, whose e2e job installs packages only in tests/Aries.Bookings.Web.UiCheck, while scripts/e2e.mjs:98 runs `npm run build` in src/Aries.Bookings.Web",
+      "when": "CiWorkflowTests reads jobs.e2e's steps in order",
+      "then": "A step running `npm ci` with working-directory src/Aries.Bookings.Web comes after checkout and before the step running `npm run e2e` in tests/Aries.Bookings.Web.UiCheck. With no such step the test fails, naming the missing web-folder install. It fails on HEAD 7ebe2e1.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F10-1.2",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "The web job and the Dockerfile build the Angular app on .nvmrc's Node major, 24 (ci.yml:44-46, deployment C2), and the e2e job at HEAD has no actions/setup-node step",
+      "when": "CiWorkflowTests reads jobs.e2e's steps in order",
+      "then": "An actions/setup-node step with `node-version-file: .nvmrc` comes before the web-folder `npm ci` step and before `npm run e2e`. With none the test fails. It fails on HEAD 7ebe2e1.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F10-1.3",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "The fixed ci.yml merged and pushed to main, with David's say-so on the push",
+      "when": "The CI run on main finishes",
+      "then": "Job e2e ends green. Its log shows `ng build` completing in src/Aries.Bookings.Web, `dotnet publish` into artifacts/e2e-app, /health answering on http://127.0.0.1:<port>, and every parity spec, axe test, journey and baseline passing. Recorded as the F10 QA row for acceptance line 1.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/e2e.md",
+    "quote": "`actions/setup-dotnet`, then `npm ci` and `npm run e2e` in `tests/Aries.Bookings.Web.UiCheck`",
+    "new_wording": "`actions/setup-dotnet` with `global-json-file: global.json`, `actions/setup-node` with `node-version-file: .nvmrc`, `npm ci` in `src/Aries.Bookings.Web` (the web build that `npm run e2e` runs first, C1), then `npm ci` and `npm run e2e` in `tests/Aries.Bookings.Web.UiCheck`"
+  },
+  "tags": [
+    "ci",
+    "e2e",
+    "deployment",
+    "web-build",
+    "tests",
+    "hand-2"
+  ],
+  "lesson": "When you pin a CI job's steps, also list what the script it runs needs: every folder it runs npm or dotnet in gets its toolchain and its install."
+}
