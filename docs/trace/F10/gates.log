@@ -1,3 +1,5 @@
 2026-11-19T02:03:17Z · red-scope · node .claude/hooks/lib/roles.mjs check api-tester (whole tree; --since had no baseline; tree clean at dispatch) · exit 0 · HEAD ef411f0
 2026-11-19T02:03:17Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD ef411f0
 2026-11-19T02:03:17Z · red-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *CiWorkflowTests (16: 5 fail, 11 guards pass) · exit 2 · HEAD ef411f0
+2026-11-19T02:04:55Z · green-scope · node .claude/hooks/lib/roles.mjs check api-builder (whole tree) · exit 0 · HEAD 1a0168b
+2026-11-19T02:04:55Z · green-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *CiWorkflowTests (16/16) · exit 0 · HEAD 1a0168b

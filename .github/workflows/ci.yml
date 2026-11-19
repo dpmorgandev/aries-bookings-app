@@ -52,7 +52,7 @@ jobs:
       - run: npm run build
 
   e2e:
-    if: github.ref == 'refs/heads/main' && hashFiles('tests/Aries.Bookings.Web.UiCheck/package.json') != ''
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     services:
@@ -77,6 +77,9 @@ jobs:
         working-directory: tests/Aries.Bookings.Web.UiCheck
       - run: npm run e2e
         working-directory: tests/Aries.Bookings.Web.UiCheck
+        env:
+          # The service by its label on the job's network; scripts/e2e.mjs adds Database=e2e_<timestamp>. No password (trust).
+          E2E_DATABASE: Host=postgres;Username=aries
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
