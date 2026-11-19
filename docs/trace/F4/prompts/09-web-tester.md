@@ -48,7 +48,7 @@ Red on the web side for two things David said yes to on 2026-11-19 ("yes to both
    Monday and is keyboard-operable; `02:30` offered, `02:20` not, "Times are on the quarter hour, e.g. 14:15";
    `1400` and `14:00` accepted). They must fail on the empty shells.
 2. **Pinned problem words.** `docs/contracts/api-contract.md` C2.8 now pins every F4 problem the screens show
-   (commits 3bc09b6 and 99910a6), and the API sends them (7dc08cb). Replace the five bodies marked UNPINNED in
+   (commits 586ae5d and 99910a6), and the API sends them (7dc08cb). Replace the five bodies marked UNPINNED in
    `src/testing/f4-bookings.ts` (`startInPast`, `blockEndsFirst`, `cancelNeedsReason`, `resourceRetired`,
    `notYours`), and any other F4 mock problem body, with the C2.8 title and detail exactly, in UX-1 form, and put
    them in `src/testing/pinned-problems.ts` beside F3's (F3/4). Remove the UNPINNED markers.
