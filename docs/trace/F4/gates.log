@@ -78,3 +78,5 @@
 2026-11-19T19:39:53Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD dffc2a2
 2026-11-19T19:46:24Z · review-2 patch-id · git diff main...039fe91 | git patch-id --stable (47a37be4a74f0c36c3bc0cc5db0266d338ed308b) · exit 0 · HEAD 039fe91
 2026-11-19T19:46:24Z · review-2 verdicts · reviewer PASS, security PASS, head_sha 039fe91 = HEAD · exit 0 · HEAD 039fe91
+2026-11-19T19:46:55Z · sync patch-id · git diff main...HEAD | git patch-id --stable (917e94d9096476fbe06a9da431e6aaacec829079; reviewed 47a37be4a74f0c36c3bc0cc5db0266d338ed308b) · exit 0 · HEAD d4d2f89
+2026-11-19T19:47:13Z · sync code patch-id · git diff <base>...<rev> -- src tests docs/contracts | git patch-id --stable: reviewed 039fe91 c4ec5d0fec2369151dc602bc08a29e20b7ddab94 = synced HEAD c4ec5d0fec2369151dc602bc08a29e20b7ddab94 (whole-diff id differs only by docs/plans from main and docs/trace verdicts) · exit 0 · HEAD d4d2f89
