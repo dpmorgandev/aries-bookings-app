@@ -1,7 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
 import { preparePage, signedInAs } from '../support/app';
 import {
-  apiGet, bodyOf, bookButton, bookingForm, clashVariant, focusPod2, openBookFromResults, openFind, requestsTo, setSlot,
+  apiGet, bodyOf, bookButton, bookingForm, focusPod2, openBookFromResults, openFind, requestsTo, setSlot,
 } from '../support/bookings';
 
 // e2e C2 member-books (BOOK-6, UX-1, UX-2), with the dispatch's change and cancel after it (BOOK-5, BOOK-4): a member
@@ -14,7 +14,11 @@ import {
 // The in-flight window of a real POST is too short to look at, so the booking's POST is gated: the test holds it in
 // the route until it has looked at the busy button and the absent success, then sends it on, unchanged, to the real
 // API (route.continue()). Nothing is answered for the API.
-const title = String(clashVariant.request['title']);
+//
+// F4/7: the journeys share one database, and clash-alternative also books for Sam on 24/11/2026. This journey finds
+// its own booking by the id from its 201 (the card whose link goes to /bookings/<id>), never by its title; the title
+// is its own all the same (no other journey and no seed row uses it), a second line of defence.
+const title = 'Pairing session';
 const slot = { date: '24/11/2026', start: '14:00', end: '15:00' };
 let bookingId = '';
 
@@ -78,11 +82,15 @@ test.describe.serial('a member books, changes and cancels Focus Pod 2', () => {
     await signedInAs(page, 'Member');
     await page.goto('/bookings');
 
-    const mine = page.locator('[data-region="booking-list"] [data-comp^="booking-card"]').filter({ hasText: title });
+    // F4/7: found by the id from step 1's 201, not by its title, so another journey's booking can't change the count.
+    const mine = page.locator('[data-region="booking-list"] [data-comp^="booking-card"]')
+      .filter({ has: page.locator(`a.k-booking-card__link[href="/bookings/${bookingId}"]`) });
     await expect(mine).toHaveCount(1);
+    await expect(mine.getByRole('link', { name: focusPod2.name })).toHaveAttribute('href', `/bookings/${bookingId}`);
     await expect(mine).toContainText(focusPod2.name);
     await expect(mine).toContainText('24/11/2026');
     await expect(mine).toContainText('14:00–15:00');
+    await expect(mine.locator('.k-booking-card__title'), 'the title shown is the one sent').toHaveText(title);
     await mine.getByRole('link', { name: focusPod2.name }).click();
     await expect(page).toHaveURL(new RegExp(`/bookings/${bookingId}$`));
   });

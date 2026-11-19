@@ -67,7 +67,14 @@ test('BOOK-9 · Thames 24/11/2026 14:00–15:00 clashes; one click on Book Thame
   const held = await apiGet(page, `/api/bookings/${id}`);
   expect(held.body['status']).toBe('Active');
   await page.goto('/bookings');
-  const mine = page.locator('[data-region="booking-list"] [data-comp^="booking-card"]').filter({ hasText: thames.name }).filter({ hasText: '13:00–14:00' });
+  // F4/7: found by the id from the 201, not by its resource, slot or title, which another journey on the one shared
+  // database may also write.
+  const mine = page.locator('[data-region="booking-list"] [data-comp^="booking-card"]')
+    .filter({ has: page.locator(`a.k-booking-card__link[href="/bookings/${id}"]`) });
   await expect(mine).toHaveCount(1);
+  await expect(mine.getByRole('link', { name: thames.name })).toHaveAttribute('href', `/bookings/${id}`);
+  await expect(mine).toContainText(thames.name);
   await expect(mine).toContainText('24/11/2026');
+  await expect(mine).toContainText('13:00–14:00');
+  await expect(mine.locator('.k-booking-card__title'), 'the title shown is the one sent').toHaveText(title);
 });

@@ -41,6 +41,10 @@ export default defineConfig({
   // F4: journeys write to the one shared database (a booking made, changed, cancelled; a block that cancels a seed
   // booking), so they run in their own project, at 1440, after both parity projects have finished; every parity
   // state then reads the seed as it was. A run of journeys alone: `-- --project=journeys --no-deps`.
+  // F4/7: the journeys also share that database with each other, in no fixed file order (two workers; one worker runs
+  // them alphabetically). Each journey finds its own writes by the ids the API returned (a card whose link goes to
+  // /bookings/<id>), never by a title, name or slot another journey may also write; each also writes a title of its
+  // own. Prove a change with the journeys alone at `--workers=1` as well as the full run.
   projects: [
     { name: '1440', use: { viewport: { width: 1440, height: 900 } }, grepInvert: / · 390$/, testIgnore: 'journeys/**' },
     { name: '390', use: { viewport: { width: 390, height: 844 } }, grep: / · 390$/, testIgnore: 'journeys/**' },
