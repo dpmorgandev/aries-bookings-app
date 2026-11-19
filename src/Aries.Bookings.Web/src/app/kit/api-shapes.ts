@@ -1,0 +1,59 @@
+// The API shapes the kit renders, as api-contract C9 (`Booking`) and C2.5 (BOOK-9 `alternatives[]`) give them.
+// web-architecture C4 bars the kit from `app/core/api/**` and `app/core/problem/**`, so the kit states the shapes
+// itself; `core/api`'s `Booking` and `core/problem`'s `Alternative` are the same shapes and pass in unchanged.
+
+export type BookingKind = 'Booking' | 'Block';
+export type BookingStatus = 'Active' | 'Pending' | 'Cancelled';
+
+/** `{id, name}` of a user (api-contract C9: `bookedFor`, `bookedBy`, `cancelledBy`). */
+export interface Person {
+  id: string;
+  name: string;
+}
+
+/** api-contract C9 `ResourceSummary`. */
+export interface ResourceSummary {
+  id: string;
+  name: string;
+  type: string;
+  seats: number | null;
+  plate: string | null;
+}
+
+/** api-contract C9 `Booking.catering`. */
+export interface BookingCatering {
+  itemId: string;
+  itemName: string;
+  headcount: number;
+  notes: string | null;
+  status: string;
+}
+
+/** api-contract C9 `Booking`; `start`, `end`, `createdAt` and `cancelledAt` are UTC instants (ISO 8601). */
+export interface Booking {
+  id: string;
+  kind: BookingKind;
+  status: BookingStatus;
+  resource: ResourceSummary;
+  start: string;
+  end: string;
+  attendees: number | null;
+  title: string | null;
+  catering: BookingCatering | null;
+  bookedFor: Person | null;
+  bookedBy: Person | null;
+  cancelledAt: string | null;
+  cancelledBy: Person | null;
+  cancelReason: string | null;
+  createdAt: string;
+}
+
+/** One item of a 409 or 422's `alternatives[]` (api-contract C2.5, BOOK-9); `start` and `end` are UTC instants. */
+export interface Alternative {
+  kind: 'SameResourceOtherTime' | 'OtherResourceSameTime';
+  resourceId: string;
+  resourceName: string;
+  start: string;
+  end: string;
+  seats: number;
+}
