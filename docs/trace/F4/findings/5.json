@@ -7,7 +7,7 @@
     "BOOK-4",
     "BOOK-6"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "e2e after F4/1's seed fix, HEAD 5536aba: npx -y -p node@24 npm run e2e -- --ignore-snapshots, 169 passed / 4 failed / 9 did not run; 'my-bookings · cancelled · 1440' and '· 390' failed with 'booking-list shows seed.cateringItems[vegan-lunch-box].name', expected substring 'Vegan lunch box' (docs/trace/F4/findings/4-evidence.md lines 15-18)",
   "what_failed": "The parity tests 'my-bookings · cancelled · 1440' and '· 390' expected the booking-list region, on page 2 of Sam Okafor's past list, to contain the text of every fixture field that screen.json lists for that state. It did not contain 'Vegan lunch box', the catering line on seed 698 (Board Room, Supplier meeting, Mon 16/11/2026 16:15-18:15). Every other check before check 6 passed, and the reach found the cancelled Retrospective card. Check 6 stops at the first missing field (parity.ts:180), so 'Fruit bowl' (seed 717, Budget review) and the fields after it were never checked. Fruit bowl must also be missing, for the same reason. The other fields (Focus Pod 1, Sam Okafor, Board Room, Pool Car 1, Hampstead, AR24 BKA) have not been checked by any run.",

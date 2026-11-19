@@ -6,7 +6,7 @@
   "rules": [
     "RES-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "e2e after F4/1's seed fix, HEAD 5536aba: npx -y -p node@24 npm run e2e -- --ignore-snapshots, 169 passed / 4 failed / 9 did not run (docs/trace/F4/findings/4-evidence.md lines 10-24)",
   "what_failed": "The test 'RES-2 · admin-resource · retire preview reads Board Room's future bookings from the real API: the seed's five, soonest first' expected the retire region's impact-list to hold 5 rows: seed.json's five future Board Room bookings, Confirmed and Pending. The real API answered with 4 rows. Seed 821 (Board Room, Pending, 'Design review', 2026-11-26T14:00:00Z-16:00:00Z, seed.json:33153-33165) was missing. The other three failures (my-bookings · cancelled at 1440 and 390, and the loading focus lines in A11Y-1 · my-bookings · axe) have different causes, named below.",

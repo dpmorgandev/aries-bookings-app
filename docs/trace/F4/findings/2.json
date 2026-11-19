@@ -8,7 +8,7 @@
     "BOOK-2",
     "BOOK-6"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "gate after green web, HEAD 8325f1f: npm test 296/297 (my-bookings UX-2), npm run e2e book · invalid · 1440 and 390 failed (docs/trace/F4/findings/1-evidence.md sections 1, 2 and 3)",
   "what_failed": "Two web specs never reached the state they test. (1) In the my-bookings Vitest 'UX-2 · the booking list is aria-busy while it loads, and not after', the list should stop being aria-busy once both reads are answered. It stayed 'true' (my-bookings.spec.ts:75). (2) In the UiCheck test 'book · invalid' at 1440 and 390, the book form should show the signed invalid state: '2 fields to fix', 'Times are on the quarter hour, e.g. 14:15' and 'End must be after the start. Pick an end after 14:10.' The page never showed the second line, so e2e C1 check 7 failed.",

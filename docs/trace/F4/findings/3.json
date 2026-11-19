@@ -7,7 +7,7 @@
     "USER-2",
     "RES-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "gate after green web, HEAD 8325f1f: npm run e2e -- --ignore-snapshots, 'USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read' failed with Expected substring: \"There is no page at /find.\" (docs/trace/F4/findings/1-evidence.md section 2 line 26, section 3 line 65)",
   "what_failed": "The UiCheck test 'USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read' expected the [data-region=\"message\"] region to contain 'There is no page at /find.' after Enter on 'Back to find'. The app instead navigated to /find and showed the find screen, which has no message region, so the assertion at admin-resources.spec.ts:133 failed.",

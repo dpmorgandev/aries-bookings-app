@@ -12,7 +12,7 @@
     "RES-2",
     "RES-5"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "gate after green web, HEAD 8325f1f: npm test 296/297, npm run e2e 146 passed / 25 failed / 9 did not run (docs/trace/F4/findings/1-evidence.md)",
   "what_failed": "F4's parity specs and journeys were expected to reach their states on the seeded e2e app (Seed:Enabled=true, Clock:FixedNow=2026-11-23T10:00:00Z) and compare text with seed.json's bookings. 20 of the 25 failures instead found no seeded bookings. my-bookings showed no cards when 9 were expected. The change-form never showed seed 828's 25/11/2026. GET /api/bookings/...0820 answered 404, not 403. The Board Room block preview answered 201 with nothing to clash with. The retire preview listed no rows when it expected 5. book · clash found no taken Thames slot. Because the parity project failed, the 9 journeys never ran.",

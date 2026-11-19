@@ -7,7 +7,7 @@
     "BOOK-6",
     "BOOK-9"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "e2e after findings 4-6, HEAD 7fa2ef7: journeys member-books.spec.ts:75 BOOK-6 failed, 178 passed, 1 failed, 3 did not run (docs/trace/F4/findings/7-evidence.md)",
   "what_failed": "In journeys/member-books.spec.ts, the BOOK-6 step expected exactly one booking-card titled 'Team workshop' in Sam Okafor's My bookings, the Focus Pod 2 booking from step 1. It found two (member-books.spec.ts:82). Because the describe is serial, the three steps after it (UX-1, BOOK-5, BOOK-4) did not run.",
