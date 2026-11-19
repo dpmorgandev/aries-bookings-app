@@ -518,7 +518,7 @@ describe('AdminResource · block (RES-5)', () => {
 
   async function blockAndClash() {
     await fillAndBlock();
-    s.mustFind(blocks()[0], 'the first block POST').flush(f4.blockClash409, { status: 409, statusText: 'Conflict' });
+    s.mustFind(blocks()[0], 'the first block POST').flush(PINNED.blockClash, { status: 409, statusText: 'Conflict' });
     await s.settle();
   }
 
@@ -544,7 +544,7 @@ describe('AdminResource · block (RES-5)', () => {
     expect(rows[0]).toContain('13:00–16:00');
     expect(rows[0]).toContain('Priya Shah');
     expect(rows[0]).toContain('Supplier meeting');
-    expect(words(list)).toContain(f4.blockClash409.detail);
+    expect(words(list)).toContain(PINNED.blockClash.detail);
     expect(confirmButton()).toBeTruthy();
     expect(blocks().length, 'no second POST before the confirm').toBe(0);
   });
@@ -553,7 +553,7 @@ describe('AdminResource · block (RES-5)', () => {
     await fillAndBlock();
     const first = s.mustFind(blocks()[0], 'the first block POST');
     const firstKey = first.request.headers.get('Idempotency-Key');
-    first.flush(f4.blockClash409, { status: 409, statusText: 'Conflict' });
+    first.flush(PINNED.blockClash, { status: 409, statusText: 'Conflict' });
     await s.settle();
 
     confirmButton().click();
@@ -616,10 +616,10 @@ describe('AdminResource · block (RES-5)', () => {
 
   it('BOOK-2 · a 422 BOOK-2 on the block shows the API’s detail with its rule ID', async () => {
     await fillAndBlock();
-    s.mustFind(blocks()[0], 'the block POST').flush(f4.UNPINNED.blockEndsFirst, { status: 422, statusText: 'Unprocessable Entity' });
+    s.mustFind(blocks()[0], 'the block POST').flush(PINNED.blockEndsFirst, { status: 422, statusText: 'Unprocessable Entity' });
     await s.settle();
 
-    expect(words(block())).toContain(f4.UNPINNED.blockEndsFirst.detail);
+    expect(words(block())).toContain(PINNED.blockEndsFirst.detail);
     expect(words(block())).toContain('BOOK-2');
   });
 

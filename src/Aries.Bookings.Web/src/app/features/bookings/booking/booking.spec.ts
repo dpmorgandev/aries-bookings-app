@@ -2,9 +2,8 @@ import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/commo
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import {
-  UNPINNED, alreadyCancelled409, bookings, clash409, serverError,
-} from '../../../../testing/f4-bookings';
+import { bookings, serverError } from '../../../../testing/f4-bookings';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
@@ -135,12 +134,12 @@ describe('BookingDetail', () => {
 
   it('BOOK-4 · a 403 on the read shows This booking isn’t yours. and the screen’s own line, never the API’s detail', async () => {
     await open(board.id);
-    await answerRead(board.id, UNPINNED.notYours, 403);
+    await answerRead(board.id, PINNED.notYours, 403);
 
     const alert = s.mustFind(detail()?.querySelector('[data-comp^="inline-alert"]'), 'the inline alert');
     expect(words(alert.querySelector('.k-inline-alert__title'))).toBe('This booking isn’t yours.');
     expect(words(alert.querySelector('.k-inline-alert__text'))).toBe('Members can open only their own bookings. Go back to my bookings to see yours.');
-    expect(words(s.host())).not.toContain(UNPINNED.notYours.detail);
+    expect(words(s.host())).not.toContain(PINNED.notYours.detail);
   });
 
   // --- change (BOOK-5, BOOK-1, BOOK-9) -----------------------------------------------------------------------------
@@ -189,19 +188,19 @@ describe('BookingDetail', () => {
 
   it('BOOK-1 · a 409 on Save change shows the clash in London time and the API’s detail, and keeps the old time', async () => {
     await moveBen('14:00', '15:00');
-    s.mustFind(puts(ben.id)[0], 'the PUT').flush({ ...clash409, instance: `/api/bookings/${ben.id}` }, { status: 409, statusText: 'Conflict' });
+    s.mustFind(puts(ben.id)[0], 'the PUT').flush({ ...PINNED.bookingClash, instance: `/api/bookings/${ben.id}` }, { status: 409, statusText: 'Conflict' });
     await s.settle();
 
     const panel = s.mustFind(changeForm()?.querySelector('[data-comp^="clash-panel"]'), 'the clash panel');
     expect(words(panel)).toContain('BOOK-1');
-    expect(words(panel)).toContain(clash409.detail);
+    expect(words(panel)).toContain(PINNED.bookingClash.detail);
     expect(words(panel.querySelector('.k-clash-panel__clash'))).toContain('14:00–15:00');
     expect(words(card())).toContain('15:00–17:00');
   });
 
   it('BOOK-9 · a 409 on Save change offers Move to Thames 13:00–14:00, and one click puts that slot', async () => {
     await moveBen('14:00', '15:00');
-    s.mustFind(puts(ben.id)[0], 'the PUT').flush({ ...clash409, instance: `/api/bookings/${ben.id}` }, { status: 409, statusText: 'Conflict' });
+    s.mustFind(puts(ben.id)[0], 'the PUT').flush({ ...PINNED.bookingClash, instance: `/api/bookings/${ben.id}` }, { status: 409, statusText: 'Conflict' });
     await s.settle();
 
     s.button(changeForm(), /^Move to Thames 13:00–14:00$/).click();
@@ -276,23 +275,23 @@ describe('BookingDetail', () => {
     await askToCancel(board);
     confirmButton().click();
     await s.settle();
-    s.mustFind(cancellations(board.id)[0], 'the cancellation POST').flush(alreadyCancelled409, { status: 409, statusText: 'Conflict' });
+    s.mustFind(cancellations(board.id)[0], 'the cancellation POST').flush(PINNED.alreadyCancelled, { status: 409, statusText: 'Conflict' });
     await s.settle();
     await answerRead(board.id, bookings.boardMeetingCancelled);
 
     const alert = s.mustFind(detail()?.querySelector('[data-comp^="inline-alert"]'), 'the inline alert');
-    expect(words(alert.querySelector('.k-inline-alert__title'))).toBe(alreadyCancelled409.title);
-    expect(words(alert.querySelector('.k-inline-alert__text'))).toBe(alreadyCancelled409.detail);
+    expect(words(alert.querySelector('.k-inline-alert__title'))).toBe(PINNED.alreadyCancelled.title);
+    expect(words(alert.querySelector('.k-inline-alert__text'))).toBe(PINNED.alreadyCancelled.detail);
   });
 
   it('BOOK-4 · a 422 BOOK-4 (an admin’s cancel with no reason) shows the API’s detail with its rule ID, and nothing as cancelled', async () => {
     await askToCancel(ben);
     confirmButton().click();
     await s.settle();
-    s.mustFind(cancellations(ben.id)[0], 'the cancellation POST').flush(UNPINNED.cancelNeedsReason, { status: 422, statusText: 'Unprocessable Entity' });
+    s.mustFind(cancellations(ben.id)[0], 'the cancellation POST').flush(PINNED.cancelNeedsReason, { status: 422, statusText: 'Unprocessable Entity' });
     await s.settle();
 
-    expect(words(cancel())).toContain(UNPINNED.cancelNeedsReason.detail);
+    expect(words(cancel())).toContain(PINNED.cancelNeedsReason.detail);
     expect(words(cancel())).toContain('BOOK-4');
     expect(words(card())).not.toContain('Cancelled');
   });

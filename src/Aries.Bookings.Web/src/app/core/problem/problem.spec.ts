@@ -1,5 +1,4 @@
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
-import { alreadyCancelled409, blockClash409 } from '../../../testing/f4-bookings';
 import { PINNED_PROBLEMS as PINNED } from '../../../testing/pinned-problems';
 import { toProblem } from './problem';
 
@@ -97,14 +96,14 @@ describe('toProblem', () => {
   // F4 (RES-5, api-contract C8.3): a block over bookings with cancelClashes false is 409 BOOK-1 listing
   // clashingBookings[] (Booking[]); the admin-resource block region lists them first, so the problem must keep them.
   it('RES-5 · a block 409 keeps its clashingBookings[] as the API sent them', () => {
-    const problem = toProblem(refused(409, blockClash409)) as unknown as Record<string, unknown>;
+    const problem = toProblem(refused(409, PINNED.blockClash)) as unknown as Record<string, unknown>;
 
     expect(problem['ruleId']).toBe('BOOK-1');
-    expect(problem['clashingBookings']).toEqual(blockClash409.clashingBookings);
+    expect(problem['clashingBookings']).toEqual(PINNED.blockClash.clashingBookings);
   });
 
   it('RES-5 · a problem with no clashingBookings gets an empty list, as alternatives does', () => {
-    const problem = toProblem(refused(409, alreadyCancelled409)) as unknown as Record<string, unknown>;
+    const problem = toProblem(refused(409, PINNED.alreadyCancelled)) as unknown as Record<string, unknown>;
 
     expect(problem['clashingBookings']).toEqual([]);
   });

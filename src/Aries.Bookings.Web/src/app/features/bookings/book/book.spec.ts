@@ -2,9 +2,8 @@ import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/commo
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import {
-  UNPINNED, clash409, fields400, newBooking, page, resources,
-} from '../../../../testing/f4-bookings';
+import { fields400, newBooking, page, resources } from '../../../../testing/f4-bookings';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
@@ -75,7 +74,7 @@ describe('Book', () => {
 
   async function bookAndClash() {
     await typeTitleAndBook();
-    s.mustFind(creates()[0], 'the POST').flush(clash409, { status: 409, statusText: 'Conflict' });
+    s.mustFind(creates()[0], 'the POST').flush(PINNED.bookingClash, { status: 409, statusText: 'Conflict' });
     await s.settle();
   }
 
@@ -202,7 +201,7 @@ describe('Book', () => {
     const panel = s.mustFind(clash()?.querySelector('[data-comp^="clash-panel"]'), 'the clash panel');
     expect(words(panel)).toContain('Resource already booked');
     expect(words(panel)).toContain('BOOK-1');
-    expect(words(panel)).toContain(clash409.detail);
+    expect(words(panel)).toContain(PINNED.bookingClash.detail);
     expect(words(panel.querySelector('.k-clash-panel__clash'))).toContain('14:00–15:00');
     expect(success()?.querySelector('[data-comp^="success-banner"]') ?? null).toBeNull();
   });
@@ -235,7 +234,7 @@ describe('Book', () => {
     await typeTitleAndBook();
     const refused = s.mustFind(creates()[0], 'the first POST');
     const refusedKey = refused.request.headers.get('Idempotency-Key');
-    refused.flush(clash409, { status: 409, statusText: 'Conflict' });
+    refused.flush(PINNED.bookingClash, { status: 409, statusText: 'Conflict' });
     await s.settle();
 
     alternativeButton(/^Book Thames 13:00–14:00$/).click();
@@ -295,10 +294,10 @@ describe('Book', () => {
   it('BOOK-2 · a 422 BOOK-2 shows the API’s detail with its rule ID, and nothing as booked', async () => {
     await open();
     await typeTitleAndBook();
-    s.mustFind(creates()[0], 'the POST').flush(UNPINNED.startInPast, { status: 422, statusText: 'Unprocessable Entity' });
+    s.mustFind(creates()[0], 'the POST').flush(PINNED.startInPast, { status: 422, statusText: 'Unprocessable Entity' });
     await s.settle();
 
-    expect(words(s.host())).toContain(UNPINNED.startInPast.detail);
+    expect(words(s.host())).toContain(PINNED.startInPast.detail);
     expect(words(s.host())).toContain('BOOK-2');
     expect(success()?.querySelector('[data-comp^="success-banner"]') ?? null).toBeNull();
   });
@@ -306,10 +305,10 @@ describe('Book', () => {
   it('RES-2 · a 422 RES-2 (Thames retired) shows the API’s detail with its rule ID', async () => {
     await open();
     await typeTitleAndBook();
-    s.mustFind(creates()[0], 'the POST').flush(UNPINNED.resourceRetired, { status: 422, statusText: 'Unprocessable Entity' });
+    s.mustFind(creates()[0], 'the POST').flush(PINNED.resourceRetired, { status: 422, statusText: 'Unprocessable Entity' });
     await s.settle();
 
-    expect(words(s.host())).toContain(UNPINNED.resourceRetired.detail);
+    expect(words(s.host())).toContain(PINNED.resourceRetired.detail);
     expect(words(s.host())).toContain('RES-2');
   });
 });
