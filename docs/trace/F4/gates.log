@@ -1,0 +1,4 @@
+2026-11-19T14:02:17Z · red-scope · node .claude/hooks/lib/roles.mjs check api-tester (whole tree) · exit 0 · HEAD d85f40b
+2026-11-19T14:02:17Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD d85f40b
+2026-11-19T14:02:17Z · red-api · dotnet run each test project with xUnit XML; Rule-traited tests in new files: 267 fail, 0 pass (Domain 72, Services 67, Api 128); untraited passing in new files 0; Architecture 37/37 after removing F4 IDs from rule-coverage.pending.txt · exit 0 · HEAD d85f40b
+2026-11-19T14:02:17Z · red-rules · git grep --cached rule IDs: BOOK-1 94, BOOK-2 42, BOOK-4 44, BOOK-5 36, BOOK-6 31, BOOK-9 20, RES-3 28, RES-5 39, UX-1 21; missing none · exit 0 · HEAD d85f40b

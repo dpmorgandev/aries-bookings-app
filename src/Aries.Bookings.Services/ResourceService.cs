@@ -18,6 +18,12 @@ public sealed class ResourceService(
     {
     }
 
+    /// <summary>F4: retirement also lists the resource's future active bookings (RES-2's <c>affectedBookings</c>).</summary>
+    public ResourceService(
+        IResourceRepository resources, IBookingRepository bookings, IUserRepository users, IAuditLog auditLog, IUnitOfWork unitOfWork, TimeProvider clock)
+        : this(resources, users, auditLog, unitOfWork, clock) =>
+        throw new NotImplementedException();
+
     public async Task<Result<Page<Resource>>> ListAsync(Actor actor, ResourceQuery query, CancellationToken ct)
     {
         // Members never see retired resources, whatever they ask for (api-contract C8.3).

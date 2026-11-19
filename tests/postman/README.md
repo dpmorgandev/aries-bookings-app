@@ -23,8 +23,8 @@ when that role's token is missing or expires within a minute, because the API al
 
 A refused sign-in is never stored as a token. On a 429 the script waits for `Retry-After` and tries once more; if that
 is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
-again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F10 skeleton live` 2, the whole
-collection 4. No password or key is stored in these files.
+again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2, `F10 skeleton live` 2,
+the whole collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
 
@@ -43,6 +43,12 @@ run's timestamp, then deactivates and retires them, so it can run again against 
 requests try the demo Admin's own change to Member and own deactivation (F3/9); both must be 422 and change nothing.
 Against an API built before F3/9's fix they would demote and deactivate the demo Admin, so run the folder only against
 a build that has it.
+
+`F4 bookings` runs in order and runs as Admin or Member through `X-Sign-In-As`, one sign-in each. It writes: each run
+adds a room named with the run's timestamp and books it three weeks ahead on a weekday (UTC times with `Z`), meets
+BOOK-1's 409 and its alternatives, books an offered time, moves and cancels a booking, blocks the room (RES-5, the
+clash cancelled with the block's reason, the same Idempotency-Key replayed), lifts the block, and ends by cancelling
+its last booking and retiring the room, so it can run again against the same database.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its

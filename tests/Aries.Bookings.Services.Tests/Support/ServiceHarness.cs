@@ -1,4 +1,5 @@
 using Aries.Bookings.Domain.Audit;
+using Aries.Bookings.Domain.Bookings;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Services.Tests.Builders;
@@ -17,7 +18,7 @@ public sealed class ServiceHarness
     public static readonly Guid AdminId = new("0193b2c0-0000-7000-8000-000000000501");
     public static readonly Guid DeactivatedAdminId = new("0193b2c0-0000-7000-8000-000000000502");
 
-    public ServiceHarness(User[] users, Resource[] resources)
+    public ServiceHarness(User[] users, Resource[] resources, Booking[]? bookings = null)
     {
         AuditLog = new FakeAuditLog(UnitOfWork);
         User[] admins =
@@ -28,7 +29,19 @@ public sealed class ServiceHarness
         ];
         Users = new FakeUserRepository([.. admins, .. users]) { UnitOfWork = UnitOfWork };
         Resources = new FakeResourceRepository(resources) { UnitOfWork = UnitOfWork };
+        Bookings = new FakeBookingRepository(Users, Resources, bookings ?? []) { UnitOfWork = UnitOfWork };
     }
+
+    public FakeBookingRepository Bookings { get; }
+
+    /// <summary>The booking world: the two admins, <see cref="BookingPeople"/>'s Members, these resources and bookings.</summary>
+    public static ServiceHarness ForBookings(Resource[] resources, params Booking[] bookings) =>
+        new(BookingPeople.Users(), resources, bookings);
+
+    public BookingService BookingService() => new(Bookings, Resources, Users, AuditLog, UnitOfWork, Clock);
+
+    /// <summary>F4's resource service: retirement also lists the affected bookings (RES-2).</summary>
+    public ResourceService ResourceServiceWithBookings() => new(Resources, Bookings, Users, AuditLog, UnitOfWork, Clock);
 
     /// <summary>The active admin, on the web app (AUDIT-1's channel comes from the actor).</summary>
     public static Actor Admin { get; } = new(AdminId, Role.Admin, Channel.Ui, null);

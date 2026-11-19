@@ -1843,6 +1843,1341 @@
       ]
     },
     {
+      "name": "F4 bookings",
+      "description": "BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-9, RES-3, RES-5, UX-1 (UTC with Z on the wire), and RES-2, API-5 and USER-2 where F4 touches them. Run in order: later requests use the room, bookings and block the first ones create. Each request runs as Admin or Member through a disabled X-Sign-In-As header; the collection script signs in once per role for the run. The run adds its own room (named with the run's timestamp) and books it three weeks ahead on a weekday, then cancels every booking and retires the room, so it can run again against the same data.",
+      "item": [
+        {
+          "name": "RES-1 · Admin adds the run's room (setup) → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// One run's own room and slots (the data persists between runs), set at the start of the folder.",
+                  "// The day is three weeks ahead, moved on to a Monday if it falls on a weekend; times are UTC with Z (UX-1).",
+                  "const run = String(Date.now());",
+                  "const day = new Date();",
+                  "day.setUTCDate(day.getUTCDate() + 21);",
+                  "while (day.getUTCDay() === 0 || day.getUTCDay() === 6) day.setUTCDate(day.getUTCDate() + 1);",
+                  "const date = day.toISOString().slice(0, 10);",
+                  "const at = (hh, mm) => date + 'T' + hh + ':' + mm + ':00Z';",
+                  "pm.collectionVariables.set('f4Run', run);",
+                  "pm.collectionVariables.set('f4RoomName', 'F4 Room ' + run);",
+                  "pm.collectionVariables.set('f4Day', date);",
+                  "pm.collectionVariables.set('f4Start', at('10', '00'));",
+                  "pm.collectionVariables.set('f4End', at('11', '00'));",
+                  "pm.collectionVariables.set('f4OffGrid', at('10', '05'));",
+                  "pm.collectionVariables.set('f4MoveStart', at('13', '00'));",
+                  "pm.collectionVariables.set('f4MoveEnd', at('14', '00'));",
+                  "pm.collectionVariables.set('f4BlockStart', at('08', '00'));",
+                  "pm.collectionVariables.set('f4BlockEnd', at('18', '00'));",
+                  "pm.collectionVariables.set('f4BlockKey', 'f4-block-' + run);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('f4RoomId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{f4RoomName}}\",\"type\":\"Room\",\"location\":\"Postman floor 4\",\"description\":\"Room for one F4 Postman run\",\"seats\":6,\"features\":[\"Screen\",\"Whiteboard\"],\"plate\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-3 · Member searches the slot → 200, the run's room is free",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lists the run\\'s room', () => pm.expect(pm.response.json().map(r => r.resource.id)).to.include(pm.collectionVariables.get('f4RoomId')));",
+                  "pm.test('sorted by seats ascending', () => { const seats = pm.response.json().map(r => r.resource.seats); pm.expect(seats).to.eql([...seats].sort((a, b) => a - b)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?type=Room&start={{f4Start}}&end={{f4End}}&attendees=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Room"
+                },
+                {
+                  "key": "start",
+                  "value": "{{f4Start}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{f4End}}"
+                },
+                {
+                  "key": "attendees",
+                  "value": "4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-1 · Member books the free slot → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Location names the booking', () => pm.expect(pm.response.headers.get('Location')).to.include('/api/bookings/' + pm.response.json().id));",
+                  "pm.test('Active on the run\\'s room', () => { const body = pm.response.json(); pm.expect(body.status).to.eql('Active'); pm.expect(body.kind).to.eql('Booking'); pm.expect(body.resource.id).to.eql(pm.collectionVariables.get('f4RoomId')); });",
+                  "pm.test('UX-1: start and end in UTC with Z', () => { pm.expect(pm.response.json().start).to.eql(pm.collectionVariables.get('f4Start')); pm.expect(pm.response.json().end).to.eql(pm.collectionVariables.get('f4End')); });",
+                  "pm.collectionVariables.set('f4BookingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4Start}}\",\"end\":\"{{f4End}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-6 · Member reads the booking back → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the same booking', () => { pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get('f4BookingId')); pm.expect(pm.response.json().title).to.eql('F4 Postman planning'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BookingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-1 · same slot again → 409 with alternatives",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-1', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('title Resource already booked', () => pm.expect(pm.response.json().title).to.eql('Resource already booked'));",
+                  "pm.test('conflict names the booked slot', () => { pm.expect(pm.response.json().conflict.start).to.eql(pm.collectionVariables.get('f4Start')); pm.expect(pm.response.json().conflict.end).to.eql(pm.collectionVariables.get('f4End')); });",
+                  "const offers = (pm.response.json().alternatives || []).filter(a => a.kind === 'SameResourceOtherTime');",
+                  "pm.test('BOOK-9: 1 to 3 other times on the same room', () => { pm.expect(offers.length).to.be.within(1, 3); offers.forEach(a => pm.expect(a.resourceId).to.eql(pm.collectionVariables.get('f4RoomId'))); });",
+                  "if (offers.length) { pm.collectionVariables.set('f4AltStart', offers[0].start); pm.collectionVariables.set('f4AltEnd', offers[0].end); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4Start}}\",\"end\":\"{{f4End}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-9 · Member books the offered time → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('at the offered time', () => pm.expect(pm.response.json().start).to.eql(pm.collectionVariables.get('f4AltStart')));",
+                  "pm.collectionVariables.set('f4AltBookingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4AltStart}}\",\"end\":\"{{f4AltEnd}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-2 · end before start → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-2', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-2'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] names BOOK-2 only', () => pm.expect([...new Set(pm.response.json().violations.map(v => v.ruleId))]).to.eql(['BOOK-2']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4End}}\",\"end\":\"{{f4Start}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-2 · start off the 15-minute grid → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-2', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-2'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] names BOOK-2 only', () => pm.expect([...new Set(pm.response.json().violations.map(v => v.ruleId))]).to.eql(['BOOK-2']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4OffGrid}}\",\"end\":\"{{f4End}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-3 · Member searches the booked slot → 200, the run's room is not listed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('does not list the run\\'s room', () => pm.expect(pm.response.json().map(r => r.resource.id)).not.to.include(pm.collectionVariables.get('f4RoomId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?type=Room&start={{f4Start}}&end={{f4End}}&attendees=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "type",
+                  "value": "Room"
+                },
+                {
+                  "key": "start",
+                  "value": "{{f4Start}}"
+                },
+                {
+                  "key": "end",
+                  "value": "{{f4End}}"
+                },
+                {
+                  "key": "attendees",
+                  "value": "4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-5 · Member moves the booking → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('at the new time', () => { pm.expect(pm.response.json().start).to.eql(pm.collectionVariables.get('f4MoveStart')); pm.expect(pm.response.json().end).to.eql(pm.collectionVariables.get('f4MoveEnd')); });",
+                  "pm.test('attendees and title changed', () => { pm.expect(pm.response.json().attendees).to.eql(5); pm.expect(pm.response.json().title).to.eql('F4 Postman planning, moved'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BookingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BookingId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4MoveStart}}\",\"end\":\"{{f4MoveEnd}}\",\"attendees\":5,\"title\":\"F4 Postman planning, moved\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-6 · Member lists their bookings on the day → 200, both listed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('lists the moved and the offered booking', () => { const ids = pm.response.json().items.map(b => b.id); pm.expect(ids).to.include(pm.collectionVariables.get('f4BookingId')); pm.expect(ids).to.include(pm.collectionVariables.get('f4AltBookingId')); });",
+                  "pm.test('soonest first', () => { const starts = pm.response.json().items.map(b => b.start); pm.expect(starts).to.eql([...starts].sort()); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?from={{f4Day}}&to={{f4Day}}&sort=start",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "from",
+                  "value": "{{f4Day}}"
+                },
+                {
+                  "key": "to",
+                  "value": "{{f4Day}}"
+                },
+                {
+                  "key": "sort",
+                  "value": "start"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · Admin cancels the Member's booking without a reason → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-4', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-4'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] names BOOK-4 only', () => pm.expect([...new Set(pm.response.json().violations.map(v => v.ruleId))]).to.eql(['BOOK-4']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BookingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BookingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · Member cancels their booking → 200, cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cancelled with the reason', () => { pm.expect(pm.response.json().status).to.eql('Cancelled'); pm.expect(pm.response.json().cancelReason).to.eql('Postman run finished'); });",
+                  "pm.test('who and when, in UTC with Z', () => { pm.expect(pm.response.json().cancelledBy).to.be.an('object'); pm.expect(pm.response.json().cancelledAt).to.match(/Z$/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BookingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BookingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · cancelling it again → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-4', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-4'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BookingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BookingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "USER-2 · Member blocks the room → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f4RoomId}}/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f4RoomId}}",
+                "blocks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4BlockStart}}\",\"end\":\"{{f4BlockEnd}}\",\"reason\":\"Postman refit\",\"cancelClashes\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-5 · Admin blocks over a booking without cancelClashes → 409 listing it",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-1', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('clashingBookings lists the offered booking', () => pm.expect(pm.response.json().clashingBookings.map(b => b.id)).to.include(pm.collectionVariables.get('f4AltBookingId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f4RoomId}}/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f4RoomId}}",
+                "blocks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4BlockStart}}\",\"end\":\"{{f4BlockEnd}}\",\"reason\":\"Postman refit\",\"cancelClashes\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-5 · Admin blocks with cancelClashes → 201, the clash cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('a Block for the period', () => { const block = pm.response.json().block; pm.expect(block.kind).to.eql('Block'); pm.expect(block.status).to.eql('Active'); pm.expect(block.bookedFor).to.eql(null); });",
+                  "pm.test('the clash cancelled with the block\\'s reason', () => { const clash = pm.response.json().clashingBookings.find(b => b.id === pm.collectionVariables.get('f4AltBookingId')); pm.expect(clash.status).to.eql('Cancelled'); pm.expect(clash.cancelReason).to.eql('Postman refit'); });",
+                  "pm.collectionVariables.set('f4BlockId', pm.response.json().block.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{f4BlockKey}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f4RoomId}}/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f4RoomId}}",
+                "blocks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4BlockStart}}\",\"end\":\"{{f4BlockEnd}}\",\"reason\":\"Postman refit\",\"cancelClashes\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "API-5 · same block, same Idempotency-Key → the first 201 replayed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Idempotent-Replayed: true', () => pm.expect(pm.response.headers.get('Idempotent-Replayed')).to.eql('true'));",
+                  "pm.test('the same block', () => pm.expect(pm.response.json().block.id).to.eql(pm.collectionVariables.get('f4BlockId')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{f4BlockKey}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f4RoomId}}/blocks",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f4RoomId}}",
+                "blocks"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4BlockStart}}\",\"end\":\"{{f4BlockEnd}}\",\"reason\":\"Postman refit\",\"cancelClashes\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-1 · Member books inside the block → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId BOOK-1', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('conflict names the block', () => { pm.expect(pm.response.json().conflict.start).to.eql(pm.collectionVariables.get('f4BlockStart')); pm.expect(pm.response.json().conflict.end).to.eql(pm.collectionVariables.get('f4BlockEnd')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4Start}}\",\"end\":\"{{f4End}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-5 · Admin lifts the block by cancelling it → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the block is Cancelled', () => { pm.expect(pm.response.json().kind).to.eql('Block'); pm.expect(pm.response.json().status).to.eql('Cancelled'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BlockId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BlockId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman refit done\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-1 · Member books the slot the lift freed → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('f4LastBookingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f4RoomId}}\",\"start\":\"{{f4Start}}\",\"end\":\"{{f4End}}\",\"attendees\":4,\"title\":\"F4 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · Member cancels it (cleanup) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cancelled', () => pm.expect(pm.response.json().status).to.eql('Cancelled'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4LastBookingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4LastBookingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-2 · Admin retires the run's room (cleanup) → 200, no affected bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('retired', () => pm.expect(pm.response.json().resource.retired).to.eql(true));",
+                  "pm.test('every booking on it is cancelled, so none is affected', () => pm.expect(pm.response.json().affectedBookings).to.eql([]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f4RoomId}}/retirement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f4RoomId}}",
+                "retirement"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "F10 skeleton live",
       "description": "The live skeleton, by hand against live.postman_environment.json (QA never runs Postman against live, e2e C3). Two demo sign-ins per run, one each as Admin and Member; every later request reuses them. On a cold Render instance the first request can take a minute.",
       "item": [

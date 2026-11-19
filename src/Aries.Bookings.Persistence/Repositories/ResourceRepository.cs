@@ -50,6 +50,9 @@ internal sealed class ResourceRepository(BookingsDbContext db, TimeProvider cloc
         return record is null ? null : ResourceMapper.ToDomain(record);
     }
 
+    public Task<IReadOnlyList<Resource>> ListActiveOfTypeAsync(string typeCode, CancellationToken ct) =>
+        throw new NotImplementedException();
+
     public void Add(Resource resource)
     {
         var record = ResourceMapper.ToRecord(resource);
