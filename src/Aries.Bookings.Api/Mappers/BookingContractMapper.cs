@@ -60,18 +60,19 @@ internal static class BookingContractMapper
         new(request.Start!.Value, request.End!.Value, request.Reason, request.CancelClashes);
 
     public static BookingQuery ToQuery(
-        Guid? resourceId, Guid? userId, string? type, string? status, string? kind, DateOnly? from, DateOnly? to, string? sort, int page, int pageSize) =>
+        Guid? resourceId, Guid? userId, string? type, IReadOnlySet<BookingStatus>? statuses, string? kind, DateOnly? from, DateOnly? to, string? sort, int page, int pageSize) =>
         new(
             resourceId,
             userId,
             type,
-            status is null ? null : StatusFilter(status),
+            null,
             kind is null ? null : Enum.Parse<BookingKind>(kind),
             from,
             to,
             sort == SortByNewest,
             page,
-            pageSize);
+            pageSize,
+            statuses);
 
     public static AvailabilityQuery ToQuery(string type, DateTimeOffset start, DateTimeOffset end, int? attendees, IReadOnlySet<RoomFeature> features) =>
         new(type, start, end, attendees, features);
@@ -102,11 +103,38 @@ internal static class BookingContractMapper
         _ => CancelledStatus,
     };
 
-    private static BookingStatus StatusFilter(string status) => status switch
+    /// <summary>
+    /// The comma-separated <c>status</c> of C8.6 (<c>Active,Pending</c>): the stored statuses behind each wire value;
+    /// false when a value is not a C9 wire status. A null text means no filter.
+    /// </summary>
+    public static bool TryParseStatuses(string? text, out IReadOnlySet<BookingStatus>? statuses)
     {
-        ActiveStatus => BookingStatus.Confirmed,
-        PendingStatus => BookingStatus.Pending,
-        _ => BookingStatus.Cancelled,
+        statuses = null;
+        if (text is null)
+        {
+            return true;
+        }
+
+        var stored = new HashSet<BookingStatus>();
+        foreach (var wire in text.Split(',', StringSplitOptions.TrimEntries))
+        {
+            if (!StoredStatuses.TryGetValue(wire, out var behind))
+            {
+                return false;
+            }
+
+            stored.UnionWith(behind);
+        }
+
+        statuses = stored;
+        return true;
+    }
+
+    private static readonly Dictionary<string, BookingStatus[]> StoredStatuses = new(StringComparer.Ordinal)
+    {
+        [ActiveStatus] = [BookingStatus.Confirmed],
+        [PendingStatus] = [BookingStatus.Pending],
+        [CancelledStatus] = [BookingStatus.Cancelled, BookingStatus.Rejected, BookingStatus.Released],
     };
 
     private static PersonResponse? ToPerson(UserSummary? person) => person is null ? null : new PersonResponse(person.Id, person.Name);

@@ -17,4 +17,5 @@ public sealed record BookingQuery(
     DateOnly? To,
     bool NewestFirst,
     int PageNumber,
-    int PageSize);
+    int PageSize,
+    IReadOnlySet<BookingStatus>? Statuses = null);

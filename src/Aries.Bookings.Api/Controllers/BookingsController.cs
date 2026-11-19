@@ -7,6 +7,7 @@ using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Aries.Bookings.Api.Controllers;
 
@@ -26,7 +27,7 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
         [FromQuery] Guid? resourceId,
         [FromQuery] Guid? userId,
         [FromQuery, AllowedValues(ResourceTypeCodes.Room, ResourceTypeCodes.Car, null)] string? type,
-        [FromQuery, AllowedValues(BookingContractMapper.ActiveStatus, BookingContractMapper.PendingStatus, BookingContractMapper.CancelledStatus, null)] string? status,
+        [FromQuery] string? status,
         [FromQuery, AllowedValues(nameof(Domain.Bookings.BookingKind.Booking), nameof(Domain.Bookings.BookingKind.Block), null)] string? kind,
         [FromQuery] DateOnly? from,
         [FromQuery] DateOnly? to,
@@ -35,7 +36,15 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
         [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
         CancellationToken ct = default)
     {
-        var query = BookingContractMapper.ToQuery(resourceId, userId, type, status, kind, from, to, sort, page, pageSize);
+        if (!BookingContractMapper.TryParseStatuses(status, out var statuses))
+        {
+            var modelState = new ModelStateDictionary();
+            modelState.AddModelError(
+                nameof(status), $"status '{status}' is not a list of Active, Pending and Cancelled. Send them comma-separated, for example Active,Pending.");
+            return ValidationProblems.ForWireKeys(ControllerContext, modelState);
+        }
+
+        var query = BookingContractMapper.ToQuery(resourceId, userId, type, statuses, kind, from, to, sort, page, pageSize);
         var result = await bookings.ListAsync(actors.Current, query, ct);
         return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
     }

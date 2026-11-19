@@ -56,7 +56,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
     public async Task<Page<BookingView>> ListAsync(BookingQuery query, CancellationToken ct)
     {
         var kind = query.Kind?.ToString();
-        var status = query.Status?.ToString();
+        var statuses = query.Statuses?.Select(status => status.ToString()).ToArray();
         var from = query.From is { } fromDate ? OfficeTime.StartOfDay(fromDate) : (DateTimeOffset?)null;
         var before = query.To is { } toDate ? OfficeTime.StartOfDay(toDate.AddDays(1)) : (DateTimeOffset?)null;
         var matching = Rows()
@@ -65,7 +65,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             .Where(row => query.UserId == null || row.Booking.ForUserId == query.UserId)
             .Where(row => query.TypeCode == null || row.Resource.TypeCode == query.TypeCode)
             .Where(row => kind == null || row.Booking.Kind == kind)
-            .Where(row => status == null || row.Booking.Status == status)
+            .Where(row => statuses == null || statuses.Contains(row.Booking.Status))
             .Where(row => from == null || row.Booking.StartsAt >= from)
             .Where(row => before == null || row.Booking.StartsAt < before);
 
