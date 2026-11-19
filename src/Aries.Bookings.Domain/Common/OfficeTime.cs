@@ -24,12 +24,12 @@ public static class OfficeTime
     /// <summary>BOOK-2: on a quarter of an hour exactly, seconds included.</summary>
     public static bool IsOnGrid(DateTimeOffset instant) => ToLocal(instant).TimeOfDay.Ticks % Grid.Ticks == 0;
 
-    /// <summary>An instant as a message shows it: London time, for example <c>Wed 25 Nov 10:00</c>.</summary>
-    public static string Describe(DateTimeOffset instant) => ToLocal(instant).ToString("ddd d MMM HH:mm", CultureInfo.InvariantCulture);
+    /// <summary>An instant as a message shows it (UX-1): London time, for example <c>25/11/2026 10:00</c>.</summary>
+    public static string Describe(DateTimeOffset instant) => ToLocal(instant).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
-    /// <summary>A slot as a message shows it: <c>14:00–15:00 on Thu 20 Nov</c>, or both ends in full when it spans days.</summary>
+    /// <summary>A slot as a message shows it (UX-1): <c>14:00–15:00 on 24/11/2026</c>, or both ends in full when it spans days.</summary>
     public static string DescribeSlot(DateTimeOffset start, DateTimeOffset end) => DateOf(start) == DateOf(end)
-        ? $"{Format(start, "HH:mm")}–{Format(end, "HH:mm")} on {Format(start, "ddd d MMM")}"
+        ? $"{Format(start, "HH:mm")}–{Format(end, "HH:mm")} on {Format(start, "dd/MM/yyyy")}"
         : $"{Describe(start)}–{Describe(end)}";
 
     private static string Format(DateTimeOffset instant, string format) => ToLocal(instant).ToString(format, CultureInfo.InvariantCulture);

@@ -43,7 +43,7 @@ public sealed class BookingService(
             return UnknownBooking<BookingView>(id);
         }
 
-        return MayAct(actor, view.Booking) ? Result<BookingView>.Success(view) : Result<BookingView>.Failure(NotYoursToAct("read"));
+        return MayAct(actor, view.Booking) ? Result<BookingView>.Success(view) : Result<BookingView>.Failure(NotYoursToAct("view"));
     }
 
     public async Task<Result<BookingView>> CreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
@@ -227,8 +227,9 @@ public sealed class BookingService(
         Result<BlockCreation>.Failure(new RuleViolation(
             RuleIds.Book1,
             ViolationKind.Conflict,
-            $"{resource.Name} has {clashes.Count} active booking(s) between {OfficeTime.DescribeSlot(block.Start, block.End)}. "
-            + "Pick another period, or send cancelClashes as true to cancel them with the block's reason.",
+            clashes.Count == 1
+                ? $"1 booking on {resource.Name} clashes with this block. Cancel it with the block's reason, or pick another period."
+                : $"{clashes.Count} bookings on {resource.Name} clash with this block. Cancel them with the block's reason, or pick another period.",
             new Dictionary<string, object?> { ["clashingBookings"] = clashes }));
 
     /// <summary>The active rows on the booking's resource that its slot (buffer included) overlaps.</summary>

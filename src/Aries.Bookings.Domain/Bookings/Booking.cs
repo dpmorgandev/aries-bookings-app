@@ -163,7 +163,7 @@ public sealed class Booking
         string reason,
         DateTimeOffset now)
     {
-        var violations = IntervalViolations(start, end, now);
+        var violations = BlockViolations(resource, start, end, now);
         if (violations.Length > 0)
         {
             return Result<Booking>.Failure(violations);
@@ -256,12 +256,12 @@ public sealed class Booking
         var isOwn = ForUserId == byUserId;
         if (!isOwn && byRole != Role.Admin)
         {
-            return Refused(ViolationKind.Forbidden, "This booking belongs to someone else, so only they or an admin can cancel it.");
+            return Refused(ViolationKind.Forbidden, "This booking belongs to someone else, so only its booker or an admin can cancel it. Sign in as the booker, or as an Admin.");
         }
 
         if (!IsActive)
         {
-            return Refused(ViolationKind.Conflict, "This booking is already cancelled, so nothing changed. Pick an active booking to cancel.");
+            return Refused(ViolationKind.Conflict, "This booking was already cancelled, so nothing changed.");
         }
 
         if (!isOwn && string.IsNullOrWhiteSpace(reason))
@@ -351,25 +351,28 @@ public sealed class Booking
     private static Result<Booking> Refused(ViolationKind kind, string message) =>
         Result<Booking>.Failure(new RuleViolation(RuleIds.Book4, kind, message));
 
-    private static RuleViolation[] RuleViolations(Resource resource, DateTimeOffset start, DateTimeOffset end, DateTimeOffset now)
-    {
-        var violations = IntervalViolations(start, end, now);
-        return resource.IsRetired
+    private static RuleViolation[] RuleViolations(Resource resource, DateTimeOffset start, DateTimeOffset end, DateTimeOffset now) =>
+        WithRetirement(resource, IntervalViolations("booking", start, end, now));
+
+    private static RuleViolation[] BlockViolations(Resource resource, DateTimeOffset start, DateTimeOffset end, DateTimeOffset now) =>
+        WithRetirement(resource, IntervalViolations("block", start, end, now));
+
+    private static RuleViolation[] WithRetirement(Resource resource, RuleViolation[] violations) =>
+        resource.IsRetired
             ? [.. violations, new RuleViolation(
                 RuleIds.Res2,
                 ViolationKind.BusinessRule,
                 $"{resource.Name} is retired, so it can't be booked. Pick a resource that is still active.")]
             : violations;
-    }
 
     /// <summary>BOOK-2: every way the interval is wrong, together (architecture C4).</summary>
-    private static RuleViolation[] IntervalViolations(DateTimeOffset start, DateTimeOffset end, DateTimeOffset now)
+    private static RuleViolation[] IntervalViolations(string kind, DateTimeOffset start, DateTimeOffset end, DateTimeOffset now)
     {
         var violations = new List<RuleViolation>();
         if (end <= start)
         {
             violations.Add(Book2(
-                $"The booking ends at {OfficeTime.Describe(end)}, which is not after its start at {OfficeTime.Describe(start)}. Choose an end after the start."));
+                $"The {kind} ends at {OfficeTime.Describe(end)}, which is not after its start at {OfficeTime.Describe(start)}. Choose an end after the start."));
         }
 
         if (!OfficeTime.IsOnGrid(start))

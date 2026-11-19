@@ -29,6 +29,7 @@ internal static class ProblemCatalog
     {
         [RuleIds.User1] = "Email already used",
         [RuleIds.Res1] = "Name already used",
+        [RuleIds.Book4] = "Booking already cancelled",
     };
 
     public static int StatusFor(ViolationKind kind) => kind switch
@@ -44,6 +45,11 @@ internal static class ProblemCatalog
 
     public static string TitleFor(RuleViolation violation)
     {
+        if (violation.RuleId == RuleIds.Book1 && violation.Extensions?.ContainsKey("clashingBookings") == true)
+        {
+            return "Bookings clash with the block";
+        }
+
         if (RuleTitles.TryGetValue(violation.RuleId, out var title))
         {
             return title;
