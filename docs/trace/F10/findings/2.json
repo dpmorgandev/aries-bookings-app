@@ -6,7 +6,7 @@
   "rules": [
     "HAND-2"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected: the Postman collection's sign-in matches e2e C3. C3 has one `token` and `tokenExpiresAt`, set only by the collection script, which signs in as `{{role}}` when `token` is empty or near expiry, and a folder that needs the other role sets `role` in its own pre-request script. Found: the collection at HEAD keeps one cached token per role (`adminToken`, `memberToken`, their `ExpiresAt` pairs). It adds `signInBlockedUntil` and a Retry-After back-off, and it picks the role per request from a disabled `X-Sign-In-As` header. Demo sign-in requests write those variables in their tests. No change was made to C3, so the collection and the contract disagree (reviewer R1, P1, round 1).",
