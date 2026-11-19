@@ -2,9 +2,11 @@ import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/commo
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { bookings, serverError } from '../../../../testing/f4-bookings';
+import { onTestFinished } from 'vitest';
+import { bookings, ids, people, serverError } from '../../../../testing/f4-bookings';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
+import { SessionStore } from '../../../core/auth/session.store';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
@@ -17,6 +19,17 @@ import { BookingDetail } from './booking';
 // clash-409's: Thames, Tue 24/11/2026 14:00–15:00. The browser is en-US in New York (UX-1).
 const board = bookings.boardMeeting;
 const ben = bookings.thamesSupplier;
+
+// F4/8 (criterion F4-8.5): a C9 Booking of kind Block, as GET /api/bookings/{id} returns it to an admin. Kew and Priya
+// Shah are seed.json's; the period is the criterion's, Thu 26/11/2026 09:00–13:00 London (GMT). A block has attendees,
+// title, bookedFor and catering null (data-model C2). The id is shaped like the seed's booking ids and is no seed row.
+const kewBlock = {
+  id: '00000000-0000-4000-8000-4000000f4808', kind: 'Block', status: 'Active',
+  resource: { id: ids.kew, name: 'Kew', type: 'Room', seats: 6, plate: null },
+  start: '2026-11-26T09:00:00Z', end: '2026-11-26T13:00:00Z', attendees: null, title: null, catering: null,
+  bookedFor: null, bookedBy: people.priya,
+  cancelledAt: null, cancelledBy: null, cancelReason: null, createdAt: '2026-11-23T10:00:00Z',
+};
 
 describe('BookingDetail', () => {
   asAnEnUsBrowserInNewYork();
@@ -49,7 +62,7 @@ describe('BookingDetail', () => {
     await s.settle();
   }
 
-  async function openReady(booking: typeof board) {
+  async function openReady(booking: { id: string }) {
     await open(booking.id);
     await answerRead(booking.id, booking);
   }
@@ -84,7 +97,7 @@ describe('BookingDetail', () => {
     await s.settle();
   }
 
-  async function askToCancel(booking: typeof board) {
+  async function askToCancel(booking: { id: string }) {
     await openReady(booking);
     cancelButton().click();
     await s.settle();
@@ -294,5 +307,51 @@ describe('BookingDetail', () => {
     expect(words(cancel())).toContain(PINNED.cancelNeedsReason.detail);
     expect(words(cancel())).toContain('BOOK-4');
     expect(words(card())).not.toContain('Cancelled');
+  });
+
+  // --- a block (RES-5, F4/8) ---------------------------------------------------------------------------------------
+
+  /** Priya Shah (Admin, seed.json) is signed in for this test only. */
+  function signInAsPriya() {
+    const session = TestBed.inject(SessionStore);
+    session.set({
+      accessToken: 'token-for-priya', expiresAt: '2026-11-24T17:00:00Z',
+      user: { id: ids.priya, name: 'Priya Shah', email: 'priya.shah@example.com', role: 'Admin', isDriver: false, active: true },
+    });
+    onTestFinished(() => session.clear());
+  }
+
+  /** The block opened by Priya, read back as the API answers it. */
+  async function openKewBlock() {
+    await open(kewBlock.id);
+    signInAsPriya();
+    await answerRead(kewBlock.id, kewBlock);
+  }
+
+  it('RES-5 · F4/8 · a block shows no change form and no Save change, and no PUT /api/bookings/{id} is sent; the cancel region stays', async () => {
+    await openKewBlock();
+
+    expect(changeForm(), 'the change-form region for a block').toBeNull();
+    expect(s.buttons(s.host(), /^(Save change|Saving…)$/).length, 'Save change buttons').toBe(0);
+    expect(cancel(), 'the cancel region').toBeTruthy();
+    expect(cancelButton()).toBeTruthy();
+
+    cancelButton().click();
+    await s.settle();
+
+    expect(puts(kewBlock.id).length, 'PUT /api/bookings/{id} requests').toBe(0);
+  });
+
+  it('RES-5 · F4/8 · cancelling a block names it as Kew, Thu 26/11/2026, 09:00–13:00. then the freed sentence, with no null and no , for', async () => {
+    await openKewBlock();
+    cancelButton().click();
+    await s.settle();
+
+    const dialog = s.mustFind(cancel()?.querySelector('[data-comp^="confirm-dialog"]'), 'the confirm dialog');
+    const body = words(dialog.querySelector('#bk-dlg-body'));
+    expect(body).not.toContain('null');
+    expect(body).not.toContain(', for ');
+    expect(body).toBe('Kew, Thu 26/11/2026, 09:00–13:00. Kew goes back on the board for that time.');
+    expect(puts(kewBlock.id).length, 'PUT /api/bookings/{id} requests').toBe(0);
   });
 });
