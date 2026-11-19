@@ -15,28 +15,64 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "// e2e C3: sign in through the demo picker as {{role}} when there is no token or it expires within a minute.",
-          "const baseUrl = pm.variables.get('baseUrl');",
-          "const role = pm.variables.get('role') || 'Member';",
-          "const token = pm.collectionVariables.get('token');",
-          "const expiresAt = pm.collectionVariables.get('tokenExpiresAt');",
-          "const expiring = !expiresAt || new Date(expiresAt).getTime() - Date.now() < 60 * 1000;",
-          "if (!token || expiring) {",
-          "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-          "    if (error) { console.error(error); return; }",
-          "    const account = accounts.json().find((candidate) => candidate.role === role);",
-          "    if (!account) { console.error('No demo account with role ' + role); return; }",
-          "    pm.sendRequest({",
-          "      url: baseUrl + '/api/demo-sessions',",
-          "      method: 'POST',",
-          "      header: { 'Content-Type': 'application/json' },",
-          "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-          "    }, (signInError, session) => {",
-          "      if (signInError) { console.error(signInError); return; }",
-          "      pm.collectionVariables.set('token', session.json().accessToken);",
-          "      pm.collectionVariables.set('tokenExpiresAt', session.json().expiresAt);",
+          "// e2e C3: the one sign-in path. POST /api/demo-sessions allows 10 a minute per client (api-contract C1.8), so it",
+          "// signs in only when the role's token is missing or expires within a minute, keeps one token per role for the run,",
+          "// and never stores a refused sign-in (a stored failure made every later request sign in again: F3's QA saw 46 429s).",
+          "// - A request that inherits the collection's Bearer {{token}} runs as {{role}}.",
+          "// - A request that must run as one role whatever {{role}} is carries a disabled header `X-Sign-In-As: Admin` or",
+          "//   `Member` (disabled, so never sent); it gets that role's token as its Authorization header.",
+          "// - Any other request (auth: noauth) signs in nothing.",
+          "// - A request that signs in itself (the demo picker's own requests) stores its 201 session in `<role>Token` in its tests.",
+          "const pin = pm.request.headers.all().find((header) => header.disabled && header.key === 'X-Sign-In-As');",
+          "const role = pin ? pin.value : !pm.request.auth ? pm.variables.get('role') || 'Member' : null;",
+          "if (role) {",
+          "  const tokenKey = role.toLowerCase() + 'Token';",
+          "  const use = (token, expiresAt) => {",
+          "    if (pin) {",
+          "      pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
+          "    } else {",
+          "      pm.collectionVariables.set('token', token);",
+          "      pm.collectionVariables.set('tokenExpiresAt', expiresAt);",
+          "    }",
+          "  };",
+          "  const cached = pm.collectionVariables.get(tokenKey);",
+          "  const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
+          "  const blockedUntil = Number(pm.collectionVariables.get('signInBlockedUntil') || 0);",
+          "  if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
+          "    use(cached, until);",
+          "  } else if (Date.now() < blockedUntil) {",
+          "    console.warn('Demo sign-in is rate-limited until ' + new Date(blockedUntil).toISOString() + '; this request goes without a ' + role + ' token.');",
+          "  } else {",
+          "    const baseUrl = pm.variables.get('baseUrl');",
+          "    const signIn = (attempt) => pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+          "      if (error || accounts.code !== 200) { console.error('GET /api/demo-accounts failed', error || accounts.code); return; }",
+          "      const account = accounts.json().find((candidate) => candidate.role === role);",
+          "      if (!account) { console.error('No demo account with role ' + role); return; }",
+          "      pm.sendRequest({",
+          "        url: baseUrl + '/api/demo-sessions',",
+          "        method: 'POST',",
+          "        header: { 'Content-Type': 'application/json' },",
+          "        body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
+          "      }, (signInError, session) => {",
+          "        if (signInError) { console.error(signInError); return; }",
+          "        if (session.code === 201 && typeof session.json().accessToken === 'string') {",
+          "          pm.collectionVariables.set(tokenKey, session.json().accessToken);",
+          "          pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
+          "          use(session.json().accessToken, session.json().expiresAt);",
+          "          return;",
+          "        }",
+          "        const waitSeconds = Math.min(Number(session.headers.get('Retry-After')) || 60, 65);",
+          "        if (session.code === 429 && attempt === 1) {",
+          "          console.warn('Demo sign-in as ' + role + ' answered 429; waiting ' + waitSeconds + ' s (Retry-After), then trying once more.');",
+          "          setTimeout(() => signIn(2), waitSeconds * 1000);",
+          "          return;",
+          "        }",
+          "        if (session.code === 429) { pm.collectionVariables.set('signInBlockedUntil', String(Date.now() + waitSeconds * 1000)); }",
+          "        console.error('Demo sign-in as ' + role + ' answered ' + session.code + '; this request goes without a token.');",
+          "      });",
           "    });",
-          "  });",
+          "    signIn(1);",
+          "  }",
           "}"
         ]
       }
@@ -44,12 +80,17 @@
   ],
   "variable": [
     { "key": "token", "value": "" },
-    { "key": "tokenExpiresAt", "value": "" }
+    { "key": "tokenExpiresAt", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "adminTokenExpiresAt", "value": "" },
+    { "key": "memberToken", "value": "" },
+    { "key": "memberTokenExpiresAt", "value": "" },
+    { "key": "signInBlockedUntil", "value": "" }
   ],
   "item": [
     {
       "name": "F2 skeleton",
-      "description": "USER-2, API-1, API-2, API-3, DATA-1 on the skeleton's routes. Requests that need one role whatever {{role}} is sign in as that role in their own pre-request script.",
+      "description": "USER-2, API-1, API-2, API-3, DATA-1 on the skeleton's routes. Requests that need one role whatever {{role}} is carry a disabled X-Sign-In-As header (never sent); the collection script signs in once per role and reuses the token, and the two demo sign-in requests keep the sessions they make.",
       "item": [
         {
           "name": "API-1 · OpenAPI document → 200",
@@ -156,7 +197,12 @@
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
                   "pm.test('a Member session', () => pm.expect(pm.response.json().user.role).to.eql('Member'));",
-                  "pm.test('a token', () => pm.expect(pm.response.json().accessToken).to.be.a('string').and.not.empty);"
+                  "pm.test('a token', () => pm.expect(pm.response.json().accessToken).to.be.a('string').and.not.empty);",
+                  "// Keep the session this request paid for: the collection reuses it as Member (demo sign-in allows 10 a minute).",
+                  "if (pm.response.code === 201 && typeof pm.response.json().accessToken === 'string') {",
+                  "  pm.collectionVariables.set('memberToken', pm.response.json().accessToken);",
+                  "  pm.collectionVariables.set('memberTokenExpiresAt', pm.response.json().expiresAt);",
+                  "}"
                 ]
               }
             }
@@ -192,7 +238,12 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
-                  "pm.test('an Admin session', () => pm.expect(pm.response.json().user.role).to.eql('Admin'));"
+                  "pm.test('an Admin session', () => pm.expect(pm.response.json().user.role).to.eql('Admin'));",
+                  "// Keep the session this request paid for: the collection reuses it as Admin (demo sign-in allows 10 a minute).",
+                  "if (pm.response.code === 201 && typeof pm.response.json().accessToken === 'string') {",
+                  "  pm.collectionVariables.set('adminToken', pm.response.json().accessToken);",
+                  "  pm.collectionVariables.set('adminTokenExpiresAt', pm.response.json().expiresAt);",
+                  "}"
                 ]
               }
             }
@@ -302,28 +353,6 @@
           "name": "USER-2 · resources as Member asking for retired → 200, none retired",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const baseUrl = pm.variables.get('baseUrl');",
-                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "  if (error) { console.error(error); return; }",
-                  "  const account = accounts.json().find((candidate) => candidate.role === 'Member');",
-                  "  pm.sendRequest({",
-                  "    url: baseUrl + '/api/demo-sessions',",
-                  "    method: 'POST',",
-                  "    header: { 'Content-Type': 'application/json' },",
-                  "    body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "  }, (signInError, session) => {",
-                  "    if (signInError) { console.error(signInError); return; }",
-                  "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + session.json().accessToken });",
-                  "  });",
-                  "});"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -338,7 +367,14 @@
           "request": {
             "auth": { "type": "noauth" },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/resources?includeRetired=true",
               "host": ["{{baseUrl}}"],
@@ -350,28 +386,6 @@
         {
           "name": "USER-2 · resources as Admin with retired → 200, a page",
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const baseUrl = pm.variables.get('baseUrl');",
-                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "  if (error) { console.error(error); return; }",
-                  "  const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "  pm.sendRequest({",
-                  "    url: baseUrl + '/api/demo-sessions',",
-                  "    method: 'POST',",
-                  "    header: { 'Content-Type': 'application/json' },",
-                  "    body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "  }, (signInError, session) => {",
-                  "    if (signInError) { console.error(signInError); return; }",
-                  "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + session.json().accessToken });",
-                  "  });",
-                  "});"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
@@ -386,7 +400,14 @@
           "request": {
             "auth": { "type": "noauth" },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/resources?includeRetired=true",
               "host": ["{{baseUrl}}"],
@@ -446,28 +467,6 @@
           "name": "API-1 · DELETE /api/resources → 405",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const baseUrl = pm.variables.get('baseUrl');",
-                  "pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "  if (error) { console.error(error); return; }",
-                  "  const account = accounts.json().find((candidate) => candidate.role === 'Member');",
-                  "  pm.sendRequest({",
-                  "    url: baseUrl + '/api/demo-sessions',",
-                  "    method: 'POST',",
-                  "    header: { 'Content-Type': 'application/json' },",
-                  "    body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "  }, (signInError, session) => {",
-                  "    if (signInError) { console.error(signInError); return; }",
-                  "    pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + session.json().accessToken });",
-                  "  });",
-                  "});"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -485,7 +484,14 @@
           "request": {
             "auth": { "type": "noauth" },
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
             "url": { "raw": "{{baseUrl}}/api/resources", "host": ["{{baseUrl}}"], "path": ["api", "resources"] }
           }
         }
@@ -493,7 +499,7 @@
     },
     {
       "name": "F3 users and resources",
-      "description": "USER-1, USER-3, RES-1, RES-2, AUDIT-1, API-5 (and USER-2 on the new Admin routes). Run in order: later requests use the user and room the first ones create. Each request signs in as Admin or Member itself; names carry the run's timestamp, so the folder can run again against the same data.",
+      "description": "USER-1, USER-3, RES-1, RES-2, AUDIT-1, API-5 (and USER-2 on the new Admin routes). Run in order: later requests use the user and room the first ones create. Each request runs as Admin or Member through a disabled X-Sign-In-As header; the collection script signs in once per role for the run. Names carry the run's timestamp, so the folder can run again against the same data.",
       "item": [
         {
           "name": "USER-1 · Admin adds a user → 201",
@@ -507,33 +513,7 @@
                   "const run = String(Date.now());",
                   "pm.collectionVariables.set('f3Run', run);",
                   "pm.collectionVariables.set('f3Email', 'f3.user.' + run + '@example.org');",
-                  "pm.collectionVariables.set('f3RoomName', 'F3 Room ' + run);",
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "pm.collectionVariables.set('f3RoomName', 'F3 Room ' + run);"
                 ]
               }
             },
@@ -564,6 +544,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -595,33 +581,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('f3EmailUpper', pm.collectionVariables.get('f3Email').toUpperCase());",
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "pm.collectionVariables.set('f3EmailUpper', pm.collectionVariables.get('f3Email').toUpperCase());"
                 ]
               }
             },
@@ -653,6 +613,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -680,40 +646,6 @@
           "name": "USER-1 · Admin reads the user back → 200",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -729,7 +661,14 @@
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/users/{{f3UserId}}",
               "host": [
@@ -747,40 +686,6 @@
           "name": "USER-1 · Admin searches users → 200, a page with the user",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -797,7 +702,14 @@
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/users?search={{f3Run}}",
               "host": [
@@ -820,40 +732,6 @@
           "name": "USER-1 · Admin edits the user → 200",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -873,6 +751,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -901,40 +785,6 @@
           "name": "USER-2 · Member lists users → 403",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Member whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3MemberToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Member');",
-                  "    if (!account) { console.error('No demo account with role Member'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -952,7 +802,14 @@
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/users",
               "host": [
@@ -982,38 +839,12 @@
                   "pm.sendRequest({",
                   "  url: pm.variables.get('baseUrl') + '/api/users',",
                   "  method: 'POST',",
-                  "  header: { 'Content-Type': 'application/json', 'Idempotency-Key': key, 'Authorization': 'Bearer ' + pm.collectionVariables.get('f3AdminToken') },",
+                  "  header: { 'Content-Type': 'application/json', 'Idempotency-Key': key, 'Authorization': 'Bearer ' + pm.collectionVariables.get('adminToken') },",
                   "  body: { mode: 'raw', raw: JSON.stringify({ name: 'F3 Replay User', email: email, role: 'Member', isDriver: true }) }",
                   "}, (error, first) => {",
                   "  if (error) { console.error(error); return; }",
                   "  pm.collectionVariables.set('f3ReplayFirstId', first.json().id);",
-                  "});",
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "});"
                 ]
               }
             },
@@ -1042,6 +873,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{f3ReplayKey}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1069,40 +906,6 @@
           "name": "API-5 · same Idempotency-Key, different body → 422 idempotency-key-reused",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1129,6 +932,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{f3ReplayKey}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1156,40 +965,6 @@
           "name": "USER-3 · deactivation without a reason → 400",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1210,6 +985,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1239,40 +1020,6 @@
           "name": "USER-3 · deactivation with an empty body → 400 keyed $",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1293,6 +1040,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1322,40 +1075,6 @@
           "name": "USER-3 · Admin deactivates the user → 200, inactive",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1375,6 +1094,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1404,40 +1129,6 @@
           "name": "USER-3 · deactivating again → 409",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1459,6 +1150,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1488,40 +1185,6 @@
           "name": "RES-1 · Admin adds a room → 201",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1547,6 +1210,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1578,33 +1247,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set('f3RoomNameUpper', pm.collectionVariables.get('f3RoomName').toUpperCase());",
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "pm.collectionVariables.set('f3RoomNameUpper', pm.collectionVariables.get('f3RoomName').toUpperCase());"
                 ]
               }
             },
@@ -1636,6 +1279,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1663,40 +1312,6 @@
           "name": "RES-1 · room with a plate → 422",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1723,6 +1338,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1750,40 +1371,6 @@
           "name": "RES-1 · Member reads the room → 200",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Member whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3MemberToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Member');",
-                  "    if (!account) { console.error('No demo account with role Member'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1799,7 +1386,14 @@
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/resources/{{f3RoomId}}",
               "host": [
@@ -1816,40 +1410,6 @@
         {
           "name": "USER-2 · Member adds a resource → 403",
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Member whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3MemberToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Member');",
-                  "    if (!account) { console.error('No demo account with role Member'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
@@ -1876,6 +1436,12 @@
               {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1903,40 +1469,6 @@
           "name": "RES-2 · Admin edits the room → 200",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -1956,6 +1488,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -1984,40 +1522,6 @@
           "name": "AUDIT-1 · retirement without a reason → 400",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -2038,6 +1542,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -2067,40 +1577,6 @@
           "name": "RES-2 · Admin retires the room → 200, retired with affected bookings",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -2121,6 +1597,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -2150,40 +1632,6 @@
           "name": "RES-2 · retiring again → 409",
           "event": [
             {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Runs as Admin whatever {{role}} is; the token is kept until a minute before it expires (demo sign-in allows 10 a minute).",
-                  "const tokenKey = 'f3AdminToken';",
-                  "const use = (token) => pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  use(cached);",
-                  "} else {",
-                  "  const baseUrl = pm.variables.get('baseUrl');",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      use(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
-                ]
-              }
-            },
-            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -2205,6 +1653,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -2238,11 +1692,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Runs as the demo Admin on their own account (F3/9). /api/me gives the id and name; the token is kept until a minute before it expires.",
-                  "const tokenKey = 'f3AdminToken';",
+                  "// Runs as the demo Admin on their own account (F3/9): X-Sign-In-As: Admin, so the collection script has signed in. /api/me gives the id and name.",
                   "const baseUrl = pm.variables.get('baseUrl');",
                   "const onOwnAccount = (token) => {",
-                  "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
                   "  pm.sendRequest({ url: baseUrl + '/api/me', method: 'GET', header: { Authorization: 'Bearer ' + token } }, (error, me) => {",
                   "    if (error) { console.error(error); return; }",
                   "    const self = me.json();",
@@ -2251,28 +1703,7 @@
                   "    pm.request.body.update(JSON.stringify({ name: self.name, email: self.email, role: 'Member', isDriver: self.isDriver }));",
                   "  });",
                   "};",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  onOwnAccount(cached);",
-                  "} else {",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      onOwnAccount(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "onOwnAccount(pm.collectionVariables.get('adminToken'));"
                 ]
               }
             },
@@ -2301,6 +1732,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -2333,11 +1770,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "// Runs as the demo Admin on their own account (F3/9). /api/me gives the id and name; the token is kept until a minute before it expires.",
-                  "const tokenKey = 'f3AdminToken';",
+                  "// Runs as the demo Admin on their own account (F3/9): X-Sign-In-As: Admin, so the collection script has signed in. /api/me gives the id and name.",
                   "const baseUrl = pm.variables.get('baseUrl');",
                   "const onOwnAccount = (token) => {",
-                  "  pm.request.headers.upsert({ key: 'Authorization', value: 'Bearer ' + token });",
                   "  pm.sendRequest({ url: baseUrl + '/api/me', method: 'GET', header: { Authorization: 'Bearer ' + token } }, (error, me) => {",
                   "    if (error) { console.error(error); return; }",
                   "    const self = me.json();",
@@ -2345,28 +1780,7 @@
                   "    pm.collectionVariables.set('f3AdminName', self.name);",
                   "  });",
                   "};",
-                  "const cached = pm.collectionVariables.get(tokenKey);",
-                  "const until = pm.collectionVariables.get(tokenKey + 'ExpiresAt');",
-                  "if (cached && until && new Date(until).getTime() - Date.now() > 60 * 1000) {",
-                  "  onOwnAccount(cached);",
-                  "} else {",
-                  "  pm.sendRequest({ url: baseUrl + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
-                  "    if (error) { console.error(error); return; }",
-                  "    const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
-                  "    if (!account) { console.error('No demo account with role Admin'); return; }",
-                  "    pm.sendRequest({",
-                  "      url: baseUrl + '/api/demo-sessions',",
-                  "      method: 'POST',",
-                  "      header: { 'Content-Type': 'application/json' },",
-                  "      body: { mode: 'raw', raw: JSON.stringify({ userId: account.userId }) }",
-                  "    }, (signInError, session) => {",
-                  "      if (signInError) { console.error(signInError); return; }",
-                  "      pm.collectionVariables.set(tokenKey, session.json().accessToken);",
-                  "      pm.collectionVariables.set(tokenKey + 'ExpiresAt', session.json().expiresAt);",
-                  "      onOwnAccount(session.json().accessToken);",
-                  "    });",
-                  "  });",
-                  "}"
+                  "onOwnAccount(pm.collectionVariables.get('adminToken'));"
                 ]
               }
             },
@@ -2395,6 +1809,12 @@
               {
                 "key": "Content-Type",
                 "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
               }
             ],
             "body": {
@@ -2417,6 +1837,332 @@
                 "{{f3AdminId}}",
                 "deactivation"
               ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "F10 skeleton live",
+      "description": "The live skeleton, by hand against live.postman_environment.json (QA never runs Postman against live, e2e C3). Two demo sign-ins per run, one each as Admin and Member; every later request reuses them. On a cold Render instance the first request can take a minute.",
+      "item": [
+        {
+          "name": "C20 · /health with Neon idle → 200 {\"status\":\"ok\"}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deployment C13 and C20 #7: /health touches no database, so with UptimeRobot pinging it Neon's compute stays idle.",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('body is exactly {\"status\":\"ok\"}', () => pm.expect(pm.response.json()).to.eql({ status: 'ok' }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] }
+          }
+        },
+        {
+          "name": "HAND-2 · live app link serves the web app → 200 text/html",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('text/html', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('the Angular shell', () => pm.expect(pm.response.text()).to.include('<app-root'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [] }
+          }
+        },
+        {
+          "name": "C20 · no OpenAI key in the web bundle (#10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Deployment C20 #10 on live: every script the app loads (index.html's scripts and module preloads, then the chunks",
+                  "// they import) is fetched and searched for an OpenAI key. A hit fails by name only; no file text is printed.",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const baseUrl = pm.variables.get('baseUrl');",
+                  "const entry = [...pm.response.text().matchAll(/<(?:script[^>]+src|link[^>]+rel=\"modulepreload\"[^>]+href)=\"([^\"]+\\.js)\"/g)].map((match) => match[1].replace(/^\\//, ''));",
+                  "pm.test('index.html loads scripts', () => pm.expect(entry).to.not.be.empty);",
+                  "const seen = new Set();",
+                  "const check = (name) => {",
+                  "  if (seen.has(name) || seen.size >= 100) return;",
+                  "  seen.add(name);",
+                  "  pm.sendRequest({ url: baseUrl + '/' + name, method: 'GET' }, (error, script) => {",
+                  "    const text = error || !script ? '' : script.text();",
+                  "    pm.test(name + ' → 200, no sk- key', () => {",
+                  "      pm.expect(error, 'request error').to.eql(null);",
+                  "      pm.expect(script.code, name + ' status').to.eql(200);",
+                  "      pm.expect(/sk-[A-Za-z0-9_-]{20,}/.test(text), 'an sk- key in ' + name).to.eql(false);",
+                  "    });",
+                  "    [...text.matchAll(/chunk-[A-Za-z0-9]+\\.js/g)].forEach((match) => check(match[0]));",
+                  "  });",
+                  "};",
+                  "entry.forEach(check);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": [] }
+          }
+        },
+        {
+          "name": "HAND-2 · demo picker lists Priya Shah (Admin) and Sam Okafor (Member) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Priya Shah, Admin', () => pm.expect(pm.response.json().some((account) => account.name === 'Priya Shah' && account.role === 'Admin')).to.eql(true));",
+                  "pm.test('Sam Okafor, Member', () => pm.expect(pm.response.json().some((account) => account.name === 'Sam Okafor' && account.role === 'Member')).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/demo-accounts", "host": ["{{baseUrl}}"], "path": ["api", "demo-accounts"] }
+          }
+        },
+        {
+          "name": "HAND-2 · demo picker signs in as Admin (Priya Shah) → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The picker's own call: the userId of the seeded demo Admin (deployment C23), never a password.",
+                  "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Admin');",
+                  "  if (!account) { console.error('No demo account with role Admin'); return; }",
+                  "  pm.request.body.update(JSON.stringify({ userId: account.userId }));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('signed in as Priya Shah, Admin', () => { const user = pm.response.json().user; pm.expect(user.name).to.eql('Priya Shah'); pm.expect(user.role).to.eql('Admin'); pm.expect(user.active).to.eql(true); });",
+                  "pm.test('a token that expires later', () => { const body = pm.response.json(); pm.expect(body.accessToken).to.be.a('string').and.not.empty; pm.expect(new Date(body.expiresAt).getTime()).to.be.above(Date.now()); });",
+                  "// Keep the session this request paid for: the collection reuses it as Admin (demo sign-in allows 10 a minute).",
+                  "if (pm.response.code === 201 && typeof pm.response.json().accessToken === 'string') {",
+                  "  pm.collectionVariables.set('adminToken', pm.response.json().accessToken);",
+                  "  pm.collectionVariables.set('adminTokenExpiresAt', pm.response.json().expiresAt);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"userId\": \"set by the pre-request script\" }" },
+            "url": { "raw": "{{baseUrl}}/api/demo-sessions", "host": ["{{baseUrl}}"], "path": ["api", "demo-sessions"] }
+          }
+        },
+        {
+          "name": "HAND-2 · Admin lands signed in: /api/me → 200 Priya Shah",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Priya Shah, Admin', () => { const user = pm.response.json(); pm.expect(user.name).to.eql('Priya Shah'); pm.expect(user.role).to.eql('Admin'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/me", "host": ["{{baseUrl}}"], "path": ["api", "me"] }
+          }
+        },
+        {
+          "name": "HAND-2 · Admin lists the 9 seeded resources → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seeded = ['Board Room', 'Thames', 'Kew', 'Hampstead', 'Focus Pod 1', 'Focus Pod 2', 'Pool Car 1', 'Pool Car 2', 'Van'];",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all 9 seeded resources listed', () => pm.expect(pm.response.json().items.map((item) => item.name)).to.include.members(seeded));",
+                  "pm.test('totalCount 9 (nothing else active)', () => pm.expect(pm.response.json().totalCount).to.eql(9));",
+                  "pm.test('none retired', () => pm.response.json().items.forEach((item) => pm.expect(item.retired).to.eql(false)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?pageSize=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [{ "key": "pageSize", "value": "100" }]
+            }
+          }
+        },
+        {
+          "name": "HAND-2 · demo picker signs in as Member (Sam Okafor) → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// The picker's own call: the userId of the seeded demo Member (deployment C23), never a password.",
+                  "pm.sendRequest({ url: pm.variables.get('baseUrl') + '/api/demo-accounts', method: 'GET' }, (error, accounts) => {",
+                  "  if (error) { console.error(error); return; }",
+                  "  const account = accounts.json().find((candidate) => candidate.role === 'Member');",
+                  "  if (!account) { console.error('No demo account with role Member'); return; }",
+                  "  pm.request.body.update(JSON.stringify({ userId: account.userId }));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('signed in as Sam Okafor, Member', () => { const user = pm.response.json().user; pm.expect(user.name).to.eql('Sam Okafor'); pm.expect(user.role).to.eql('Member'); pm.expect(user.active).to.eql(true); });",
+                  "pm.test('a token that expires later', () => { const body = pm.response.json(); pm.expect(body.accessToken).to.be.a('string').and.not.empty; pm.expect(new Date(body.expiresAt).getTime()).to.be.above(Date.now()); });",
+                  "// Keep the session this request paid for: the collection reuses it as Member (demo sign-in allows 10 a minute).",
+                  "if (pm.response.code === 201 && typeof pm.response.json().accessToken === 'string') {",
+                  "  pm.collectionVariables.set('memberToken', pm.response.json().accessToken);",
+                  "  pm.collectionVariables.set('memberTokenExpiresAt', pm.response.json().expiresAt);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{ \"userId\": \"set by the pre-request script\" }" },
+            "url": { "raw": "{{baseUrl}}/api/demo-sessions", "host": ["{{baseUrl}}"], "path": ["api", "demo-sessions"] }
+          }
+        },
+        {
+          "name": "HAND-2 · Member lands signed in: /api/me → 200 Sam Okafor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Sam Okafor, Member', () => { const user = pm.response.json(); pm.expect(user.name).to.eql('Sam Okafor'); pm.expect(user.role).to.eql('Member'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/me", "host": ["{{baseUrl}}"], "path": ["api", "me"] }
+          }
+        },
+        {
+          "name": "HAND-2 · Member lists the 9 seeded resources → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const seeded = ['Board Room', 'Thames', 'Kew', 'Hampstead', 'Focus Pod 1', 'Focus Pod 2', 'Pool Car 1', 'Pool Car 2', 'Van'];",
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('all 9 seeded resources listed', () => pm.expect(pm.response.json().items.map((item) => item.name)).to.include.members(seeded));",
+                  "pm.test('totalCount 9 (nothing else active)', () => pm.expect(pm.response.json().totalCount).to.eql(9));",
+                  "pm.test('none retired', () => pm.response.json().items.forEach((item) => pm.expect(item.retired).to.eql(false)));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources?pageSize=100",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "resources"],
+              "query": [{ "key": "pageSize", "value": "100" }]
             }
           }
         }

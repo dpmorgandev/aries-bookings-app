@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F10",
+  "round": 1,
+  "head_sha": "5085ca671b9c65a2aaae293527033074b50005fd",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 12,
+      "what": "The workflow has no `permissions:` block, so the GITHUB_TOKEN gets the repo's default scope. Checkout also keeps that token in the e2e job's git config, where npm and dotnet scripts run.",
+      "why": "Hardening. Deployment C7 and C14 say CI has no secrets and C7 names no token scope. Every job only reads source and uploads an artifact, so a read-only contents scope and non-persisted checkout credentials would fit. Nothing exploitable is shown, since the trigger is main pushes only."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 93,
+      "what": "The first-party actions (checkout, setup-dotnet, setup-node, upload-artifact) are pinned to the mutable major tags v4, not commit SHAs. The new setup-node step at line 76 adds another.",
+      "why": "Hardening for CI supply chain. All are GitHub-owned actions and C8 specifies them by name, so this is low risk. The e2e job runs them with the Playwright image's root user."
+    }
+  ],
+  "notes": [
+    "head_sha: the dispatch prompt named 46ba706, but HEAD is now 5085ca6 (plan(F10): review 1 packet and prompts), so this verdict carries 5085ca6 as the stop hook requires. I read every file from the worktree at that HEAD. The one commit after 46ba706 adds the review packet and prompts under docs/trace, and I saw no change to ci.yml or the Postman files from it.",
+    "Scope: the F10 diff is .github/workflows/ci.yml, the Postman collection's sign-in script and F10 live folder, tests/postman/live.postman_environment.json, the Architecture test CiWorkflowTests.cs and docs. There is no change under src/.",
+    "CI triggers (deployment C7): `push` to `main` and `workflow_dispatch` only. There is no pull_request, pull_request_target or workflow_run trigger, so untrusted fork code never runs with CI's token. Checked at ci.yml:3-6.",
+    "CI secrets: ci.yml has no `secrets.` expression and no committed key. Only `actions/*` are used. The e2e job's `if` now also requires event_name == 'push', so a manual dispatch on main no longer runs it. C14 and C14a are met. Grep for sk-, ghp_, github_pat_ and PEM headers over .github and tests/postman found nothing.",
+    "Trusted Postgres service: POSTGRES_HOST_AUTH_METHOD=trust has no `ports:` mapping and is reachable only on the job container's private network by the label `postgres`. E2E_DATABASE (`Host=postgres;Username=aries`) carries no password. scripts/e2e.mjs generates the signing key and the seed password at random per run and gives them only to the child processes. It binds the app to 127.0.0.1 on Linux.",
+    "Postman sign-in script (collection pre-request, lines 18-76): it signs in only through GET /api/demo-accounts then POST /api/demo-sessions with a `userId`. It never sends or stores a password. A token is stored only on a 201, and the collection variables for tokens and expiry are committed empty. No console call prints a token or header: they print role names, status codes and the sendRequest error. The wait on 429 is bounded to 65 s. The disabled X-Sign-In-As header is never sent, and its value only picks the `adminToken` or `memberToken` cache key.",
+    "Postman live folder and bundle check (C20 #10): the folder is read-only. The bundle check fetches index.html's scripts and module preloads plus `chunk-*.js` imports, capped at 100. It searches for `sk-` followed by 20 or more key characters, and a hit is reported by file name only, with no file text. Requests go to baseUrl plus a relative path, so no outbound URL comes from response data beyond the same origin. The check covers only the OpenAI key pattern, which is what C20 #10 asks for. live.postman_environment.json holds only baseUrl (HTTPS onrender.com) and role.",
+    "Always checks: no raw SQL in the diff. No web XSS sinks and no change under src/Aries.Bookings.Web. No CORS change. No new package or project reference. The grep for local paths and other-project names in docs/ outside specs found nothing.",
+    "Observation, not a finding, because the step predates F10 and is not in the diff: the e2e job uploads test-results and playwright-report on failure, and playwright.config.ts sets trace to retain-on-failure. A trace can hold the demo session token and the per-run seed password. They belong to a throwaway database and app that die with the job, so the exposure is nil after the run.",
+    "API1:2023 Out: no route or list changed. API3:2023 Out: no request or response shape added. API4:2023 Out: no server change. The script only respects the existing 429 and Retry-After. API5:2023 Out: no admin capability added. API6:2023 Out: no booking, quota or confirmation flow touched. The Postman folder is read-only. API7:2023 Out: no outbound HTTP call in the app. The Postman calls go to the configured baseUrl. API9:2023 Out: no routes added. API10:2023 Out: no assistant adapter or tool handler touched. LLM01, LLM02, LLM05, LLM06 and LLM07 Out: F10 is not the assistant node, and the assistant is unchanged."
+  ]
+}

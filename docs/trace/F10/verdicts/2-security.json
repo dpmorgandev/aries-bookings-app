@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F10",
+  "round": 2,
+  "head_sha": "c74e6f3d6c8f3e23c23b70f0e8a6e3adadd7f071",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 12,
+      "what": "Carried from round 1. No `permissions:` block, so GITHUB_TOKEN gets the repo default scope. Checkout also keeps the token in git config in the e2e job.",
+      "why": "Hardening only. Deployment C7 says no secrets and names no token scope. Every job only reads source and uploads an artifact, and the trigger is main pushes only. A read-only contents scope and non-persisted checkout credentials would fit."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 76,
+      "what": "Carried from round 1. The actions (checkout, setup-dotnet, setup-node, upload-artifact) are pinned to the mutable tag v4, not to commit SHAs. setup-node with npm cache is at lines 76-82.",
+      "why": "CI supply-chain hardening. All are GitHub-owned actions and C8 names them, so the risk is low. The e2e job runs them as root in the Playwright container. The npm cache is keyed on the lockfiles and runs on main pushes only, so no fork can write to it."
+    }
+  ],
+  "notes": [
+    "head_sha: c74e6f3 is the HEAD the stop hook reported. The prompt named code HEAD 9b26fab. The commit after it (c74e6f3, plan(F10): review 2 packet and prompts) touches docs/trace only, as the prompt said. I read ci.yml, the Postman files and the Architecture tests from the worktree. I had no shell, so I took the changed-file list from the packet's diff headers.",
+    "Delta since round 1: e2e C3 rewritten, deployment C17 now names the Neon database neondb, and a new PostmanCollectionTests.cs adds three repository checks. The Postman sign-in script and F10 folder were re-read at HEAD. I found no security-relevant difference from round 1.",
+    "CI triggers (deployment C7): `push` to `main` and `workflow_dispatch` only (ci.yml:3-6). There is no pull_request, pull_request_target or workflow_run, so fork code never runs with CI's token. The e2e job's `if` is `github.event_name == 'push' && github.ref == 'refs/heads/main'`. It no longer uses hashFiles, and a manual dispatch no longer runs it.",
+    "CI secrets (C14, C14a): no `secrets.` expression under .github. Only `actions/*` are used. A search for sk-, ghp_, github_pat_, PEM headers, `Password=` and `postgres://` over .github and tests/postman found nothing. The Authorization hits in tests/postman only set `Bearer <token>` from a variable, with no literal.",
+    "Trusted Postgres service (ci.yml:58-70): auth method trust and no `ports:` mapping, so it is reachable only on the job container's private network as `postgres`. E2E_DATABASE (`Host=postgres;Username=aries`) carries no password. It is a throwaway service that dies with the job and stores no secret (C7).",
+    "New setup-node step and npm cache: `node-version-file: .nvmrc` and `cache: npm` over the two package-lock.json paths. `npm ci` installs from lockfiles, as the web job already does. It adds no new package or project reference.",
+    "Postman sign-in script (collection pre-request, lines 18-76): it signs in only through GET /api/demo-accounts then POST /api/demo-sessions with a `userId`, and never sends or stores a password. A token is stored only on a 201 with a string accessToken. The committed collection variables are all empty. The console calls print role names, status codes and the sendRequest error, never a token or header. The 429 wait is capped at 65 s. The disabled X-Sign-In-As header is never sent, and its value only picks the adminToken or memberToken cache key. All requests go to baseUrl.",
+    "Postman live folder and bundle check (C20 #10): the folder is read-only. The check fetches index.html's script and modulepreload entries and chunk-*.js names. They are joined onto `baseUrl + '/'`, so no fetch goes off-origin, and the count is capped at 100. A hit is reported by file name only. It searches only for the `sk-` pattern, which is what C20 #10 asks for. live.postman_environment.json holds only baseUrl (HTTPS onrender.com) and role.",
+    "New repository checks (PostmanCollectionTests, CiWorkflowTests, WorkflowYaml): they read repo text only. I found no Process, HttpClient or network access, and no new package reference. Assembly.Load appears only in Support/Solution.cs for the project assemblies.",
+    "Always checks: no raw SQL in the diff. No web XSS sinks, and no change under src/. No CORS change. No local paths or other-project names in the docs. No new package or project reference.",
+    "Observation, not a finding, same as round 1 and not in the diff: the e2e job uploads test-results and playwright-report on failure, and Playwright traces can hold the demo token and the per-run seed password. They belong to a throwaway app and database that die with the job.",
+    "API1:2023 Out: no route or list changed, and nothing under src/. API3:2023 Out: no request or response shape added. API4:2023 Out: no server change, and the script only respects the existing 429 and Retry-After. API5:2023 Out: no admin capability added. API6:2023 Out: no booking, quota or confirmation flow touched, and the live folder is read-only. API7:2023 Out: no outbound HTTP call in the app, and the Postman calls go only to the configured baseUrl. API9:2023 Out: no routes added. API10:2023 Out: no assistant adapter or tool handler touched. LLM01, LLM02, LLM05, LLM06 and LLM07 Out: F10 is not the assistant node, and the assistant is unchanged."
+  ]
+}

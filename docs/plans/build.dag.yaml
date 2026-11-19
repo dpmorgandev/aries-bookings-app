@@ -288,9 +288,9 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 45m
-  status: pending
-  attempts: 0
-  signed_off: null
+  status: done
+  attempts: 2
+  signed_off: {on: '2026-11-19T03:16:17+00:00', words: 'sign off'}
   cut: []
   acceptance: ['Given ci.yml on main, When pushed, Then every job in the CI run on main ends green (the e2e job''s
       file check moves from the job-level if into a step)', 'Given CI green on main, When David says release, Then branch

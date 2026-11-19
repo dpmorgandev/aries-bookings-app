@@ -159,11 +159,8 @@ Replaces `tests/qa/*.http`. Kept current by the **api-tester** in each node's re
   `tests/postman/local.postman_environment.json` (`baseUrl` `http://localhost:5080`),
   `tests/postman/live.postman_environment.json` (`baseUrl` the Render URL), `tests/postman/README.md` (import the
   three files in Postman, pick an environment, set `role`, run a folder). No password or key is in any of them.
-- Variables: `baseUrl`, `role` (`Member` or `Admin`), and `token`, `tokenExpiresAt`, set only by the script.
-- **Sign-in, pre-request.** Collection auth is Bearer `{{token}}`. The collection's pre-request script: if `token` is
-  empty or `tokenExpiresAt` is under a minute away, `pm.sendRequest` `GET {{baseUrl}}/api/demo-accounts`, take the
-  entry whose `role` is `{{role}}`, `POST {{baseUrl}}/api/demo-sessions` `{ userId }`, and store `accessToken` and
-  `expiresAt`. A folder that needs the other role sets `role` in its own pre-request script.
+- Variables: `baseUrl` and `role` (`Member` or `Admin`), set by hand. Set only by the scripts: `token` and `tokenExpiresAt` (the token for `{{role}}`), `adminToken`, `adminTokenExpiresAt`, `memberToken` and `memberTokenExpiresAt` (one cached token per role for the run), and `signInBlockedUntil`.
+- **Sign-in, pre-request.** Collection auth is Bearer `{{token}}`. The collection's pre-request script is the one sign-in path. Postman runs it before any folder or request script, so neither of those can choose the role for it. The script first picks the request's role. A request that must run as one role carries a **disabled** header `X-Sign-In-As: Admin` or `Member`. A disabled header is never sent; the script reads it and sets that role's token as the request's `Authorization` header. A request that inherits the collection auth runs as `{{role}}`. A `noauth` request with no such header signs in nothing. If the role's cached token is missing or expires in under a minute, the script calls `pm.sendRequest` `GET {{baseUrl}}/api/demo-accounts`, takes the entry with that `role`, and sends `POST {{baseUrl}}/api/demo-sessions` `{ userId }`. Only a 201 with a string `accessToken` is stored, as that role's `accessToken` and `expiresAt`; a refused sign-in is never stored. On a 429 the script waits `Retry-After` (at most 65 s) and tries once more. If that is refused too, it sets `signInBlockedUntil`, and later requests go without a token until then instead of each signing in again. A request that signs in through the demo picker itself stores its 201 session as that role's token in its tests. A folder run so signs in at most once per role and stays under api-contract C1.8's 10 a minute. No folder script sets `role`.
 - **Structure.** One folder per node, in node order (`F2 skeleton`, `F3 users and resources`, …). Request names
   start with the rule ID: `BOOK-1 · same slot again → 409`. Each request has `pm.test`s for its status and `ruleId`.
   Create calls send `Idempotency-Key: {{$guid}}`; the API-5 pair stores one key in a collection variable and sends it
@@ -177,7 +174,9 @@ Replaces `tests/qa/*.http`. Kept current by the **api-tester** in each node's re
 
 Deployment owns `.github/workflows/ci.yml` (testing C12 lists the other steps). **On pushes to `main` only**, a
 separate job: `container: mcr.microsoft.com/playwright:v1.65.1-noble`, a `postgres:17` service container,
-`actions/setup-dotnet`, then `npm ci` and `npm run e2e` in `tests/Aries.Bookings.Web.UiCheck` (every parity spec,
+`actions/setup-dotnet` with `global-json-file: global.json`, `actions/setup-node` with `node-version-file: .nvmrc`,
+`npm ci` in `src/Aries.Bookings.Web` (the web build that `npm run e2e` runs first, C1), then `npm ci` and
+`npm run e2e` in `tests/Aries.Bookings.Web.UiCheck` (every parity spec,
 every axe test, every journey, every baseline). Failure artefacts (`test-results/`, the HTML report) are uploaded.
 
 ## Open questions

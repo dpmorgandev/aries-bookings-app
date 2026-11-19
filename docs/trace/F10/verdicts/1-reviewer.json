@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F10",
+  "round": 1,
+  "head_sha": "5085ca671b9c65a2aaae293527033074b50005fd",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "HAND-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "HAND-2",
+      "severity": "P1",
+      "file": "tests/postman/aries-bookings.postman_collection.json",
+      "line": 26,
+      "what": "The sign-in now picks a role from a disabled X-Sign-In-As header. It adds variables adminToken, memberToken, their ExpiresAt pairs and signInBlockedUntil, and request test scripts write them.",
+      "why": "e2e C3 lists the variables as baseUrl, role, token and tokenExpiresAt, all set only by the collection script, and says a folder that needs the other role sets role in its own pre-request script. The context file in this diff lists the gap as an open spec fix to offer, but no spec or contract change was made. The contract and the collection disagree until David rules."
+    },
+    {
+      "id": "R2",
+      "rule_id": "HAND-2",
+      "severity": "P2",
+      "file": ".github/workflows/ci.yml",
+      "line": 55,
+      "what": "The hashFiles check is gone from the job-level if, and no step-level file check was added. The DAG acceptance line says the check moves from the job-level if into a step.",
+      "why": "Acceptance line 1 of F10 (docs/plans/build.dag.yaml) says the file check moves into a step. e2e C4 asks for no file check, and green brief 02 left a step-level check to the builder, so the acceptance wording and the code should be reconciled."
+    },
+    {
+      "id": "R3",
+      "rule_id": "HAND-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs",
+      "line": 145,
+      "what": "AssertStepsInOrder's failure message says 'in deployment C8's order' for every job, including e2e.",
+      "why": "deployment C8 hands the e2e job's steps to e2e C4, so a failing e2e step check names the wrong contract item (code-quality: messages that mislead)."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 46ba706f34a4f90ce570161b9e8d1768223255cf, the HEAD the packet was built from. The stop hook reports HEAD as 5085ca671b9c65a2aaae293527033074b50005fd, which the git log names 'plan(F10): review 1 packet and prompts'. This verdict uses the hook's HEAD so it can be recorded. The review read the code and tests in the worktree, whose ci.yml, CiWorkflowTests.cs, WorkflowYaml.cs and Postman collection match the packet's diff at 46ba706. I could not check from here that 5085ca6 adds only the packet and prompts.",
+    "HAND-2 is listed in tests/rule-coverage.exempt.txt ('proved by the handover, not a test') and is F9's rule; F10 only touches it. The Postman 'HAND-2 · ' requests are success paths against live, which fits a handover rule, so HAND-2 is not put in rules_missing.",
+    "Acceptance lines 2-5 (release to live, C20 #9, /health on live with Neon idle, the demo picker on live, UptimeRobot and the README URL) are later steps of this node and are not in this diff. F10-1.3 (a green e2e job on main) is left to QA, as the finding says.",
+    "Finding F10/1: criteria F10-1.1 and F10-1.2 are tests at CiWorkflowTests.cs:295-333. Their assertions match the criteria. ci.yml:76-87 adds setup-node from .nvmrc and npm ci in src/Aries.Bookings.Web, after setup-dotnet and before the UiCheck install, as e2e C4 now says. Lesson F10/1 was applied: every folder e2e.mjs runs npm or dotnet in has its toolchain and its install, and dotnet publish restores on its own. Lesson F0/1 (time.md) does not apply to this diff.",
+    "TDD order from the trailers: red d3c1e41 comes before green 7da68b6, and red 5d68a87 (Finding: F10/1) before green 1a4b22e (Finding: F10/1). The red and green commits carry Node, Step and Rule. No refactor commit.",
+    "Not verified: whether any red-step test was weakened between its red commit and HEAD. This reviewer has no git access, and the packet holds only main...HEAD. At HEAD, E2e_job_sets_up_dotnet_then_runs_npm_ci_and_npm_run_e2e_in_UiCheck still checks checkout, setup-dotnet with global.json, npm ci in UiCheck and npm run e2e in UiCheck, so nothing in it reads as loosened.",
+    "No NotImplementedException in src/ at HEAD. No new package or project reference: WorkflowYaml.cs is a hand-written YAML subset reader, which keeps to architecture C12. No migrations changed.",
+    "Not verified: the Postman sign-in counts the README states (F2 2, F3 2, F10 2, whole collection 4). gates.log has no newman run, and the collection script assumes pm.request.auth is falsy on a request that inherits auth, which the repo cannot show.",
+    "e2e C4's ordering between the web-folder npm ci and the UiCheck npm ci is not pinned by a test (F10-1.1 checks only that it comes before npm run e2e). That order has no effect on the result, so it is not raised as a finding.",
+    "The packet repeats the '## Rules' heading (packet-1.md lines 3-4). This is harness polish, not part of the diff."
+  ]
+}
