@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "id": "F4/4",
+  "node": "F4",
+  "k": 4,
+  "rules": [
+    "RES-2"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "e2e after F4/1's seed fix, HEAD 5536aba: npx -y -p node@24 npm run e2e -- --ignore-snapshots, 169 passed / 4 failed / 9 did not run (docs/trace/F4/findings/4-evidence.md lines 10-24)",
+  "what_failed": "The test 'RES-2 · admin-resource · retire preview reads Board Room's future bookings from the real API: the seed's five, soonest first' expected the retire region's impact-list to hold 5 rows: seed.json's five future Board Room bookings, Confirmed and Pending. The real API answered with 4 rows. Seed 821 (Board Room, Pending, 'Design review', 2026-11-26T14:00:00Z-16:00:00Z, seed.json:33153-33165) was missing. The other three failures (my-bookings · cancelled at 1440 and 390, and the loading focus lines in A11Y-1 · my-bookings · axe) have different causes, named below.",
+  "root_cause": "The contracts use the word 'Active' with two meanings, and nothing defines what the bookings list's status filter matches. data-model.md:26 says 'Active = Pending, Confirmed'. That is the set that holds a slot and the set a retirement affects. But the wire enum at api-contract.md:254 is 'status: Active|Pending|Cancelled', so on the wire Active means Confirmed only and Pending is a value of its own. C8.6 (api-contract.md:217) lists a 'status=' query parameter without saying which of the two meanings it filters by. Each side picked a different one. The web follows F3/11's fix (docs/trace/F3/findings/11.json:37: 'Add status=Active to the query (data-model C2: Active means Pending plus Confirmed)'), so ResourcesService.futureBookings sends status 'Active' at src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:149. The Vitest pins that value at src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:289. The API follows the wire enum: BookingContractMapper.StatusFilter maps 'Active' to BookingStatus.Confirmed alone (src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs:105-110), and BookingRepository.ListAsync filters on that one stored status (src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:68). So Pending 821 drops out of the preview. The retirement itself does not lose it: ListFutureActiveAsync uses ActiveStatuses = Pending plus Confirmed (BookingRepository.cs:18, :96, called from src/Aries.Bookings.Services/ResourceService.cs:142). So in production the preview tells the admin there are 4 future bookings on Board Room, and the POST then reports 5 in affectedBookings. That breaks RES-2's 'existing future bookings are listed for the admin'. The web cannot close the gap alone. Reading twice, or reading without a status and dropping cancelled rows, would filter and count in the browser, which web-architecture.md:72-75 (C4.3) forbids. No brief named the filter's meaning: 12-web-builder.md:51-52 fixed only 'from', and 03-api-builder.md and 08-api-builder.md say nothing on status. tests/Aries.Bookings.Api.Tests/Bookings/ReadBookingsEndpointTests.cs has no status-filter test at all. Not a repeat: F3/11 (key retire-preview-reads-unbuilt-bookings-route-404-as-empty) was about turning a 404 into an empty list, and its status=Active advice is the source of this mismatch, not an earlier fix for it. Also (b), a separate cause, kind spec/plan: the signed my-bookings cancelled state lists two catering names as booking-list fixture fields, 'Vegan lunch box' (docs/design/screens/my-bookings/screen.json:306-311) and 'Fruit bowl' (:336-341). e2e C1 check 6 (docs/contracts/e2e.md:32-34) requires every fixture field of an in-scope region and has no way to defer one field. David's ruling (docs/plans/build.plan.md:58) keeps catering lines in F6, and the API sends catering null (BookingContractMapper.cs:30). So my-bookings · cancelled (tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts:47-52) cannot pass check 6 in F4 whatever the screen does. To fix it, David chooses one of two: leave the cancelled parity state to F6, the way busy, released and pending are already left (my-bookings.spec.ts:10-11) while the BOOK-4 test at :81-87 stays; or amend e2e C1 so a node's DAG entry can defer named fixture fields to a later node. It is fixed when the run has no 'my-bookings · cancelled' failure, the BOOK-4 'Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online' test still passes, and F6's plan carries the cancelled state with both catering names. Also (c), a separate cause, kind spec/plan: no node builds the app-shell. src/Aries.Bookings.Web/src/app/app.html:1 is a bare router-outlet. design-system.md:102 and :160 define app-shell (app/shell/, with a skip link, header and nav), and the signed docs/design/screens/my-bookings/loading.html:12-29 draws it. docs/plans/ never mentions a shell or a skip link. In the loading state, my-bookings.html:39-112 has nothing focusable: the page header at :41-49 has no link, and the skeleton at :70-76 is not interactive. So the Tab-from-top check (e2e.md:72, tests/Aries.Bookings.Web.UiCheck/support/app.ts:202-218) lands on body and reports 'nothing took focus'. The other states pass because they have cards, pager links, 'Find a room' or 'Load my bookings again'. The fix is to put the app-shell into a node, F4 or an earlier one, with David's yes, or to rule how A11Y-1's focus check treats a state with no focusable element before the shell exists. It is fixed when A11Y-1 · my-bookings · axe returns [] and the loading state's first Tab at 1440 and 390 focuses the shell's 'Skip to main content' link with an outline of at least 2 px.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "bookings-status-filter-active-means-confirmed-vs-pending-plus-confirmed",
+  "layer": "api",
+  "files": [
+    "docs/contracts/api-contract.md:217",
+    "docs/contracts/api-contract.md:254",
+    "docs/contracts/data-model.md:26",
+    "src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs:105",
+    "src/Aries.Bookings.Api/Controllers/BookingsController.cs:29",
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:68",
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:96",
+    "src/Aries.Bookings.Services/ResourceService.cs:142",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:149",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:289",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:281",
+    "tests/Aries.Bookings.Web.UiCheck/support/fixture.ts:85",
+    "docs/contracts/web-architecture.md:72",
+    "docs/trace/F3/findings/11.json:37",
+    "docs/design/screens/my-bookings/screen.json:306",
+    "docs/contracts/e2e.md:32",
+    "docs/plans/build.plan.md:58",
+    "src/Aries.Bookings.Web/src/app/app.html:1",
+    "docs/design/screens/my-bookings/loading.html:13",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:213"
+  ],
+  "proposed_fix": "Ask David first, because this changes a contract (B5). Amend api-contract C8.6 as in spec_fix. The status parameter takes a comma-separated list of C9 wire statuses (Active means Confirmed; Pending; Cancelled means Cancelled, Rejected or Released, as StatusOf already maps them). A row matches when its wire status is in the list. An unknown value is a 400 naming status. The retire preview asks for status=Active,Pending, the same set retirement's affectedBookings lists. With his yes: (1) The api-tester adds Api tests on the seeded app for the list filter (F4-4.1, F4-4.2) and a test that the preview and the retirement agree (F4-4.3). The api-builder then makes BookingsController accept the list and validate each value against the three wire names. It replaces StatusFilter's single Confirmed mapping with a set of stored statuses per wire value. BookingRepository.ListAsync filters on 'stored status in that set'. Keep from, sort, paging and totalCount as they are. (2) The web-tester updates the admin-resource Vitest at admin-resource.spec.ts:289 to expect status exactly 'Active,Pending'. Cite Finding F4/4, since this changes F3-11.2's pinned value. The web-builder changes resources.service.ts:149 to send that value and nothing else. The UiCheck test at tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:270-285 needs no change. (3) The orchestrator reruns npm run e2e -- --ignore-snapshots. The causes in the Also lines, (b) catering fixture fields and (c) the missing app-shell, go to David as their own findings and are not fixed by this change.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F4-4.1",
+      "rule_id": "RES-2",
+      "effect": "adds",
+      "given": "the seeded e2e app (Seed:Enabled=true, Clock:FixedNow=2026-11-23T10:00:00Z, Mon 23/11/2026 10:00 London, GMT), signed in as Priya Shah (Admin)",
+      "when": "she sends GET /api/bookings?resourceId=00000000-0000-4000-8000-200000000001&status=Active,Pending&from=2026-11-23&sort=start&pageSize=100",
+      "then": "200 with totalCount 5. The items' ids, starts and titles equal, in order, seed.json's five future Board Room bookings of kind Booking with status Confirmed or Pending. Item 00000000-0000-4000-8000-400000000821 'Design review', 2026-11-26T14:00:00Z to 16:00:00Z, has status 'Pending'. The same query with status=Active alone gives totalCount 4 and no 821, and with status=Pending alone gives exactly 821. At HEAD the list value is refused by AllowedValues, or matches nothing.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-4.2",
+      "rule_id": "RES-2",
+      "effect": "adds",
+      "given": "the same seeded app, signed in as Priya Shah",
+      "when": "she sends GET /api/bookings?resourceId=00000000-0000-4000-8000-200000000001&status=Active,Confirmed",
+      "then": "400 application/problem+json whose errors{} key set is exactly ['status'] (wire name, per ValidationProblems), because Confirmed is not a C9 wire status. Nothing is listed.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-4.3",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "a fresh database with room Hampstead, one Confirmed booking 2026-11-26T10:00:00Z-11:00:00Z and one Pending booking 2026-11-27T14:00:00Z-15:00:00Z on it, and the clock at 2026-11-23T10:00:00Z",
+      "when": "an Admin reads GET /api/bookings?resourceId=<Hampstead>&status=Active,Pending&from=2026-11-23&sort=start, then sends POST /api/resources/<Hampstead>/retirement {reason: 'Floor L3 closing for refurbishment'}",
+      "then": "the read's item ids equal, in the same order, the retirement's affectedBookings ids: both bookings, the Pending one included, and totalCount equals affectedBookings' length (2)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-4.4",
+      "rule_id": "RES-2",
+      "effect": "changes",
+      "given": "the admin-resource screen in Vitest for Board Room (id 00000000-0000-4000-8000-200000000001), loaded, with the clock at Mon 23/11/2026 10:00 London",
+      "when": "'Retire Board Room' is clicked",
+      "then": "exactly one GET /api/bookings is sent, and its params equal exactly {resourceId: 00000000-0000-4000-8000-200000000001, status: 'Active,Pending', from: '2026-11-23', sort: 'start', pageSize: '100'}. At HEAD status is 'Active'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F4-4.5",
+      "rule_id": "RES-2",
+      "effect": "tightens",
+      "given": "the seeded e2e app and HEAD's UiCheck test 'RES-2 · admin-resource · retire preview reads Board Room's future bookings from the real API: the seed's five, soonest first', unchanged",
+      "when": "npm run e2e -- --ignore-snapshots runs it",
+      "then": "it passes. The retire region's impact-list has 5 rows, one of them 'Design review' on 26/11/2026 14:00–16:00. The region reads '5 future bookings on Board Room'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "`sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6)",
+    "new_wording": "`sort` = `start` (default for upcoming) or `-start`. Includes cancelled, with who and why (UTIL-2, BOOK-6). `status` is a comma-separated list of C9 `Booking.status` wire values: `Active` (stored Confirmed), `Pending`, `Cancelled` (stored Cancelled, Rejected or Released). A row matches when its wire status is in the list; any other value is 400 naming `status`. data-model C2's 'Active' (Pending and Confirmed, the rows that hold a slot) is asked for as `status=Active,Pending`. RES-2's retire preview sends exactly that, so it lists the same bookings that `POST /api/resources/{id}/retirement` returns in `affectedBookings` (F4/4)."
+  },
+  "tags": [
+    "api",
+    "web",
+    "res-2",
+    "retire-preview",
+    "status-filter",
+    "contract-ambiguity",
+    "c8-6",
+    "c9",
+    "pending",
+    "seed",
+    "cross-node"
+  ],
+  "lesson": "When a contract word names both a domain set and a wire value (Active is Pending plus Confirmed in data-model, Confirmed only on the wire), pin which one each query filter matches in api-contract and test the filter with a row of every status."
+}
