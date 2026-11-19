@@ -95,7 +95,7 @@ Every `dotnet test` adds `-- --report-xunit --report-xunit-filename <project>.xm
 | g1 | `dotnet build Aries.Bookings.sln -warnaserror`; `dotnet format --verify-no-changes`; in the web folder `npm run lint`, `npm run build` | mechanical |
 | g2 | `dotnet test --project tests/Aries.Bookings.Domain.Tests`, then `tests/Aries.Bookings.Services.Tests`, then `tests/Aries.Bookings.Architecture.Tests` (rule coverage); in the web folder `npm test -- --reporters=default --reporters=json --output-file=../../artifacts/test-results/web.json` | behavioural |
 | g3 | `dotnet test --project tests/Aries.Bookings.Api.Tests` (Docker down = environment) | behavioural |
-| g4 | for each node rule, `grep -l 'name="Rule" value="<ID>"' artifacts/test-results/*.xml` finds a test and none of its tests is `result="Fail"` | behavioural |
+| g4 | in `tests/Aries.Bookings.Web.UiCheck` `npm run e2e -- --ignore-snapshots` (all parity, axe and journeys pass); then for each node rule, `grep -l 'name="Rule" value="<ID>"' artifacts/test-results/*.xml` (or its `'<ID> · '` title in web.json or e2e.json) finds a test and none of its tests is `result="Fail"` | behavioural |
 | g5 | `node scripts/test-ratchet.mjs artifacts/test-results` | mechanical, to the tester that dropped it |
 
 g1 failures go to the builder of the side whose files fail.
@@ -167,7 +167,7 @@ main checkout `git merge --no-ff feature/<n> -m "merge(<n>): <title>" -m "$(prin
 **B1 mechanical** (g1, g5, scope check, a test passing on a stub): raw output to the producer that caused it,
 once. The same step failing mechanically again is behavioural. **Behavioural** (g2–g4 after green, a FAIL
 verdict, a QA fail row, David's change):
-1. `<k>` = count of `findings/*.json` + 1. Write `findings/<k>-evidence.md` (gate output, verdict paths, QA row or
+1. `<k>` = count of `findings/*.json` + 1. A gate failed: before any other command, copy that run's reports, `test-results/` (error contexts, traces) and API log into `findings/<k>-evidence/`; no gate runs again until the investigator returns `environment`. Write `findings/<k>-evidence.md` (gate output, verdict paths, QA row or
    David's words verbatim). Increment the DAG's `attempts` in the working tree. Run `/save-context`.
 2. Dispatch `investigator`: evidence path, `docs/trace/<n>/prompts/`, earlier findings with `root_cause_key`s,
    rule rows. The stop hook writes `findings/<k>.json`; none written = FAIL, dispatch once more. If its notes name a
