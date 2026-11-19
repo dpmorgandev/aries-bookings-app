@@ -124,7 +124,9 @@ public sealed partial class CiWorkflowTests
         return -1;
     }
 
-    private static void AssertStepsInOrder(string job, IReadOnlyList<(string What, Func<YamlMapping, bool> Match)> expected)
+    // contract: the item that owns the job's steps, named in the failure message. Deployment C8 owns api and web;
+    // C8 hands the e2e job's steps to e2e C4.
+    private static void AssertStepsInOrder(string job, string contract, IReadOnlyList<(string What, Func<YamlMapping, bool> Match)> expected)
     {
         var steps = Steps(job);
         var at = -1;
@@ -142,7 +144,7 @@ public sealed partial class CiWorkflowTests
             }
         }
 
-        Assert.True(missing.Count == 0, $"jobs.{job} lacks, in deployment C8's order: {string.Join(" · ", missing)}");
+        Assert.True(missing.Count == 0, $"jobs.{job} lacks, in {contract}'s order: {string.Join(" · ", missing)}");
     }
 
     private static Func<YamlMapping, bool> Uses(string action) =>
@@ -283,7 +285,7 @@ public sealed partial class CiWorkflowTests
     {
         var job = Job("e2e");
 
-        AssertStepsInOrder("e2e",
+        AssertStepsInOrder("e2e", "e2e C4",
         [
             ("checkout", Uses("actions/checkout")),
             ("setup-dotnet with global-json-file: global.json", With("actions/setup-dotnet", "global-json-file", "global.json")),
@@ -355,7 +357,7 @@ public sealed partial class CiWorkflowTests
                 && run.Contains(".Tests", StringComparison.Ordinal);
         });
 
-        AssertStepsInOrder("api",
+        AssertStepsInOrder("api", "deployment C8",
         [
             ("checkout", Uses("actions/checkout")),
             ("the secrets scan `sh .githooks/pre-commit --all`", Runs("sh .githooks/pre-commit --all")),
@@ -374,7 +376,7 @@ public sealed partial class CiWorkflowTests
         var job = Job("web");
         Func<YamlMapping, bool> InWeb(string command) => step => Runs(command)(step) && WorkingDirectory(job, step) == WebFolder;
 
-        AssertStepsInOrder("web",
+        AssertStepsInOrder("web", "deployment C8",
         [
             ("checkout", Uses("actions/checkout")),
             ("setup-node with node-version-file: .nvmrc and cache: npm", step =>

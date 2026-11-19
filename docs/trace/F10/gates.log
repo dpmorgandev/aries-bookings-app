@@ -48,3 +48,6 @@
 2026-11-19T02:39:32Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 1a4b22e
 2026-11-19T02:39:33Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 1a4b22e
 2026-11-19T02:43:23Z · review-1 · reviewer FAIL (R1 P1), security PASS · patch-id ace9617b95e3ebf262ec18dcda6016fc91f9f632 · HEAD 5085ca6
+2026-11-19T02:54:54Z · red-scope · node .claude/hooks/lib/roles.mjs check api-tester (whole tree) · exit 0 · HEAD 87cf077
+2026-11-19T02:54:54Z · red-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 87cf077
+2026-11-19T02:54:54Z · red-class · dotnet run --project tests/Aries.Bookings.Architecture.Tests (37/37; F10-2.4 guards pass: spec fixed first, bite shown on a mutated copy) · exit 0 · HEAD 87cf077
