@@ -65,14 +65,13 @@ internal static class BookingContractMapper
             resourceId,
             userId,
             type,
-            null,
+            statuses,
             kind is null ? null : Enum.Parse<BookingKind>(kind),
             from,
             to,
             sort == SortByNewest,
             page,
-            pageSize,
-            statuses);
+            pageSize);
 
     public static AvailabilityQuery ToQuery(string type, DateTimeOffset start, DateTimeOffset end, int? attendees, IReadOnlySet<RoomFeature> features) =>
         new(type, start, end, attendees, features);

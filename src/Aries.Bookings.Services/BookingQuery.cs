@@ -11,11 +11,10 @@ public sealed record BookingQuery(
     Guid? ResourceId,
     Guid? UserId,
     string? TypeCode,
-    BookingStatus? Status,
+    IReadOnlySet<BookingStatus>? Statuses,
     BookingKind? Kind,
     DateOnly? From,
     DateOnly? To,
     bool NewestFirst,
     int PageNumber,
-    int PageSize,
-    IReadOnlySet<BookingStatus>? Statuses = null);
+    int PageSize);
