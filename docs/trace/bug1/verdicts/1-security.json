@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug1",
+  "round": 1,
+  "head_sha": "4fc0ea76e4eb681d08d15af26fad9d1a9d92957c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "head_sha: the code under review is at 393148556b9d9cc9321779e6f05337d5f5092c8c. The stop hook reports HEAD as 4fc0ea7, the later commit 'plan(bug1): review 1 packet and prompts'. The dispatch prompt says that commit touches docs/trace only. I read the code files at the worktree HEAD and found no change to them.",
+    "API2:2023 In (checked): hold() now sends held requests, with their Authorization bearer header and body, to a sink in the test worker. The sink (support/app.ts openSink) binds 127.0.0.1 on an ephemeral port. Its request handler never reads, stores or echoes the request, and it never answers. It has no console, file-write or process.env use. Its sockets are destroyed by letGo() on page.unrouteAll() or page close, and the server is unref'd. The only data at risk is a seeded test admin token for a throwaway database. It goes only to a loopback listener that discards it, so no finding.",
+    "Always checks: the diff has no OpenAI-style key, GitHub token, PEM header, connection-string password, signing key literal or long base64 literal. No .env file was added. The new spec files add no credentials; they use fixture ids and seeded names only. The only env read in support/app.ts is the existing BASE_URL.",
+    "Logging: nothing is logged by the new code. The sink writes nothing to disk and nothing to stdout or stderr.",
+    "Raw SQL: none in the diff. The diff touches only tests/Aries.Bookings.Web.UiCheck and docs/trace and docs/plans files.",
+    "Web and bundle: nothing under src/Aries.Bookings.Web is changed, so there is no XSS sink, no bundle exposure and no token handling outside auth.interceptor.ts. The Authorization header is not added by this diff; Playwright route.continue only redirects a request the app already made. No CORS change.",
+    "Packages: no new package or project reference. The sink uses node:http and node:net built-ins.",
+    "Observation, not a finding: the sink is reachable by any local process on the machine. It exposes no data, because it only receives and never replies, so the other process cannot read anything the browser sent. It is test-only, torn down per page, and never ships.",
+    "API1:2023 Out: no route or id-bearing endpoint touched; test support only.",
+    "API3:2023 Out: no request or response shape added to the API.",
+    "API4:2023 Out: no API list, upload or assistant call added. The per-hold sink server is test-worker-local and closed with the page.",
+    "API5:2023 Out: no admin capability added; admin specs only exercise existing routes.",
+    "API6:2023 Out: no booking, quota or confirmation flow changed. The change only stops a held write from reaching the API.",
+    "API7:2023 Out: no server outbound call. The redirect is a test-worker route.continue to a loopback sink built from a locally generated port and the app's own path and query. It is not request data from a client and not product code.",
+    "API8:2023 Out: Program.cs, headers, options and error handling are untouched.",
+    "API9:2023 Out: no routes added.",
+    "API10:2023 Out: the assistant adapter and tool handlers are untouched.",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07:2025 Out: this is not the assistant node and no assistant code or prompt is changed."
+  ]
+}
