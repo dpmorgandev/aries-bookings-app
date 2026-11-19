@@ -1,6 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
+using Aries.Bookings.Api.Errors;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Aries.Bookings.Api.Filters;
@@ -26,9 +25,7 @@ public sealed class StrictQueryFilter : IActionFilter
             return;
         }
 
-        var factory = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
-        var problem = factory.CreateValidationProblemDetails(context.HttpContext, modelState);
-        context.Result = new BadRequestObjectResult(problem);
+        context.Result = ValidationProblems.ForWireKeys(context, modelState);
     }
 
     public void OnActionExecuted(ActionExecutedContext context)

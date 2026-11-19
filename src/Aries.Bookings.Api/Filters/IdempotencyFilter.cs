@@ -95,13 +95,12 @@ public sealed partial class IdempotencyFilter(
         }
     }
 
-    private static BadRequestObjectResult BadKey(ActionExecutingContext context)
+    private static IActionResult BadKey(ActionExecutingContext context)
     {
         var modelState = new ModelStateDictionary();
         modelState.AddModelError(
             KeyHeader, $"{KeyHeader} must be 1 to 64 letters, digits or hyphens. Send a fresh UUID, or leave the header out.");
-        var factory = context.HttpContext.RequestServices.GetRequiredService<ProblemDetailsFactory>();
-        return new BadRequestObjectResult(factory.CreateValidationProblemDetails(context.HttpContext, modelState));
+        return ValidationProblems.ForWireKeys(context, modelState);
     }
 
     /// <summary>SHA-256 of <c>METHOD path</c> and the body arguments in the app's own JSON, so whitespace and field order don't matter.</summary>

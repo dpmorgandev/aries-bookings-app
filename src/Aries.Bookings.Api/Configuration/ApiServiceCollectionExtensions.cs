@@ -44,6 +44,7 @@ public static class ApiServiceCollectionExtensions
     public static IServiceCollection AddStrictControllers(this IServiceCollection services)
     {
         services.AddControllers(options => options.Filters.Add<StrictQueryFilter>())
+            .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = ValidationProblems.Response)
             .AddJsonOptions(options =>
             {
                 options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
