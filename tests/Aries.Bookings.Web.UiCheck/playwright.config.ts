@@ -1,6 +1,15 @@
 import { defineConfig } from '@playwright/test';
 import { secureOriginArgs } from './support/secure-context';
 
+// bug2/1: `npm run e2e` gives each run a folder of its own (E2E_RUN_DIR, relative to this folder, so the same value
+// works on the host and in the Docker image) and Playwright writes the run's JSON report, HTML report and output
+// folder (error contexts, traces) there, never into a folder an earlier run wrote. scripts/e2e.mjs then copies the
+// JSON report to artifacts/test-results/e2e.json. Without E2E_RUN_DIR (a bare `npx playwright test`) the old places.
+const runDir = process.env['E2E_RUN_DIR'];
+const jsonReport = runDir ? `${runDir}/e2e.json` : '../../artifacts/test-results/e2e.json';
+const htmlReport = runDir ? `${runDir}/playwright-report` : 'playwright-report';
+const outputDir = runDir ? `${runDir}/test-results` : 'test-results';
+
 // e2e C1: Chromium only, two workers, no retries, a browser that is deliberately not British (UX-1), dark theme,
 // one project per signed width. Each parity title ends in its width, so each project runs only its own; the axe
 // tests run once, in the 1440 project (an axe test sets both widths itself); journeys run once, in their own project.
@@ -12,10 +21,11 @@ export default defineConfig({
   retries: 0,
   fullyParallel: false,
   forbidOnly: true,
+  outputDir,
   reporter: [
     ['list'],
-    ['json', { outputFile: '../../artifacts/test-results/e2e.json' }],
-    ['html', { open: 'never', outputFolder: 'playwright-report' }],
+    ['json', { outputFile: jsonReport }],
+    ['html', { open: 'never', outputFolder: htmlReport }],
   ],
   // e2e C1: baselines live in parity/<screen>.spec.ts-snapshots/*-linux.png (no project name: the width is in the name).
   snapshotPathTemplate: '{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}-{platform}{ext}',
