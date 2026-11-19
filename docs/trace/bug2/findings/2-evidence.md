@@ -32,3 +32,4 @@ The orchestrator did not grep the tests for the old paths before applying the re
 test that pins what a node changes). `tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs` exists on main, so
 roles G11 protects it from every agent role.
 Copies in 2-evidence/ have the local path prefix replaced with <repo> (pre-commit privacy scan); the raw files are kept uncommitted in artifacts/bug2-evidence/2-raw/.
+The machine name and OS user name (xunit's computer= and user=) were also replaced, with <machine> and <user> (finding bug2/3).
