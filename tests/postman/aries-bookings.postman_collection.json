@@ -2957,6 +2957,64 @@
           }
         },
         {
+          "name": "RES-5 · Admin changes the block → 409, a block is never changed (F4/8)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId RES-5', () => pm.expect(pm.response.json().ruleId).to.eql('RES-5'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('title Conflict', () => pm.expect(pm.response.json().title).to.eql('Conflict'));",
+                  "pm.test('the pinned detail names the room (api-contract C2.8)', () => pm.expect(pm.response.json().detail).to.eql('This is a block on ' + pm.collectionVariables.get('f4RoomName') + \", so it can't be changed. Cancel the block to lift it, then add a new block for the new period.\"));",
+                  "pm.test('no alternatives', () => pm.expect(pm.response.json()).to.not.have.property('alternatives'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f4BlockId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f4BlockId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"start\":\"{{f4MoveStart}}\",\"end\":\"{{f4MoveEnd}}\",\"attendees\":4,\"title\":\"F4 Postman block moved\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "RES-5 · Admin lifts the block by cancelling it → 200",
           "event": [
             {
@@ -3121,7 +3179,7 @@
           }
         },
         {
-          "name": "RES-2 · Admin reads the run's room's future bookings with status=Active,Pending → 200, none, as the retirement below affects none",
+          "name": "RES-2 · Admin reads the run's room's future bookings with status=Active,Pending&startsAfterNow=true → 200, none, as the retirement below affects none",
           "event": [
             {
               "listen": "test",
@@ -3130,7 +3188,7 @@
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
                   "pm.test('every listed booking holds its slot (Active or Pending)', () => pm.response.json().items.forEach(b => pm.expect(['Active', 'Pending']).to.include(b.status)));",
-                  "pm.test('every booking on it is cancelled, so none is listed (F4/4: the preview equals affectedBookings)', () => pm.expect(pm.response.json().totalCount).to.eql(0));"
+                  "pm.test('every booking on it is cancelled, so none is listed (F4/4, F4/10: the preview equals affectedBookings)', () => pm.expect(pm.response.json().totalCount).to.eql(0));"
                 ]
               }
             }
@@ -3149,7 +3207,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/bookings?resourceId={{f4RoomId}}&status=Active,Pending&from={{f4Day}}&sort=start&pageSize=100",
+              "raw": "{{baseUrl}}/api/bookings?resourceId={{f4RoomId}}&status=Active,Pending&startsAfterNow=true&sort=start&pageSize=100",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3167,8 +3225,8 @@
                   "value": "Active,Pending"
                 },
                 {
-                  "key": "from",
-                  "value": "{{f4Day}}"
+                  "key": "startsAfterNow",
+                  "value": "true"
                 },
                 {
                   "key": "sort",
@@ -3229,6 +3287,58 @@
                 {
                   "key": "status",
                   "value": "Active,Confirmed"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "RES-2 · startsAfterNow=yes → 400 naming startsAfterNow (F4/10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('no ruleId on a shape error', () => pm.expect(pm.response.json()).to.not.have.property('ruleId'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('errors{} names startsAfterNow only', () => pm.expect(Object.keys(pm.response.json().errors)).to.eql(['startsAfterNow']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings?resourceId={{f4RoomId}}&startsAfterNow=yes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ],
+              "query": [
+                {
+                  "key": "resourceId",
+                  "value": "{{f4RoomId}}"
+                },
+                {
+                  "key": "startsAfterNow",
+                  "value": "yes"
                 }
               ]
             }

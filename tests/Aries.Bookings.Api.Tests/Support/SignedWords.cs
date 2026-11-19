@@ -78,6 +78,13 @@ public static class SignedWords
     public static string BookingsClashWithBlock(int count, string resource) =>
         $"{count} bookings on {resource} clash with this block. Cancel them with the block's reason, or pick another period.";
 
+    /// <summary>
+    /// 409 RES-5, <c>PUT /api/bookings/{id}</c> on a block, active or cancelled (F4/8): <paramref name="resource"/> is the
+    /// block's resource name. Title <see cref="Conflict"/>.
+    /// </summary>
+    public static string BlockNeverChanged(string resource) =>
+        $"This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.";
+
     /// <summary>403 BOOK-4, another user's booking: <paramref name="verb"/> is <c>view</c>, <c>change</c> or <c>cancel</c>.</summary>
     public static string NotYourBooking(string verb) =>
         $"This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.";

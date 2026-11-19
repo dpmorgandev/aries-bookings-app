@@ -13,6 +13,9 @@ public sealed class FakeUnitOfWork : IUnitOfWork
 
     public int SaveCount { get; private set; }
 
+    /// <summary>Writes staged since the last save and not yet committed: a refused use case stages none.</summary>
+    public int StagedCount => staged.Count;
+
     /// <summary>When set, the next save throws this (a 23505 as <see cref="PersistenceConflictException"/>) and commits nothing.</summary>
     public Exception? FailSaveWith { get; set; }
 

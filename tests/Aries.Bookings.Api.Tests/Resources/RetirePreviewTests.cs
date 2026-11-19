@@ -6,7 +6,8 @@ namespace Aries.Bookings.Api.Tests.Resources;
 
 /// <summary>
 /// Finding F4/4, F4-4.3 (RES-2, api-contract C8.3, C8.6): the retire preview's read,
-/// <c>GET /api/bookings?resourceId=&amp;status=Active,Pending&amp;from=&amp;sort=start</c>, lists the same bookings,
+/// <c>GET /api/bookings?resourceId=&amp;status=Active,Pending&amp;startsAfterNow=true&amp;sort=start</c> (no <c>from</c>,
+/// F4/10), lists the same bookings,
 /// in the same order, that <c>POST /api/resources/{id}/retirement</c> then returns in <c>affectedBookings</c>, the
 /// Pending one included. A fresh database with its own room, the clock at Mon 23/11/2026 10:00 London.
 /// </summary>
@@ -23,6 +24,7 @@ public sealed class RetirePreviewTests(SeedDayClockApiFactory factory) : IClassF
     [Fact]
     [Trait("Rule", "RES-2")]
     [Trait("Finding", "F4/4")]
+    [Trait("Finding", "F4/10")]
     public async Task The_retire_preview_read_lists_the_same_bookings_in_the_same_order_as_the_retirements_affectedBookings_Pending_included()
     {
         var admin = await factory.SharedAdminAsync();
@@ -35,8 +37,10 @@ public sealed class RetirePreviewTests(SeedDayClockApiFactory factory) : IClassF
         await BookingRows.InsertAsync(factory, confirmed, Ct);
         await BookingRows.InsertAsync(factory, pending, Ct);
 
+        // F4/10: the preview's request is the one api-contract C8.6 pins, startsAfterNow=true in place of from, so
+        // F4-4.3 keeps proving the status set (Pending included) on the request the screen sends.
         var read = await admin.Client.GetAsync(
-            $"/api/bookings?resourceId={hampstead.Id}&status=Active,Pending&from=2026-11-23&sort=start", Ct);
+            $"/api/bookings?resourceId={hampstead.Id}&status=Active,Pending&startsAfterNow=true&sort=start", Ct);
 
         Assert.Equal(HttpStatusCode.OK, read.StatusCode);
         var preview = await Json.ReadAsync(read, Ct);
