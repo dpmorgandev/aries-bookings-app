@@ -6,7 +6,7 @@
   "rules": [
     "RES-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "qa",
   "source_ref": "qa row find · empty · 390",
   "what_failed": "Expected: the find screen's empty state at 390 px does not scroll sideways, and its button reads \"Find rooms without Video conference\" as on the signed screen. Seen: in the Docker (Linux Chromium) UI check, document.documentElement.scrollWidth was 394 against a 390 viewport (parity.ts:145). The button read \"Find rooms without VideoConference\", the enum's wire value, while the heading above it says \"Video conference\". The same spec passed on Windows Chromium in g4.",
