@@ -1,4 +1,4 @@
-import { Page, expect, test } from '@playwright/test';
+import { Page, Request, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, signedInAs } from '../support/app';
 import {
   READY_SEARCH, THAMES_FREE_SEARCH, apiBookingOf, bodyOf, bookButton, bookingForm, clashVariant, fieldsVariant, kew, openBookFromResults,
@@ -30,6 +30,40 @@ async function moveToTheTakenSlot(page: Page) {
 }
 
 const clashPanel = (page: Page) => page.locator('[data-region="clash-panel"]');
+const errorSummary = (page: Page) => page.locator('[data-region="error-summary"]');
+
+// Finding F4/2 (F4-2.2): book · invalid is reached with a request the screen really sends. The kit's time-field
+// refuses an off-grid time itself (design-system C14), so a typed 14:10 never reaches the API; the form keeps
+// find's 15:00 start, takes an on-grid End 13:00 and field-400's title, and its one POST is answered with
+// field-400's 400. Its errors{} words are the signed state's summary and field lines.
+const fieldsTitle = String(fieldsVariant.request['title']);
+const fieldErrors = fieldsVariant.problem['errors'] as Record<string, string[]>;
+const START_ERROR = fieldErrors['$.start'][0];
+const END_ERROR = fieldErrors['$.end'][0];
+
+/** The words of the field error a labelled control points to with aria-describedby. */
+async function fieldErrorOf(page: Page, label: string): Promise<string> {
+  return bookingForm(page).getByLabel(label, { exact: true }).evaluate((el) => (el.getAttribute('aria-describedby') ?? '')
+    .split(/\s+/).filter((id) => id !== '')
+    .map((id) => document.getElementById(id))
+    .filter((e): e is HTMLElement => e !== null && e.classList.contains('k-field__error'))
+    .map((e) => (e.textContent ?? '').replace(/\s+/g, ' ').trim())
+    .join(' | '));
+}
+
+/** Thames at find's 24/11/2026 15:00–16:00, End typed 13:00, field-400's title, Book Thames answered with field-400's
+ * 400; returns the POSTs the page sent (exactly one). */
+async function refusedWithField400(page: Page): Promise<Request[]> {
+  const posts = requestsTo(page, 'POST', '/api/bookings');
+  await openThames(page);
+  await setSlot(bookingForm(page), { end: '13:00' });
+  await bookingForm(page).getByLabel('Title', { exact: true }).fill(fieldsTitle);
+  await answer(page, api('POST', '/api/bookings'), 400, fieldsVariant.problem);
+  await bookButton(page, thames.name).click();
+  await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText([START_ERROR, END_ERROR]);
+  expect(posts.length, 'POST /api/bookings requests').toBe(1);
+  return posts;
+}
 
 const states: Record<string, Reach> = {
   ready: openThames,
@@ -75,12 +109,7 @@ const states: Record<string, Reach> = {
   },
 
   invalid: async (page) => {
-    await openThames(page);
-    await setSlot(bookingForm(page), { date: '24/11/2026', start: '14:10', end: '13:00' });
-    await bookingForm(page).getByLabel('Title', { exact: true }).fill(title);
-    await answer(page, api('POST', '/api/bookings'), 400, fieldsVariant.problem);
-    await bookButton(page, thames.name).click();
-    await expect(page.locator('[data-region="error-summary"]')).toBeVisible();
+    await refusedWithField400(page);
   },
 };
 
@@ -133,4 +162,37 @@ test('UX-2 · book · a double click on Book Thames sends one POST, with an Idem
   expect(bodyOf(posts[0])).toStrictEqual({
     resourceId: thames.id, start: '2026-11-24T14:00:00.000Z', end: '2026-11-24T15:00:00.000Z', attendees: 6, title,
   });
+});
+
+// BOOK-2, finding F4/2 (F4-2.2): the 400 is the answer to the one POST the screen sent for 15:00 → 13:00, and its
+// errors{} show in the summary and beside Start and End.
+test('BOOK-2 · book · End 13:00 before the 15:00 start is sent once, and its 400 shows 2 fields to fix and each error beside its field', async ({ page }) => {
+  const posts = await refusedWithField400(page);
+
+  expect(bodyOf(posts[0])).toStrictEqual({
+    resourceId: thames.id, start: '2026-11-24T15:00:00.000Z', end: '2026-11-24T13:00:00.000Z', attendees: 6, title: fieldsTitle,
+  });
+  await expect(errorSummary(page).locator('.k-error-summary__title')).toHaveText(/^\s*2 fields to fix\s*$/);
+  await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText([START_ERROR, END_ERROR]);
+  await expect(bookingForm(page).getByLabel('Start', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  await expect(bookingForm(page).getByLabel('End', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  expect(await fieldErrorOf(page, 'Start')).toBe(START_ERROR);
+  expect(await fieldErrorOf(page, 'End')).toBe(END_ERROR);
+  expect(posts.length, 'POST /api/bookings requests').toBe(1);
+});
+
+// BOOK-2, finding F4/2 (F4-2.3): an off-grid Start is refused by the kit's own time-field (design-system C14); the
+// summary names that one field and nothing is sent.
+test('BOOK-2 · book · Start 14:10 shows the time-field’s own quarter-hour error under 1 field to fix, and sends no POST', async ({ page }) => {
+  const posts = requestsTo(page, 'POST', '/api/bookings');
+  await openThames(page);
+  await setSlot(bookingForm(page), { start: '14:10' });
+  await bookingForm(page).getByLabel('Title', { exact: true }).fill(fieldsTitle);
+  await bookButton(page, thames.name).click();
+
+  await expect(errorSummary(page).locator('.k-error-summary__title')).toHaveText(/^\s*1 field to fix\s*$/);
+  await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText(['Times are on the quarter hour, e.g. 14:15']);
+  await expect(bookingForm(page).getByLabel('Start', { exact: true })).toHaveAttribute('aria-invalid', 'true');
+  expect(await fieldErrorOf(page, 'Start')).toBe('Times are on the quarter hour, e.g. 14:15');
+  expect(posts.length, 'POST /api/bookings requests').toBe(0);
 });

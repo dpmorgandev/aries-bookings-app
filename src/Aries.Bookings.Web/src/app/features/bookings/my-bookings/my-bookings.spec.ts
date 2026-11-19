@@ -66,13 +66,23 @@ describe('MyBookings', () => {
     expect(past[0].request.params.get('sort')).toBe('-start');
   });
 
+  // Finding F4/2 (F4-2.1): HttpTestingController.match removes what it returns, so the reads checked here are the ones
+  // flushed here; nothing drains them in between.
   it('UX-2 · the booking list is aria-busy while it loads, and not after', async () => {
-    expect(reads().length, 'the list is being read').toBeGreaterThan(0);
+    const upcoming = backend.match(isUpcoming);
+    const past = backend.match(isPast);
+    expect(upcoming.length, 'pending upcoming reads (GET /api/bookings?from=2026-11-23&sort=start)').toBe(1);
+    expect(past.length, 'pending past reads (GET /api/bookings?to=2026-11-22&sort=-start)').toBe(1);
     expect(list()?.getAttribute('aria-busy')).toBe('true');
 
-    await answer([bookings.interviewPrep], [bookings.kewInterview]);
+    upcoming[0].flush(page([bookings.interviewPrep]));
+    past[0].flush(page([bookings.kewInterview]));
+    await s.settle();
 
     expect(list()?.getAttribute('aria-busy')).not.toBe('true');
+    expect(cards().length, 'booking cards').toBe(2);
+    expect(words(cardOf('Interview prep'))).toContain('Focus Pod 1');
+    expect(words(cardOf('Kew'))).toContain('Interview');
   });
 
   it('BOOK-6 · shows each upcoming and past booking the API returned, with its resource and dd/mm/yyyy London times', async () => {
