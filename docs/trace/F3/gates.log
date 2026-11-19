@@ -249,3 +249,5 @@
 2026-11-19T01:01:24Z · red-F3/14 · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD 52575ff
 2026-11-19T01:01:24Z · red-F3/14 · dotnet run --project tests/Aries.Bookings.Api.Tests ( failed: 16 succeeded: 211; the 16 empty and null body tests fail on keys [$., request]; the [], "x" and three-space guards pass ) · exit 2 · HEAD 52575ff
 2026-11-19T01:03:58Z · green-F3/14 · api-builder change parked (scratchpad green14.patch, 38 lines): Api 223/227, 4 RefusedWholeBodyKeysTests fail at read-back, GET /api/resources/{id} 500 'Requested value VC was not found' (fixture feature VC, enum VideoConference); back to api-tester once (B1) · exit 1 · HEAD e935eb7
+2026-11-19T01:06:17Z · red-F3/14 (B1) · roles check api-tester; dotnet build -warnaserror · exit 0 · HEAD e8e7abb
+2026-11-19T01:06:17Z · red-F3/14 (B1) · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class *RefusedWholeBodyKeysTests ( failed: 12 succeeded: 3; all 12 on keys [$., request] ) · exit 2 · HEAD e8e7abb

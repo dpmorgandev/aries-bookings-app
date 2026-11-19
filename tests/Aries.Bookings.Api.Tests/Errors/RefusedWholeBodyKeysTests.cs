@@ -28,7 +28,7 @@ public sealed class RefusedWholeBodyKeysTests(SeededApiFactory factory) : IClass
 
     private static TestResource Richmond => new TestResourceBuilder().WithId(RichmondId)
         .WithName("Richmond").WithLocation("Test floor 3").WithDescription("L3, 8 seats").WithSeats(8)
-        .WithFeatures("Screen", "VC").Build();
+        .WithFeatures("Screen", "VideoConference").Build();
 
     private async Task<TestUser> InsertMemberAsync(int n, string name, string email)
     {
