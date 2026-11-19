@@ -75,8 +75,9 @@ function changedSnapshots() {
   return out.split(/\r?\n/).map(l => l.split('\t')[1]).filter(p => p && /-snapshots\//.test(p));
 }
 
+// The screen is the spec's name (parity/<screen>.spec.ts-snapshots/), so hyphenated screens like admin-resource stay whole.
 function screenOf(snapshotPath) {
-  return path.basename(snapshotPath).replace(/\.png$/, '').split('-')[0];
+  return path.basename(path.dirname(snapshotPath)).replace(/\.spec\.ts-snapshots$/, '');
 }
 
 const folder = process.argv[2];
