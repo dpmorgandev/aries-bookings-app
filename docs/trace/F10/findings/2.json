@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "id": "F10/2",
+  "node": "F10",
+  "k": 2,
+  "rules": [
+    "HAND-2"
+  ],
+  "status": "waiting",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "Expected: the Postman collection's sign-in matches e2e C3. C3 has one `token` and `tokenExpiresAt`, set only by the collection script, which signs in as `{{role}}` when `token` is empty or near expiry, and a folder that needs the other role sets `role` in its own pre-request script. Found: the collection at HEAD keeps one cached token per role (`adminToken`, `memberToken`, their `ExpiresAt` pairs). It adds `signInBlockedUntil` and a Retry-After back-off, and it picks the role per request from a disabled `X-Sign-In-As` header. Demo sign-in requests write those variables in their tests. No change was made to C3, so the collection and the contract disagree (reviewer R1, P1, round 1).",
+  "root_cause": "The contract is wrong, not the collection. e2e C3 (docs/contracts/e2e.md:98-102) describes a sign-in that cannot give a correct, rate-safe folder run. (1) Script order. Postman runs the collection's pre-request script before any folder or request pre-request script. That is Postman's documented order; no file in this repo shows it. So a folder script that sets `role` (e2e.md:102) runs after the collection script has already chosen the token for that request. On later requests C3's single `token` is still valid, so C3's own rule (sign in only when empty or under a minute from expiry, e2e.md:99-100) never signs in again, and the whole folder runs as the old role. The only way to make the switch happen is to clear `token`, and then every switch signs in again. That is the cascade QA saw in F3: 46 answers of 429 on POST /api/demo-sessions, 65 of 87 assertions failed (docs/qa/F3.md:25). (2) Roles are mixed inside one folder. F3's requests are mostly Admin, with Member requests between them (collection :808, :1392, :1442 among Admin pins such as :550 and :1494). F2 also pins a Member request (:373) and an Admin request (:406) next to requests that inherit `{{role}}` (:274, :434, :460). One role per folder cannot express this, and a request's own pre-request script runs after the collection script too. The collection script therefore needs a per-request marker it can read before the request is sent. The disabled `X-Sign-In-As` header (:26-27, header at :549-552) is such a marker, and Postman never sends a disabled header. (3) Whether each addition is needed under api-contract C1.8's 10 a minute (docs/contracts/api-contract.md:105-106). The per-role cache (:38-42, written at :59-60, and by the demo requests' tests at :203-204 and :244-245) is needed: with one token every Admin/Member switch costs a sign-in. Never storing a refused sign-in (:58-63) is needed: it removes the cause of the cascade, a stored undefined token after a 429. The Retry-After retry and `signInBlockedUntil` (:43-44, :64-70) are not needed for a single clean folder run, which makes 2 sign-ins. They are a safeguard for when the limit is already spent, for example several folders or by-hand calls inside one minute: later requests stop signing in instead of each drawing another 429. Keeping them is reasonable, but they are a safeguard, not a requirement. The README already documents all of this (tests/postman/README.md:13-27). How it reached review: the red brief (docs/trace/F10/prompts/01-api-tester.md:44-48) asked for the sign-in count to be fixed and limited the change to tests and Postman. The api-tester reported that C3 needs a spec change (d3c1e41). The orchestrator carried it as an open spec fix in docs/context/20261119-024340-f10-review-1-fail-postman-contract.md but did not offer it to David before review. That was a process slip; the defect itself is the contract text. Not verified from the repo: the reviewer's point that `pm.request.auth` is falsy on a request that inherits the collection auth (:27). The api-tester's measured local run (F2 45/45 and F3 87/87 assertions, 2 sign-ins each) suggests it holds, and criterion F10-2.2 makes it testable.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "e2e-c3-postman-single-token-folder-role-sign-in",
+  "layer": "docs",
+  "files": [
+    "docs/contracts/e2e.md:98",
+    "docs/contracts/e2e.md:102",
+    "tests/postman/aries-bookings.postman_collection.json:26",
+    "tests/postman/aries-bookings.postman_collection.json:27",
+    "tests/postman/aries-bookings.postman_collection.json:38",
+    "tests/postman/aries-bookings.postman_collection.json:58",
+    "tests/postman/aries-bookings.postman_collection.json:64",
+    "tests/postman/aries-bookings.postman_collection.json:70",
+    "tests/postman/aries-bookings.postman_collection.json:81",
+    "tests/postman/aries-bookings.postman_collection.json:808",
+    "tests/postman/aries-bookings.postman_collection.json:1392",
+    "tests/postman/README.md:19",
+    "docs/contracts/api-contract.md:105",
+    "docs/qa/F3.md:25"
+  ],
+  "proposed_fix": "Spec side, on David's yes: replace e2e C3's Variables and Sign-in bullets with the wording in spec_fix. That wording describes the collection as it is now: one sign-in path in the collection script, the role taken per request from a disabled X-Sign-In-As header or else from {{role}} for inherited auth, one cached token per role, a refused sign-in never stored, one retry after Retry-After and then signInBlockedUntil, and the demo-picker requests keeping their own sessions. Drop the sentence about a folder setting role. Then run scripts/extract-contracts.mjs. The collection and README need no behaviour change. API-side tester: add the checks in the acceptance criteria. Add a newman-based check, or a documented QA row, that counts POST /api/demo-sessions per folder run against a local app with the rate limiter on. Add a repository check that every key in the collection's top-level `variable` array is named in e2e C3. If the reviewer's doubt about inherited auth turns out true (F10-2.2 fails), the builder changes the role pick at collection :27 so that a request with no auth of its own counts as inheriting. Do not change the contract wording for that case.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F10-2.1",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "A fresh local app (Seed:Enabled=true, Demo:PickerEnabled=true, the 10-a-minute demo sign-in limiter of api-contract C1.8 on) with all collection token variables empty, and environment role=Member",
+      "when": "`npx --yes newman@6.2.3 run tests/postman/aries-bookings.postman_collection.json -e tests/postman/local.postman_environment.json --env-var baseUrl=http://localhost:<port> --folder \"F3 users and resources\"` runs once",
+      "then": "All 87 assertions pass. The API receives at most 2 POST /api/demo-sessions, counted from the API's request log, and none is answered 429. Run F2 the same way: all 45 pass and at most 2 POST /api/demo-sessions.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F10-2.2",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "The same local app, the F2 skeleton folder, and environment role=Admin, then a second run with role=Member",
+      "when": "newman runs --folder \"F2 skeleton\" once per role",
+      "then": "In both runs `USER-2 · me with a token → 200`, which inherits the collection auth, passes its 'role is {{role}}' test with role Admin in the first run and Member in the second. In both runs `USER-2 · resources as Member with retired` is answered as Member and `USER-2 · resources as Admin with retired → 200, a page` as Admin, whatever role is set.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F10-2.3",
+      "rule_id": "HAND-2",
+      "effect": "tightens",
+      "given": "The same local app after 10 POST /api/demo-sessions from the same client in the last minute, so the next answer is 429 with Retry-After, and all collection token variables empty",
+      "when": "newman runs --folder \"F3 users and resources\"",
+      "then": "No adminToken, memberToken or token variable ever holds a value that is not a string, such as undefined. After the first 429 the script makes at most one more POST /api/demo-sessions per role, after waiting Retry-After. If that is refused too, signInBlockedUntil is set and no later request in the run sends POST /api/demo-sessions before that time.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F10-2.4",
+      "rule_id": "HAND-2",
+      "effect": "changes",
+      "given": "docs/contracts/e2e.md after the spec fix is extracted, and tests/postman/aries-bookings.postman_collection.json at HEAD",
+      "when": "A repository check reads the collection's top-level `variable` keys and every request's headers",
+      "then": "Every top-level variable key (token, tokenExpiresAt, adminToken, adminTokenExpiresAt, memberToken, memberTokenExpiresAt, signInBlockedUntil) is named in e2e C3. Every X-Sign-In-As header in the collection is disabled and has value Admin or Member. No folder carries a pre-request script that sets `role`. On HEAD the first part fails, because C3 names only baseUrl, role, token and tokenExpiresAt.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/e2e.md",
+    "quote": "- Variables: `baseUrl`, `role` (`Member` or `Admin`), and `token`, `tokenExpiresAt`, set only by the script.\n- **Sign-in, pre-request.** Collection auth is Bearer `{{token}}`. The collection's pre-request script: if `token` is\n  empty or `tokenExpiresAt` is under a minute away, `pm.sendRequest` `GET {{baseUrl}}/api/demo-accounts`, take the\n  entry whose `role` is `{{role}}`, `POST {{baseUrl}}/api/demo-sessions` `{ userId }`, and store `accessToken` and\n  `expiresAt`. A folder that needs the other role sets `role` in its own pre-request script.",
+    "new_wording": "- Variables: `baseUrl` and `role` (`Member` or `Admin`), set by hand. Set only by the scripts: `token` and `tokenExpiresAt` (the token for `{{role}}`), `adminToken`, `adminTokenExpiresAt`, `memberToken` and `memberTokenExpiresAt` (one cached token per role for the run), and `signInBlockedUntil`.\n- **Sign-in, pre-request.** Collection auth is Bearer `{{token}}`. The collection's pre-request script is the one sign-in path. Postman runs it before any folder or request script, so neither of those can choose the role for it. The script first picks the request's role. A request that must run as one role carries a **disabled** header `X-Sign-In-As: Admin` or `Member`. A disabled header is never sent; the script reads it and sets that role's token as the request's `Authorization` header. A request that inherits the collection auth runs as `{{role}}`. A `noauth` request with no such header signs in nothing. If the role's cached token is missing or expires in under a minute, the script calls `pm.sendRequest` `GET {{baseUrl}}/api/demo-accounts`, takes the entry with that `role`, and sends `POST {{baseUrl}}/api/demo-sessions` `{ userId }`. Only a 201 with a string `accessToken` is stored, as that role's `accessToken` and `expiresAt`; a refused sign-in is never stored. On a 429 the script waits `Retry-After` (at most 65 s) and tries once more. If that is refused too, it sets `signInBlockedUntil`, and later requests go without a token until then instead of each signing in again. A request that signs in through the demo picker itself stores its 201 session as that role's token in its tests. A folder run so signs in at most once per role and stays under api-contract C1.8's 10 a minute. No folder script sets `role`."
+  },
+  "tags": [
+    "tests",
+    "postman",
+    "e2e",
+    "rate-limit",
+    "user-2",
+    "hand-2",
+    "docs"
+  ],
+  "lesson": "When a fix changes how a tool works beyond what its contract says, offer the contract change to David before review, and check any script-order assumption against the tool's documented run order."
+}
