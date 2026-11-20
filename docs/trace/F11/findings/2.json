@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "F11/2",
+  "node": "F11",
+  "k": 2,
+  "rules": [
+    "USER-2",
+    "A11Y-1"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 (gates.log line 2026-11-20T02:31:57Z, HEAD 514bfea), findings/2-evidence.md incl. the host filter table, 2-evidence/e2e.log, both error contexts, api.stdout.log, api.stderr.log",
+  "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 195 of 195 after green for F11/1. It passed 177, failed 2 and did not run 16, then exited 1. Both failures hit the 30 s test timeout and were the first test on each of the run's first two workers (e2e.log:44-45). Test 2, 'admin-resources · ready · 1440', was still on /sign-in showing 'Loading the demo accounts' with an empty list (admin-resources error-context.md:27-28). The error it reported was the finally block, 'browserContext.close: Target page, context or browser has been closed' at support/app.ts:44 (e2e.log:243-256). Test 1, 'admin-resource · ready · 1440', did get through sign-in, but it was still drawing Board Room ready when its 30 s ran out (admin-resource error-context.md:60-61). The same pair failed once in green round 1's first full run and passed in later runs.",
+  "root_cause": "The time was lost on the host's network path, not in F11's code or the tests. The host filter still handles every loopback request even with the 127.0.0.1 scanning exception, and in this window it let them through in steps on a 10 s clock. This is the cause bug2/5 named (docs/trace/bug2/findings/5.json:13). The Web Shield exception in place since then only turns off content scanning. It does not take the filter out of the connection path. (1) The filter still sees every request. StreamFilter.log logs each request to the app as 'URL excluded from scanning: http://127.0.0.1:53913/<path>' (2-evidence.md:24-25). (2) Requests reach it on a 10.0 s grid: 02:28:25.758, 02:28:35.783, 02:28:45.793 and 02:28:55.798 (2-evidence.md:27-33). The grid holds static files too. At 25.758 two /sign-in and two main.js went through but only one styles.css. The second styles.css and the font went through only at 35.783. Static files are served by UseStaticFiles (src/Aries.Bookings.Api/Program.cs:73-74), before the rate limiter, auth and controllers (:75-79). So no API code, Angular router option or test wait can hold a stylesheet for 10 s. (3) FilterEngine.log has 'Write Inject command for connection … failed' at 02:28:35.809, 02:28:45.795, 02:28:45.816 and 02:28:55.954 (2-evidence.md:35-38), each within about 30 ms of a step. (4) The sign-in sequence fits that grid. The /sign-in at 02:28:23.5 is the global setup's secure-context check (tests/Aries.Bookings.Web.UiCheck/support/global-setup.ts:17). The two workers' /sign-in loads follow at 25.758. One worker's GET /api/demo-accounts and POST /api/demo-sessions pass only at 45.793 to 46.019; that is test 1, which then reached /admin/resources/<id> and its read at 55.798 to .927, too late for its 30 s. The other worker's /api/demo-accounts shows up only at 55.798, about 30 s after its /sign-in, so test 2 timed out waiting at the picker click (support/app.ts:39). The API logged only its start-up lines, and stderr is empty (2-evidence/api.stdout.log:1-8). F11 is cleared on the sign-in path. I had no shell to run git diff main...HEAD, so I compared HEAD's files with the main checkout's (refs/heads/main). support/app.ts:32-75 is the same on both. sign-in.ts:61-69 (the demo-accounts read) is the same. The sign-in route is still a top-level route with no guard and no runGuardsAndResolvers, outside the Shell (src/Aries.Bookings.Web/src/app/app.routes.ts:21). The new onSameUrlNavigation: 'reload' (src/Aries.Bookings.Web/src/app/app.config.ts:14) acts only on a navigation to the URL already shown. Sign-in is a full page load (support/app.ts:37) followed by navigateByUrl to /find (sign-in.ts:106), so it never applies. What is still unproven: which part of the filter applies the 10 s clock, and why it hits the first connections of freshly launched Chromium processes. bug2's two stalls were also the first two tests on new workers. The passing sweep at 02:11 had five of the same inject-failure lines with no failed test, so those lines alone do not predict a failure. bug2-5.1's loopback probe, which would prove a stall the API takes no part in, has not been built (tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:173-191 starts no probe). A second, smaller issue, which is not a new finding because bug2-5.2 already holds it: the goto at support/app.ts:37 and the click at :39 still have no limit of their own. So a held sign-in again reads as an anonymous 30 s timeout, and the error points at context.close at :44 instead of the request that was held.",
+  "root_cause_kind": "environment",
+  "root_cause_key": "e2e-host-cross-process-stall-on-10s-grid-not-api-code",
+  "layer": "tests",
+  "files": [
+    "docs/trace/F11/findings/2-evidence.md:24",
+    "docs/trace/F11/findings/2-evidence.md:27",
+    "docs/trace/F11/findings/2-evidence.md:35",
+    "docs/trace/F11/findings/2-evidence/e2e.log:44",
+    "docs/trace/F11/findings/2-evidence/e2e.log:243",
+    "docs/trace/F11/findings/2-evidence/parity-admin-resources-admin-resources-·-ready-·-1440-1440.error-context.md:27",
+    "docs/trace/F11/findings/2-evidence/parity-admin-resource-admin-resource-·-ready-·-1440-1440.error-context.md:60",
+    "docs/trace/F11/findings/2-evidence/api.stdout.log:1",
+    "docs/trace/bug2/findings/5.json:13",
+    "src/Aries.Bookings.Api/Program.cs:73",
+    "src/Aries.Bookings.Web/src/app/app.routes.ts:21",
+    "src/Aries.Bookings.Web/src/app/app.config.ts:14",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:62",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:106",
+    "tests/Aries.Bookings.Web.UiCheck/support/global-setup.ts:17",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:37",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:39",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:44",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:173"
+  ],
+  "proposed_fix": "No change to F11's production code. Leave the shell, the routes and the router options as they are, since the sign-in path does not go through them. Do not raise the test timeout, add retries or mark the two tests flaky. Step 1, for David, since it is his host: the scanning exception for 127.0.0.1 did not take loopback out of the filter. Take loopback out of the filter's interception altogether, not only out of scanning. For example, exclude the test processes (the API's dotnet process, node and Playwright's Chromium) from Web Shield's traffic interception, or turn the Web Shield off for a g4 run. Then run g4 three times at the same HEAD. Step 2, in the UiCheck project only (no package, no production code), build bug2/5's two criteria on F11 unless bug2 lands them on main first, in which case F11 takes them from main. (a) scripts/e2e.mjs writes probe.log in the run's folder. It probes the API's /health and a small loopback server of its own every 500 ms, and on a failed run it prints each target's longest gap. The next stall then shows whether a target that shares nothing with the API stalls too. (b) In support/app.ts, signInThroughPicker gives the goto('/sign-in') and the wait for the demo-picker button each a limit of about 10 s inside the 30 s test. Past the limit it throws one error that names the role, the page URL and each same-origin request still waiting, with its path and how long it waited. The error then names the held request instead of 'Test timeout of 30000ms exceeded' or the context.close at :44. The F3/2 session wait (app.ts:40) stays as it is.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F11-2.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "a UiCheck worker that has not signed in as Admin yet, and a sign-in context whose GET /api/demo-accounts is sent to a sink that never answers, as hold() does. In a second case, the request held is the main bundle, main-*.js",
+      "when": "signedInAs(page, 'Admin') runs, so signInThroughPicker opens /sign-in and waits for 'Sign in as Admin' in the demo picker",
+      "then": "it fails within 12 s, well under the 30 s test timeout, with one error that names Admin, the /sign-in URL and the held request's path as sent with no answer after about 10 s: /api/demo-accounts in the first case, /main-*.js in the second. In neither case is the failure 'Test timeout of 30000ms exceeded' or 'browserContext.close: Target page, context or browser has been closed'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-2.2",
+      "rule_id": "USER-2",
+      "effect": "adds",
+      "given": "npm run e2e -- --ignore-snapshots run against the seeded app on the local Docker Postgres path",
+      "when": "the run ends, passed or failed, and its folder artifacts/e2e-runs/<UTC timestamp>/ is read",
+      "then": "the folder holds probe.log, whose lines run from the first 200 from /health until the API was stopped, at most about 500 ms apart, for two targets: the API's GET /health and a loopback HTTP server that e2e.mjs started itself. Each line has a UTC time, the target, a status or 'no answer', and the elapsed ms. No line holds a token, the seed password, the signing key or a connection string. When a test failed, the console names each target's longest gap with its UTC start",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-2.3",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "the host with loopback taken out of the network filter's interception (not only out of its scanning), at HEAD 514bfea",
+      "when": "g4 (npm run e2e -- --ignore-snapshots) runs three times in a row",
+      "then": "each run passes 195 of 195, including 'admin-resource · ready · 1440' and 'admin-resources · ready · 1440' as the first tests of the first workers, and the filter's StreamFilter.log has no lines for http://127.0.0.1:<run port> in any run's window",
+      "testable": false,
+      "untestable_reason": "The cause is the host's network filter configuration, which lives outside the repo. Only reruns of the gate on David's machine after he changes it can show it, not a test a tester can write against HEAD."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "environment",
+    "windows-host",
+    "loopback",
+    "network-filter",
+    "sign-in",
+    "demo-picker",
+    "timeout",
+    "flaky",
+    "parallel-workers"
+  ],
+  "lesson": "When an e2e sign-in stall comes back after a host-filter scanning exception, look in the filter's own log for loopback requests on a 10 s grid before you suspect app code, because a scanning exception does not take loopback out of the filter's path."
+}
