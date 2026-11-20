@@ -11,7 +11,8 @@
 // report (e2e.json), its HTML report (playwright-report/), its output folder (test-results/: error contexts, traces)
 // and the API process's stdout and stderr (api.stdout.log, api.stderr.log, also echoed to the console as before). No
 // run clears or writes into another run's folder. The JSON report is then copied to artifacts/test-results/e2e.json,
-// which the test ratchet and QA read.
+// which the test ratchet and QA read, or to E2E_LATEST_REPORT if set (a file path; scripts/*.test.mjs point it at a
+// temp file, so their short nested runs never replace the full suite's report).
 // Probe (F11/2, bug2-5.1): the run's folder also holds probe.log, a line every 500 ms for the API's GET /health and for
 // a loopback HTTP server this script starts itself (scripts/probe.mjs, its sockets on a thread of their own,
 // scripts/probe-worker.mjs), from /health's first 200 until the API has
@@ -35,7 +36,9 @@ const repo = path.resolve(uiCheck, '..', '..');
 const web = path.join(repo, 'src', 'Aries.Bookings.Web');
 const appDir = path.join(repo, 'artifacts', 'e2e-app');
 const runsRoot = path.join(repo, 'artifacts', 'e2e-runs');
-const latestReport = path.join(repo, 'artifacts', 'test-results', 'e2e.json');
+const latestReport = process.env.E2E_LATEST_REPORT
+  ? path.resolve(process.env.E2E_LATEST_REPORT)
+  : path.join(repo, 'artifacts', 'test-results', 'e2e.json');
 const playwrightArgs = process.argv.slice(2);
 const onWindows = process.platform === 'win32';
 const inDocker = process.platform !== 'linux' && process.env.E2E_DOCKER !== '0' && !playwrightArgs.includes('--ignore-snapshots');

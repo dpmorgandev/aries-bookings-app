@@ -1,19 +1,17 @@
 import { Browser, BrowserContext, Page, Route, expect, test } from '@playwright/test';
-import { createServer } from 'node:http';
-import { AddressInfo, Socket } from 'node:net';
 import type * as AppModule from '../support/app';
 
 // F11-2.1 (finding F11/2, tightens USER-2): a demo sign-in whose page never finishes loading, or whose demo accounts
 // never answer, fails inside the test within 12 s with one error naming the role, the /sign-in URL and the request
 // that was sent with no answer, never as 'Test timeout of 30000ms exceeded' or as the context.close in
-// signInThroughPicker's finally block (support/app.ts:44).
+// signInThroughPicker's finally block (support/app.ts:131).
 //
 // The sign-in context is the one signInThroughPicker makes for itself (browser.newContext), so for these tests the
 // worker's browser hands it out with the sign-in served by a stand-in: /sign-in and the main bundle are answered by
 // context routes at STAND_IN, the bundle reads GET /api/demo-accounts and draws the demo picker's buttons, and a click
-// stores a session under `aries.session` as the app does. The one held request goes, as hold() sends one, to a sink:
-// a server in this worker that takes it and never answers. Nothing reaches the seeded API, and nothing here needs the
-// app, so this runs with or without BASE_URL.
+// stores a session under `aries.session` as the app does. The one held request is left paused on its route and never
+// answered; it is not sent on anywhere. Nothing reaches the seeded API, and nothing here needs the app, so this runs
+// with or without BASE_URL.
 //
 // signedInAs signs in once per role per worker (support/app.ts:30); a worker that ran a parity test as Admin first
 // would never reach the picker. So each test loads its own copy of support/app.ts, whose session map is empty, and
@@ -64,43 +62,15 @@ function freshApp(): typeof AppModule {
   }
 }
 
-/** As hold()'s sink (support/app.ts:92): takes every request sent to it and never answers until `letGo()`. */
-async function openSink(): Promise<{ origin: string; letGo: () => void }> {
-  const held = new Set<Socket>();
-  let open = true;
-  const server = createServer((request) => {
-    if (!open) request.socket.destroy();
-  });
-  server.on('connection', (socket) => {
-    if (!open) return void socket.destroy();
-    held.add(socket);
-    socket.on('close', () => held.delete(socket));
-  });
-  server.unref();
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve());
-  });
-  const { port } = server.address() as AddressInfo;
-  return {
-    origin: `http://127.0.0.1:${port}`,
-    letGo: () => {
-      if (!open) return;
-      open = false;
-      for (const socket of held) socket.destroy();
-      server.close();
-    },
-  };
-}
-
 type Held = 'demo-accounts' | 'main-bundle' | null;
 
 /** Serves the stand-in sign-in on `context`; the `held` request is left paused and never answered. */
-async function serveStandIn(context: BrowserContext, held: Held, sinkOrigin: string) {
+async function serveStandIn(context: BrowserContext, held: Held) {
   await context.route(`${STAND_IN}/**`, async (route: Route) => {
     const url = new URL(route.request().url());
     const isHeld = (held === 'demo-accounts' && url.pathname === '/api/demo-accounts') || (held === 'main-bundle' && url.pathname === MAIN_BUNDLE);
-    // Left paused, never answered: Chromium fails a request from this server-less page sent on to a loopback sink at once.
+    // Left paused, never answered, not sent on to a loopback sink as hold() does: Chromium fails such a request from
+    // this server-less page at once.
     if (isHeld) return new Promise<void>(() => undefined);
     if (url.pathname === '/sign-in') return route.fulfill({ status: 200, contentType: 'text/html', body: SIGN_IN_HTML });
     if (url.pathname === MAIN_BUNDLE) return route.fulfill({ status: 200, contentType: 'text/javascript', body: MAIN_JS });
@@ -111,16 +81,15 @@ async function serveStandIn(context: BrowserContext, held: Held, sinkOrigin: str
 
 /**
  * Until `restore()`, every context the worker's browser makes is the stand-in sign-in (its baseURL STAND_IN, `held`
- * sent to a sink). `restore()` puts newContext back, closes those contexts and lets the sink go.
+ * left paused and never answered). `restore()` puts newContext back and closes those contexts.
  */
 async function standInSignIn(browser: Browser, held: Held) {
-  const sink = await openSink();
   const made: BrowserContext[] = [];
   const original = browser.newContext;
   browser.newContext = async (options) => {
     const context = await original.call(browser, { ...options, baseURL: STAND_IN });
     made.push(context);
-    await serveStandIn(context, held, sink.origin);
+    await serveStandIn(context, held);
     return context;
   };
   return {
@@ -128,7 +97,6 @@ async function standInSignIn(browser: Browser, held: Held) {
     restore: async () => {
       browser.newContext = original;
       for (const context of made) await context.close().catch(() => undefined);
-      sink.letGo();
     },
   };
 }

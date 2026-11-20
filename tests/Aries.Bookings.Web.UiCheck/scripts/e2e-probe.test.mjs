@@ -8,9 +8,11 @@
 // answer'> <elapsed> ms"; no line holding a token, a password, the signing key or a connection string. After the
 // failed run the console names each target's longest gap with its UTC start.
 // It needs what `npm run e2e` needs (Docker or E2E_DATABASE, dotnet, the web app's packages); E2E_SKIP_BUILD is
-// passed through unchanged.
+// passed through unchanged. Each run's latest-report copy goes to a temp file (E2E_LATEST_REPORT), never to
+// artifacts/test-results/e2e.json, the full suite's report that the ratchet and QA read.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,12 +34,16 @@ const ISO = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z/;
 // characters (the run's seed password is 24 of them, the signing key 64; a time or a loopback URL has none).
 const SECRET = /password|username=|host=|database=|bearer|authorization|signingkey|demopassword|eyJ[A-Za-z0-9_-]{8,}|[A-Za-z0-9_-]{24,}/i;
 
+/** Where these runs' latest-report copies go: a temp folder of this test file's own, removed when it ends. */
+const latestDir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-probe-latest-'));
+test.after(() => fs.rmSync(latestDir, { recursive: true, force: true }));
+
 /** One `node scripts/e2e.mjs <args>`, its console echoed to stderr and kept. */
 function runSuite(args, env = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [path.join(uiCheck, 'scripts', 'e2e.mjs'), ...args], {
       cwd: uiCheck,
-      env: { ...process.env, ...env },
+      env: { ...process.env, ...env, E2E_LATEST_REPORT: path.join(latestDir, 'e2e.json') },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let output = '';
