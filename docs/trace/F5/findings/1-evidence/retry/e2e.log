@@ -1,0 +1,418 @@
+
+> aries-bookings-web-uicheck@0.0.0 e2e
+> node scripts/e2e.mjs --ignore-snapshots
+
+
+> aries-bookings-web@0.0.0 build
+> ng build
+
+❯ Building...
+✔ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+main-5TX63OOF.js    | main          | 601.18 kB |               132.98 kB
+styles-6XMSCCLT.css | styles        |  63.45 kB |                 8.34 kB
+
+                    | Initial total | 664.63 kB |               141.32 kB
+
+Application bundle generation complete. [3.762 seconds] - 2026-11-20T19:07:53.256Z
+
+▲ [WARNING] bundle initial exceeded maximum budget. Budget 650.00 kB was not met by 14.63 kB with a total of 664.63 kB.
+
+
+Output location: <repo>\src\Aries.Bookings.Web\dist\aries-bookings-web
+
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  Aries.Bookings.Domain -> <repo>\src\Aries.Bookings.Domain\bin\Release\net10.0\Aries.Bookings.Domain.dll
+  Aries.Bookings.Services -> <repo>\src\Aries.Bookings.Services\bin\Release\net10.0\Aries.Bookings.Services.dll
+  Aries.Bookings.Persistence -> <repo>\src\Aries.Bookings.Persistence\bin\Release\net10.0\Aries.Bookings.Persistence.dll
+  Aries.Bookings.Api -> <repo>\src\Aries.Bookings.Api\bin\Release\net10.0\Aries.Bookings.Api.dll
+  Aries.Bookings.Api -> <repo>\artifacts\e2e-app\
+(node:62280) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://127.0.0.1:58593
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: E2e
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: <repo>\artifacts\e2e-app
+
+Running 252 tests using 2 workers
+
+  ✘    1 [1440] › support\suite.ts:19:7 › admin-resources · ready · 1440 (10.3s)
+  ✘    2 [1440] › support\suite.ts:19:7 › admin-resource · ready · 1440 (10.3s)
+  ✓    4 [1440] › support\suite.ts:19:7 › admin-resource · loading · 1440 (923ms)
+  ✓    3 [1440] › support\suite.ts:19:7 › admin-resources · loading · 1440 (1.1s)
+  ✓    5 [1440] › support\suite.ts:19:7 › admin-resource · error · 1440 (398ms)
+  ✓    6 [1440] › support\suite.ts:19:7 › admin-resources · empty · 1440 (800ms)
+  ✓    8 [1440] › support\suite.ts:19:7 › admin-resources · error · 1440 (424ms)
+  ✓    7 [1440] › support\suite.ts:19:7 › admin-resource · busy · 1440 (11.1s)
+  ✘    9 [1440] › support\suite.ts:19:7 › admin-resources · overflow · 1440 (5.3s)
+  ✓   10 [1440] › support\suite.ts:19:7 › admin-resource · success · 1440 (1.7s)
+  ✓   12 [1440] › support\suite.ts:19:7 › admin-resource · violation · 1440 (1.1s)
+  ✓   11 [1440] › support\suite.ts:19:7 › admin-resources · busy · 1440 (1.5s)
+  ✓   13 [1440] › support\suite.ts:19:7 › admin-resource · preview · 1440 (1.1s)
+  ✓   14 [1440] › support\suite.ts:19:7 › admin-resources · success · 1440 (1.1s)
+  ✓   15 [1440] › support\suite.ts:19:7 › admin-resource · confirm · 1440 (693ms)
+  ✓   16 [1440] › support\suite.ts:19:7 › admin-resources · violation · 1440 (1.1s)
+  ✓   17 [1440] › support\suite.ts:19:7 › admin-resource · forbidden · 1440 (400ms)
+  ✓   18 [1440] › support\suite.ts:19:7 › admin-resources · forbidden · 1440 (455ms)
+  ✘   20 [1440] › parity\admin-resources.spec.ts:110:1 › A11Y-1 · admin-resources · axe (13.8s)
+  ✓   21 [1440] › parity\admin-resources.spec.ts:117:1 › USER-2 · admin-resources · forbidden · Enter on Back to find opens /find in the app with no second resource read (647ms)
+  ✓   22 [1440] › parity\admin-resources.spec.ts:146:1 › RES-1 · admin-resources · a duplicate name through the real API reads the signed words in the summary and on the name field (416ms)
+  ✓   23 [1440] › parity\admin-resources.spec.ts:157:1 › USER-2 · admin-resources · forbidden shows its own signed line, not the API detail (208ms)
+  ✓   24 [1440] › parity\admin-resources.spec.ts:180:1 › RES-4 · admin-resources · the catering menu lists each item GET /api/catering-items sent, Active, each with its Retire button (298ms)
+  ✓   25 [1440] › parity\admin-resources.spec.ts:197:1 › UX-2 · admin-resources · a double click on Add menu item sends one POST with exactly {name, description}, and the button is busy (284ms)
+  ✓   26 [1440] › parity\admin-resources.spec.ts:219:1 › RES-4 · admin-resources · one click on Retire Fruit bowl sends exactly {} with no reason asked, and, answered as variant catering-retire, shows Fruit bowl Retired with no Retire button (275ms)
+  ✓   27 [1440] › support\suite.ts:19:7 › admin-users · ready · 1440 (625ms)
+  ✓   28 [1440] › support\suite.ts:19:7 › admin-users · loading · 1440 (398ms)
+  ✓   29 [1440] › support\suite.ts:19:7 › admin-users · empty · 1440 (597ms)
+  ✓   30 [1440] › support\suite.ts:19:7 › admin-users · error · 1440 (387ms)
+  ✓   31 [1440] › support\suite.ts:19:7 › admin-users · busy · 1440 (1.4s)
+  ✓   19 [1440] › parity\admin-resource.spec.ts:116:1 › A11Y-1 · admin-resource · axe (27.3s)
+  ✓   33 [1440] › parity\admin-resource.spec.ts:122:1 › RES-2 · admin-resource · emptied name and seats read the signed shape messages, in order, and send no PUT (343ms)
+  ✓   34 [1440] › parity\admin-resource.spec.ts:139:1 › USER-2 · admin-resource · forbidden shows its own signed line, not the API detail (222ms)
+  ✓   32 [1440] › support\suite.ts:19:7 › admin-users · success · 1440 (954ms)
+  ✓   35 [1440] › parity\admin-resource.spec.ts:158:3 › admin-resource · held writes and the shared database › A11Y-1 · admin-resource · busy, then its held retirement let go, as a closing page can let it go (658ms)
+  ✓   37 [1440] › parity\admin-resource.spec.ts:170:3 › admin-resource · held writes and the shared database › A11Y-1 · admin-resource · Hampstead after busy is still in service as seeded, its Retire button there (242ms)
+  ✓   36 [1440] › support\suite.ts:19:7 › admin-users · violation · 1440 (802ms)
+  ✓   38 [1440] › parity\admin-resource.spec.ts:220:1 › RES-5 · admin-resource · block · ready · the empty block form, with Block Board Room, as signed (529ms)
+  ✓   39 [1440] › support\suite.ts:19:7 › admin-users · confirm · 1440 (676ms)
+  ✓   40 [1440] › parity\admin-resource.spec.ts:227:1 › RES-5 · admin-resource · block · preview · the real 409 lists Priya Shah’s Supplier meeting 24/11/2026 13:00–16:00 first, as signed, and cancels nothing (1.1s)
+  ✓   41 [1440] › support\suite.ts:19:7 › admin-users · deactivated · 1440 (1.0s)
+  ✓   42 [1440] › parity\admin-resource.spec.ts:252:1 › UX-2 · admin-resource · block · a double click on Block Board Room and cancel 1 booking sends one POST with cancelClashes: true and a new Idempotency-Key, and the button is busy (602ms)
+  ✓   44 [1440] › parity\admin-resource.spec.ts:274:1 › RES-2 · admin-resource · retire preview reads Board Room’s future bookings from the real API: the seed’s five, soonest first (355ms)
+  ✓   45 [1440] › parity\admin-resource.spec.ts:363:3 › CON-11 · admin-resource · preview · the rules’ preview, Max 4 h to 2 h for every room, matches the signed preview’s rules and constraint preview · 1440 (865ms)
+  ✓   46 [1440] › parity\admin-resource.spec.ts:371:1 › A11Y-1 · admin-resource · axe of the rules’ preview, at both widths (2.0s)
+  ✓   47 [1440] › parity\admin-resource.spec.ts:375:1 › CON-1 · admin-resource · the Rules form shows Board Room’s rules as GET …/constraints and the Room defaults read them: 4 h, 60 days, Mon–Fri 08:00–19:00, Everyone, approval ticked (355ms)
+  ✓   48 [1440] › parity\admin-resource.spec.ts:394:1 › CON-10 · admin-resource · Members see, for Board Room, the words GET /api/resources/{id}/rules sent, joined with " · " (243ms)
+  ✓   49 [1440] › parity\admin-resource.spec.ts:406:1 › CON-11 · admin-resource · Board Room only at 2 h: the real preview lists the bookings the API says would break, and Cancel the change saves nothing (465ms)
+  ✓   50 [1440] › parity\admin-resource.spec.ts:440:1 › UX-2 · admin-resource · a double click on Save the rules anyway sends one PUT with exactly the previewed set, and the button is busy (424ms)
+  ✓   51 [1440] › parity\admin-resource.spec.ts:459:1 › UX-2 · admin-resource · a double click on Save the rules sends one preview, held, and the button is busy (334ms)
+  ✓   52 [1440] › parity\admin-resource.spec.ts:477:1 › CON-11 · admin-resource · Every room at 2 h: the real POST /api/resource-types/Room/constraint-previews lists 822, 826 and 831 as the API says, and Cancel the change saves nothing (551ms)
+  ✓   53 [1440] › parity\admin-resource.spec.ts:512:1 › UX-2 · admin-resource · Every room: a double click on Save the rules anyway sends one PUT /api/resource-types/Room/constraints with exactly the previewed defaults, and the button is busy (437ms)
+  ✓   54 [1440] › support\suite.ts:19:7 › book · ready · 1440 (1.3s)
+  ✓   55 [1440] › support\suite.ts:19:7 › book · loading · 1440 (1.1s)
+  ✓   56 [1440] › support\suite.ts:19:7 › book · busy · 1440 (1.5s)
+  ✓   57 [1440] › support\suite.ts:19:7 › book · clash · 1440 (1.5s)
+  ✓   58 [1440] › support\suite.ts:19:7 › book · success · 1440 (1.2s)
+  ✓   59 [1440] › support\suite.ts:19:7 › book · invalid · 1440 (1.3s)
+  ✓   43 [1440] › parity\admin-users.spec.ts:112:1 › A11Y-1 · admin-users · axe (14.9s)
+  ✓   61 [1440] › parity\admin-users.spec.ts:118:1 › USER-1 · admin-users · a duplicate email through the real API reads the signed words in the summary and on the email field (330ms)
+  ✓   62 [1440] › parity\admin-users.spec.ts:135:3 › admin-users · held writes and the shared database › A11Y-1 · admin-users · busy, then its held writes let go, as a closing page can let them go (686ms)
+  ✓   60 [1440] › support\suite.ts:19:7 › book · violation · 1440 (1.4s)
+  ✓   63 [1440] › parity\admin-users.spec.ts:147:3 › admin-users · held writes and the shared database › A11Y-1 · admin-users · ready after busy lists exactly the seeded users, with Ben Carter still active (233ms)
+  ✓   65 [1440] › support\suite.ts:19:7 › booking · ready · 1440 (1.0s)
+  ✓   64 [1440] › support\suite.ts:19:7 › book · out-of-hours · 1440 (1.5s)
+  ✓   66 [1440] › support\suite.ts:19:7 › booking · loading · 1440 (341ms)
+  ✓   68 [1440] › support\suite.ts:19:7 › booking · error · 1440 (384ms)
+  ✓   69 [1440] › support\suite.ts:19:7 › booking · busy · 1440 (1.0s)
+  ✓   67 [1440] › support\suite.ts:19:7 › book · overflow · 1440 (1.7s)
+  ✓   70 [1440] › support\suite.ts:19:7 › booking · confirm · 1440 (564ms)
+  ✓   72 [1440] › support\suite.ts:19:7 › booking · clash · 1440 (1.0s)
+  ✓   71 [1440] › support\suite.ts:19:7 › book · pending · 1440 (1.3s)
+  ✓   73 [1440] › support\suite.ts:19:7 › booking · success · 1440 (836ms)
+  ✓   74 [1440] › support\suite.ts:19:7 › book · error · 1440 (934ms)
+  ✓   75 [1440] › support\suite.ts:19:7 › booking · cancelled · 1440 (827ms)
+  ✓   77 [1440] › support\suite.ts:19:7 › booking · forbidden · 1440 (351ms)
+  ✓   78 [1440] › support\suite.ts:19:7 › booking · already-cancelled · 1440 (798ms)
+  ✓   79 [1440] › parity\booking.spec.ts:132:1 › A11Y-1 · booking · axe (15.2s)
+  ✓   80 [1440] › parity\booking.spec.ts:138:1 › BOOK-4 · booking · the demo member opening Jordan Lee’s 820 gets the API’s 403 and the signed This booking isn’t yours. (219ms)
+  ✓   81 [1440] › parity\booking.spec.ts:154:1 › BOOK-1 · booking · moving 828 to 24/11/2026 14:00–15:00 is refused with 409; the clash names 14:00–15:00 and 828 keeps 25/11/2026 15:00–17:00 (468ms)
+  ✓   82 [1440] › parity\booking.spec.ts:171:1 › UX-2 · booking · a double click on Save change sends one PUT with exactly {start, end, attendees, title}; the button is busy and Cancel booking waits (393ms)
+  ✓   83 [1440] › parity\booking.spec.ts:189:1 › UX-2 · booking · a double click on the cancel confirm sends one POST …/cancellation, with no Idempotency-Key, and the confirm is busy (556ms)
+  ✓   84 [1440] › support\suite.ts:19:7 › find · ready · 1440 (851ms)
+  ✓   85 [1440] › support\suite.ts:19:7 › find · loading · 1440 (735ms)
+  ✓   86 [1440] › support\suite.ts:19:7 › find · empty · 1440 (841ms)
+  ✓   87 [1440] › support\suite.ts:19:7 › find · error · 1440 (761ms)
+  ✓   88 [1440] › support\suite.ts:19:7 › find · out-of-hours · 1440 (882ms)
+  ✓   89 [1440] › support\suite.ts:19:7 › find · overflow · 1440 (831ms)
+  ✓   76 [1440] › parity\book.spec.ts:252:1 › A11Y-1 · book · axe (25.1s)
+  ✓   91 [1440] › parity\book.spec.ts:257:1 › BOOK-1 · book · Thames 24/11/2026 14:00–15:00, the seed’s taken slot, is refused by the API with 409 and the clash panel names 14:00–15:00 (827ms)
+  ✓   92 [1440] › parity\book.spec.ts:272:1 › BOOK-9 · book · the 409 offers Thames at another time and Kew at 14:00–15:00, each as one Book button (856ms)
+  ✓   93 [1440] › parity\book.spec.ts:284:1 › UX-2 · book · a double click on Book Thames sends one POST, with an Idempotency-Key and exactly the C8.6 body, and the button is busy (792ms)
+  ✓   94 [1440] › parity\book.spec.ts:303:1 › BOOK-2 · book · End 13:00 before the 15:00 start is sent once, and its 400 shows 2 fields to fix and each error beside its field (722ms)
+  ✓   95 [1440] › parity\book.spec.ts:320:1 › BOOK-2 · book · Start 14:10 shows the time-field’s own quarter-hour error under 1 field to fix, and sends no POST (688ms)
+  ✓   96 [1440] › parity\book.spec.ts:341:3 › A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header reads Thames and 6 / 8 people / seats, and the booking form is still loading · 1440 (550ms)
+  ✓   97 [1440] › parity\book.spec.ts:352:3 › A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header meta reads Room · London office · L4, 8 seats · Times are UK time. · 1440 (527ms)
+  ✓   98 [1440] › parity\book.spec.ts:366:3 › BOOK-10 · book · ready as an Admin, with Book for, matches the signed ready page · 1440 (1.2s)
+  ✓   99 [1440] › parity\book.spec.ts:372:3 › BOOK-10 · book · busy as an Admin, with Book for, matches the signed busy page · 1440 (1.4s)
+  ✓  100 [1440] › parity\book.spec.ts:383:1 › A11Y-1 · book · axe of ready as an Admin, with Book for, at both widths (2.1s)
+  ✓   90 [1440] › parity\find.spec.ts:79:1 › A11Y-1 · find · axe (11.6s)
+  ✓  101 [1440] › parity\book.spec.ts:389:1 › CON-10 · book · Thames’s rules panel shows the words GET /api/resources/{id}/rules sent, each with its rule ID, in order (602ms)
+  ✓  102 [1440] › parity\find.spec.ts:84:1 › RES-3 · find · Room 24/11/2026 15:00–16:00 for 6 with Screen offers Kew, then Thames, from the real API (495ms)
+  ✓  104 [1440] › parity\find.spec.ts:94:1 › UX-1 · find · 24/11/2026 14:00–15:00 typed in an en-US browser stays 24/11/2026, 14:00, 15:00 and is sent as 14:00Z–15:00Z (442ms)
+  ✓  103 [1440] › parity\book.spec.ts:403:1 › BOOK-3 · book · Thames 25/11/2026 16:00–21:00 is refused by the real API with one 422 naming CON-1 and CON-4, and both are listed with their rule IDs (769ms)
+  ✓  105 [1440] › parity\find.spec.ts:204:1 › CON-10 · find · Room 24/11/2026 08:00–09:00 for 2: each of the six cards shows the rules the availability answer sent for it, in order (483ms)
+  ✓  106 [1440] › parity\book.spec.ts:423:1 › RES-4 · book · the catering add-on offers No catering, then each item GET /api/catering-items sent, in order (557ms)
+  ✓  107 [1440] › parity\find.spec.ts:221:1 › CON-4 · find · Room 24/11/2026 18:00–20:00 offers no room and says rooms can be booked Mon–Fri 08:00–19:00, naming CON-4 (501ms)
+  ✓  108 [1440] › parity\book.spec.ts:435:1 › UX-2 · book · with Sandwich platter for 6, a double click on Book Thames sends one POST with exactly the C8.6 body and catering, and the button is busy (679ms)
+  ✓  109 [1440] › parity\find.spec.ts:231:1 › CON-10 · find · out-of-hours words its window with the CON-4 text GET /api/resource-types/Room/rules sent (490ms)
+  ✓  110 [1440] › parity\book.spec.ts:456:1 › BOOK-10 · book · as an Admin, Book for offers the seven active users and booking for Jordan Lee sends forUserId with exactly the C8.6 body (645ms)
+  ✓  111 [1440] › support\suite.ts:19:7 › my-bookings · ready · 1440 (460ms)
+  ✓  113 [1440] › support\suite.ts:19:7 › my-bookings · loading · 1440 (332ms)
+  ✓  112 [1440] › parity\book.spec.ts:482:1 › BOOK-10 · book · a Member sees the rules and the catering add-on but no Book for (549ms)
+  ✓  114 [1440] › support\suite.ts:19:7 › my-bookings · empty · 1440 (374ms)
+  ✓  115 [1440] › parity\book.spec.ts:491:1 › CON-9 · book · Board Room’s 201 with status Pending reads Sent for approval, says an admin approves it, and never says Booked (601ms)
+  ✓  116 [1440] › support\suite.ts:19:7 › my-bookings · error · 1440 (375ms)
+  ✓  117 [1440] › parity\book.spec.ts:502:1 › CON-10 · book · the rules read failing says the rules for Thames did not load, so the booking can’t be checked yet (568ms)
+  ✓  118 [1440] › support\suite.ts:19:7 › my-bookings · cancelled · 1440 (605ms)
+  ✓  119 [1440] › support\suite.ts:19:7 › not-found · empty · 1440 (382ms)
+  ✓  121 [1440] › support\suite.ts:19:7 › not-found · forbidden · 1440 (371ms)
+  ✓  122 [1440] › parity\not-found.spec.ts:23:1 › A11Y-1 · not-found · axe (2.3s)
+  ✓  123 [1440] › support\suite.ts:19:7 › sign-in · ready · 1440 (431ms)
+  ✓  124 [1440] › support\suite.ts:19:7 › sign-in · busy · 1440 (500ms)
+  ✓  125 [1440] › support\suite.ts:19:7 › sign-in · error · 1440 (610ms)
+  ✓  126 [1440] › support\suite.ts:19:7 › sign-in · deactivated · 1440 (528ms)
+  ✓  120 [1440] › parity\my-bookings.spec.ts:124:1 › A11Y-1 · my-bookings · axe (6.8s)
+  ✓  128 [1440] › parity\my-bookings.spec.ts:130:1 › BOOK-6 · my-bookings · reads upcoming from=2026-11-23 sort=start and past to=2026-11-22 sort=-start, and shows Interview prep first (220ms)
+  ✓  129 [1440] › parity\my-bookings.spec.ts:149:1 › BOOK-4 · my-bookings · Sam’s cancelled Retrospective stays in the past list: Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online (296ms)
+  ✓  130 [1440] › runner\runner.spec.ts:25:1 › USER-2 · a plain-HTTP BASE_URL on the Docker host gets the secure-origin switch for exactly that origin (1ms)
+  ✓  131 [1440] › runner\runner.spec.ts:30:1 › USER-2 · a loopback or HTTPS BASE_URL, or none, gets no secure-origin switch (1ms)
+  ✓  132 [1440] › runner\runner.spec.ts:37:1 › A11Y-1 · the secure-context guard fails at once with one error naming an origin that is not a secure context (86ms)
+  ✓  133 [1440] › runner\runner.spec.ts:48:1 › A11Y-1 · the secure-context guard lets a page that is a secure context through (81ms)
+  ✓  127 [1440] › parity\sign-in.spec.ts:51:1 › A11Y-1 · sign-in · axe (5.2s)
+  ✓  135 [1440] › parity\sign-in.spec.ts:79:1 › USER-2 · the sign-in page is a secure context, so crypto.randomUUID exists (193ms)
+  ✓  136 [1440] › parity\sign-in.spec.ts:87:3 › USER-2 · Sign in as Admin sends one POST /api/demo-sessions, answers 201 and stores the session in 10 s (262ms)
+  ✓  137 [1440] › parity\sign-in.spec.ts:87:3 › USER-2 · Sign in as Member sends one POST /api/demo-sessions, answers 201 and stores the session in 10 s (261ms)
+  ✓  138 [1440] › parity\sign-in.spec.ts:129:1 › USER-2 · a wrong password sends one POST /api/sessions, answers 401 and shows "not recognised" (371ms)
+  ✓  139 [1440] › parity\sign-in.spec.ts:141:1 › USER-3 · a deactivated user with the right password gets one POST, 401 and the same words as a wrong password (602ms)
+  ✓  140 [1440] › runner\sign-in-hold.spec.ts:165:1 › stand-in sign-in · with nothing held, a fresh signedInAs signs in as Admin through the stand-in demo picker (241ms)
+  ✓  134 [1440] › runner\runner.spec.ts:54:1 › A11Y-1 · a demo sign-in that stores no session fails in about 10 s naming the role, not at the test timeout (10.1s)
+  ✓  142 [1440] › runner\runner.spec.ts:67:1 › A11Y-1 · the session wait returns the stored session as soon as the app writes it (279ms)
+  ✓  143 [1440] › runner\runner.spec.ts:74:1 › A11Y-1 · E2E_SHOTS set to the empty string shoots no screen (1ms)
+  ✓  144 [1440] › runner\runner.spec.ts:79:1 › A11Y-1 · E2E_SHOTS set to whitespace shoots no screen (2ms)
+  ✓  145 [1440] › runner\runner.spec.ts:84:1 › A11Y-1 · E2E_SHOTS naming another screen does not shoot this one (0ms)
+  ✓  146 [1440] › runner\runner.spec.ts:88:1 › A11Y-1 · E2E_SHOTS unset, or naming the screen, shoots it (1ms)
+  ✓  147 [1440] › runner\runner.spec.ts:94:1 › A11Y-1 · with E2E_SHOTS empty, shoot() takes no screenshot and writes no snapshot file (72ms)
+  ✓  148 [1440] › runner\runner.spec.ts:119:1 › A11Y-1 · Playwright writes no snapshot unless --update-snapshots is given (0ms)
+  ✓  149 [1440] › runner\runner.spec.ts:130:1 › A11Y-1 · the Tab check starts from the top: with focus left on the last control it still reports a missing outline, and nothing to focus (838ms)
+  ✓  150 [1440] › runner\runner.spec.ts:174:1 › A11Y-1 · check 4 still fails a button clipped out of view by an overflow-x: hidden region (142ms)
+  ✓  151 [1440] › runner\runner.spec.ts:191:1 › A11Y-1 · check 4 scrolls a button in a sideways-scrolling table frame into view and passes it inside the frame and the viewport (172ms)
+  ✓  152 [1440] › runner\runner.spec.ts:211:1 › A11Y-1 · the same table in an overflow-x: visible frame scrolls the page sideways and fails expectParity on no sideways scroll (114ms)
+  ✓  153 [390] › support\suite.ts:19:7 › admin-resource · ready · 390 (1.0s)
+  ✓  154 [390] › support\suite.ts:19:7 › admin-resource · loading · 390 (303ms)
+  ✓  155 [390] › support\suite.ts:19:7 › admin-resource · error · 390 (308ms)
+  ✓  141 [1440] › runner\sign-in-hold.spec.ts:176:1 › USER-2 · a demo sign-in whose GET /api/demo-accounts never answers fails within 12 s, naming Admin, /sign-in and /api/demo-accounts (10.2s)
+  ✓  156 [390] › support\suite.ts:19:7 › admin-resource · busy · 390 (1.5s)
+  ✓  158 [390] › support\suite.ts:19:7 › admin-resource · success · 390 (1.5s)
+  ✓  159 [390] › support\suite.ts:19:7 › admin-resource · violation · 390 (1.1s)
+  ✓  160 [390] › support\suite.ts:19:7 › admin-resource · preview · 390 (1.1s)
+  ✓  161 [390] › support\suite.ts:19:7 › admin-resource · confirm · 390 (709ms)
+  ✓  162 [390] › support\suite.ts:19:7 › admin-resource · forbidden · 390 (412ms)
+  ✓  163 [390] › parity\admin-resource.spec.ts:363:3 › CON-11 · admin-resource · preview · the rules’ preview, Max 4 h to 2 h for every room, matches the signed preview’s rules and constraint preview · 390 (853ms)
+  ✓  164 [390] › support\suite.ts:19:7 › admin-resources · ready · 390 (942ms)
+  ✓  165 [390] › support\suite.ts:19:7 › admin-resources · loading · 390 (377ms)
+  ✓  166 [390] › support\suite.ts:19:7 › admin-resources · empty · 390 (764ms)
+  ✓  167 [390] › support\suite.ts:19:7 › admin-resources · error · 390 (431ms)
+  ✓  168 [390] › support\suite.ts:19:7 › admin-resources · overflow · 390 (416ms)
+  ✓  157 [1440] › runner\sign-in-hold.spec.ts:183:1 › USER-2 · a demo sign-in whose main bundle (main-*.js) never answers fails within 12 s, naming Admin, /sign-in and /main-*.js (10.2s)
+  ✓  169 [390] › support\suite.ts:19:7 › admin-resources · busy · 390 (934ms)
+  ✓  170 [390] › support\suite.ts:19:7 › admin-resources · success · 390 (1.1s)
+  ✓  172 [390] › support\suite.ts:19:7 › admin-resources · violation · 390 (873ms)
+  ✓  171 [390] › support\suite.ts:19:7 › admin-users · ready · 390 (997ms)
+  ✓  173 [390] › support\suite.ts:19:7 › admin-resources · forbidden · 390 (392ms)
+  ✓  174 [390] › support\suite.ts:19:7 › admin-users · loading · 390 (322ms)
+  ✓  176 [390] › support\suite.ts:19:7 › admin-users · empty · 390 (469ms)
+  ✓  177 [390] › support\suite.ts:19:7 › admin-users · error · 390 (319ms)
+  ✓  175 [390] › support\suite.ts:19:7 › book · ready · 390 (1.1s)
+  ✓  178 [390] › support\suite.ts:19:7 › admin-users · busy · 390 (1.3s)
+  ✓  179 [390] › support\suite.ts:19:7 › book · loading · 390 (1.1s)
+  ✓  180 [390] › support\suite.ts:19:7 › admin-users · success · 390 (854ms)
+  ✓  181 [390] › support\suite.ts:19:7 › book · busy · 390 (1.3s)
+  ✓  182 [390] › support\suite.ts:19:7 › admin-users · violation · 390 (715ms)
+  ✓  184 [390] › support\suite.ts:19:7 › admin-users · confirm · 390 (644ms)
+  ✓  183 [390] › support\suite.ts:19:7 › book · clash · 390 (1.3s)
+  ✓  185 [390] › support\suite.ts:19:7 › admin-users · deactivated · 390 (949ms)
+  ✓  186 [390] › support\suite.ts:19:7 › book · success · 390 (1.1s)
+  ✓  187 [390] › support\suite.ts:19:7 › booking · ready · 390 (977ms)
+  ✓  189 [390] › support\suite.ts:19:7 › booking · loading · 390 (359ms)
+  ✓  190 [390] › support\suite.ts:19:7 › booking · error · 390 (333ms)
+  ✓  188 [390] › support\suite.ts:19:7 › book · invalid · 390 (1.2s)
+  ✓  191 [390] › support\suite.ts:19:7 › booking · busy · 390 (892ms)
+  ✓  193 [390] › support\suite.ts:19:7 › booking · confirm · 390 (506ms)
+  ✓  192 [390] › support\suite.ts:19:7 › book · violation · 390 (1.3s)
+  ✓  194 [390] › support\suite.ts:19:7 › booking · clash · 390 (904ms)
+  ✓  195 [390] › support\suite.ts:19:7 › book · out-of-hours · 390 (1.4s)
+  ✓  196 [390] › support\suite.ts:19:7 › booking · success · 390 (817ms)
+  ✓  198 [390] › support\suite.ts:19:7 › booking · cancelled · 390 (779ms)
+  ✓  199 [390] › support\suite.ts:19:7 › booking · forbidden · 390 (334ms)
+  ✓  197 [390] › support\suite.ts:19:7 › book · overflow · 390 (1.5s)
+  ✓  200 [390] › support\suite.ts:19:7 › booking · already-cancelled · 390 (768ms)
+  ✓  201 [390] › support\suite.ts:19:7 › book · pending · 390 (1.1s)
+  ✓  202 [390] › support\suite.ts:19:7 › find · ready · 390 (827ms)
+  ✓  203 [390] › support\suite.ts:19:7 › book · error · 390 (877ms)
+  ✓  204 [390] › support\suite.ts:19:7 › find · loading · 390 (773ms)
+  ✓  205 [390] › parity\book.spec.ts:341:3 › A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header reads Thames and 6 / 8 people / seats, and the booking form is still loading · 390 (547ms)
+  ✓  207 [390] › parity\book.spec.ts:352:3 › A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header meta reads Room · London office · L4, 8 seats · Times are UK time. · 390 (551ms)
+  ✓  206 [390] › support\suite.ts:19:7 › find · empty · 390 (875ms)
+  ✓  209 [390] › support\suite.ts:19:7 › find · error · 390 (792ms)
+  ✓  208 [390] › parity\book.spec.ts:366:3 › BOOK-10 · book · ready as an Admin, with Book for, matches the signed ready page · 390 (1.2s)
+  ✓  210 [390] › support\suite.ts:19:7 › find · out-of-hours · 390 (951ms)
+  ✓  211 [390] › parity\book.spec.ts:372:3 › BOOK-10 · book · busy as an Admin, with Book for, matches the signed busy page · 390 (1.3s)
+  ✓  212 [390] › support\suite.ts:19:7 › find · overflow · 390 (769ms)
+  ✓  213 [390] › support\suite.ts:19:7 › my-bookings · ready · 390 (418ms)
+  ✓  214 [390] › parity\find.spec.ts:168:1 › RES-3 · Finding F4/11 · find · empty · the action’s right edge is at or left of the empty state’s content box · 390 (533ms)
+  ✓  215 [390] › support\suite.ts:19:7 › my-bookings · loading · 390 (389ms)
+  ✓  216 [390] › parity\find.spec.ts:184:1 › RES-3 · Finding F4/11 · find · empty · a 60-character action label wraps inside the content box and the page does not scroll sideways · 390 (565ms)
+  ✓  217 [390] › support\suite.ts:19:7 › my-bookings · empty · 390 (375ms)
+  ✓  218 [390] › support\suite.ts:19:7 › not-found · empty · 390 (349ms)
+  ✓  219 [390] › support\suite.ts:19:7 › my-bookings · error · 390 (365ms)
+  ✓  220 [390] › support\suite.ts:19:7 › not-found · forbidden · 390 (353ms)
+  ✓  221 [390] › support\suite.ts:19:7 › my-bookings · cancelled · 390 (633ms)
+  ✓  222 [390] › support\suite.ts:19:7 › sign-in · ready · 390 (451ms)
+  ✓  223 [390] › support\suite.ts:19:7 › sign-in · busy · 390 (442ms)
+  ✓  224 [390] › support\suite.ts:19:7 › sign-in · error · 390 (523ms)
+  ✓  225 [390] › support\suite.ts:19:7 › sign-in · deactivated · 390 (411ms)
+
+
+  1) [1440] › support\suite.ts:19:7 › admin-resource · ready · 1440 ────────────────────────────────
+
+    Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:58593/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:
+      GET /main-5TX63OOF.js · sent, no answer after 10.0 s
+      GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s
+
+       at support\app.ts:96
+
+      94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;
+      95 |   });
+    > 96 |   return new Error(
+         |          ^
+      97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +
+      98 |       (lines.length > 0 ? `same-origin requests still waiting:\n${lines.join('\n')}` : 'no same-origin request was still waiting') +
+      99 |       (failed.length > 0 ? `\nsame-origin requests that failed:\n${failed.join('\n')}` : ''),
+        at heldSignInError (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:96:10)
+        at signInThroughPicker (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:113:13)
+        at signedInAs (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:157:14)
+        at open (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resource.spec.ts:32:3)
+        at openReady (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resource.spec.ts:37:3)
+        at <repo>\tests\Aries.Bookings.Web.UiCheck\support\suite.ts:21:9
+
+    Error Context: ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resource-admin-resource-·-ready-·-1440-1440\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resource-admin-resource-·-ready-·-1440-1440\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resource-admin-resource-·-ready-·-1440-1440\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [1440] › support\suite.ts:19:7 › admin-resources · ready · 1440 ───────────────────────────────
+
+    Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:58593/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:
+      GET /main-5TX63OOF.js · sent, no answer after 10.0 s
+      GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s
+
+       at support\app.ts:96
+
+      94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;
+      95 |   });
+    > 96 |   return new Error(
+         |          ^
+      97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +
+      98 |       (lines.length > 0 ? `same-origin requests still waiting:\n${lines.join('\n')}` : 'no same-origin request was still waiting') +
+      99 |       (failed.length > 0 ? `\nsame-origin requests that failed:\n${failed.join('\n')}` : ''),
+        at heldSignInError (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:96:10)
+        at signInThroughPicker (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:113:13)
+        at signedInAs (<repo>\tests\Aries.Bookings.Web.UiCheck\support\app.ts:157:14)
+        at open (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resources.spec.ts:29:3)
+        at openReady (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resources.spec.ts:34:3)
+        at <repo>\tests\Aries.Bookings.Web.UiCheck\support\suite.ts:21:9
+
+    Error Context: ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-ready-·-1440-1440\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-ready-·-1440-1440\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-ready-·-1440-1440\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [1440] › support\suite.ts:19:7 › admin-resources · overflow · 1440 ────────────────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-region="resource-table"]')
+    Expected substring: "AR73 VAN"
+    Received string:    "Rooms and cars · LoadingResourceSeatsTypeFeaturesPlateStatusLocation"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-region="resource-table"]') with timeout 5000ms
+      - waiting for locator('[data-region="resource-table"]')
+        14 × locator resolved to <section class="s-stack" aria-busy="true" data-req="RES-1 API-4" aria-label="Rooms and cars" data-region="resource-table">…</section>
+           - unexpected value "Rooms and cars · LoadingResourceSeatsTypeFeaturesPlateStatusLocation"
+
+
+       at parity\admin-resources.spec.ts:35
+
+      33 | async function openReady(page: Page) {
+      34 |   await open(page);
+    > 35 |   await expect(table(page)).toContainText(resource('van').plate ?? '');
+         |                             ^
+      36 | }
+      37 |
+      38 | async function fillRoom(page: Page, room: ResourceVariant['request']) {
+        at openReady (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resources.spec.ts:35:29)
+        at <repo>\tests\Aries.Bookings.Web.UiCheck\support\suite.ts:21:9
+
+    Error Context: ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-overflow-·-1440-1440\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-overflow-·-1440-1440\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-admin-resources-·-overflow-·-1440-1440\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [1440] › parity\admin-resources.spec.ts:110:1 › A11Y-1 · admin-resources · axe ────────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-region="resource-table"]')
+    Expected substring: "AR73 VAN"
+    Received string:    "Rooms and cars · LoadingResourceSeatsTypeFeaturesPlateStatusLocation"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-region="resource-table"]') with timeout 5000ms
+      - waiting for locator('[data-region="resource-table"]')
+        14 × locator resolved to <section class="s-stack" aria-busy="true" data-req="RES-1 API-4" aria-label="Rooms and cars" data-region="resource-table">…</section>
+           - unexpected value "Rooms and cars · LoadingResourceSeatsTypeFeaturesPlateStatusLocation"
+
+
+      33 | async function openReady(page: Page) {
+      34 |   await open(page);
+    > 35 |   await expect(table(page)).toContainText(resource('van').plate ?? '');
+         |                             ^
+      36 | }
+      37 |
+      38 | async function fillRoom(page: Page, room: ResourceVariant['request']) {
+        at openReady (<repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resources.spec.ts:35:29)
+        at accessibilityOfEveryState (<repo>\tests\Aries.Bookings.Web.UiCheck\support\suite.ts:40:9)
+        at <repo>\tests\Aries.Bookings.Web.UiCheck\parity\admin-resources.spec.ts:111:10
+
+    Error Context: ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-A11Y-1-·-admin-resources-·-axe-1440\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-A11Y-1-·-admin-resources-·-axe-1440\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\artifacts\e2e-runs\2026-11-20T19-07-56-158Z\test-results\parity-admin-resources-A11Y-1-·-admin-resources-·-axe-1440\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4 failed
+    [1440] › support\suite.ts:19:7 › admin-resource · ready · 1440 ─────────────────────────────────
+    [1440] › support\suite.ts:19:7 › admin-resources · ready · 1440 ────────────────────────────────
+    [1440] › support\suite.ts:19:7 › admin-resources · overflow · 1440 ─────────────────────────────
+    [1440] › parity\admin-resources.spec.ts:110:1 › A11Y-1 · admin-resources · axe ─────────────────
+  27 did not run
+  221 passed (3.0m)
+e2e: probe http://127.0.0.1:58593/health: longest gap 10257 ms between two answers, from 2026-11-20T19:08:41.550Z (359 asks, 1 with no answer; artifacts/e2e-runs/2026-11-20T19-07-56-158Z/probe.log)
+e2e: probe http://127.0.0.1:58594/probe: longest gap 10263 ms between two answers, from 2026-11-20T19:08:41.551Z (358 asks, 0 with no answer; artifacts/e2e-runs/2026-11-20T19-07-56-158Z/probe.log)

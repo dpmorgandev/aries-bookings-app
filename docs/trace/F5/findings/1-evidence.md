@@ -39,3 +39,21 @@ The web-builder's runs reported the same flaky pattern; F4/F11 context notes "fl
 admin-resources (host stalls)".
 
 Verdicts: none yet (review not run). No QA row. No words from David.
+
+## Retry (FAIL-1 environment, once), HEAD c6f0189
+
+```text
+2026-11-20T19:11:17Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 221 passed (3.0m) ) · exit 1 · HEAD c6f0189
+```
+
+Run `artifacts/e2e-runs/2026-11-20T19-07-56-158Z`, text copy in `1-evidence/retry/`. 4 failed, 27 did not run, 221
+passed. g1–g3 passed at c6f0189 (build, format, lint, Domain 222, Services 218, Architecture 37, web 388, Api 473).
+
+| Test (1440) | Started | Took | Probe hold (both :58593/health and the probe's own :58594/probe) |
+|---|---|---|---|
+| admin-resources · ready | 19:08:04.572Z | 10257 ms | 19:08:04.8 – 14.9 |
+| admin-resource · ready | 19:08:04.577Z | 10261 ms | 19:08:04.8 – 14.9 |
+| admin-resources · overflow | 19:08:18.428Z | 5289 ms (table still `aria-busy`, "Loading") | 19:08:18.6 – 28.7 |
+| A11Y-1 · admin-resources · axe | 19:08:34.107Z | 13765 ms (the same table wait) | 19:08:41.3 – 51.8 |
+
+Every failure falls inside a hold on the probe's own server; tests between the holds passed.
