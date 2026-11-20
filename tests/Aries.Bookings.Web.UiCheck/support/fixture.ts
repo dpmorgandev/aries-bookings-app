@@ -102,6 +102,26 @@ export const screenJson = (id: string) => readJson<ScreenJson>('docs', 'design',
 export const signedPage = (id: string, state: string) =>
   fs.readFileSync(path.join(REPO, 'docs', 'design', 'screens', id, `${state}.html`), 'utf8');
 
+// --- the web app's own source (web-architecture C4.3 checks) ----------------------------------------------------------
+
+/** Every TypeScript source file of the web app under src/Aries.Bookings.Web/src/app, specs left out, as `{ file, text }`
+ * with `file` relative to that folder and `/`-separated (`features/bookings/find/open-hours.ts`). Read from disk. */
+export function webAppSources(): { file: string; text: string }[] {
+  const root = path.join(REPO, 'src', 'Aries.Bookings.Web', 'src', 'app');
+  const found: { file: string; text: string }[] = [];
+  const walk = (dir: string, rel: string) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const at = rel ? `${rel}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) walk(path.join(dir, entry.name), at);
+      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.spec.ts')) {
+        found.push({ file: at, text: fs.readFileSync(path.join(dir, entry.name), 'utf8') });
+      }
+    }
+  };
+  walk(root, '');
+  return found;
+}
+
 /** e2e C1: the regions in scope for a screen are the `regions_in_scope` of every DAG node that is done or in progress
  * and lists the screen, limited to that screen's own regions. A later node that adds regions extends the set. */
 export function regionsInScope(screenId: string): string[] {

@@ -1,7 +1,8 @@
-import { Page, expect, test } from '@playwright/test';
+import { Page, Response, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { READY_SEARCH, fillSearch, kew, openFind, results } from '../support/bookings';
 import { typeRulesResponse } from '../support/constraints';
+import { webAppSources } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/find, F4 regions: search-form, results (RES-3, UX-1). The search is the signed ready state's
@@ -20,6 +21,20 @@ async function openSignedIn(page: Page) {
 }
 
 const OUT_OF_HOURS_SEARCH = { ...READY_SEARCH, start: '18:00', end: '20:00' };
+/** OUT_OF_HOURS_SEARCH as UTC instants: Tue 24/11/2026 18:00–20:00 London is GMT, so 18:00Z–20:00Z. */
+const OUT_OF_HOURS_SLOT = { start: '2026-11-24T18:00:00.000Z', end: '2026-11-24T20:00:00.000Z' };
+
+/** The `start` and `end` a GET /api/resource-types/{type}/rules read carried (api-contract C8.5 `?start=&end=`, finding
+ * F5/4), as UTC ISO instants; null where the query has none. */
+function slotOf(response: Response): { start: string | null; end: string | null } {
+  const query = new URL(response.url()).searchParams;
+  const iso = (value: string | null) => (value === null || Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString());
+  return { start: iso(query.get('start')), end: iso(query.get('end')) };
+}
+
+/** The CON-4 item of a type-rules answer for a slot: the words, and the API's verdict and that day's hours (F5/4). */
+interface Con4Item { ruleId: string; text: string; outside?: boolean; opens?: string | null; closes?: string | null }
+
 const OVERFLOW_SEARCH = { date: '24/11/2026', start: '08:00', end: '09:00', people: 2, features: [] };
 
 const states: Record<string, Reach> = {
@@ -56,11 +71,14 @@ const states: Record<string, Reach> = {
   // GET /api/resource-types/Room/rules answer (api-contract C8.5, F5 David 2026-11-20), so the state is reached once
   // that read has answered. overflow: Room, Tue 24/11/2026 08:00–09:00 for 2 with no features: all six rooms are free
   // and allowed, each with its rules. Left: nudge (UTIL-4, F6), proposal (AGENT-4, F7).
+  // Finding F5/4 (F5-4.8): the read carries the asked start and end, so the API's CON-4 item answers for this slot.
   'out-of-hours': async (page) => {
     await openSignedIn(page);
     const typeRules = typeRulesResponse(page, 'Room');
     await openFind(page, OUT_OF_HOURS_SEARCH);
-    expect((await typeRules).status(), 'GET /api/resource-types/Room/rules').toBe(200);
+    const response = await typeRules;
+    expect(response.status(), 'GET /api/resource-types/Room/rules').toBe(200);
+    expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
     await expect(results(page)).toContainText('No room can be booked 18:00–20:00.');
   },
 
@@ -234,9 +252,43 @@ test('CON-10 · find · out-of-hours words its window with the CON-4 text GET /a
   await openFind(page, OUT_OF_HOURS_SEARCH);
   const response = await typeRules;
   expect(response.status(), `GET /api/resource-types/Room/rules answered ${await response.text()}`).toBe(200);
+  expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
   const con4 = ((await response.json()) as { ruleId: string; text: string }[]).find((r) => r.ruleId === 'CON-4');
   expect(con4, 'the Room defaults carry CON-4').toBeTruthy();
 
   await expect(results(page)).toContainText(`Rooms can be booked ${con4?.text}; 18:00–20:00 runs outside it. Move it inside those hours.`);
   await expect(resultCards(page)).toHaveCount(0);
+});
+
+// Finding F5/4, F5-4.8 (api-contract C8.5 as changed by David, 2026-11-20): the strip's sub-line names the hours the
+// API's CON-4 item sent in `opens` and `closes` for the asked day, never times read out of its words.
+test('CON-10 · F5-4.8 · find · out-of-hours: the rules read carries 18:00Z–20:00Z, CON-4 answers outside, and the strip’s sub-line reads Tue 24/11/2026 · rooms open 08:00–19:00 from its opens and closes', async ({ page }) => {
+  await openSignedIn(page);
+  const typeRules = typeRulesResponse(page, 'Room');
+  await openFind(page, OUT_OF_HOURS_SEARCH);
+  const response = await typeRules;
+  expect(response.status(), `GET /api/resource-types/Room/rules answered ${await response.text()}`).toBe(200);
+  expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
+  const con4 = ((await response.json()) as Con4Item[]).find((r) => r.ruleId === 'CON-4');
+  expect(con4, 'the API’s CON-4 verdict and hours for Tue 24/11/2026 18:00–20:00')
+    .toEqual({ ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00', outside: true, opens: '08:00', closes: '19:00' });
+
+  const strip = results(page).locator('[data-comp="availability-strip · pattern · out-of-hours"]');
+  await expect(strip.locator('.k-availability-strip__sub')).toHaveText(`Tue 24/11/2026 · rooms open ${con4?.opens}–${con4?.closes}`);
+});
+
+// Finding F5/4, F5-4.8 (web-architecture C4.3): the web reads no CON-4 window out of the rule words. No source file of
+// the app defines openHoursOf or runsOutside, and none outside core/time and the kit (UX-1's parsers of what a person
+// types) holds a regular expression for a clock time.
+test('CON-10 · F5-4.8 · find · src/Aries.Bookings.Web/src/app holds no regex over CON-4 words: no openHoursOf, no runsOutside, no clock-time pattern outside core/time and the kit', () => {
+  const sources = webAppSources();
+  expect(sources.map((s) => s.file), 'the web app sources are read').toContain('features/bookings/find/find.ts');
+
+  const deciders = sources.filter((s) => /\b(openHoursOf|runsOutside)\b/.test(s.text)).map((s) => s.file);
+  expect(deciders, 'files that define or call openHoursOf or runsOutside').toEqual([]);
+
+  const clockPattern = /\\d\{[12](,2)?\}\)?:/;
+  const outsideParsers = (file: string) => !file.startsWith('core/time/') && !file.startsWith('kit/');
+  const timeRegexes = sources.filter((s) => outsideParsers(s.file) && clockPattern.test(s.text)).map((s) => s.file);
+  expect(timeRegexes, 'files outside core/time and the kit with a clock-time regular expression').toEqual([]);
 });
