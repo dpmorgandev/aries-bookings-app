@@ -1,27 +1,25 @@
-<div class="s-page" id="main-not-found">
-  <div class="s-stack-loose s-measure">
-    <div class="s-stack" data-region="page-header" data-req="">
-      <header class="k-page-header" data-comp="page-header · layout · default">
-        <div class="k-page-header__row">
-          <div class="k-page-header__heading">
-            <h1 class="k-page-header__title">{{ forbidden() ? 'You don’t have access to this' : 'Not found' }}</h1>
-          </div>
+<div class="s-stack-loose s-measure">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">{{ forbidden() ? 'You don’t have access to this' : 'Not found' }}</h1>
         </div>
-      </header>
-    </div>
-    <div class="s-stack" data-region="message" data-req="USER-2">
-      <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="nf-title">
-        <h2 class="k-empty-state__title" id="nf-title">
-          @if (forbidden()) {
-            Only admins can open {{ asked() }}.
-          } @else {
-            There is no page at {{ asked() }}.
-          }
-        </h2>
-        <a class="k-button k-empty-state__action" routerLink="/find">
-          <span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>Go to find
-        </a>
-      </section>
-    </div>
+      </div>
+    </header>
+  </div>
+  <div class="s-stack" data-region="message" data-req="USER-2">
+    <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="nf-title">
+      <h2 class="k-empty-state__title" id="nf-title">
+        @if (forbidden()) {
+          Only admins can open {{ asked() }}.
+        } @else {
+          There is no page at {{ asked() }}.
+        }
+      </h2>
+      <a class="k-button k-empty-state__action" routerLink="/find">
+        <span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>Go to find
+      </a>
+    </section>
   </div>
 </div>

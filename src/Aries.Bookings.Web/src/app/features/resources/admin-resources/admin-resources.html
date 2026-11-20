@@ -8,239 +8,237 @@
   <span class="k-icon" data-icon="check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
 </ng-template>
 
-<div class="s-page" id="main-admin-resources">
-  <div class="s-stack-loose">
-    <div class="s-stack" data-region="page-header" data-req="">
-      <header class="k-page-header" data-comp="page-header · layout · default">
-        @if (loadProblem()?.status === 403) {
-          <a class="k-link k-page-header__back" routerLink="/find"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to find</a>
+<div class="s-stack-loose">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      @if (loadProblem()?.status === 403) {
+        <a class="k-link k-page-header__back" routerLink="/find"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to find</a>
+      }
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">Resources</h1>
+        </div>
+        @if (loadProblem()?.status !== 403) {
+          <div class="k-page-header__actions"><a class="k-link" href="#add-resource" data-comp="link · primitive · default" (click)="goTo($event, 'ar-name')">Add a resource</a></div>
         }
-        <div class="k-page-header__row">
-          <div class="k-page-header__heading">
-            <h1 class="k-page-header__title">Resources</h1>
-          </div>
-          @if (loadProblem()?.status !== 403) {
-            <div class="k-page-header__actions"><a class="k-link" href="#add-resource" data-comp="link · primitive · default" (click)="goTo($event, 'ar-name')">Add a resource</a></div>
-          }
-        </div>
-      </header>
-    </div>
+      </div>
+    </header>
+  </div>
 
-    <section class="s-stack" data-region="resource-table" data-req="RES-1 API-4" aria-label="Rooms and cars" [attr.aria-busy]="isLoading() ? 'true' : null">
-      @if (loadProblem(); as problem) {
-        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-          <ng-container *ngTemplateOutlet="alertIcon" />
-          <div class="k-inline-alert__body">
-            @if (problem.status === 403) {
-              <p class="k-inline-alert__title">You don’t have access to this.</p>
-              <p class="k-inline-alert__text">Only admins can see and change resources. Go back to find to book a room or car.</p>
-            } @else {
-              <p class="k-inline-alert__title">The rooms and cars didn’t load.</p>
-              <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
-            }
-            @if (problem.traceId) {
-              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
-            }
-          </div>
-          @if (problem.status !== 403) {
-            <button type="button" class="k-button k-inline-alert__action" (click)="load()">Load resources again</button>
+  <section class="s-stack" data-region="resource-table" data-req="RES-1 API-4" aria-label="Rooms and cars" [attr.aria-busy]="isLoading() ? 'true' : null">
+    @if (loadProblem(); as problem) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="alertIcon" />
+        <div class="k-inline-alert__body">
+          @if (problem.status === 403) {
+            <p class="k-inline-alert__title">You don’t have access to this.</p>
+            <p class="k-inline-alert__text">Only admins can see and change resources. Go back to find to book a room or car.</p>
+          } @else {
+            <p class="k-inline-alert__title">The rooms and cars didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+          }
+          @if (problem.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
           }
         </div>
-      } @else {
-        <div class="k-data-table" role="region" aria-labelledby="ar-table-cap" tabindex="0"
-          [attr.aria-busy]="rows() === null ? 'true' : null"
-          [attr.data-comp]="rows() === null ? 'data-table · pattern · loading' : rows()?.length === 0 ? 'data-table · pattern · empty' : 'data-table · pattern · default'">
-          <table class="k-data-table__table">
-            <caption class="k-data-table__caption" id="ar-table-cap">
-              <strong>Rooms and cars</strong>
-              @if (rows() === null) {
-                <span class="s-sr-only"> · Loading</span>
-              } @else if (rows()?.length === 0) {
-                · none yet
-              } @else {
-                · features for rooms, plates for cars; — where the type has none
-              }
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Resource</th>
-                <th scope="col" class="k-data-table__num">Seats</th>
-                <th scope="col">Type</th>
-                <th scope="col">Features</th>
-                <th scope="col">Plate</th>
-                <th scope="col">Status</th>
-                <th scope="col">Location</th>
-              </tr>
-            </thead>
-            <tbody>
-              @if (rows() === null) {
-                @for (n of skeletonRows; track n) {
-                  <tr>
-                    <th scope="row"><span class="k-data-table__skeleton"></span></th>
-                    <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
-                    <td><span class="k-data-table__skeleton"></span></td>
-                    <td><span class="k-data-table__skeleton"></span></td>
-                    <td><span class="k-data-table__skeleton"></span></td>
-                    <td><span class="k-data-table__skeleton"></span></td>
-                    <td><span class="k-data-table__skeleton"></span></td>
-                  </tr>
-                }
-              } @else if (rows()?.length === 0) {
+        @if (problem.status !== 403) {
+          <button type="button" class="k-button k-inline-alert__action" (click)="load()">Load resources again</button>
+        }
+      </div>
+    } @else {
+      <div class="k-data-table" role="region" aria-labelledby="ar-table-cap" tabindex="0"
+        [attr.aria-busy]="rows() === null ? 'true' : null"
+        [attr.data-comp]="rows() === null ? 'data-table · pattern · loading' : rows()?.length === 0 ? 'data-table · pattern · empty' : 'data-table · pattern · default'">
+        <table class="k-data-table__table">
+          <caption class="k-data-table__caption" id="ar-table-cap">
+            <strong>Rooms and cars</strong>
+            @if (rows() === null) {
+              <span class="s-sr-only"> · Loading</span>
+            } @else if (rows()?.length === 0) {
+              · none yet
+            } @else {
+              · features for rooms, plates for cars; — where the type has none
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Resource</th>
+              <th scope="col" class="k-data-table__num">Seats</th>
+              <th scope="col">Type</th>
+              <th scope="col">Features</th>
+              <th scope="col">Plate</th>
+              <th scope="col">Status</th>
+              <th scope="col">Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (rows() === null) {
+              @for (n of skeletonRows; track n) {
                 <tr>
-                  <td class="k-data-table__empty" colspan="7"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span>No rooms or cars yet. Add a room or car below to open it for booking.</p></td>
+                  <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
                 </tr>
-              } @else {
-                @for (resource of rows(); track resource.id) {
-                  <tr>
-                    <th scope="row" [id]="'ar-row-' + resource.id" tabindex="-1"><a class="k-link" [routerLink]="['/admin/resources', resource.id]">{{ resource.name }}</a></th>
-                    <td class="k-data-table__num">{{ resource.seats ?? '—' }}</td>
-                    <td class="k-data-table__muted">{{ resource.type }}</td>
-                    <td [class.k-data-table__muted]="!featureList(resource)">{{ featureList(resource) || '—' }}</td>
-                    <td [class.k-data-table__muted]="!resource.plate">{{ resource.plate ?? '—' }}</td>
-                    <td>
-                      @if (resource.retired) {
-                        <span class="k-status-tag k-status-tag--retired" data-comp="status-tag · primitive · retired"><span class="k-icon" data-icon="archive" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></span>Retired</span>
-                      } @else {
-                        Active
-                      }
-                    </td>
-                    <td>{{ resource.location }}</td>
-                  </tr>
-                }
               }
-            </tbody>
-          </table>
+            } @else if (rows()?.length === 0) {
+              <tr>
+                <td class="k-data-table__empty" colspan="7"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="door-open" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 21H2" /><path d="M10 3H7a2 2 0 00-2 2v16" /><path d="M14 12h.01" /><path d="M19 21V5a2 2 0 00-1.675-1.974l-6.163-1.013A1 1 0 0010 3v18a1 1 0 001.124.992z" /><path d="M22 21h-3" /></svg></span>No rooms or cars yet. Add a room or car below to open it for booking.</p></td>
+              </tr>
+            } @else {
+              @for (resource of rows(); track resource.id) {
+                <tr>
+                  <th scope="row" [id]="'ar-row-' + resource.id" tabindex="-1"><a class="k-link" [routerLink]="['/admin/resources', resource.id]">{{ resource.name }}</a></th>
+                  <td class="k-data-table__num">{{ resource.seats ?? '—' }}</td>
+                  <td class="k-data-table__muted">{{ resource.type }}</td>
+                  <td [class.k-data-table__muted]="!featureList(resource)">{{ featureList(resource) || '—' }}</td>
+                  <td [class.k-data-table__muted]="!resource.plate">{{ resource.plate ?? '—' }}</td>
+                  <td>
+                    @if (resource.retired) {
+                      <span class="k-status-tag k-status-tag--retired" data-comp="status-tag · primitive · retired"><span class="k-icon" data-icon="archive" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></span>Retired</span>
+                    } @else {
+                      Active
+                    }
+                  </td>
+                  <td>{{ resource.location }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (loadProblem()?.status !== 403) {
+    <section class="s-stack" id="add-resource" data-region="add-resource" data-req="RES-1 UX-2" aria-labelledby="ar-add-title">
+      <h2 class="s-section-title" id="ar-add-title">Add a resource</h2>
+      @if (added(); as resource) {
+        <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+          <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span><p class="k-success-banner__text"><strong class="k-success-banner__word">Added</strong> {{ resource.name }}: {{ resource.type | lowercase }}, {{ resource.location }}, <span class="k-num">{{ resource.seats }}</span> seats{{ featureList(resource) ? ', ' + featureList(resource) : '' }}{{ resource.plate ? ', ' + resource.plate : '' }}. It is in the list above and open for booking.</p>
+          <a class="k-link k-success-banner__link" [href]="'#ar-row-' + resource.id" (click)="goTo($event, 'ar-row-' + resource.id)">Show {{ resource.name }} in the list</a>
         </div>
       }
-    </section>
-
-    @if (loadProblem()?.status !== 403) {
-      <section class="s-stack" id="add-resource" data-region="add-resource" data-req="RES-1 UX-2" aria-labelledby="ar-add-title">
-        <h2 class="s-section-title" id="ar-add-title">Add a resource</h2>
-        @if (added(); as resource) {
-          <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
-            <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span><p class="k-success-banner__text"><strong class="k-success-banner__word">Added</strong> {{ resource.name }}: {{ resource.type | lowercase }}, {{ resource.location }}, <span class="k-num">{{ resource.seats }}</span> seats{{ featureList(resource) ? ', ' + featureList(resource) : '' }}{{ resource.plate ? ', ' + resource.plate : '' }}. It is in the list above and open for booking.</p>
-            <a class="k-link k-success-banner__link" [href]="'#ar-row-' + resource.id" (click)="goTo($event, 'ar-row-' + resource.id)">Show {{ resource.name }} in the list</a>
-          </div>
-        }
-        @if (issues().length > 0) {
-          <div #summary class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="ar-summary-title"
-            [attr.data-comp]="issues().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
-            <h4 class="k-error-summary__title" id="ar-summary-title">
-              <ng-container *ngTemplateOutlet="alertIcon" />
-              <span><span class="k-num">{{ issues().length }}</span> {{ issues().length === 1 ? 'field' : 'fields' }} to fix</span>
-            </h4>
-            <ul class="k-error-summary__list">
-              @for (issue of issues(); track $index) {
-                <li><a class="k-link" [href]="'#ar-' + issue.field" (click)="goTo($event, 'ar-' + issue.field)">{{ issue.message }}</a></li>
+      @if (issues().length > 0) {
+        <div #summary class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="ar-summary-title"
+          [attr.data-comp]="issues().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
+          <h4 class="k-error-summary__title" id="ar-summary-title">
+            <ng-container *ngTemplateOutlet="alertIcon" />
+            <span><span class="k-num">{{ issues().length }}</span> {{ issues().length === 1 ? 'field' : 'fields' }} to fix</span>
+          </h4>
+          <ul class="k-error-summary__list">
+            @for (issue of issues(); track $index) {
+              <li><a class="k-link" [href]="'#ar-' + issue.field" (click)="goTo($event, 'ar-' + issue.field)">{{ issue.message }}</a></li>
+            }
+          </ul>
+        </div>
+      }
+      @if (problem(); as failed) {
+        @if (failed.violations.length > 0) {
+          <section class="k-violation-list" aria-labelledby="ar-viol-title"
+            [attr.data-comp]="failed.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
+            <h2 class="k-violation-list__title" id="ar-viol-title"><span class="k-num">{{ failed.violations.length }}</span> {{ failed.violations.length === 1 ? 'rule stops' : 'rules stop' }} this resource</h2>
+            <ul class="k-violation-list__list">
+              @for (violation of failed.violations; track $index) {
+                <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
               }
             </ul>
+          </section>
+        } @else {
+          <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+            <ng-container *ngTemplateOutlet="alertIcon" />
+            <div class="k-inline-alert__body">
+              <p class="k-inline-alert__title">{{ failed.title }}</p>
+              @if (failed.detail) {
+                <p class="k-inline-alert__text">{{ failed.detail }}</p>
+              }
+              @if (failed.traceId) {
+                <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+              }
+            </div>
           </div>
         }
-        @if (problem(); as failed) {
-          @if (failed.violations.length > 0) {
-            <section class="k-violation-list" aria-labelledby="ar-viol-title"
-              [attr.data-comp]="failed.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
-              <h2 class="k-violation-list__title" id="ar-viol-title"><span class="k-num">{{ failed.violations.length }}</span> {{ failed.violations.length === 1 ? 'rule stops' : 'rules stop' }} this resource</h2>
-              <ul class="k-violation-list__list">
-                @for (violation of failed.violations; track $index) {
-                  <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
-                }
-              </ul>
-            </section>
-          } @else {
-            <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-              <ng-container *ngTemplateOutlet="alertIcon" />
-              <div class="k-inline-alert__body">
-                <p class="k-inline-alert__title">{{ failed.title }}</p>
-                @if (failed.detail) {
-                  <p class="k-inline-alert__text">{{ failed.detail }}</p>
-                }
-                @if (failed.traceId) {
-                  <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
-                }
-              </div>
-            </div>
+      }
+      <form class="s-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @let nameIssue = issueOf('name');
+        <div class="k-field" [attr.data-comp]="nameIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="ar-name">Name</label>
+          <input class="k-text-field" id="ar-name" name="name" type="text" formControlName="name" autocomplete="off"
+            [attr.aria-invalid]="nameIssue ? 'true' : null" [attr.aria-describedby]="nameIssue ? 'ar-name-error' : null"
+            [attr.data-comp]="nameIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
+          @if (nameIssue) {
+            <p class="k-field__error" id="ar-name-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ nameIssue.message }}</p>
           }
-        }
-        <form class="s-stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          @let nameIssue = issueOf('name');
-          <div class="k-field" [attr.data-comp]="nameIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="ar-name">Name</label>
-            <input class="k-text-field" id="ar-name" name="name" type="text" formControlName="name" autocomplete="off"
-              [attr.aria-invalid]="nameIssue ? 'true' : null" [attr.aria-describedby]="nameIssue ? 'ar-name-error' : null"
-              [attr.data-comp]="nameIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
-            @if (nameIssue) {
-              <p class="k-field__error" id="ar-name-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ nameIssue.message }}</p>
+        </div>
+        <div class="s-columns">
+          @let typeIssue = issueOf('type');
+          <div class="k-field" [attr.data-comp]="typeIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="ar-type">Type</label>
+            <div class="k-select" [attr.data-comp]="typeIssue ? 'select · primitive · invalid' : 'select · primitive · default'">
+              <select class="k-select__input" id="ar-type" name="type" formControlName="type"
+                [attr.aria-invalid]="typeIssue ? 'true' : null" [attr.aria-describedby]="typeIssue ? 'ar-type-error' : null">
+                <option value="">Choose a type</option>
+                <option value="Room">Room</option>
+                <option value="Car">Car</option>
+              </select>
+              <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+            </div>
+            @if (typeIssue) {
+              <p class="k-field__error" id="ar-type-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ typeIssue.message }}</p>
             }
           </div>
-          <div class="s-columns">
-            @let typeIssue = issueOf('type');
-            <div class="k-field" [attr.data-comp]="typeIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="ar-type">Type</label>
-              <div class="k-select" [attr.data-comp]="typeIssue ? 'select · primitive · invalid' : 'select · primitive · default'">
-                <select class="k-select__input" id="ar-type" name="type" formControlName="type"
-                  [attr.aria-invalid]="typeIssue ? 'true' : null" [attr.aria-describedby]="typeIssue ? 'ar-type-error' : null">
-                  <option value="">Choose a type</option>
-                  <option value="Room">Room</option>
-                  <option value="Car">Car</option>
-                </select>
-                <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-              </div>
-              @if (typeIssue) {
-                <p class="k-field__error" id="ar-type-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ typeIssue.message }}</p>
-              }
-            </div>
-            @let seatsIssue = issueOf('seats');
-            <div class="k-field" [attr.data-comp]="seatsIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="ar-seats">Seats</label>
-              <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" formControlName="seats"
-                [attr.aria-invalid]="seatsIssue ? 'true' : null" [attr.aria-describedby]="seatsIssue ? 'ar-seats-error' : null"
-                [attr.data-comp]="seatsIssue ? 'number-field · primitive · invalid' : 'number-field · primitive · default'">
-              @if (seatsIssue) {
-                <p class="k-field__error" id="ar-seats-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ seatsIssue.message }}</p>
-              }
-            </div>
-          </div>
-          @let locationIssue = issueOf('location');
-          <div class="k-field" [attr.data-comp]="locationIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="ar-location">Location</label>
-            <input class="k-text-field" id="ar-location" name="location" type="text" formControlName="location" autocomplete="off"
-              [attr.aria-invalid]="locationIssue ? 'true' : null" [attr.aria-describedby]="locationIssue ? 'ar-location-error' : null"
-              [attr.data-comp]="locationIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
-            @if (locationIssue) {
-              <p class="k-field__error" id="ar-location-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ locationIssue.message }}</p>
+          @let seatsIssue = issueOf('seats');
+          <div class="k-field" [attr.data-comp]="seatsIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="ar-seats">Seats</label>
+            <input class="k-number-field" id="ar-seats" name="seats" type="number" inputmode="numeric" min="1" step="1" formControlName="seats"
+              [attr.aria-invalid]="seatsIssue ? 'true' : null" [attr.aria-describedby]="seatsIssue ? 'ar-seats-error' : null"
+              [attr.data-comp]="seatsIssue ? 'number-field · primitive · invalid' : 'number-field · primitive · default'">
+            @if (seatsIssue) {
+              <p class="k-field__error" id="ar-seats-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ seatsIssue.message }}</p>
             }
           </div>
-          <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default" formGroupName="features">
-            <span class="k-field__label" id="ar-features">Features</span>
-            <div class="s-cluster">
-              @for (feature of roomFeatures; track feature.value) {
-                <label class="k-checkbox" data-comp="checkbox · primitive · default">
-                  <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" [formControlName]="feature.value"><ng-container *ngTemplateOutlet="checkIcon" /></span>
-                  <span class="k-checkbox__label">{{ feature.label }}</span>
-                </label>
-              }
-            </div>
-            <p class="k-field__hint" id="ar-features-hint">Rooms only</p>
-          </div>
-          <div class="k-field" data-comp="field · pattern · default">
-            <label class="k-field__label" for="ar-plate">Plate</label>
-            <input class="k-text-field" id="ar-plate" name="plate" type="text" formControlName="plate" autocomplete="off" aria-describedby="ar-plate-hint" data-comp="text-field · primitive · default">
-            <p class="k-field__hint" id="ar-plate-hint">Cars only</p>
-          </div>
+        </div>
+        @let locationIssue = issueOf('location');
+        <div class="k-field" [attr.data-comp]="locationIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="ar-location">Location</label>
+          <input class="k-text-field" id="ar-location" name="location" type="text" formControlName="location" autocomplete="off"
+            [attr.aria-invalid]="locationIssue ? 'true' : null" [attr.aria-describedby]="locationIssue ? 'ar-location-error' : null"
+            [attr.data-comp]="locationIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
+          @if (locationIssue) {
+            <p class="k-field__error" id="ar-location-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ locationIssue.message }}</p>
+          }
+        </div>
+        <div class="k-field" role="group" aria-labelledby="ar-features" aria-describedby="ar-features-hint" data-comp="field · pattern · default" formGroupName="features">
+          <span class="k-field__label" id="ar-features">Features</span>
           <div class="s-cluster">
-            <button type="submit" class="k-button k-button--primary" [disabled]="add.busy()" [attr.aria-busy]="add.busy() ? 'true' : null"
-              [attr.data-comp]="add.busy() ? 'button · primitive · busy' : 'button · primitive · default'">
-              @if (add.busy()) {
-                <ng-container *ngTemplateOutlet="spinnerIcon" />Adding resource…
-              } @else {
-                Add resource
-              }
-            </button>
+            @for (feature of roomFeatures; track feature.value) {
+              <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" [formControlName]="feature.value"><ng-container *ngTemplateOutlet="checkIcon" /></span>
+                <span class="k-checkbox__label">{{ feature.label }}</span>
+              </label>
+            }
           </div>
-        </form>
-      </section>
-    }
-  </div>
+          <p class="k-field__hint" id="ar-features-hint">Rooms only</p>
+        </div>
+        <div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="ar-plate">Plate</label>
+          <input class="k-text-field" id="ar-plate" name="plate" type="text" formControlName="plate" autocomplete="off" aria-describedby="ar-plate-hint" data-comp="text-field · primitive · default">
+          <p class="k-field__hint" id="ar-plate-hint">Cars only</p>
+        </div>
+        <div class="s-cluster">
+          <button type="submit" class="k-button k-button--primary" [disabled]="add.busy()" [attr.aria-busy]="add.busy() ? 'true' : null"
+            [attr.data-comp]="add.busy() ? 'button · primitive · busy' : 'button · primitive · default'">
+            @if (add.busy()) {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Adding resource…
+            } @else {
+              Add resource
+            }
+          </button>
+        </div>
+      </form>
+    </section>
+  }
 </div>
