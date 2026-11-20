@@ -1,6 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { READY_SEARCH, fillSearch, kew, openFind, results } from '../support/bookings';
+import { typeRulesResponse } from '../support/constraints';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/find, F4 regions: search-form, results (RES-3, UX-1). The search is the signed ready state's
@@ -51,11 +52,15 @@ const states: Record<string, Reach> = {
   },
 
   // F5 (CON-4, CON-10). out-of-hours: Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen (variant find-out-of-hours),
-  // past the rooms' 19:00 close, so the real API offers none. overflow: Room, Tue 24/11/2026 08:00–09:00 for 2 with
-  // no features: all six rooms are free and allowed, each with its rules. Left: nudge (UTIL-4, F6), proposal (AGENT-4, F7).
+  // past the rooms' 19:00 close, so the real API offers none; the line's window words are the real
+  // GET /api/resource-types/Room/rules answer (api-contract C8.5, F5 David 2026-11-20), so the state is reached once
+  // that read has answered. overflow: Room, Tue 24/11/2026 08:00–09:00 for 2 with no features: all six rooms are free
+  // and allowed, each with its rules. Left: nudge (UTIL-4, F6), proposal (AGENT-4, F7).
   'out-of-hours': async (page) => {
     await openSignedIn(page);
+    const typeRules = typeRulesResponse(page, 'Room');
     await openFind(page, OUT_OF_HOURS_SEARCH);
+    expect((await typeRules).status(), 'GET /api/resource-types/Room/rules').toBe(200);
     await expect(results(page)).toContainText('No room can be booked 18:00–20:00.');
   },
 
@@ -218,5 +223,20 @@ test('CON-4 · find · Room 24/11/2026 18:00–20:00 offers no room and says roo
 
   await expect(results(page)).toContainText('Rooms can be booked Mon–Fri 08:00–19:00; 18:00–20:00 runs outside it. Move it inside those hours.');
   await expect(results(page)).toContainText('CON-4');
+  await expect(resultCards(page)).toHaveCount(0);
+});
+
+// CON-10 on the real API: the out-of-hours line's window is the CON-4 text GET /api/resource-types/Room/rules sent
+// (api-contract C8.5, F5 David 2026-11-20), never a window of the screen's own.
+test('CON-10 · find · out-of-hours words its window with the CON-4 text GET /api/resource-types/Room/rules sent', async ({ page }) => {
+  await openSignedIn(page);
+  const typeRules = typeRulesResponse(page, 'Room');
+  await openFind(page, OUT_OF_HOURS_SEARCH);
+  const response = await typeRules;
+  expect(response.status(), `GET /api/resource-types/Room/rules answered ${await response.text()}`).toBe(200);
+  const con4 = ((await response.json()) as { ruleId: string; text: string }[]).find((r) => r.ruleId === 'CON-4');
+  expect(con4, 'the Room defaults carry CON-4').toBeTruthy();
+
+  await expect(results(page)).toContainText(`Rooms can be booked ${con4?.text}; 18:00–20:00 runs outside it. Move it inside those hours.`);
   await expect(resultCards(page)).toHaveCount(0);
 });

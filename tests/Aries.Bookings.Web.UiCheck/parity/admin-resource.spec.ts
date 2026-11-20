@@ -293,14 +293,24 @@ test('RES-2 · admin-resource · retire preview reads Board Room’s future book
 // constraints is checked by the parity tests above through ready, busy, success and violation (it is in scope now).
 // constraint-preview is drawn only in the signed preview state, and F3's `admin-resource · preview` reaches the
 // retire preview, which has no constraint preview; that test stays as it is (the receipt names it). The signed
-// constraint preview is variant preview-con11, "Max 4 h to 2 h for every room", and api-contract C8.5 has no
-// preview route for a type, so the tests below that show it answer any POST …/constraint-previews with its rows.
-// Those against the real API preview Board Room alone (POST /api/resources/{id}/constraint-previews), which saves
-// nothing (CON-11); every save is held at the sink, so the shared database keeps the seed's rules.
+// constraint preview is variant preview-con11, "Max 4 h to 2 h for every room": it is scoped to every room, so it
+// previews the Room defaults with POST /api/resource-types/Room/constraint-previews, not Board Room's route
+// (api-contract C8.5, F5 David 2026-11-20). The parity reach answers that route, and only that route, with
+// preview-con11's rows in C2.8's words (support/constraints.ts previewRows); a test below sends it to the real API.
+// The tests against the real API for Board Room alone preview with POST /api/resources/{id}/constraint-previews.
+// A preview saves nothing (CON-11); every save is held at the sink, so the shared database keeps the seed's rules.
 
 const constraintsOf = (id: string) => `/api/resources/${id}/constraints`;
 const previewPath = `/api/resources/${boardRoom.id}/constraint-previews`;
-const anyPreview = api('POST', /\/constraint-previews$/);
+const typePreviewPath = '/api/resource-types/Room/constraint-previews';
+const typeConstraintsPath = '/api/resource-types/Room/constraints';
+const typePreview = api('POST', typePreviewPath);
+/** The Room defaults (seed constraints 001–003) with Max duration 2 h, as the ConstraintSet wire. */
+const roomDefaultsAtTwoHours = {
+  maxDurationMinutes: 120, minNoticeMinutes: null, horizonDays: 60,
+  availabilityWindow: { days: [1, 2, 3, 4, 5], opens: '08:00', closes: '19:00' }, whoMayBook: null,
+  bufferMinutes: null, quota: null, requiresApproval: false,
+};
 const rulesForm = (page: Page) => page.locator('[data-region="constraints"]');
 const constraintPreview = (page: Page) => page.locator('[data-region="constraint-preview"]');
 const saveRules = (page: Page) => rulesForm(page).getByRole('button', { name: /^(Save the rules|Checking…|Saving…)$/ });
@@ -323,10 +333,11 @@ async function editMaxDuration(page: Page, hours: string, scope = 'Board Room on
   await rulesForm(page).getByLabel('Max duration (h)').fill(hours);
 }
 
-/** The signed preview: every room, Max 4 h to 2 h, answered with preview-con11's three rows. */
+/** The signed preview: every room, Max 4 h to 2 h, POST /api/resource-types/Room/constraint-previews answered with
+ * preview-con11's three rows in C2.8's words. */
 async function previewEveryRoomAtTwoHours(page: Page) {
   const rows = previewRows();
-  await answer(page, anyPreview, 200, rows);
+  await answer(page, typePreview, 200, rows);
   await editMaxDuration(page, '2', 'Every room');
   await saveRules(page).click();
   await expect(constraintPreview(page).locator('[data-comp^="impact-list"] tbody tr')).toHaveCount(rows.brokenBookings.length);
@@ -440,4 +451,61 @@ test('UX-2 · admin-resource · a double click on Save the rules sends one previ
   await expect(saveRules(page)).toBeDisabled();
   await expect(saveRules(page)).toHaveAttribute('aria-busy', 'true');
   expect(previews.length, 'POST …/constraint-previews requests').toBe(1);
+});
+
+// CON-11 on the real API, scoped to every room (api-contract C8.5's type route, F5 David 2026-11-20): Every room at
+// 2 h previews the Room defaults with POST /api/resource-types/Room/constraint-previews and exactly the Room defaults at
+// 120 min, never Board Room's own route. The API lists every future active booking on a room that takes the Room
+// default Max duration; the seed's over 2 h are 822 and 826 (Board Room) and 831 (Thames), preview-con11's three
+// (Focus Pods 1 and 2 have their own 2 h). Each row shows the API's detail and rule ID. Cancel the change saves nothing.
+test('CON-11 · admin-resource · Every room at 2 h: the real POST /api/resource-types/Room/constraint-previews lists 822, 826 and 831 as the API says, and Cancel the change saves nothing', async ({ page }) => {
+  const typePreviews = requestsOf(page, 'POST', typePreviewPath);
+  const resourcePreviews = requestsOf(page, 'POST', /^\/api\/resources\/[^/]+\/constraint-previews$/);
+  const puts = requestsOf(page, 'PUT', /\/constraints$/);
+  await preparePage(page);
+  await editMaxDuration(page, '2', 'Every room');
+  const previewed = page.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === typePreviewPath);
+  await saveRules(page).click();
+  const response = await previewed;
+  expect(response.status(), `POST ${typePreviewPath} answered ${await response.text()}`).toBe(200);
+  const broken = ((await response.json()) as { brokenBookings: { booking: { id: string; title: string }; violations: { ruleId: string; detail: string }[] }[] }).brokenBookings;
+  // The seed's three are listed; the shared database may hold more once a journey has run (admin-block's 3 h block),
+  // and whatever else the API lists is shown as it sent it.
+  expect(broken.map((b) => b.booking.id), 'the rooms’ seed bookings over 2 h that take the Room default (822, 826, 831)').toEqual(expect.arrayContaining([
+    '00000000-0000-4000-8000-400000000822', '00000000-0000-4000-8000-400000000826', '00000000-0000-4000-8000-400000000831',
+  ]));
+  expect(typePreviews.length, `POST ${typePreviewPath} requests`).toBe(1);
+  expect(bodyOfPost(typePreviews[0])).toStrictEqual(roomDefaultsAtTwoHours);
+  expect(resourcePreviews.map((r) => new URL(r.url()).pathname), 'POST /api/resources/{id}/constraint-previews requests').toEqual([]);
+
+  const rows = constraintPreview(page).locator('[data-comp^="impact-list"] tbody tr');
+  await expect(rows).toHaveCount(broken.length);
+  for (const b of broken) {
+    const row = rows.filter({ hasText: b.booking.title });
+    await expect(row).toHaveCount(1);
+    for (const v of b.violations) await expect(row).toContainText(`${v.detail} ${v.ruleId}`);
+  }
+
+  await constraintPreview(page).getByRole('button', { name: /^Cancel the change$/ }).click();
+  await expect(constraintPreview(page)).toHaveCount(0);
+  expect(puts.map((r) => new URL(r.url()).pathname), 'PUT …/constraints requests').toEqual([]);
+});
+
+// CON-11, UX-2: Every room's Save the rules anyway sends exactly the previewed Room defaults once to
+// PUT /api/resource-types/Room/constraints, held at the sink, and never to Board Room's own route.
+test('UX-2 · admin-resource · Every room: a double click on Save the rules anyway sends one PUT /api/resource-types/Room/constraints with exactly the previewed defaults, and the button is busy', async ({ page }) => {
+  const typePuts = requestsOf(page, 'PUT', typeConstraintsPath);
+  const resourcePuts = requestsOf(page, 'PUT', constraintsOf(boardRoom.id));
+  await preparePage(page);
+  await previewEveryRoomAtTwoHours(page);
+  await expect(saveAnyway(page)).toBeEnabled();
+  const saving = await hold(page, api('PUT', typeConstraintsPath));
+  await saveAnyway(page).dblclick();
+  await saving.sent;
+
+  await expect(saveAnyway(page)).toBeDisabled();
+  await expect(saveAnyway(page)).toHaveAttribute('aria-busy', 'true');
+  expect(typePuts.length, `PUT ${typeConstraintsPath} requests`).toBe(1);
+  expect(bodyOfPost(typePuts[0])).toStrictEqual(roomDefaultsAtTwoHours);
+  expect(resourcePuts.length, `PUT ${constraintsOf(boardRoom.id)} requests`).toBe(0);
 });

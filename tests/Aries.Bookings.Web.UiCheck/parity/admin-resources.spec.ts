@@ -170,7 +170,7 @@ test('USER-2 · admin-resources · forbidden shows its own signed line, not the 
 // The tests below read the menu from the real API; an add is held at the sink and a retirement is answered with
 // variant catering-retire, so the shared database keeps the seed's five items for every other test. The fixture has
 // no row for an added item; the red API tests' Cheese board stands in. The signed region has no rename control and
-// no reason field for a retirement (the receipt names both).
+// no reason field for a retirement (C8.3's reason is optional, so Retire sends `{}`).
 
 const menuRegion = (page: Page) => page.locator('[data-region="catering-items"]');
 const menuRows = (page: Page) => menuRegion(page).locator('tbody tr');
@@ -214,22 +214,28 @@ test('UX-2 · admin-resources · a double click on Add menu item sends one POST 
 });
 
 // RES-4: Retire Fruit bowl, answered with variant catering-retire; the row then reads Retired with no Retire button.
-test('RES-4 · admin-resources · Retire Fruit bowl, answered as variant catering-retire, shows Fruit bowl Retired with no Retire button', async ({ page }) => {
+// api-contract C8.3's retirement body is `{reason?}`, the reason optional, and the signed region has no reason field
+// (F5, David 2026-11-20): one click on Retire sends exactly `{}`.
+test('RES-4 · admin-resources · one click on Retire Fruit bowl sends exactly {} with no reason asked, and, answered as variant catering-retire, shows Fruit bowl Retired with no Retire button', async ({ page }) => {
   const retired = cateringRetireVariant.response;
   const asApi = { id: retired.id, name: retired.name, description: retired.description, retired: retired.isRetired };
+  const retirementPath = `/api/catering-items/${cateringRetireVariant.itemId}/retirement`;
+  const posts: Request[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'POST' && new URL(r.url()).pathname === retirementPath) posts.push(r);
+  });
   await preparePage(page);
   await openReady(page);
   await expect(menuRows(page)).toHaveCount(menu.length);
-  await answer(page, api('POST', `/api/catering-items/${cateringRetireVariant.itemId}/retirement`), 200, asApi);
+  await answer(page, api('POST', retirementPath), 200, asApi);
   await answer(page, menuRead, 200, menu.map((i) => (i.id === asApi.id ? asApi : i)));
   await menuRegion(page).getByRole('button', { name: 'Retire Fruit bowl', exact: true }).click();
-  const reason = menuRegion(page).getByLabel(/Reason/);
-  if (await reason.count()) {
-    await reason.fill('Supplier stopped making them');
-    await menuRegion(page).getByRole('button', { name: /^Retire Fruit bowl$/ }).last().click();
-  }
 
   const fruit = menuRows(page).filter({ hasText: 'Fruit bowl' });
+  await expect(fruit).toContainText('Retired');
+  await expect(menuRegion(page).getByLabel(/Reason/), 'the signed catering-items region has no reason field').toHaveCount(0);
+  expect(posts.length, `POST ${retirementPath} requests`).toBe(1);
+  expect(JSON.parse(posts[0].postData() ?? 'null'), 'C8.3 `{reason?}` with no reason').toStrictEqual({});
   await expect(fruit).toContainText('Retired');
   await expect(fruit.getByRole('button', { name: 'Retire Fruit bowl', exact: true })).toHaveCount(0);
 });

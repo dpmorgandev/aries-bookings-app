@@ -1,6 +1,7 @@
 import { Locator, Page, Response, expect } from '@playwright/test';
 import { apiBookingOf, seedBooking } from './bookings';
 import { apiResource, resource, seed, user, variant } from './fixture';
+import { tooLongInPreview } from './pinned-problems';
 
 // F5's way through the seeded app: the rules (CON-1..11), the catering menu (RES-4), booking for someone else
 // (BOOK-10) and a booking that waits for approval (CON-9). Every value is seed.json's or a fixture variant's
@@ -15,7 +16,8 @@ export const jordan = user('jordan-lee');
 /** The seven active seed users, in seed order (Lucy Evans is inactive, so never offered for Book for). */
 export const activeUsers = seed.users.filter((u) => u.isActive);
 
-// --- the fixture variants (api-contract C2.8: a variant's words are the API's) ---------------------------------------
+// --- the fixture variants: their requests and rows. A problem a reach answers with is api-contract C2.8's row
+// (support/pinned-problems.ts, commit c4004e0), not the variant's own words where C2.8 names a known difference. ----
 
 interface Violation { ruleId: string; detail: string }
 interface BookingVariant { request: Record<string, unknown>; problem: Record<string, unknown> & { violations: Violation[] } }
@@ -45,9 +47,23 @@ export const cateringItem = (name: string) => {
   return item;
 };
 
-/** preview-con11's rows as the API sends them: `{booking, violations}` with each booking in C9's shape. */
+/** preview-con11's three rows (Max 4 h to 2 h for every room) in api-contract C2.8's CON-1 words with the proposed
+ * values, each naming its own resource: the fixture's "N h booked; rooms would allow at most 2 h." is the known
+ * difference C2.8 names. The booking's hours are literals per seed row. */
+const PREVIEW_WORDS: Record<string, string> = {
+  '00000000-0000-4000-8000-400000000822': tooLongInPreview('3.5', 'Board Room', 2),
+  '00000000-0000-4000-8000-400000000826': tooLongInPreview('3', 'Board Room', 2),
+  '00000000-0000-4000-8000-400000000831': tooLongInPreview('4', 'Thames', 2),
+};
+
+/** preview-con11's rows as the API sends them for POST /api/resource-types/Room/constraint-previews: `{booking,
+ * violations}` with each booking in C9's shape and each violation in C2.8's words. */
 export const previewRows = () => ({
-  brokenBookings: previewVariant.response.brokenBookings.map((row) => ({ booking: apiBookingOf(seedBooking(row.bookingId)), violations: row.violations })),
+  brokenBookings: previewVariant.response.brokenBookings.map((row) => {
+    const detail = PREVIEW_WORDS[row.bookingId];
+    if (!detail) throw new Error(`no C2.8 words for preview row ${row.bookingId}`);
+    return { booking: apiBookingOf(seedBooking(row.bookingId)), violations: row.violations.map((v) => ({ ruleId: v.ruleId, detail })) };
+  }),
 });
 
 /** A Board Room booking for Sam Okafor, Tue 24/11/2026 10:00–11:00 for 2, as the API's 201 returns it while it waits
@@ -86,6 +102,10 @@ export const readResponse = (page: Page, path: string): Promise<Response> =>
 
 /** The next response to GET /api/resources/{id}/rules the page receives. Start waiting before the step that sends it. */
 export const rulesResponse = (page: Page, resourceId: string): Promise<Response> => readResponse(page, `/api/resources/${resourceId}/rules`);
+
+/** The next response to GET /api/resource-types/{type}/rules the page receives (CON-10, the type defaults in words;
+ * api-contract C8.5, F5 David 2026-11-20). Start waiting before the step that sends it. */
+export const typeRulesResponse = (page: Page, type: 'Room' | 'Car'): Promise<Response> => readResponse(page, `/api/resource-types/${type}/rules`);
 
 /** The rules panel's items as a person reads them, whitespace-normalised. */
 export async function itemsOf(list: Locator): Promise<string[]> {

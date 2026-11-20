@@ -515,7 +515,8 @@ describe('Book · opened from Find with navigation state', () => {
 // F5 on the book screen (docs/design/screens/book): the rules panel (CON-10), every violation of one 422 (BOOK-3), the
 // catering add-on (RES-4), booking for someone else (BOOK-10, Admin only) and a booking that waits for approval
 // (CON-9). The rule words are the API's `RuleText[]` from GET /api/resources/{id}/rules (derived.json's words); the
-// screen shows them and never words of its own. The 422s are variants violations-422 and car-422, word for word. The
+// screen shows them and never words of its own. The 422s are variants violations-422 and car-422 as api-contract
+// C2.8's rows word them (pinned-problems.ts; car-422's one violation is its own top-level detail). The
 // session is seed.json's Sam Okafor (Member) or Priya Shah (Admin) at the design now, Mon 23/11/2026 10:00 London.
 // Bodies are api-contract C8.6's, compared with exact equality (F3/8). The screen keeps the F4 behaviour its earlier
 // tests above prove: with no catering and nobody else chosen, the body is the five F4 fields alone.

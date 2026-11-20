@@ -1,7 +1,9 @@
 import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { boardRoomOwn, previewOfTwoHours, roomDefaults, rules as ruleWords } from '../../../testing/f5-constraints';
+import {
+  boardRoomOwn, previewOfTwoHours, previewOfTwoHoursForEveryRoom, roomDefaults, rules as ruleWords,
+} from '../../../testing/f5-constraints';
 import { cacheInterceptor } from '../cache/cache.interceptor';
 import { idempotencyInterceptor } from '../write/idempotency.interceptor';
 import { ConstraintSet, ConstraintsService } from './constraints.service';
@@ -142,5 +144,40 @@ describe('ConstraintsService', () => {
     expect(post.request.headers.has('Idempotency-Key'), 'a preview is not a create (api-contract C11.1)').toBe(false);
     post.flush(previewOfTwoHours);
     expect(got).toStrictEqual(previewOfTwoHours);
+  });
+
+  // api-contract C8.5's type-level routes (F5, David 2026-11-20): the Room type's rules in words (find's out-of-hours
+  // line) and the preview of a change to the Room defaults (admin-resource's Every room). The type rules are the red
+  // API's for the seed's Room defaults (TypeRulesAndPreviewEndpointTests: CON-1, CON-3, CON-4); the preview rows are
+  // variant preview-con11's three, in C2.8's words.
+  const roomTypeRules = [
+    { ruleId: 'CON-1', text: 'Max 4 h' }, { ruleId: 'CON-3', text: 'Book up to 60 days ahead' }, { ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00' },
+  ];
+
+  it('CON-10 · typeRules reads GET /api/resource-types/Room/rules and gives the API’s words in the API’s order', () => {
+    let got: unknown;
+    constraints.typeRules('Room').subscribe((r) => (got = r));
+
+    const reads = backend.match((r) => r.method === 'GET' && r.url === '/api/resource-types/Room/rules');
+    expect(reads.length, 'GET /api/resource-types/Room/rules requests').toBe(1);
+    reads[0].flush(roomTypeRules);
+    expect(got).toStrictEqual(roomTypeRules);
+  });
+
+  it('CON-11 · previewForType POSTs exactly the proposed Room defaults to /api/resource-types/Room/constraint-previews, never a resource’s route, with no Idempotency-Key, and gives the broken bookings', () => {
+    let got: unknown;
+    constraints.previewForType('Room', { ...roomDefaults, maxDurationMinutes: 120 }).subscribe((p) => (got = p));
+
+    expect(backend.match((r) => r.url.endsWith('/constraint-previews') && r.url.startsWith('/api/resources/')).length,
+      'POST /api/resources/{id}/constraint-previews requests').toBe(0);
+    const post = backend.expectOne((r) => r.method === 'POST' && r.url === '/api/resource-types/Room/constraint-previews');
+    expect(post.request.body).toStrictEqual({
+      maxDurationMinutes: 120, minNoticeMinutes: null, horizonDays: 60,
+      availabilityWindow: { days: [1, 2, 3, 4, 5], opens: '08:00', closes: '19:00' }, whoMayBook: null,
+      bufferMinutes: null, quota: null, requiresApproval: false,
+    });
+    expect(post.request.headers.has('Idempotency-Key'), 'a preview is not a create (api-contract C11.1)').toBe(false);
+    post.flush(previewOfTwoHoursForEveryRoom);
+    expect(got).toStrictEqual(previewOfTwoHoursForEveryRoom);
   });
 });

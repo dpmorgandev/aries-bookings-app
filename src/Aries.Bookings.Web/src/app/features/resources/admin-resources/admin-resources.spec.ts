@@ -255,8 +255,9 @@ describe('AdminResources', () => {
 // F5 (RES-4, UX-2, UX-3): the catering menu (docs/design/screens/admin-resources, region catering-items, "Catering
 // menu"). Items are seed.json's five (api-contract C9 `CateringItem`); variant catering-retire retires Fruit bowl.
 // The signed region draws the list with each item's status and a Retire button per active item, and one "New menu
-// item" field with "Add menu item"; it draws no rename control and no reason for a retirement (the tester's receipt
-// names both: PUT /api/catering-items/{id} is covered at the service, and the API asks a retirement for a reason).
+// item" field with "Add menu item"; it draws no rename control and no reason for a retirement (PUT
+// /api/catering-items/{id} is covered at the service; api-contract C8.3's retirement body is `{reason?}`, the reason
+// optional, so one click on Retire sends `{}`: F5, David 2026-11-20).
 // The add body is the red API tests' `{name, description}`, compared with exact equality (F3/8); an item added by name
 // alone carries that name as its description, as each seed item does. The fixture has no row for an added item, so
 // the red API tests' Cheese board stands in.
@@ -344,22 +345,15 @@ describe('AdminResources · the catering menu (RES-4)', () => {
     expect(addButton().getAttribute('aria-busy')).toBe('true');
   });
 
-  it('RES-4 · Retire Fruit bowl posts one …/retirement and the row reads Retired only after the 200', async () => {
+  it('RES-4 · one click on Retire Fruit bowl posts exactly {} to …/retirement, asks no reason, and the row reads Retired only after the 200', async () => {
     await answerMenu();
     s.button(menuRegion(), /^Retire Fruit bowl$/).click();
     await s.settle();
-    // A confirm step with a reason, if the screen asks for one, is answered with the red API tests' reason.
-    const reasonField = s.findControl(menuRegion(), 'Reason');
-    if (reasonField) {
-      s.type(reasonField, 'Supplier stopped making them');
-      await s.settle();
-      const confirm = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/);
-      confirm[confirm.length - 1].click();
-      await s.settle();
-    }
 
+    expect(s.findControl(menuRegion(), 'Reason'), 'the signed catering-items region has no reason field (C8.3: the reason is optional)').toBeNull();
     const sent = retirements();
     expect(sent.length, 'POST …/retirement requests').toBe(1);
+    expect(sent[0].request.body, 'C8.3 `{reason?}` with no reason').toStrictEqual({});
     expect(rows().find(([name]) => name === 'Fruit bowl')?.[1], 'still Active before the 200').toBe('Active');
     sent[0].flush(f5.fruitBowlRetired);
     await s.settle();
@@ -375,17 +369,9 @@ describe('AdminResources · the catering menu (RES-4)', () => {
     retire.click();
     retire.click();
     await s.settle();
-    const reasonField = s.findControl(menuRegion(), 'Reason');
-    if (reasonField) {
-      s.type(reasonField, 'Supplier stopped making them');
-      await s.settle();
-      const confirm = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/);
-      confirm[confirm.length - 1].click();
-      confirm[confirm.length - 1].click();
-      await s.settle();
-    }
 
     expect(retirements().length, 'POST …/retirement requests for a double click').toBe(1);
+    expect(retirements()[0].request.body, 'C8.3 `{reason?}` with no reason').toStrictEqual({});
     const busy = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/).filter((b) => b.getAttribute('aria-busy') === 'true');
     expect(busy.length, 'the retire control is aria-busy').toBe(1);
     expect(busy[0].disabled).toBe(true);

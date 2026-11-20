@@ -41,7 +41,8 @@ export interface BrokenBooking {
   violations: Violation[];
 }
 
-/** `POST /api/resources/{id}/constraint-previews` → 200: nothing is saved. */
+/** `POST /api/resources/{id}/constraint-previews` and `POST /api/resource-types/{type}/constraint-previews` → 200:
+ * nothing is saved. */
 export interface ConstraintPreview {
   brokenBookings: BrokenBooking[];
 }
@@ -55,6 +56,12 @@ export class ConstraintsService {
   /** `GET /api/resources/{id}/rules` through the session cache, key `rules:<resourceId>` (CON-10, UX-3). */
   rules(resourceId: string): Observable<RuleText[]> {
     return notBuilt('rules', resourceId);
+  }
+
+  /** `GET /api/resource-types/{type}/rules` (Any): the type defaults in words (CON-10; find's out-of-hours line,
+   * api-contract C8.5, F5 David 2026-11-20). */
+  typeRules(type: ResourceType): Observable<RuleText[]> {
+    return notBuilt('typeRules', type);
   }
 
   /** `GET /api/resources/{id}/constraints` (Admin): the resource's own set. */
@@ -81,5 +88,12 @@ export class ConstraintsService {
    * nothing saved (CON-11). */
   preview(resourceId: string, set: ConstraintSet): Observable<ConstraintPreview> {
     return notBuilt('preview', resourceId, set);
+  }
+
+  /** `POST /api/resource-types/{type}/constraint-previews` with the proposed type defaults: the future active bookings
+   * on every resource of the type that takes a changed default, nothing saved (CON-11, api-contract C8.5, F5 David
+   * 2026-11-20). */
+  previewForType(type: ResourceType, set: ConstraintSet): Observable<ConstraintPreview> {
+    return notBuilt('previewForType', type, set);
   }
 }

@@ -8,6 +8,7 @@ import {
   activeUsers, bookFor, carVariant, catering, cateringItem, chooseCatering, itemsOf, jordan, menu, overflowVariant, pendingBoardRoom,
   poolCar2, readResponse, ruleLines, rulesPanel, rulesResponse, twoRulesVariant, violationLines, violationList,
 } from '../support/constraints';
+import { driversOnly, kewOverflow } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 import { expectParity, regionsInScope } from '../parity';
 
@@ -74,11 +75,16 @@ async function refusedWithField400(page: Page): Promise<Request[]> {
 // the states violation, out-of-hours, overflow, pending and error. Each is reached from find as a person reaches it.
 // - violation: Sam finds a Car for Tue 24/11/2026 09:00–13:00 for 2 and books Pool Car 2 as "Client visit" (variant
 //   car-422). Sam is a driver, so the real API would book it; the POST is answered with car-422's 422 (CON-6, Jordan
-//   Lee is not a driver), which also keeps the shared database as it was.
+//   Lee is not a driver) as api-contract C2.8's row words it: one violation, so its top-level detail is its own
+//   message, not the fixture's "1 rule failed." (the known difference C2.8 names). This also keeps the shared database
+//   as it was.
 // - out-of-hours: Thames moved to Wed 25/11/2026 16:00–21:00, "Offsite prep" (variant violations-422): the real API's
 //   one 422 with CON-1 and CON-4 (its rules run before the overlap with seed 828). Nothing is written.
 // - overflow: Kew moved to Mon 23/11/2026 18:00–01:00 for 9 with Sandwich platter for 9 (variant overflow); the POST
-//   is answered with the variant's five violations (its BOOK-2 line has no API source; the receipt names it).
+//   is answered with C2.8's four violations, CON-1, CON-2 (catering), CON-4 and CON-5: CON-4 "ends outside it", and
+//   the fixture's BOOK-2 "ends on another day" dropped, as C2.8 rules (it has no rule behind it).
+// Parity compares what the API sends: where a signed state shows the fixture's other words, that is the known
+// difference David ruled (C2.8, commit c4004e0).
 // - pending: Board Room, Tue 24/11/2026 10:00–11:00 for 2 (Board Room needs an admin's approval, CON-9); the POST is
 //   answered with the 201 Pending the API gives, so the shared database keeps the slot free.
 // - error: the rules read answered 500; the screen says the booking can't be checked yet.
@@ -182,9 +188,9 @@ const states: Record<string, Reach> = {
   violation: async (page) => {
     await openPoolCar2(page);
     await bookingForm(page).getByLabel('Title', { exact: true }).fill(String(carVariant.request['title']));
-    await answer(page, api('POST', '/api/bookings'), 422, carVariant.problem);
+    await answer(page, api('POST', '/api/bookings'), 422, driversOnly);
     await bookButton(page, poolCar2.name).click();
-    await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText(violationLines(carVariant.problem));
+    await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText(violationLines(driversOnly));
   },
 
   'out-of-hours': async (page) => {
@@ -202,9 +208,9 @@ const states: Record<string, Reach> = {
     await bookingForm(page).getByLabel('People', { exact: true }).fill(String(overflowVariant.request['attendees']));
     await bookingForm(page).getByLabel('Title', { exact: true }).fill(String(overflowVariant.request['title']));
     await chooseCatering(page, 'Sandwich platter', 9);
-    await answer(page, api('POST', '/api/bookings'), 422, overflowVariant.problem);
+    await answer(page, api('POST', '/api/bookings'), 422, kewOverflow);
     await bookButton(page, kew.name).click();
-    await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText(violationLines(overflowVariant.problem));
+    await expect(errorSummary(page).locator('.k-error-summary__list li')).toHaveText(violationLines(kewOverflow));
   },
 
   pending: async (page) => {

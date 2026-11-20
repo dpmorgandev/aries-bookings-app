@@ -55,3 +55,6 @@
 2026-11-20T17:19:22Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.RulesAndPreviewEndpointTests · exit 0 · HEAD be186f9
 2026-11-20T17:19:31Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.TypeRulesAndPreviewEndpointTests · exit 0 · HEAD be186f9
 2026-11-20T17:19:44Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests (guards) · exit 0 · HEAD be186f9
+2026-11-20T17:34:46Z · red-web · npm run build (node@24) · exit 0 · HEAD d518196
+2026-11-20T17:34:59Z · red-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD d518196
+2026-11-20T17:35:04Z · red-web · npm run lint (node@24) · exit 0 · HEAD d518196

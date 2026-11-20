@@ -201,8 +201,9 @@ export class ResourcesService {
     return notBuilt('renameCateringItem', id, body);
   }
 
-  /** `POST /api/catering-items/{id}/retirement` `{reason}` (Admin). */
-  retireCateringItem(id: string, reason: string): Observable<CateringItem> {
-    return notBuilt('retireCateringItem', id, reason);
+  /** `POST /api/catering-items/{id}/retirement` `{}` (Admin). api-contract C8.3's body is `{reason?}`, the reason
+   * optional; the signed catering-items region has no reason field, so none is sent (F5, David 2026-11-20). */
+  retireCateringItem(id: string): Observable<CateringItem> {
+    return notBuilt('retireCateringItem', id);
   }
 }

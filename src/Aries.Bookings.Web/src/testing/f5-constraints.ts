@@ -3,12 +3,13 @@
 //
 // Rule words (CON-10) are derived.json's `rules`, in the API's `text` form (screens C4), the same words the red API
 // tests pin for the seed's type defaults (tests/Aries.Bookings.Api.Tests/Constraints/RulesAndPreviewEndpointTests.cs).
-// Problem words: the 422s below are fixture variants violations-422, car-422 and preview-con11, word for word.
-// api-contract C2.8 binds the API to a variant's words ("Where a signed screen state or a fixture variant shows a
-// problem's title or detail, the API sends those words exactly"), but its table has no CON-* row yet, so they are
-// kept here and not in pinned-problems.ts (whose rows follow C2.8's table); the tester's receipt asks for the rows.
+// Problem words: every F5 problem a web spec mocks is api-contract C2.8's row (commit c4004e0), word for word, and
+// lives in pinned-problems.ts with the earlier rows; the two 422s re-exported below are those rows. The CON-11 preview
+// rows carry C2.8's CON-1 detail with the proposed values (C2.8 "CON-11 preview violations"), so fixture
+// preview-con11's "3.5 h booked; rooms would allow at most 2 h." is a known difference, as C2.8 names it.
 
 import { booking, ids, people, resources } from './f4-bookings';
+import { PINNED_PROBLEMS } from './pinned-problems';
 
 export const DESIGN_NOW = '2026-11-23T10:00:00Z';
 
@@ -97,14 +98,41 @@ export const quarterlyPlanning = booking({
   bookedFor: { id: more.tom, name: 'Tom Hughes' }, bookedBy: { id: more.tom, name: 'Tom Hughes' }, createdAt: '2026-11-19T15:00:00Z',
 });
 
-/** Variant preview-con11's Board Room rows: Max 4 h to 2 h breaks 822 and 826 (its third row, 831, is Thames's). */
+/** C2.8's CON-1 detail of a preview row: the booking's own length, its resource, and the proposed most (CON-11). The
+ * placeholder {asked} is filled as the booking's hours; C2.8 pins no form for a half hour, so 822's 3.5 h is written
+ * "3.5" (the receipt asks). */
+const tooLongFor = (asked: string, resource: string, most: number) =>
+  `${asked} h asked; ${resource} allows at most ${most} h. Shorten the booking or pick another room.`;
+
+/** Seed 826: Board Room, Tue 24/11/2026 13:00–16:00, Priya Shah's Supplier meeting for 3. */
+export const supplierMeeting = booking({
+  id: '00000000-0000-4000-8000-400000000826', resource: boardRoom, start: '2026-11-24T13:00:00Z', end: '2026-11-24T16:00:00Z',
+  attendees: 3, title: 'Supplier meeting', bookedFor: people.priya, bookedBy: people.priya, createdAt: '2026-11-22T10:00:00Z',
+});
+
+/** Seed 831: Thames, Mon 30/11/2026 10:00–14:00, Aisha Rahman's Client call for 7. */
+export const thamesClientCall = booking({
+  id: '00000000-0000-4000-8000-400000000831', resource: resources.thames, start: '2026-11-30T10:00:00Z', end: '2026-11-30T14:00:00Z',
+  attendees: 7, title: 'Client call', bookedFor: { id: more.aisha, name: 'Aisha Rahman' }, bookedBy: { id: more.aisha, name: 'Aisha Rahman' },
+  createdAt: '2026-11-18T10:00:00Z',
+});
+
+/** `POST /api/resources/{Board Room}/constraint-previews` with Max 2 h: variant preview-con11's Board Room rows (822,
+ * 826; its third row, 831, is Thames's), in C2.8's words. */
 export const previewOfTwoHours = {
   brokenBookings: [
-    { booking: quarterlyPlanning, violations: [{ ruleId: 'CON-1', detail: '3.5 h booked; rooms would allow at most 2 h.' }] },
-    { booking: { ...booking({
-      id: '00000000-0000-4000-8000-400000000826', resource: boardRoom, start: '2026-11-24T13:00:00Z', end: '2026-11-24T16:00:00Z',
-      attendees: 3, title: 'Supplier meeting', bookedFor: people.priya, bookedBy: people.priya, createdAt: '2026-11-22T10:00:00Z',
-    }) }, violations: [{ ruleId: 'CON-1', detail: '3 h booked; rooms would allow at most 2 h.' }] },
+    { booking: quarterlyPlanning, violations: [{ ruleId: 'CON-1', detail: tooLongFor('3.5', 'Board Room', 2) }] },
+    { booking: supplierMeeting, violations: [{ ruleId: 'CON-1', detail: tooLongFor('3', 'Board Room', 2) }] },
+  ],
+};
+
+/** `POST /api/resource-types/Room/constraint-previews` with the Room defaults at Max 2 h (api-contract C8.5, F5
+ * David 2026-11-20): variant preview-con11's three rows, every room that takes the Room default (822, 826, 831), in
+ * C2.8's words, each naming its own resource. */
+export const previewOfTwoHoursForEveryRoom = {
+  brokenBookings: [
+    ...previewOfTwoHours.brokenBookings,
+    { booking: thamesClientCall, violations: [{ ruleId: 'CON-1', detail: tooLongFor('4', 'Thames', 2) }] },
   ],
 };
 
@@ -131,26 +159,13 @@ export const thamesForJordan = booking({
   attendees: 6, title: 'Team workshop', bookedFor: people.jordan, bookedBy: people.priya, createdAt: DESIGN_NOW,
 });
 
-// --- 422 bodies (fixture variants; see the note at the top) -------------------------------------------------------
+// --- 422 bodies: api-contract C2.8's rows (pinned-problems.ts) -----------------------------------------------------
 
 /** Variant violations-422: Thames, Wed 25/11/2026 16:00–21:00, 5 h and past 19:00, refused for CON-1 and CON-4. */
-export const twoRulesBroken = {
-  type: '/problems/con-1', title: 'Booking too long', status: 422, detail: '2 rules failed.', instance: '/api/bookings',
-  ruleId: 'CON-1', traceId: '00-design-fixture',
-  violations: [
-    { ruleId: 'CON-1', detail: '5 h asked; Thames allows at most 4 h. Shorten the booking or pick another room.' },
-    { ruleId: 'CON-4', detail: 'Thames can be booked Mon–Fri 08:00–19:00; 16:00–21:00 ends outside it. Move it inside those hours.' },
-  ],
-};
+export const twoRulesBroken = PINNED_PROBLEMS.twoRulesBroken;
 
-/** Variant car-422: Pool Car 2 for Jordan Lee, who is not a driver (CON-6). */
-export const driversOnly = {
-  type: '/problems/con-6', title: 'Drivers only', status: 422, detail: '1 rule failed.', instance: '/api/bookings',
-  ruleId: 'CON-6', traceId: '00-design-fixture',
-  violations: [
-    { ruleId: 'CON-6', detail: 'Pool Car 2 can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room.' },
-  ],
-};
+/** Variant car-422: Pool Car 2 for Jordan Lee, who is not a driver (CON-6); one violation, its own top-level detail. */
+export const driversOnly = PINNED_PROBLEMS.driversOnly;
 
 export const poolCar2 = {
   id: more.poolCar2, name: 'Pool Car 2', type: 'Car', location: 'London office', description: '5 seats', seats: 5, features: null,

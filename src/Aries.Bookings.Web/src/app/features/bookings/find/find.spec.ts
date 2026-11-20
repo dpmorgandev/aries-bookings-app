@@ -197,4 +197,31 @@ describe('Find', () => {
     expect(s.button(alert, /^Search again$/)).toBeTruthy();
     expect(results()?.querySelector('[data-comp^="empty-state"]')).toBeNull();
   });
+
+  // F5 (CON-4, CON-10): the signed out-of-hours state (docs/design/screens/find/out-of-hours.html, variant
+  // find-out-of-hours: Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen, no result). Its window words are the API's:
+  // GET /api/resource-types/Room/rules, the Room defaults in words (api-contract C8.5, F5 David 2026-11-20), here the
+  // red API's words for the seed's Room defaults (TypeRulesAndPreviewEndpointTests). The screen holds no window of its
+  // own (CON-10: never words of the web's own).
+  const roomTypeRules = [
+    { ruleId: 'CON-1', text: 'Max 4 h' }, { ruleId: 'CON-3', text: 'Book up to 60 days ahead' }, { ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00' },
+  ];
+  const typeRuleReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/resource-types/Room/rules');
+
+  it('CON-10 · no room 18:00–20:00 reads GET /api/resource-types/Room/rules and words the out-of-hours line with the CON-4 text the API sent, naming CON-4', async () => {
+    await search({ ...tomorrowAt2, start: '18:00', end: '20:00' });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    const reads = typeRuleReads();
+    expect(reads.length, 'GET /api/resource-types/Room/rules requests').toBe(1);
+    expect(words(results()), 'no window words before the API sent them').not.toContain('Mon–Fri 08:00–19:00');
+    reads[0].flush(roomTypeRules);
+    await s.settle();
+
+    expect(words(results())).toContain('No room can be booked 18:00–20:00.');
+    expect(words(results())).toContain('Rooms can be booked Mon–Fri 08:00–19:00; 18:00–20:00 runs outside it. Move it inside those hours.');
+    expect(words(results())).toContain('CON-4');
+    expect(cards().length, 'resource cards').toBe(0);
+  });
 });
