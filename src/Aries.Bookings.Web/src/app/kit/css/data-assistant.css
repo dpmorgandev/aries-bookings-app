@@ -89,11 +89,13 @@
   .s-columns-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* s-page: the frame of a page drawn without app-shell (sign-in, not-found), on the page's main, a direct child
-   of body. The same frame as k-app-shell__main: 75rem wide at most, centred, 24 px gutters at 48rem and up,
-   16 px below. A narrow page puts s-measure inside it; the measure keeps the frame's left edge, as a shell
-   page's content does. */
-body:has(> .s-page) {
+/* s-page: the frame of a page drawn without app-shell (sign-in, and /kit in the app), on the page's own main.
+   A shell page never carries it: its content sits straight inside k-app-shell__main. The s-page main is a
+   direct child of body on a signed page, and of the screen's component host inside app-root in the app;
+   either way the body loses its margin. The same frame as k-app-shell__main: 75rem wide at most, centred, 24 px gutters
+   at 48rem and up, 16 px below. A narrow page puts s-measure inside it; the measure keeps the frame's left
+   edge, as a shell page's content does. */
+body:has(> .s-page, > app-root > * > .s-page) {
   margin: 0;
 }
 .s-page {
@@ -127,10 +129,13 @@ body:has(> .s-page) {
    The assistant panel, when open, is the shell's last child: a side column at 48rem and up, a sheet below.
    ===================================================================================================== */
 
-body:has(> .k-app-shell) {
+/* The shell is a direct child of body on a signed page and app-root's child in the app (app-shell's host
+   carries k-app-shell); either way the bar runs edge to edge and the shell fills the viewport's height. */
+body:has(> .k-app-shell, > app-root > .k-app-shell) {
   margin: 0;
 }
-body > .k-app-shell {
+body > .k-app-shell,
+body > app-root > .k-app-shell {
   min-height: 100vh;
 }
 
