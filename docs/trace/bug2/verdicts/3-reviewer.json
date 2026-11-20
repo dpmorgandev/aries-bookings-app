@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug2",
+  "round": 3,
+  "head_sha": "bced005bb5d262b5764128562f75f2c6faa1979f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "docs/trace/bug2/gates.log",
+      "line": 60,
+      "what": "No gates.log line records the bug2-3.1 checks (the identity-attribute git grep, the run-time machine and user name grep, pre-commit --all). Their result appears only in the 6fba9c4 commit message.",
+      "why": "bug2-3.1 is testable: true, and review-checklist 2 says a finding's criteria must become checks with evidence. A commit message is a producer claim, not evidence. A trail line with the command and exit code would let a reviewer confirm the run."
+    }
+  ],
+  "notes": [
+    "head_sha restated to the HEAD the stop hook reported (bced005, plan(bug2): review round 3 prompts). The prompt gave 3a300f7 (the packet commit) and says the commit after it touches docs/trace only. I have no git tool, so I could not confirm that. The review was done on the packet diff and on the files at HEAD in the worktree.",
+    "bug2-3.1 holds at HEAD, as far as I can check it. A case-insensitive search of docs/trace for computer= or user= followed by a quoted value that is not a placeholder finds nothing. Every hit is a bare attribute name in prose, or the <machine> and <user> placeholders: the xml line 1, packet-2.md:684, 3-evidence.md:8-9, 3.json:12 and :39, and verdicts/2-security.json:20. A search of the worktree for the OS user name in the home path also finds nothing outside ignored folders. I do not know the machine name, so I could not run that half of the grep myself. I also could not run pre-commit --all.",
+    "bug2-3.1 'every other byte matches': the xml's first line, from '<assemblies schema-version=\"3\" id=\"5e5a20fe-…\"' up to start-rtf, is identical in packet-2.md:684 and in packet-3's diff of the file. 2-evidence.md differs from round 2's packet only by the one added line 35 that the fix asked for. Note that packet-2.md's own index line for the xml still shows the pre-rewrite blob d8407b3, while HEAD's blob is 801869d. That fits a tree filter that edited the text but not the recorded hash.",
+    "Rewrite note: the map is accurate against the packet's log. The 15 new IDs, ad1e447 to 6fba9c4, appear in the log in the same order and with the same subjects as the table. The old IDs match the trail that cites them: context 231851 head 1e4303b, context 233751's 'Done since last' list (8c2620e, 0feb8b3, 38bb9a5, 1742cbe, 7225560, e58c4e5, e9ad419, 3608da6, 3dd7c59, 3346801), the 2-reviewer and 2-security head_sha 38bb9a5, and 3.json's 1e4303b and 1742cbe. Commits up to b9916d1 keep the IDs that context 231851 cites, as the note says. I could not check the note's claims that the final tree is byte-identical to ea34441, that no rewritten commit holds either value, or that refs/original was deleted.",
+    "Unrecorded edit, for the trail: 3-evidence.md quotes S1 'with two values replaced by the orchestrator before commit', and verdicts/2-security.json:20 at HEAD has the same placeholders. Neither the rewrite note nor the fix commit says the security verdict file was redacted from what the stop hook wrote. If it held real values in 269679e, the note's claim that only xml and packet-2.md were filtered is incomplete. I cannot tell which from the tree.",
+    "Nothing else changed since round 2. Every code and test blob in packet-3's diff has the same index hashes as in packet-2: ci.yml e959891, app.routes.spec.ts 8405b3a, app.routes.ts 37e48a1, CiWorkflowTests.cs 24e8d74, signed-out-root.spec.ts 6feccac, playwright.config.ts c0e675b, evidence-probe.spec.ts cd20fb5, e2e-evidence.test.mjs 23a6c05, e2e.mjs 7463105, rule-counts.json 0e91d7d. Only trail files changed: build.dag.yaml (attempts 2 to 3), 2-evidence.md (+1 line), the xml (redaction), gates.log, 3-evidence.md, 3.json, context 233751, prompts 10-12, rewrite-20261119.md and the round 2 verdicts. Main's sides are unchanged too: the left-hand blobs match.",
+    "Acceptance still holds at HEAD. app.routes.ts:19 is '' with pathMatch full and redirectTo find, which has authGuard, and ** stays last. The tests are app.routes.spec.ts:54-59 (exact '/sign-in?returnUrl=%2Ffind' and no not-found text), :61-67 (signed-in at / goes to /find) and journeys/signed-out-root.spec.ts:7-16 (URL, demo picker visible, no Not found heading or text). gates.log:60-71 at 5adf411: e2e 185/185, Architecture 37, web 306, traits none missing, ratchet ok.",
+    "TDD order is unchanged from round 2. Red 0df322a comes before green 11625b7, and red 69c7902 comes before green 9c06c32, each with Node, Step and Rule: USER-2. The finding 3 commits 6fba9c4 and c277a6e carry Finding: bug2/3. bug2-3.2 is untestable as recorded. .claude/skills/feature/SKILL.md:170 in the worktree now names the machine name in FAIL-1 step 1, synced from main at 5adf411.",
+    "The trail has no 'finding 3 open, David's ruling recorded' commit like findings 1 and 2 have. David's choice of option B is quoted only in rewrite-20261119.md, with the same words as his bug2/2 ruling. 3.json gave options A and B without recommending either. The 'harness-evidence-redaction' context says David ran the rewrite himself, which fits option B.",
+    "Round 2's P2s are carried, not re-raised: R1, e2e-evidence.test.mjs is in no gate; R2, the runner/ comment at playwright.config.ts:18.",
+    "Not applicable: API contract, architecture layers, migrations, packages, stubs (no NotImplementedException in the diff), kit and UX-1/2/3, innerHTML. Lessons: as in round 2, F4/3 and F3/2 are the ones that fit, and the others do not fit this route, runner and trail fix."
+  ]
+}
