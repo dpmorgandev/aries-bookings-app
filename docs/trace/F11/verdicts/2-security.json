@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F11",
+  "round": 2,
+  "head_sha": "313c8d7e858416b89aa93f6809516d8807f98306",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API5:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "head_sha is HEAD 313c8d7, the round 2 prompts commit. The dispatch prompt gave e34c160, the packet commit. The commit after it touches docs/trace only, so the code I reviewed is the same.",
+    "API2:2023 In. Sign out in src/Aries.Bookings.Web/src/app/shell/shell.ts:55 calls SessionStore.clear(), which removes sessionStorage key aries.session and sets the signal to null. It then calls SessionCache.clear(), which empties the map, and navigates to /sign-in. The 401 path in core/problem/error.interceptor.ts does the same. Neither the session store nor the session cache holds any other state, and nothing else in core/ is a root-level state holder. auth.interceptor.ts adds Bearer only to URLs that start with /api/. Grep found no localStorage, cookie, eval, DomSanitizer or bypassSecurityTrust in non-spec web source. The only token read in the diff is at runtime in a UiCheck journey, from sessionStorage, and none is committed.",
+    "API5:2023 In, UI side only. src/Aries.Bookings.Web/src/app/app.routes.ts keeps authGuard on find, book, bookings, bookings/:id and forbidden. The three admin routes (admin/users, admin/resources, admin/resources/:id) keep authGuard plus roleGuard('Admin'). Only /sign-in and /kit are public, as web-architecture C5 requires. runGuardsAndResolvers and onSameUrlNavigation no longer appear anywhere in src, and app.config.ts uses provideRouter with withComponentInputBinding only. Guards re-run on each fresh activation, so Back after Sign out hits authGuard again. The ** route has no guard and renders only the not-found screen with no API call. That screen shows the requested path through interpolation, so it reveals no data and has no markup sink. The role nav in shell.ts (MEMBER_NAV and ADMIN_NAV) is a static list that only hides links. Per USER-2 the API still refuses each request, and this diff does not touch the API.",
+    "Router navigation state from Find to Book (book.ts seedHeader, find.html:189). The state resource is used only when its id equals the resourceId query parameter, is cleared after a single use, and is rendered by interpolation. It is replaced by the answer to GET /api/resources/{id}. It is the user's own reference data (resource names, seats), not a permission decision, so no trust is placed in it beyond the header. The history entry may keep the resource after Sign out, but it holds no user data.",
+    "XSS. Every [href] and [attr.href] binding in the diffed templates has a fixed prefix ('#', '/bookings/' or '/find') and goes through Angular's URL sanitiser. There is no innerHTML, outerHTML or bypassSecurityTrust, and the shell, not-found and booking templates use only interpolation. The inline SVG icons are static template markup.",
+    "Committed trail. I checked docs/trace/F11 (prompts, findings, evidence logs, error-context snapshots, gates.log) and docs/context/*f11* for drive paths, user-profile paths, machine and OS user names, home folders, JWTs, Bearer values, sk- keys, ghp_ and github_pat_ tokens, PEM headers, connection-string passwords and API-key assignments. I found none. The run logs show the content root as <repo>\\artifacts\\e2e-app, and stdout and stderr hold only listener lines on 127.0.0.1. Evidence file 2-evidence.md states that machine and user names were searched for and none are present, and my search agrees. It does name the host's antivirus product and its internal log file names (2-evidence.md lines 4 to 5 and 22 to 38). That product is already named in earlier committed context files, and it is not a machine name, user name, path or secret, so I raise no finding. The pre-commit privacy scan is not what I relied on.",
+    "Secrets and bundle. No key, password, signing key or connection string was added under src/Aries.Bookings.Web or in the diff. There is no raw SQL, because the diff has no server code. There is no CORS change. There are no package or project reference changes, because package.json and the csproj files are not in the diff.",
+    "Out, API1:2023: no route with an id and no list changed. This is a web-only diff.",
+    "Out, API3:2023: no request or response record changed.",
+    "Out, API4:2023: no list, search, upload or assistant call added.",
+    "Out, API6:2023: no booking write path changed. Only the Resource handoff between screens was added.",
+    "Out, API7:2023: no outbound HTTP call. Every web call is a relative /api/ URL.",
+    "Out, API8:2023: Program.cs, headers, options and error handling are untouched.",
+    "Out, API9:2023: no route added. The new client routes are Angular routes, not API routes.",
+    "Out, API10:2023 and LLM01, LLM02, LLM05, LLM06, LLM07:2025: the assistant adapter and tools are not touched, and F11 is not the assistant node. The Assistant opener is F7's."
+  ]
+}

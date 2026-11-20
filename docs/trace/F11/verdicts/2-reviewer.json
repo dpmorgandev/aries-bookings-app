@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F11",
+  "round": 2,
+  "head_sha": "313c8d7e858416b89aa93f6809516d8807f98306",
+  "verdict": "PASS",
+  "rules_checked": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "head_sha: the prompt named e34c160dd72d3c194b097af30eb8a9d0e81e7ef5 (the packet commit), but the stop hook (G7) requires HEAD, which is 313c8d7e858416b89aa93f6809516d8807f98306. The prompt says 313c8d7 is the round 2 prompts commit and touches docs/trace only. I reviewed the code at e34c160 and could not confirm 313c8d7's diff myself. The harness should give the reviewer the sha the hook checks.",
+    "Round 1 R1 (finding F11/4) is fixed at HEAD. Each of the eight screen templates has exactly one top-level element after its ng-templates: div.s-stack-loose in find.html:14, book.html:24, booking.html:23, my-bookings.html:39, admin-resource.html:49, admin-resources.html:11 and admin-users.html:26, and div.s-stack-loose s-measure in not-found.html:1. This matches the signed shell pages, e.g. activity/ready.html:33-34. A grep of src/app finds s-page only on sign-in.html:8, kit-sink.html:3 and the kit CSS. No main-<screen> id is left, and no code or test reads one.",
+    "F11-4.1 and F11-4.2 are tests whose arrange, act and assert match the criteria. app-shell.spec.ts:340-419 covers Sam's five pages, Priya's three and /sign-in plus /kit, at 1440 and 390. It checks for no .s-page, no screen main id, one main with the right id, and the exact root classes through the component host. app-shell.spec.ts:451-476 measures the page-header's inset against main's computed padding on both sides, within 0.5 px. The new tests write nothing and use seed rows or the beforeAll booking found by its id (lesson F11/3).",
+    "Orchestrator point 1 (refactor skipped): accepted. This round's greens only unwrap templates and remove two router options. There was nothing to refactor, and no refactor commit exists, so none changed a test.",
+    "Orchestrator point 2 (roles check on the whole tree): accepted, as in round 1. In red-F11-4 the whole-tree check flagged tests/rule-counts.json. That file is the orchestrator's g5 floor, and it was committed as 872ef66 before the check ran again. The floor only goes up: A11Y-1 28 to 48, USER-2 114 to 129. The missing --since baseline is still a harness gap for David.",
+    "Orchestrator point 3 (F11-1.1's meta amended): accepted, as in round 1. The amendment (f1ced7a) came before red c5c1c2d, and it holds the app to the API's words. The gap between the signed page's 'L4' and the API stays open for David.",
+    "Orchestrator point 4 (R2): accepted. app.config.ts:14 is again provideRouter(routes, withComponentInputBinding()), as web-architecture C5 says. grep finds no runGuardsAndResolvers or onSameUrlNavigation in src/. The app.spec.ts:61-74 case changed from /find-to-/find to /find-to-/bookings. It still asserts the exact URL /sign-in?returnUrl=%2Fbookings and no Shell, so the assertions are as strong as at red 278bc2e (compared with packet-1.md:1652-1665). It now follows F4-6.4's path. The same-URL scenario it dropped was not an acceptance line, so I do not count this as a weakened test.",
+    "Orchestrator point 5 (round 1 R3, kit selectors): leaving it for David is right. The fix is in a designer-owned kit file and moves every page, sign-in included, beyond his header-only baseline rulings (tests/ratchet.rulings.txt:3-10). R3 is still open as a P2. It must be ruled on before the F11 QA shots, or they will record the 8 px inset bar.",
+    "Orchestrator point 6 (stopped gates run): I accept the result but not the trail as written. The gates I read as evidence (g1-g5 at e44db8b) are a full run on the committed tree. Their counts match the run before: 116, 152, 37, 326 and 378, plus 200 e2e. Two gaps in gates.log:61 should go to David. First, the note line is stamped 03:35:12 but records a kill 'at 03:36', so it was written or edited after its own timestamp. Second, the killed child ran until 03:36, while the kept run's g1 and g2 lines (03:35:52-03:36:39) carry the same HEAD e44db8b. The log alone cannot show which process wrote those g2 lines, or that both did not run in the tree at once. This is not an F11 rule defect, so it is not a finding.",
+    "Rules: A11Y-1 has passing-path tests: the app-shell landmark, skip-link and frame journeys, and support/app.ts:204-627, where a signed-in first Tab must hit the skip link with a solid 2 px outline. Its failing-path tests are the frame and inset problem lists, and my-bookings axe with the F4/6 exception removed (parity/my-bookings.spec.ts). USER-2 has passing-path tests (the nav per role, the name and role, Sign out). Its failing-path tests are signed out to /sign-in?returnUrl with no GET /api/bookings, and app.spec.ts:61-74.",
+    "TDD order this round: red 89c8759 comes before green 322ea74. Both carry Node, Step, Rule (A11Y-1, USER-2) and Finding: F11/4. gates.log:60 records the frame tests failing at red on assertions: s-page roots, screen ids, 48/32 px insets. I still have no git access, so I could not diff 89c8759 against 322ea74 to prove green changed no spec. At HEAD the frame specs match the F11/4 criteria exactly, and the brief (15-web-builder.md:37) forbade spec changes.",
+    "Lessons: F11/4 applied (15-web-builder.md item 1, and the template roots at HEAD). F11/3 applied: the new frame journeys wait on seed anchors and the beforeAll booking's id, not on a card total. F11/1 does not apply this round, because regions_in_scope did not change. F4/6 and F4/3 applied, as in round 1. F3/7 does not apply, because no page-header content changed this round.",
+    "Open items, not findings: F4-6.5 ('When the e2e suite runs with baselines') has not run yet, since every g4 used --ignore-snapshots. QA does that. F11/2 is still waiting on David for F11-2.2, so the node cannot close until he rules."
+  ]
+}
