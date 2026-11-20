@@ -6,7 +6,7 @@
   "rules": [
     "BOOK-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 (gates.log:12), R1",
   "what_failed": "After green at 11625b7, the full UiCheck run (gates.log:12) should have passed 185 of 185. It exited 1: two tests hit the 30 s test timeout at 1440, 'BOOK-1 · book · Thames 24/11/2026 14:00–15:00 … refused by the API with 409' (parity/book.spec.ts:123) and 'booking · ready · 1440' (support/suite.ts:19, booking.spec), and 10 tests did not run. The orchestrator then ran the gates again with no FAIL-1 (gates.log:13-22). That run passed, and it wrote over the failed run's full log, error contexts and traces.",

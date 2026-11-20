@@ -6,7 +6,7 @@
   "rules": [
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "security",
   "source_ref": "S1 (verdicts/2-security.json, head_sha 38bb9a5); reviewer verdicts/2-reviewer.json PASS",
   "what_failed": "Committed evidence should hold no local identity (CLAUDE.md: nothing private ships; harness G8). The xunit report copied into docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml:1 still has xunit's computer=\"<machine>\" and user=\"<user>\" attributes with the real machine name and OS user name. The diff of that file carries the same two values into docs/trace/bug2/packet-2.md:684. The pre-commit scan passed both commits, and security round 2 returned FAIL S1 (P1, API8:2023).",
