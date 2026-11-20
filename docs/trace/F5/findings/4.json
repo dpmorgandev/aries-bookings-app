@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "id": "F5/4",
+  "node": "F5",
+  "k": 4,
+  "rules": [
+    "CON-4",
+    "CON-10",
+    "RES-3"
+  ],
+  "status": "waiting",
+  "source": "reviewer",
+  "source_ref": "R2 (docs/trace/F5/verdicts/1-reviewer.json:41-48); R3 (:50-57) is a separate cause, see Also",
+  "what_failed": "Expected: when a Find search comes back empty because the asked slot is outside CON-4's window, the screen shows the out-of-hours line, and the API makes that call (web-architecture C4.3). Found: the browser makes the call. It pulls HH:mm–HH:mm out of the CON-4 words and compares strings (start < opens or end > closes). It ignores the open days, so a Saturday 10:00–11:00 counts as inside Mon–Fri 08:00–19:00. It is wrong for a slot that crosses midnight (18:00–01:00 counts as inside 08:00–19:00). With a 00:00 close every slot counts as outside.",
+  "root_cause": "The contracts give Find words but no verdict on the asked slot, so the web had to decide for itself. (1) api-contract C8.4 (docs/contracts/api-contract.md:211-215): GET /api/availability returns only AvailabilityResult[]. An empty array does not say why it is empty. (2) api-contract C8.5 (docs/contracts/api-contract.md:226) names GET /api/resource-types/{type}/rules as the source of 'find's out-of-hours line'. That route returns only RuleText[] {ruleId, text} of the type defaults, takes no slot and gives no inside/outside answer. Nothing in the contracts says what turns the out-of-hours state on. (3) web-architecture C4.3 (docs/contracts/web-architecture.md:72-75) says the UI never checks constraints, and screens C8 (docs/contracts/screens.md:145) says the UI computes no rule. The signed find state out-of-hours (docs/design/screens/find/out-of-hours.html:103-110) needs both the verdict and that day's opening and closing times for its strip. So the contract asks for a state it gives no API data for. The briefs passed that gap on faithfully and are not the cause. Prompt 04-web-tester.md:29 says the line 'reads GET /api/resource-types/{type}/rules for the window words', and prompt 06-web-builder.md:74 says the line 'words its window with the CON-4 text'. Neither names a trigger, because the contract has none. The web-builder filled the gap in the browser. find.ts:160-169 calls typeRules once availability is empty (find.ts:148). open-hours.ts:18 and :26-29 take the times out of the words by regex. open-hours.ts:32-34 decides with a string compare. stripHours (open-hours.ts:37-56) draws the bar from the same parsed times. The type route has no slot parameter (src/Aries.Bookings.Api/Controllers/ResourceTypeConstraintsController.cs:19-27), and the web call sends none (src/Aries.Bookings.Web/src/app/core/api/constraints.service.ts:64-66). The Vitest spec only proves the words are shown for a weekday evening slot (src/Aries.Bookings.Web/src/app/features/bookings/find/find.spec.ts:211-226). It has no closed-day, midnight-close or cross-midnight case, so the wrong check passed. R3 does not share this cause. Also: R3, kind code, at src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:168 (error: () => undefined, with the reason in the comment at :158-159). Lesson F3/11 was in the builder's brief (docs/trace/F5/prompts/06-web-builder.md:95: 'Never tell a builder to turn a failed read ... into an empty result; show the error'). The contract is not the cause, because a failed read must reach the user whatever the route returns. The new read this finding proposes must also show its failure, so the orchestrator may want R3's criteria in the same round.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "find-out-of-hours-verdict-absent-from-api-contract-web-parses-con-4-words",
+  "layer": "api",
+  "files": [
+    "docs/contracts/api-contract.md:211",
+    "docs/contracts/api-contract.md:226",
+    "docs/contracts/web-architecture.md:72",
+    "docs/contracts/screens.md:145",
+    "docs/design/screens/find/out-of-hours.html:103",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:148",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:160",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts:166",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/open-hours.ts:18",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/open-hours.ts:32",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/open-hours.ts:37",
+    "src/Aries.Bookings.Web/src/app/core/api/constraints.service.ts:64",
+    "src/Aries.Bookings.Api/Controllers/ResourceTypeConstraintsController.cs:19",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.spec.ts:211",
+    "docs/trace/F5/prompts/04-web-tester.md:29",
+    "docs/trace/F5/prompts/06-web-builder.md:74"
+  ],
+  "proposed_fix": "Step 1, contract (David's yes, B5): change api-contract C8.5's type-rules row so that, when the caller sends a slot, the API answers whether that slot is inside the type's CON-4 window. The wording is in spec_fix. The response with no slot stays exactly as it is now. Step 2, API side: the controller accepts optional start and end, validated like C8.4's start and end. The service runs the domain's own CON-4 check, the same one bounded under F5/2, on the slot against the type's default window. The CON-4 item then carries outside (true or false) and opens and closes, given as London HH:mm for the start's London day, or null when that day is closed. For a type with no CON-4 default there is no CON-4 item, and so no out-of-hours line. Step 3, web side: Find sends the asked start and end on the type-rules read. It shows the out-of-hours line only when availability is empty and the CON-4 item says outside is true. It draws the strip and the 'open 08:00–19:00' sub-line from the opens and closes the API sent. On a closed day it shows the line and leaves out the bar and the sub-line. Delete the regex parse and the string compare in open-hours.ts (openHoursOf, runsOutside). stripHours may stay as a drawing helper fed by the API's opens and closes. Update the UiCheck out-of-hours reach and the CON-10 parity test so they match the rules read with its query string. Do not take on R3 here (see Also), or F5/2 and F5/3.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F5-4.1",
+      "rule_id": "CON-4",
+      "effect": "adds",
+      "given": "Api.Tests on real Postgres with the seed Room type default CON-4 Mon–Fri 08:00–19:00 Europe/London and a signed-in Member",
+      "when": "The Member sends GET /api/resource-types/Room/rules?start=2026-11-24T18:00:00Z&end=2026-11-24T20:00:00Z (Tuesday, GMT, London 18:00–20:00)",
+      "then": "200. The CON-4 item has text 'Mon–Fri 08:00–19:00', outside true, opens '08:00' and closes '19:00'. The other items are {ruleId, text} as now",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.2",
+      "rule_id": "CON-4",
+      "effect": "adds",
+      "given": "The same seed Room defaults and a signed-in Member",
+      "when": "GET /api/resource-types/Room/rules?start=2026-11-28T10:00:00Z&end=2026-11-28T11:00:00Z (Saturday, London 10:00–11:00), and separately ?start=2026-11-24T10:00:00Z&end=2026-11-24T11:00:00Z (Tuesday)",
+      "then": "Saturday: the CON-4 item has outside true and opens and closes null. Tuesday: outside false, opens '08:00', closes '19:00'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.3",
+      "rule_id": "CON-4",
+      "effect": "adds",
+      "given": "The same seed Room defaults, in BST",
+      "when": "GET /api/resource-types/Room/rules?start=2027-06-22T08:00:00Z&end=2027-06-22T09:00:00Z (Tuesday, London 09:00–10:00), and separately ?start=2027-06-22T06:30:00Z&end=2027-06-22T07:30:00Z (London 07:30–08:30)",
+      "then": "The first has outside false. The second has outside true. Both have opens '08:00' and closes '19:00'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.4",
+      "rule_id": "CON-4",
+      "effect": "adds",
+      "given": "An Admin has set the Room type default CON-4 to Mon–Fri opening 08:00 and closing 00:00 (midnight) through PUT /api/resource-types/Room/constraints",
+      "when": "A Member sends GET /api/resource-types/Room/rules?start=2026-11-24T22:00:00Z&end=2026-11-24T23:45:00Z (Tuesday, London 22:00–23:45), and separately ?start=2026-11-24T18:00:00Z&end=2026-11-25T01:00:00Z against the seed window Mon–Fri 08:00–19:00",
+      "then": "With the midnight close the CON-4 item has outside false. With the seed window, the slot from 18:00 Tuesday to 01:00 Wednesday has outside true",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.5",
+      "rule_id": "CON-10",
+      "effect": "tightens",
+      "given": "The seed Room defaults and a signed-in Member",
+      "when": "GET /api/resource-types/Room/rules with no query, and separately with only start=2026-11-24T18:00:00Z",
+      "then": "With no query it is 200 with each item exactly {ruleId, text}, no outside, opens or closes, as now. With start alone it is 400 application/problem+json, errors naming end",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.6",
+      "rule_id": "CON-4",
+      "effect": "changes",
+      "given": "Vitest: Find with type Room, Saturday 28/11/2026 10:00–11:00 for 6, GET /api/availability answers []",
+      "when": "The screen sends GET /api/resource-types/Room/rules?start=2026-11-28T10:00:00.000Z&end=2026-11-28T11:00:00.000Z (the asked instants in the query) and gets CON-4 {text 'Mon–Fri 08:00–19:00', outside true, opens null, closes null}",
+      "then": "The results show 'No room can be booked 10:00–11:00.' and 'Rooms can be booked Mon–Fri 08:00–19:00; 10:00–11:00 runs outside it. Move it inside those hours.' with CON-4. No strip bar is drawn. At HEAD the read has no query and the plain empty state shows",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.7",
+      "rule_id": "CON-4",
+      "effect": "changes",
+      "given": "Vitest: Find with type Room, Tuesday 24/11/2026 18:00–20:00 for 6, GET /api/availability answers []",
+      "when": "The rules read answers CON-4 {text 'Mon–Fri 08:00–19:00', outside false, opens '08:00', closes '19:00'}",
+      "then": "The plain empty state shows ('No room ... is free 18:00–20:00 for 6 ...') and there is no out-of-hours line or strip. The words alone never decide. At HEAD the browser's own compare shows the out-of-hours line",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-4.8",
+      "rule_id": "CON-10",
+      "effect": "tightens",
+      "given": "The signed find out-of-hours state (Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen, no result) on the real API",
+      "when": "The UiCheck parity state and the CON-10 parity test reach it",
+      "then": "The rules read carries the asked start and end. The strip's sub-line reads 'Tue 24/11/2026 · rooms open 08:00–19:00' from the API's opens and closes. src/Aries.Bookings.Web holds no regex or compare over CON-4 words (open-hours.ts has no openHoursOf or runsOutside)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "| `GET /api/resource-types/{type}/rules` | Any | 200 `RuleText[]` of the type defaults (CON-10; find's out-of-hours line; F5, David 2026-11-20) |",
+    "new_wording": "| `GET /api/resource-types/{type}/rules?start=&end=` | Any | 200 `RuleText[]` of the type defaults (CON-10). `start` and `end` are optional. Send both or neither: one alone is 400 naming the missing one, and both are validated as C8.4's are. With no slot every item is `{ruleId, text}`. With a slot, the CON-4 item also carries `outside` (bool): the domain's own CON-4 check of `[start, end)` against the type's default window (open days, Europe/London, a midnight close joins the next open day). It also carries `opens` and `closes` (`HH:mm` London) of that window on the start's London day, both null when that day is closed. A type with no CON-4 default has no CON-4 item. Find's out-of-hours line shows only when the availability search is empty and this item says `outside: true`. It draws its strip from `opens` and `closes` and never reads times out of `text` (web-architecture C4.3; F5/4) |"
+  },
+  "tags": [
+    "api",
+    "web",
+    "constraints",
+    "con-4",
+    "con-10",
+    "res-3",
+    "find",
+    "out-of-hours",
+    "europe-london",
+    "web-architecture-c4-3",
+    "api-contract-c8-5",
+    "spec-gap"
+  ],
+  "lesson": "When a signed screen state depends on a rule's verdict, put that verdict (and any times it draws) in the api-contract route the state reads. Never leave the web to take it out of CON-10 words."
+}
