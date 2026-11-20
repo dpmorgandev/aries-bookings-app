@@ -7,7 +7,7 @@ import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { ApiProblem } from '../../../core/problem/problem';
 import { formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { DateField, TimeField } from '../../../kit';
-import { OpenHours, openHoursOf, runsOutside, stripHours } from './open-hours';
+import { OpenHours, stripHours } from './open-hours';
 
 type SearchPhase = 'idle' | 'loading' | 'done' | 'failed';
 
@@ -20,6 +20,12 @@ interface AskedSlot {
   end: string;
   people: number;
   features: RoomFeature[];
+}
+
+/** The API's CON-4 verdict for an empty search: its words, and that day's hours (null on a closed day). */
+interface OutOfHours {
+  words: string;
+  hours: OpenHours | null;
 }
 
 const NO_PEOPLE = 'Enter the number of people, 1 or more';
@@ -54,10 +60,12 @@ export class Find {
   protected readonly results = signal<AvailabilityResult[]>([]);
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly asked = signal<AskedSlot | null>(null);
-  /** The type's CON-4 hours, set only when a search that found nothing asked outside them (CON-4, CON-10). */
-  protected readonly outOfHours = signal<OpenHours | null>(null);
+  /** Set only when a search found nothing and the API's CON-4 item says the slot is outside the window (CON-4). */
+  protected readonly outOfHours = signal<OutOfHours | null>(null);
+  /** The failed type-rules read (C7), shown beside the empty state. */
+  protected readonly rulesProblem = signal<ApiProblem | null>(null);
   protected readonly strip = computed(() => {
-    const hours = this.outOfHours();
+    const hours = this.outOfHours()?.hours;
     const slot = this.asked();
     return hours && slot ? stripHours(hours, formatTime(slot.start), formatTime(slot.end)) : [];
   });
@@ -140,6 +148,7 @@ export class Find {
     this.phase.set('loading');
     this.problem.set(null);
     this.outOfHours.set(null);
+    this.rulesProblem.set(null);
     this.resources.availability({ type, start, end, attendees: people, features }).subscribe({
       next: (found) => {
         if (searchNumber !== this.searchNumber) return;
@@ -155,17 +164,19 @@ export class Find {
     });
   }
 
-  /** Nothing is free: the type's rules in words say whether the slot runs outside its hours. A failed read leaves the
-   * plain empty state, which is still true. */
+  /** Nothing is free: the API's CON-4 item for the asked slot says whether it runs outside the window. A failed read is
+   * shown (C7) beside the plain empty state. */
   private readOpenHours(searchNumber: number, type: ResourceType, start: string, end: string): void {
-    this.constraints.typeRules(type).subscribe({
+    this.constraints.typeRules(type, { start, end }).subscribe({
       next: (rules) => {
         const con4 = rules.find((rule) => rule.ruleId === 'CON-4');
-        const hours = con4 ? openHoursOf(con4.text) : null;
-        if (searchNumber !== this.searchNumber || !hours) return;
-        if (runsOutside(hours, formatTime(start), formatTime(end))) this.outOfHours.set(hours);
+        if (searchNumber !== this.searchNumber || !con4?.outside) return;
+        const hours = con4.opens && con4.closes ? { opens: con4.opens, closes: con4.closes } : null;
+        this.outOfHours.set({ words: con4.text, hours });
       },
-      error: () => undefined,
+      error: (problem: ApiProblem) => {
+        if (searchNumber === this.searchNumber) this.rulesProblem.set(problem);
+      },
     });
   }
 }

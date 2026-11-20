@@ -83,6 +83,11 @@ export interface AvailabilityQuery {
 export interface RuleText {
   ruleId: string;
   text: string;
+  /** CON-4 on a type-rules read that carried a slot: the API's verdict that the slot is outside the window. */
+  outside?: boolean;
+  /** CON-4 with a slot: that day's opening and closing London `HH:mm`; both null on a closed day. */
+  opens?: string | null;
+  closes?: string | null;
 }
 
 /** api-contract C8.4 `AvailabilityResult`. */

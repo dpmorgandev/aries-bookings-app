@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SessionCache } from '../cache/session-cache';
@@ -60,9 +60,11 @@ export class ConstraintsService {
   }
 
   /** `GET /api/resource-types/{type}/rules` (Any): the type defaults in words (CON-10; find's out-of-hours line,
-   * api-contract C8.5, F5 David 2026-11-20). */
-  typeRules(type: ResourceType): Observable<RuleText[]> {
-    return this.http.get<RuleText[]>(`/api/resource-types/${type}/rules`);
+   * api-contract C8.5, F5 David 2026-11-20). With `slot` (UTC instants) its CON-4 item says whether the slot is outside
+   * the window and that day's hours. */
+  typeRules(type: ResourceType, slot?: { start: string; end: string }): Observable<RuleText[]> {
+    const params = slot ? new HttpParams().set('start', slot.start).set('end', slot.end) : undefined;
+    return this.http.get<RuleText[]>(`/api/resource-types/${type}/rules`, { params });
   }
 
   /** `GET /api/resources/{id}/constraints` (Admin): the resource's own set. */

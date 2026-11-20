@@ -1,9 +1,7 @@
-// CON-4's window as the API words it ("Mon–Fri 08:00–19:00"): the screen draws the hours the words name and never holds
-// a window of its own (CON-10). Drawing only; the API decides what is allowed (web-architecture C4.3).
+// The hours bar, drawn from the `opens` and `closes` the API sends with its CON-4 verdict (api-contract C8.5). Drawing
+// only; the API decides what is outside the window (web-architecture C4.3).
 
 export interface OpenHours {
-  /** The API's CON-4 words, shown as sent. */
-  words: string;
   opens: string;
   closes: string;
 }
@@ -15,23 +13,10 @@ export interface StripHour {
   quarters: QuarterKind[];
 }
 
-const HOURS_IN_WORDS = /(\d{2}:\d{2})–(\d{2}:\d{2})/;
-
 const minutesOf = (time: string): number => {
   const [hours, minutes] = time.split(':').map(Number) as [number, number];
   return hours * 60 + minutes;
 };
-
-/** The opening and closing times the CON-4 words name, or null when they name none. */
-export function openHoursOf(words: string): OpenHours | null {
-  const match = HOURS_IN_WORDS.exec(words);
-  return match ? { words, opens: match[1] as string, closes: match[2] as string } : null;
-}
-
-/** Whether London times `start`–`end` (`HH:mm`) are not inside the hours. */
-export function runsOutside(hours: OpenHours, start: string, end: string): boolean {
-  return start < hours.opens || end > hours.closes;
-}
 
 /** The quarter-hour cells of the hours bar, from the opening hour to the hour the asked slot or the closing ends. */
 export function stripHours(hours: OpenHours, start: string, end: string): StripHour[] {
