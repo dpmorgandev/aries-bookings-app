@@ -140,8 +140,7 @@ public sealed class TypeRulesAndPreviewEndpointTests(ApiFactory factory) : IClas
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await Json.ReadAsync(response, Ct);
         var item = Assert.Single(Json.Array(body, "brokenBookings"));
-        var expected = BookingReadBack.Active(broken.Id, takesDefault, "2026-11-30T10:00:00Z", "2026-11-30T13:00:00Z", 4, "Design review", Person.Of(member))
-            with { CreatedAt = "2026-11-23T09:00:00Z" };
+        var expected = BookingReadBack.Active(broken.Id, takesDefault, "2026-11-30T10:00:00Z", "2026-11-30T13:00:00Z", 4, "Design review", Person.Of(member)) with { CreatedAt = "2026-11-23T09:00:00Z" };
         BookingReadBack.AssertBooking(Json.Property(item, "booking"), expected);
         var violation = Assert.Single(Json.Array(item, "violations"));
         Assert.Equal("CON-1", Json.String(violation, "ruleId"));

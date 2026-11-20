@@ -79,8 +79,7 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await Json.ReadAsync(response, Ct);
         var id = Json.Property(body, "id").GetGuid();
-        var expected = BookingReadBack.Active(id, room, "2026-11-26T12:00:00Z", "2026-11-26T13:00:00Z", 4, "Team lunch", Person.Of(member))
-            with { Catering = new ExpectedCatering(SandwichesId, "Sandwich platter 65", 5, "Two vegetarian", "Active") };
+        var expected = BookingReadBack.Active(id, room, "2026-11-26T12:00:00Z", "2026-11-26T13:00:00Z", 4, "Team lunch", Person.Of(member)) with { Catering = new ExpectedCatering(SandwichesId, "Sandwich platter 65", 5, "Two vegetarian", "Active") };
         BookingReadBack.AssertBooking(body, expected);
         await BookingReadBack.AssertBookingAsync(member.Client, expected, Ct);
         var order = Assert.Single(await CateringRows.OrdersForBookingAsync(factory, id, Ct));
@@ -208,8 +207,7 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
             Ct);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var expected = BookingReadBack.Active(id, room, "2026-11-30T12:00:00Z", "2026-11-30T13:00:00Z", 6, "Team lunch", Person.Of(member))
-            with { Catering = new ExpectedCatering(SandwichesId, "Sandwich platter 65", 6, "One gluten free", "Active") };
+        var expected = BookingReadBack.Active(id, room, "2026-11-30T12:00:00Z", "2026-11-30T13:00:00Z", 6, "Team lunch", Person.Of(member)) with { Catering = new ExpectedCatering(SandwichesId, "Sandwich platter 65", 6, "One gluten free", "Active") };
         BookingReadBack.AssertBooking(await Json.ReadAsync(response, Ct), expected);
         await BookingReadBack.AssertBookingAsync(member.Client, expected, Ct);
         var active = Assert.Single(await CateringRows.OrdersForBookingAsync(factory, id, Ct), order => order.Status == "Active");

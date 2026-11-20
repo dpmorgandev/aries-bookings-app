@@ -33,8 +33,7 @@ public sealed class BookingDecisionEndpointTests(ApiFactory factory) : IClassFix
     }
 
     private static ExpectedBooking Expected(TestResource room, TestBooking booking, TestUser member, string status) =>
-        BookingReadBack.Active(booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Design review", Person.Of(member))
-            with { Status = status, CreatedAt = "2026-11-23T09:00:00Z" };
+        BookingReadBack.Active(booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Design review", Person.Of(member)) with { Status = status, CreatedAt = "2026-11-23T09:00:00Z" };
 
     [Fact]
     [Trait("Rule", "CON-9")]

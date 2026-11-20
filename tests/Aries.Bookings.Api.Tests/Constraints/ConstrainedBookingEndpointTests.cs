@@ -218,8 +218,7 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await Json.ReadAsync(response, Ct);
         var id = Json.Property(body, "id").GetGuid();
-        var expected = BookingReadBack.Active(id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Quarterly planning", Person.Of(member))
-            with { Status = "Pending" };
+        var expected = BookingReadBack.Active(id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Quarterly planning", Person.Of(member)) with { Status = "Pending" };
         BookingReadBack.AssertBooking(body, expected);
         await BookingReadBack.AssertBookingAsync(member.Client, expected, Ct);
         Assert.Equal("Pending", await BookingRows.StatusAsync(factory, id, Ct));
@@ -239,8 +238,7 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var body = await Json.ReadAsync(response, Ct);
         var id = Json.Property(body, "id").GetGuid();
-        var expected = BookingReadBack.Active(id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Quarterly planning", Person.Of(member))
-            with { BookedBy = Person.Of(admin) };
+        var expected = BookingReadBack.Active(id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Quarterly planning", Person.Of(member)) with { BookedBy = Person.Of(admin) };
         BookingReadBack.AssertBooking(body, expected);
         await BookingReadBack.AssertBookingAsync(admin.Client, expected, Ct);
         var entry = Assert.Single(await AuditRows.ForEntityAsync(factory, id, Ct), row => row.Action == "booking.created");
@@ -327,8 +325,7 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-1", Ct);
         Problem.AssertSingleViolation(problem, "CON-1", SignedWords.BookingTooLongTitle, SignedWords.BookingTooLong(5, "Linden", 4));
-        var unchanged = BookingReadBack.Active(booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Design review", Person.Of(member))
-            with { CreatedAt = "2026-11-23T09:00:00Z" };
+        var unchanged = BookingReadBack.Active(booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, "Design review", Person.Of(member)) with { CreatedAt = "2026-11-23T09:00:00Z" };
         await BookingReadBack.AssertBookingAsync(member.Client, unchanged, Ct);
         Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
     }
