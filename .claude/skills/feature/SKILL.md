@@ -83,6 +83,10 @@ Migration owner: the first-started `in_progress` node with `migrations: true`. C
   `feat(<n>): green api` (`Step: green`).
 - **4 web-builder** (has `screens`): screens from the kit and each signed `docs/design/screens/<id>/screen.json`.
   Gate: `npm run build`; `npm test` passes. Commit `feat(<n>): green web` (`Step: green`).
+  **Kit change (design-system C12):** when `git diff main...HEAD --name-only` touches `kit/tokens.css`, `kit/css/**`
+  or the fonts, the orchestrator runs gD before review, each command in gates.log: `npm ci` in
+  `.claude/scripts/design` (its own lockfile), `audit-kit.mjs`, then `audit-screens.mjs --shots` (never `--sign`).
+  Text output must equal HEAD; a PNG that differs visibly goes to David to sign again; then restore what they wrote.
 - **5 refactor:** only the builder whose green JSON listed candidates; same tests still pass. Commit
   `refactor(<n>): <what>` (`Step: refactor`).
 
