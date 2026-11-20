@@ -7,7 +7,7 @@
     "A11Y-1",
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 ran the full UiCheck at 9d5973f. `book · loading` failed at 1440 and 390 on parity check 6 (parity.ts:180). The page-header region was expected to contain seed.resources[thames].name, \"Thames\", but it read \"Back to resultsBook Times are UK time.\" The heading stayed \"Book\" while GET /api/resources/<thames id> was held. Every other loading state of the eight screens passed, and so did every other book state.",

@@ -7,7 +7,7 @@
     "A11Y-1",
     "USER-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 retry at HEAD 0bd42ea (code as 514bfea), run artifacts/e2e-runs/2026-11-20T02-38-19-883Z: 193 passed, 2 failed, journeys/app-shell.spec.ts:98 and :133 (docs/trace/F11/findings/3-evidence.md)",
   "what_failed": "Two F11 journeys failed on the same reach step, before checking anything they exist to check. These were app-shell.spec.ts:98 (A11Y-1, the skip link and the Tab at 390, F4-6.3) and :133 (USER-2, Sign out, F4-6.4). The step expects exactly 9 cards matching [data-region=\"booking-list\"] [data-comp^=\"booking-card\"] on Sam's /bookings and saw 10 for the whole 15 s READ_LIMIT (3-evidence/e2e.log:243-261, 281-299). The same file's 1440 tests at :66 and :80 passed in the same run, and so did every parity test. The web builder saw :133 fail the same way once in green round 2, then pass.",

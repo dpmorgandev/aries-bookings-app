@@ -6,7 +6,7 @@
   "rules": [
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1 (P1) in docs/trace/F11/verdicts/1-reviewer.json, review round 1, head_sha d49785b; P2s R2 and R3 are answered in notes",
   "what_failed": "Each signed screen's content should sit directly inside the shell's main.k-app-shell__main, as on the signed shell pages. All eight F11 screens instead render a div.s-page with id main-<screen> as their root, inside that main. The 75rem frame and its gutters are applied twice: 24+24 px at 48rem and up, 16+16 px below. The content is narrower and further in than the signed pages under the new header. The node's QA shots would record a content layout change that David's baseline rulings do not cover, because those rulings cover the shell's header only.",
