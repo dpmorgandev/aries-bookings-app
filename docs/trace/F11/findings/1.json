@@ -37,7 +37,7 @@
       "effect": "tightens",
       "given": "The seeded e2e app with Sam (Member) on Find with the Thames search (Room, Tue 24/11/2026 15:00–16:00 London time, 6 people, Screen), and GET /api/resources/<thames id> and GET /api/resources both held at the sink",
       "when": "He clicks 'Book Thames' in the results region at 1440 and at 390, and the held resource read has been sent",
-      "then": "The page-header region's h1 reads 'Thames', its fit reads '6 / 8 people / seats', its meta reads 'Room · London office · L4 · Times are UK time.', the booking-form region still shows its loading state, and parity `book · loading · 1440` and `book · loading · 390` pass",
+      "then": "The page-header region's h1 reads 'Thames', its fit reads '6 / 8 people / seats', its meta reads what the ready state shows from the API, 'Room · London office · L4, 8 seats · Times are UK time.', the booking-form region still shows its loading state, and parity `book · loading · 1440` and `book · loading · 390` pass",
       "testable": true,
       "untestable_reason": null
     },
@@ -64,5 +64,8 @@
     "regions-in-scope",
     "app-shell"
   ],
-  "lesson": "When a node adds a region to regions_in_scope, run every existing parity state of the listed screens in red and name each newly checked fixture field the app cannot yet show, such as a page header that is only filled once a held read answers."
+  "lesson": "When a node adds a region to regions_in_scope, run every existing parity state of the listed screens in red and name each newly checked fixture field the app cannot yet show, such as a page header that is only filled once a held read answers.",
+  "orchestrator_notes": [
+    "2026-11-20 · F11-1.1 meta amended by the orchestrator on David's overnight authority (decisions on recommendation): the signed page's 'L4' comes from seed.json floor, a field the API does not have; the app shows the API description 'L4, 8 seats' in every book state since F4. The loading header now has to match the ready header. The signed-page vs API meta gap is an open decision for David (a floor field, or re-signing the page), outside F11."
+  ]
 }
