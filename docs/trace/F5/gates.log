@@ -97,3 +97,26 @@
 2026-11-20T19:07:26Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD c6f0189
 2026-11-20T19:07:46Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 473 ) · exit 0 · HEAD c6f0189
 2026-11-20T19:11:17Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 221 passed (3.0m) ) · exit 1 · HEAD c6f0189
+2026-11-20T20:03:48Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:02Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:08Z · g1 · npm run lint (node@24) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:14Z · g1 · npm run build (node@24) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:17Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 222 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:21Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 218 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:25Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:39Z · g2 · npm test -- --reporters=json (node@24) ( Tests  388 passed (388) ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:04:39Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:05:01Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 473 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:08:22Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 252 passed (2.8m) ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:08:22Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:08:23Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 49e7b38
+2026-11-20T20:10:09Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:10:09Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-09-47-505Z/probe.log (F5-1.1: ≤ 1000 ms) ( max 0 ms · no answer 1 ) · exit 1 · HEAD 49e7b38
+2026-11-20T20:13:22Z · g4 · npm run e2e -- --ignore-snapshots run 2 of 3 (F5-1.1) (  252 passed (2.7m) ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:13:22Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-10-18-027Z/probe.log (F5-1.1: ≤ 1000 ms) ( max 0 ms · no answer 1 ) · exit 1 · HEAD 49e7b38
+2026-11-20T20:16:33Z · g4 · npm run e2e -- --ignore-snapshots run 3 of 3 (F5-1.1) (  252 passed (2.7m) ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:16:34Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-13-31-338Z/probe.log (F5-1.1: ≤ 1000 ms) ( max 0 ms · no answer 1 ) · exit 1 · HEAD 49e7b38
+2026-11-20T20:17:19Z · g4 · note: the three 'probe server max wait' lines above read the wrong probe.log field (the unit) and the first named g6's folder; corrected below · exit 0 · HEAD 49e7b38
+2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-05-14-229Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 10 ms ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-10-18-027Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 9 ms ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-13-31-338Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 10 ms ) · exit 0 · HEAD 49e7b38

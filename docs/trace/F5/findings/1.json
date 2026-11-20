@@ -8,7 +8,7 @@
     "UX-3",
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 (gates.log 2026-11-20T19:00:40Z, HEAD e239e9a), findings/1-evidence.md, 1-evidence/e2e.log, 1-evidence/probe.log, 1-evidence/e2e.json, both error contexts, api.stdout.log, api.stderr.log",
   "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 252 of 252 at e239e9a. It passed 223, failed 2 and did not run 27, then exited 1. The two failures were 'admin-resource · ready · 1440' and 'admin-resources · ready · 1440'. They were the first test on each of the run's two workers and started 2 ms apart at 18:57:33.523Z and 18:57:33.525Z (1-evidence.md:25). Both failed after 10.3 s in signInThroughPicker's own 10 s limit on page.goto('/sign-in') (e2e.log:44-45). The error named the held requests: 'GET /main-5TX63OOF.js · sent, no answer after 10.0 s' and 'GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s' (e2e.log:273-275, admin-resource error-context.md:15-17). The 27 that did not run fit the journeys project, which depends on the 1440 and 390 projects (tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61).",
