@@ -34,3 +34,25 @@ lost; bug2/1 recorded the cause as unproven. Full runs at e58c4e5 and 5adf411 pa
 stall with its evidence kept.
 
 Code at HEAD is unchanged since 5adf411 (passed 185/185): the commits between are `docs/trace/` and `docs/context/` only.
+
+## Trace network timings (added after the first investigation)
+
+Unpacked from both raw `trace.zip` files (context 3, the sign-in page opened by `signInThroughPicker`); host and
+port dropped. Times UTC; `wait` = time to first byte from the server, `recv` = body transfer.
+
+| Test | Request | Sent | Status | Time | wait | recv |
+|---|---|---|---|---|---|---|
+| RES-5 admin-block | GET /sign-in | 00:20:52.289 | 200 | 20 ms | 12 | 1 |
+| | GET /main-3RCZTPOI.js | 00:20:52.310 | 200 | 20033 ms | 20027 | 6 |
+| | GET /styles-GU2LGW4T.css | 00:20:52.314 | 200 | 20047 ms | 10022 | 10022 |
+| | GET /media/inter-latin-wght-normal-NRMW37G5.woff2 | 00:21:12.364 | no response | | | |
+| | GET /api/demo-accounts | 00:21:12.396 | no response | | | |
+| RES-2 admin-resource-save | GET /sign-in | 00:20:52.284 | 200 | 22 ms | 13 | 1 |
+| | GET /styles-GU2LGW4T.css | 00:20:52.312 | 200 | 10029 ms | 10017 | 9 |
+| | GET /main-3RCZTPOI.js | 00:20:52.308 | 200 | 10018 ms | 10012 | 6 |
+| | GET /media/inter-latin-wght-normal-NRMW37G5.woff2 | 00:21:02.344 | no response | | | |
+| | GET /api/demo-accounts | 00:21:02.386 | no response | | | |
+
+Static files from the same API process (Kestrel serving wwwroot) stalled too, in steps of about 10 s, from
+00:20:52.3; the `Frame.goto('/sign-in', load)` at 00:20:52.28 never finished before the 30 s timeout. So the stall was
+not on the `/api` path or the database alone: the whole API process stopped answering both workers.
