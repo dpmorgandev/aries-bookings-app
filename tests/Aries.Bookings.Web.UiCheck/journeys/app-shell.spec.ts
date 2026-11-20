@@ -1,14 +1,18 @@
 import AxeBuilder from '@axe-core/playwright';
-import { Page, expect, test } from '@playwright/test';
+import { Page, Response, expect, test } from '@playwright/test';
 import { SESSION_KEY, preparePage, signedInAs, waitForStoredSession } from '../support/app';
-import { apiGet, priya, requestsTo, sam } from '../support/bookings';
+import { apiGet, priya, requestsTo, sam, seedBooking } from '../support/bookings';
 import { resource } from '../support/fixture';
 
 // F11, the app-shell (design-system C7, C10; web-architecture C5, C6), on the seeded app (criteria F4-6.2, F4-6.3,
 // F4-6.4). Sam Okafor (the demo Member) on /bookings, Priya Shah (the demo Admin) on /admin/resources, both signed in
 // through the real demo picker. The shell is checked by role and name, the way a screen reader meets it: one banner
 // (the header outside the main) holding the nav named Primary, the one main holding every data-region, a Sign out
-// button. Nothing is answered for the API; nothing is written but a sign-in.
+// button. Nothing is answered for the API. This file writes a sign-in and one booking of its own for Sam (the
+// beforeAll below), and other journeys write to Sam's My bookings while this file runs (clash-alternative books
+// Thames for him, member-books books and cancels Focus Pod 2), on the one shared database in no fixed order. So no
+// reach here counts Sam's cards (F11/3): it waits for both GET /api/bookings reads to answer 200 and for the seed's
+// first upcoming (838) and first past (774) cards, which no journey can move.
 const MEMBER_NAV = ['Find', 'My bookings', 'Activity'];
 const ADMIN_NAV = ['Find', 'My bookings', 'All bookings', 'Resources', 'Users', 'Utilisation', 'Activity'];
 
@@ -16,7 +20,10 @@ const banner = (page: Page) => page.getByRole('banner');
 const primaryNav = (page: Page) => page.getByRole('navigation', { name: 'Primary' });
 const skipLink = (page: Page) => page.getByRole('link', { name: 'Skip to main content' });
 const signOut = (page: Page) => banner(page).getByRole('button', { name: 'Sign out' });
-const bookingCards = (page: Page) => page.locator('[data-region="booking-list"] [data-comp^="booking-card"]');
+const bookingList = (page: Page) => page.locator('[data-region="booking-list"]');
+/** The first card's link in the booking list's list named "Upcoming · n" or "Past · n". */
+const firstCardLink = (page: Page, list: 'Upcoming' | 'Past') => bookingList(page)
+  .getByRole('list', { name: new RegExp(`^${list} · `) }).locator('[data-comp^="booking-card"]').first().locator('a.k-booking-card__link');
 
 // bug2/4: every wait on a real API read has its own limit and names the read, so a stall reads as that read.
 const READ_LIMIT = 15_000;
@@ -75,12 +82,49 @@ test.beforeAll(async ({ browser }) => {
   }
 });
 
-/** Sam on /bookings, ready: GET /api/bookings (upcoming and past) answered, his nine cards drawn. */
+// F11/3: the seed anchors of Sam's two lists. 838 (Focus Pod 1, Mon 23/11/2026 10:15–11:15, 'Interview prep') is his
+// first upcoming booking and 774 (Kew, Fri 20/11/2026 17:30–18:30) his latest past one. Every journey books on or
+// after 24/11/2026 and none writes a past booking, so whatever has been booked for Sam, these two stay first.
+const FIRST_UPCOMING = seedBooking('00000000-0000-4000-8000-400000000838');
+const FIRST_PAST = seedBooking('00000000-0000-4000-8000-400000000774');
+
+// My bookings' two reads at the design now (Mon 23/11/2026, London): upcoming from today by start, past to yesterday
+// by start descending.
+const READS = {
+  upcoming: { query: { from: '2026-11-23', sort: 'start' }, name: 'GET /api/bookings upcoming (from=2026-11-23, sort=start)' },
+  past: { query: { to: '2026-11-22', sort: '-start' }, name: 'GET /api/bookings past (to=2026-11-22, sort=-start)' },
+} as const;
+
+/** Waits at most READ_LIMIT for one of My bookings' reads to answer; past that, an error naming the read (bug2/4). */
+function bookingsRead(page: Page, read: (typeof READS)[keyof typeof READS]): Promise<Response> {
+  return page.waitForResponse((r) => {
+    const url = new URL(r.url());
+    return r.request().method() === 'GET' && url.pathname === '/api/bookings'
+      && Object.entries(read.query).every(([k, v]) => url.searchParams.get(k) === v);
+  }, { timeout: READ_LIMIT }).catch((e: unknown) => {
+    const why = e instanceof Error ? e.message.split('\n')[0] : String(e);
+    throw new Error(`${read.name} did not answer within ${READ_LIMIT / 1000} s at ${page.url()} (${why})`);
+  });
+}
+
+/** Opens /bookings (already signed in as Sam) and waits until it is ready and his: both reads answered 200, the
+ * seed's 838 first in Upcoming and 774 first in Past. No card total (F11/3). */
+async function openSamsBookings(page: Page) {
+  const upcoming = bookingsRead(page, READS.upcoming);
+  const past = bookingsRead(page, READS.past);
+  await page.goto('/bookings');
+  expect((await upcoming).status(), `${READS.upcoming.name} status`).toBe(200);
+  expect((await past).status(), `${READS.past.name} status`).toBe(200);
+  await expect(firstCardLink(page, 'Upcoming'), `the first Upcoming card on Sam’s /bookings is the seed’s ${FIRST_UPCOMING.id}`)
+    .toHaveAttribute('href', `/bookings/${FIRST_UPCOMING.id}`, { timeout: READ_LIMIT });
+  await expect(firstCardLink(page, 'Past'), `the first Past card on Sam’s /bookings is the seed’s ${FIRST_PAST.id}`)
+    .toHaveAttribute('href', `/bookings/${FIRST_PAST.id}`, { timeout: READ_LIMIT });
+}
+
+/** Sam on /bookings, ready: both GET /api/bookings reads answered 200, the seed's 838 and 774 first in their lists. */
 async function samOnMyBookings(page: Page) {
   await signedInAs(page, 'Member');
-  await page.goto('/bookings');
-  await expect(bookingCards(page), 'GET /api/bookings (upcoming and past) answered and Sam’s nine booking cards drawn')
-    .toHaveCount(9, { timeout: READ_LIMIT });
+  await openSamsBookings(page);
 }
 
 /** Priya on /admin/resources, ready: GET /api/resources answered, the van's plate in the table. */
@@ -178,10 +222,13 @@ test('A11Y-1 · app-shell · Sam on /bookings at 390: Tab from the top focuses t
       focused: el ? `${el.tagName.toLowerCase()} "${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)}"` : 'nothing',
       inNav: !!el?.closest('nav[aria-label="Primary"]'),
       isFirstInList: first !== null && el === first,
+      href: el?.getAttribute('href') ?? null,
     };
   });
   expect(next.inNav, `the Tab after the skip link reached ${next.focused}, in the Primary nav`).toBe(false);
   expect(next.isFirstInList, `the Tab after the skip link reached ${next.focused}, not the booking list’s first control`).toBe(true);
+  // F11-3.1: with this reach, the booking list's first control is the seed's 838 card's link.
+  expect(next.href, `the Tab after the skip link reached ${next.focused}, not the 838 card’s link`).toBe(`/bookings/${FIRST_UPCOMING.id}`);
 });
 
 test('USER-2 · app-shell · Sam signs out from /bookings: sessionStorage holds no session, /sign-in draws no shell, and /bookings then redirects to /sign-in?returnUrl=%2Fbookings with no GET /api/bookings sent', async ({ page }) => {
@@ -191,9 +238,7 @@ test('USER-2 · app-shell · Sam signs out from /bookings: sessionStorage holds 
   await page.goto('/sign-in');
   await page.locator('[data-region="demo-picker"]').getByRole('button', { name: /Sign in as Member/ }).click();
   await waitForStoredSession(page, 'Member');
-  await page.goto('/bookings');
-  await expect(bookingCards(page), 'GET /api/bookings (upcoming and past) answered and Sam’s nine booking cards drawn')
-    .toHaveCount(9, { timeout: READ_LIMIT });
+  await openSamsBookings(page);
 
   await expect(signOut(page), 'the Sign out button in the banner on /bookings').toBeVisible({ timeout: 5_000 });
   await signOut(page).click();
