@@ -3742,6 +3742,62 @@
           }
         },
         {
+          "name": "CON-4 · Member reads the Room type's rules for Saturday 10:00–11:00 → 200, CON-4 outside with no hours",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('CON-4 says outside: true, opens and closes null (Saturday is closed)', () => { const con4 = pm.response.json().find(r => r.ruleId === 'CON-4'); pm.expect(con4.text).to.eql('Mon–Fri 08:00–19:00'); pm.expect(con4.outside).to.eql(true); pm.expect(con4).to.have.property('opens', null); pm.expect(con4).to.have.property('closes', null); });",
+                  "pm.test('only the CON-4 item carries the slot verdict', () => pm.response.json().filter(r => r.ruleId !== 'CON-4').forEach(r => pm.expect(Object.keys(r).sort()).to.eql(['ruleId', 'text'])));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resource-types/Room/rules?start=2027-01-09T10:00:00Z&end=2027-01-09T11:00:00Z",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resource-types",
+                "Room",
+                "rules"
+              ],
+              "query": [
+                {
+                  "key": "start",
+                  "value": "2027-01-09T10:00:00Z"
+                },
+                {
+                  "key": "end",
+                  "value": "2027-01-09T11:00:00Z"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "CON-11 · Admin previews a 1 h Room default → 200 listing the 2 h booking, nothing saved",
           "event": [
             {
@@ -4098,6 +4154,66 @@
             "body": {
               "mode": "raw",
               "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5LateStart}}\",\"end\":\"{{f5LateEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-3 · Member books to 30/12/9999 → 422 listing CON-1 and CON-4, in under 2 s",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-1', () => pm.expect(pm.response.json().ruleId).to.eql('CON-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-1 and CON-4', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-1', 'CON-4']));",
+                  "pm.test('answered in under 2 s', () => pm.expect(pm.response.responseTime).to.be.below(2000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5LateStart}}\",\"end\":\"9999-12-30T00:00:00Z\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
               "options": {
                 "raw": {
                   "language": "json"

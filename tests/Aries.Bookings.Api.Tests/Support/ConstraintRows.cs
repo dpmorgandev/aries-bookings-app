@@ -94,6 +94,18 @@ public static class ConstraintRows
         return await command.ExecuteScalarAsync(ct) is int minutes ? minutes : null;
     }
 
+    /// <summary>A type default's <c>minutes</c> for one kind (<c>resource_id</c> null), or null when the type has no such row.</summary>
+    public static async Task<int?> MinutesForTypeAsync(ApiFactory factory, string typeCode, string kind, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("constraints", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT minutes FROM constraints WHERE resource_type_code = @type AND resource_id IS NULL AND kind = @kind", connection);
+        command.Parameters.AddWithValue("type", typeCode);
+        command.Parameters.AddWithValue("kind", kind);
+        return await command.ExecuteScalarAsync(ct) is int minutes ? minutes : null;
+    }
+
     private static async Task InsertAsync(
         ApiFactory factory, Guid id, string? typeCode, Guid? resourceId, string kind, Values values, CancellationToken ct)
     {

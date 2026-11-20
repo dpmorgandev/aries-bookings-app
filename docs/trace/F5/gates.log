@@ -144,3 +144,9 @@
 2026-11-20T21:15:44Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 7643397
 2026-11-20T21:17:32Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 7643397
 2026-11-20T21:27:32Z · review-1 · git diff main...HEAD | git patch-id --stable ( 6f6b6c851bd653632aba8ef8969eb640eb9a3911 ) · reviewer FAIL (R1, R2 P1) · security FAIL (S1 P1) · exit 0 · HEAD 5ece15e
+2026-11-20T23:19:55Z · red-fail1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 4985e95
+2026-11-20T23:20:01Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Domain.Tests (full) · exit 2 · HEAD 4985e95 (  failed: 2  succeeded: 224 )
+2026-11-20T23:20:04Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Services.Tests (full) · exit 2 · HEAD 4985e95 (  failed: 2  succeeded: 218 )
+2026-11-20T23:20:53Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Api.Tests (full) · exit 2 · HEAD 4985e95 (  failed: 11  succeeded: 474 )
+2026-11-20T23:20:57Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Architecture.Tests (full) · exit 0 · HEAD 4985e95 (  failed: 0  succeeded: 37 )
+2026-11-20T23:21:12Z · red-fail1 · orchestrator ruling: F5-2.3 (both) and F5-2.4 pass at HEAD 4985e95 and are kept as guards (2.3: the longest real run, correct at HEAD; 2.4: one year-9999 POST is ~0.5 s against the criterion's 2 s); F5/2's P1 is shown by F5-2.1, 2.2, 2.5 failing on time; the other 12 new tests fail on assertions · exit 0 · HEAD 4985e95

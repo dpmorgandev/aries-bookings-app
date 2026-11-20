@@ -49,6 +49,32 @@ public static class ActivityRows
         return rows;
     }
 
+    /// <summary>
+    /// Each entry on <paramref name="resourceId"/>, oldest first: its action and the fields its <c>changes</c> name
+    /// (sorted ordinally), so a test can tell which constraint kinds an entry recorded (data-model C8).
+    /// </summary>
+    public static async Task<IReadOnlyList<(string Action, IReadOnlyList<string> Fields)>> ChangesForResourceAsync(
+        ApiFactory factory, Guid resourceId, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT action, changes::text FROM audit_entries WHERE resource_id = @id ORDER BY id", connection);
+        command.Parameters.AddWithValue("id", resourceId);
+        var rows = new List<(string, IReadOnlyList<string>)>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            using var changes = System.Text.Json.JsonDocument.Parse(reader.GetString(1));
+            IReadOnlyList<string> fields = changes.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                ? [.. changes.RootElement.EnumerateObject().Select(field => field.Name).Order(StringComparer.Ordinal)]
+                : [];
+            rows.Add((reader.GetString(0), fields));
+        }
+
+        return rows;
+    }
+
     private static async Task<IReadOnlyList<string>> ReadStringsAsync(NpgsqlCommand command, CancellationToken ct)
     {
         var values = new List<string>();
