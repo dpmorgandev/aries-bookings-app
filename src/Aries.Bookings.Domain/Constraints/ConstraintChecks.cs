@@ -10,6 +10,11 @@ namespace Aries.Bookings.Domain.Constraints;
 /// </summary>
 internal static class ConstraintChecks
 {
+    private const int DaysInWeek = 7;
+
+    /// <summary>CON-4: a run of open time other than all week all day lasts under 7 days, so no run reaches past this many days after the start's date.</summary>
+    private const int DaysAfterStartWalked = 8;
+
     public static RuleViolation? Violation(Constraint constraint, BookingRequest request) => constraint switch
     {
         MaxDuration max => TooLong(max, request),
@@ -115,13 +120,26 @@ internal static class ConstraintChecks
     /// <summary>
     /// CON-4: <c>[start, end)</c> sits inside one run of open time. Each open London day contributes its own
     /// <c>[opens, closes)</c> (so a 23 h or 25 h day is measured right); a midnight close touches the next open day's
-    /// start, and touching periods join.
+    /// start, and touching periods join. The cost never depends on <paramref name="end"/>: a window open every day all
+    /// day holds every range at once, and any other run lasts under a week, so an end beyond the start's London date
+    /// plus <see cref="DaysAfterStartWalked"/> is outside.
     /// </summary>
-    private static bool IsInsideOpenHours(AvailabilityWindow window, DateTimeOffset start, DateTimeOffset end)
+    public static bool IsInsideOpenHours(AvailabilityWindow window, DateTimeOffset start, DateTimeOffset end)
     {
-        var runs = new List<(DateTimeOffset Opens, DateTimeOffset Closes)>();
+        if (window.Days.Count == DaysInWeek && window.Opens == TimeOnly.MinValue && window.Closes == TimeOnly.MinValue)
+        {
+            return true;
+        }
+
+        var startDate = OfficeTime.DateOf(start);
         var last = OfficeTime.DateOf(end);
-        for (var day = OfficeTime.DateOf(start).AddDays(-1); day <= last; day = day.AddDays(1))
+        if (last.DayNumber - startDate.DayNumber > DaysAfterStartWalked)
+        {
+            return false;
+        }
+
+        var runs = new List<(DateTimeOffset Opens, DateTimeOffset Closes)>();
+        for (var day = startDate.AddDays(-1); day <= last; day = day.AddDays(1))
         {
             if (!window.Days.Contains(day.DayOfWeek))
             {

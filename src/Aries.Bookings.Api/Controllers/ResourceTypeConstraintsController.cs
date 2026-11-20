@@ -18,11 +18,26 @@ public sealed class ResourceTypeConstraintsController(IConstraintService constra
 {
     [HttpGet("rules")]
     [ProducesResponseType<IReadOnlyList<RuleTextResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemCatalog.MediaType)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
-    public async Task<IActionResult> Rules(string type, CancellationToken ct)
+    public async Task<IActionResult> Rules(string type, [FromQuery] DateTimeOffset? start, [FromQuery] DateTimeOffset? end, CancellationToken ct)
     {
-        var result = await constraints.GetTypeRulesAsync(actors.Current, type, ct);
+        if (start is null != end is null)
+        {
+            ModelState.AddModelError(
+                start is null ? nameof(start) : nameof(end),
+                $"Send both start and end, or neither: {(start is null ? "start" : "end")} is missing. Add it, or remove the other.");
+            return ValidationProblems.Response(ControllerContext);
+        }
+
+        if (start is not { } slotStart || end is not { } slotEnd)
+        {
+            var plain = await constraints.GetTypeRulesAsync(actors.Current, type, ct);
+            return plain.IsSuccess ? Ok(ConstraintContractMapper.ToResponse(plain.Value)) : this.ToProblem(plain.Violations);
+        }
+
+        var result = await constraints.GetTypeRulesForSlotAsync(actors.Current, type, slotStart, slotEnd, ct);
         return result.IsSuccess ? Ok(ConstraintContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
     }
 

@@ -35,6 +35,12 @@ public interface IConstraintService
     Task<Result<IReadOnlyList<RuleText>>> GetTypeRulesAsync(Actor actor, string typeCode, CancellationToken ct);
 
     /// <summary>
+    /// CON-10 with an asked slot (api-contract C8.5): the type's words plus CON-4's verdict on <c>[start, end)</c>
+    /// against the type's default window, null when the type has none; reads write nothing.
+    /// </summary>
+    Task<Result<TypeRules>> GetTypeRulesForSlotAsync(Actor actor, string typeCode, DateTimeOffset start, DateTimeOffset end, CancellationToken ct);
+
+    /// <summary>
     /// CON-11: the future active bookings on every resource of the type whose effective set takes the type default for
     /// a kind, checked with <paramref name="proposed"/> as the type's defaults (api-contract C8.5,
     /// <c>POST /api/resource-types/{type}/constraint-previews</c>). Nothing is saved and no audit entry is written.

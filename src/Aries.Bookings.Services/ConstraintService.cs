@@ -44,7 +44,7 @@ public sealed class ConstraintService(
         }
 
         var before = await store.GetForResourceAsync(resource.Id, ct);
-        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", resource.Id, resource.Id), resource.TypeCode, before, proposed.Value);
+        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", resource.Id, resource.Id), before, proposed.Value);
         if (written > 0)
         {
             store.SetForResource(resource.Id, proposed.Value);
@@ -80,7 +80,7 @@ public sealed class ConstraintService(
         }
 
         var before = await store.GetForTypeAsync(typeCode, ct);
-        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", Guid.CreateVersion7(now)), typeCode, before, proposed.Value);
+        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", Guid.CreateVersion7(now)), before, proposed.Value);
         if (written > 0)
         {
             store.SetForType(typeCode, proposed.Value);
@@ -105,6 +105,18 @@ public sealed class ConstraintService(
         IsKnownType(typeCode)
             ? Result<IReadOnlyList<RuleText>>.Success((await store.GetForTypeAsync(typeCode, ct)).Describe(typeCode))
             : UnknownType<IReadOnlyList<RuleText>>(typeCode);
+
+    public async Task<Result<TypeRules>> GetTypeRulesForSlotAsync(
+        Actor actor, string typeCode, DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
+    {
+        if (!IsKnownType(typeCode))
+        {
+            return UnknownType<TypeRules>(typeCode);
+        }
+
+        var defaults = await store.GetForTypeAsync(typeCode, ct);
+        return Result<TypeRules>.Success(new TypeRules(defaults.Describe(typeCode), defaults.WindowVerdictFor(start, end)));
+    }
 
     public async Task<Result<IReadOnlyList<BrokenBooking>>> PreviewAsync(
         Actor actor, Guid resourceId, IReadOnlyList<Constraint> proposed, CancellationToken ct)
@@ -203,21 +215,16 @@ public sealed class ConstraintService(
     }
 
     /// <summary>Stages one <c>constraint.set</c> or <c>constraint.removed</c> entry per kind that changed; returns how many.</summary>
-    private int Stage(Actor actor, DateTimeOffset now, AuditTarget scope, string typeCode, ConstraintSet before, ConstraintSet after)
+    private int Stage(Actor actor, DateTimeOffset now, AuditTarget scope, ConstraintSet before, ConstraintSet after)
     {
-        var was = before.Describe(typeCode).ToDictionary(rule => rule.RuleId, rule => rule.Text);
-        var isNow = after.Describe(typeCode).ToDictionary(rule => rule.RuleId, rule => rule.Text);
-        var changed = was.Keys.Union(isNow.Keys).Order(StringComparer.Ordinal)
-            .Where(ruleId => was.GetValueOrDefault(ruleId) != isNow.GetValueOrDefault(ruleId))
-            .ToList();
-        foreach (var ruleId in changed)
+        var changes = after.ChangesFrom(before);
+        foreach (var change in changes)
         {
-            var verb = isNow.ContainsKey(ruleId) ? "set" : "removed";
-            var change = new FieldChange(ruleId, was.GetValueOrDefault(ruleId), isNow.GetValueOrDefault(ruleId));
+            var verb = change.After is null ? "removed" : "set";
             auditLog.Add(AuditEntries.For(actor, now, scope with { Action = $"constraint.{verb}" }, [change]));
         }
 
-        return changed.Count;
+        return changes.Count;
     }
 
     private static bool IsKnownType(string typeCode) => ResourceTypeCodes.WithConstraints.Contains(typeCode, StringComparer.Ordinal);

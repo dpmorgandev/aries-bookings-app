@@ -150,3 +150,9 @@
 2026-11-20T23:20:53Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Api.Tests (full) · exit 2 · HEAD 4985e95 (  failed: 11  succeeded: 474 )
 2026-11-20T23:20:57Z · red-fail1 · dotnet run --project tests/Aries.Bookings.Architecture.Tests (full) · exit 0 · HEAD 4985e95 (  failed: 0  succeeded: 37 )
 2026-11-20T23:21:12Z · red-fail1 · orchestrator ruling: F5-2.3 (both) and F5-2.4 pass at HEAD 4985e95 and are kept as guards (2.3: the longest real run, correct at HEAD; 2.4: one year-9999 POST is ~0.5 s against the criterion's 2 s); F5/2's P1 is shown by F5-2.1, 2.2, 2.5 failing on time; the other 12 new tests fail on assertions · exit 0 · HEAD 4985e95
+2026-11-20T23:27:08Z · green-fail1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 956d85b
+2026-11-20T23:27:11Z · green-fail1 · dotnet run --project tests/Aries.Bookings.Domain.Tests (full) · exit 0 · HEAD 956d85b (  failed: 0  succeeded: 226 )
+2026-11-20T23:27:14Z · green-fail1 · dotnet run --project tests/Aries.Bookings.Services.Tests (full) · exit 0 · HEAD 956d85b (  failed: 0  succeeded: 220 )
+2026-11-20T23:27:35Z · green-fail1 · dotnet run --project tests/Aries.Bookings.Api.Tests (full) · exit 0 · HEAD 956d85b (  failed: 0  succeeded: 485 )
+2026-11-20T23:27:39Z · green-fail1 · dotnet run --project tests/Aries.Bookings.Architecture.Tests (full) · exit 0 · HEAD 956d85b (  failed: 0  succeeded: 37 )
+2026-11-20T23:27:54Z · green-fail1 · dotnet format --verify-no-changes · exit 0 · HEAD 956d85b

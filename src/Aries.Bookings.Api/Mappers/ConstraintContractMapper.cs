@@ -1,5 +1,6 @@
 using System.Globalization;
 using Aries.Bookings.Api.Contracts;
+using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Services;
@@ -41,6 +42,12 @@ internal static class ConstraintContractMapper
     public static IReadOnlyList<RuleTextResponse> ToResponse(IReadOnlyList<RuleText> rules) =>
         [.. rules.Select(rule => new RuleTextResponse(rule.RuleId, rule.Text))];
 
+    /// <summary>The type's rules with a slot: only the CON-4 item carries the verdict (api-contract C8.5).</summary>
+    public static IReadOnlyList<RuleTextResponse> ToResponse(TypeRules typeRules) =>
+        [.. typeRules.Rules.Select(rule => typeRules.Window is { } verdict && rule.RuleId == RuleIds.Con4
+            ? new WindowRuleTextResponse(rule.RuleId, rule.Text, verdict.Outside, Hours(verdict.Opens), Hours(verdict.Closes))
+            : new RuleTextResponse(rule.RuleId, rule.Text))];
+
     public static ConstraintPreviewResponse ToResponse(IReadOnlyList<BrokenBooking> broken) =>
         new([.. broken.Select(item => new BrokenBookingResponse(
             BookingContractMapper.ToResponse(item.Booking),
@@ -63,6 +70,8 @@ internal static class ConstraintContractMapper
     private static WhoMayBook ToDomain(WhoMayBookBody who) => new(
         who.AllowedRoles?.Select(role => Enum.Parse<Role>(role.ToString())).ToHashSet(),
         who.RequiredFlag);
+
+    private static string? Hours(TimeOnly? time) => time?.ToString(TimeOfDay.Format, CultureInfo.InvariantCulture);
 
     private static TimeOnly ParseTime(string text) => TimeOnly.ParseExact(text, TimeOfDay.Format, CultureInfo.InvariantCulture);
 }

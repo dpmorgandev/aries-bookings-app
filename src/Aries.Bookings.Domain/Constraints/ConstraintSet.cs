@@ -1,3 +1,4 @@
+using Aries.Bookings.Domain.Audit;
 using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Domain.Resources;
 
@@ -45,6 +46,27 @@ public sealed class ConstraintSet
     /// <summary>The constraint of this kind, or null.</summary>
     public TConstraint? Find<TConstraint>()
         where TConstraint : Constraint => Items.OfType<TConstraint>().FirstOrDefault();
+
+    /// <summary>
+    /// AUDIT-1: one change per kind in only one of the two sets or whose stored typed values differ (a window's days and
+    /// the allowed roles compared by contents), keyed by rule ID in ordinal order. A kind this set lacks has a null
+    /// after; one it gains has a null before. Never compares CON-10's words.
+    /// </summary>
+    public IReadOnlyList<FieldChange> ChangesFrom(ConstraintSet before)
+    {
+        var was = before.Items.ToDictionary(item => item.GetType());
+        var isNow = Items.ToDictionary(item => item.GetType());
+        return
+        [.. was.Keys.Union(isNow.Keys)
+            .Select(kind => (Before: was.GetValueOrDefault(kind), After: isNow.GetValueOrDefault(kind)))
+            .Where(pair => pair.Before is null || pair.After is null || !pair.Before.SameValueAs(pair.After))
+            .Select(pair => new FieldChange((pair.After ?? pair.Before)!.RuleId, pair.Before?.StoredValue, pair.After?.StoredValue))
+            .OrderBy(change => change.Field, StringComparer.Ordinal)];
+    }
+
+    /// <summary>The CON-4 verdict of <c>[start, end)</c> against this set's window, or null when the set has no CON-4.</summary>
+    public WindowVerdict? WindowVerdictFor(DateTimeOffset start, DateTimeOffset end) =>
+        Find<AvailabilityWindow>()?.VerdictFor(start, end);
 
     /// <summary>
     /// BOOK-3: every CON-1..8 violation of the request, each a business-rule violation in rule-ID order, its message

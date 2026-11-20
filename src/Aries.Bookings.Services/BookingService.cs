@@ -182,11 +182,11 @@ public sealed class BookingService(
         var held = await bookings.ListActiveFutureForUserOfTypeAsync(user.Id, query.TypeCode, now, ct);
         var longestBuffer = rules.Values.Select(set => set.BufferMinutes).Max();
         var busy = (await bookings.ListActiveOverlappingAsync(
-            [.. fitting.Select(resource => resource.Id)], query.Start, query.End.AddMinutes(longestBuffer), ct)).Select(view => view.Booking).ToList();
+            [.. fitting.Select(resource => resource.Id)], query.Start, EndPlusBuffer(query.End, longestBuffer), ct)).Select(view => view.Booking).ToList();
 
         bool IsOffered(Resource resource) =>
             !busy.Any(other => other.ResourceId == resource.Id
-                && other.Start < query.End.AddMinutes(rules[resource.Id].BufferMinutes) && other.OccupiedUntil > query.Start)
+                && other.Start < EndPlusBuffer(query.End, rules[resource.Id].BufferMinutes) && other.OccupiedUntil > query.Start)
             && rules[resource.Id].Check(new BookingRequest(Guid.Empty, resource, user, query.Start, query.End, query.Attendees, held, now)).Count == 0;
 
         var cateringRules = await constraints.GetForTypeAsync(ResourceTypeCodes.Catering, ct);
@@ -239,6 +239,10 @@ public sealed class BookingService(
             ? Result<BlockCreation>.Success(new BlockCreation(new BookingView(block, resource, null, BookingWrites.Summary(user), null), lifted.Value))
             : BlockClashed(resource, await conflicts.ListClashesAsync(block, ct));
     }
+
+    /// <summary>CON-7: the end plus the turnaround, held at the last instant when a far-future end would overflow (RES-3).</summary>
+    private static DateTimeOffset EndPlusBuffer(DateTimeOffset end, int bufferMinutes) =>
+        end > DateTimeOffset.MaxValue.AddMinutes(-bufferMinutes) ? DateTimeOffset.MaxValue : end.AddMinutes(bufferMinutes);
 
     private static bool MayAct(Actor actor, Booking booking) => actor.Role == Role.Admin || booking.ForUserId == actor.UserId;
 
