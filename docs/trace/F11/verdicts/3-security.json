@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F11",
+  "round": 3,
+  "head_sha": "d5d634fce6e6922a06765d5dab8ec0db7ea8afb7",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API5:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "API1:2023 Out: no API route, id route or list changed; F11 is Angular and UiCheck only.",
+    "API3:2023 Out: no request or response shape added on the API. The Find-to-Book navigation state carries a resource the API already returned, shown as text only and replaced by the API's own answer; it is used only when its id matches the query id.",
+    "API4:2023 Out: no list, search, upload or assistant call added; the probe makes one loopback GET every 500 ms in a test run only.",
+    "API6:2023 Out: no booking, quota or confirmation code changed. Book.ts keeps its existing idempotency-key write action.",
+    "API7:2023 Out: no route takes a URL from a client. The probe worker's ask targets come only from scripts/e2e.mjs (the run's own /health URL and the probe server's URL).",
+    "API9:2023 Out: no route added. The probe server is a UiCheck-only thread and never part of the app.",
+    "API10:2023 Out and LLM01, LLM02, LLM05, LLM06, LLM07:2025 Out: no assistant adapter, tool or prompt touched. The Assistant opener is F7's.",
+    "API2:2023 In: Sign out (shell.ts) clears the session store and the session cache and goes to /sign-in. auth.interceptor.ts is the only place that sets Authorization, and only on /api/ URLs. The guards on the routes are authGuard and roleGuard('Admin'), and the API is still the real check. Sign-in land() accepts only '/' paths and refuses '//', so there is no open redirect.",
+    "API5:2023 In: the shell's role nav (Admin and Member link sets) and the admin routes with roleGuard are UX only. No API authorisation was changed or weakened. Hiding nav links grants nothing; the API still refuses by role.",
+    "API8:2023 In: no CORS added. The kit CSS change (data-assistant.css) is selectors only, with no url(), @import or expression(). The probe server listens on 127.0.0.1 only (worker server.listen(0, '127.0.0.1')) and answers a fixed 200 'ok' with no request data used.",
+    "Probe logging: probe.mjs writes lines of UTC time, loopback URL, status and elapsed ms only. The worker's error text is a socket or listen error. e2e.mjs console lines carry commands without secrets, loopback URLs and err.message. The signing key, seed password and DB password go only into the child processes' environments. The Docker run passes secrets by name (-e NAME), not value.",
+    "support/app.ts sign-in errors name method, path (url.pathname, no query), page URL, the failure reason and timings. No token, body or header goes into them. The tests that read the stored accessToken use it only in a fetch header and do not log it.",
+    "Stop on every path: the probe thread is stopped in a finally block, and the worker is unref'd and terminated with the process, so the loopback server cannot outlive the run. Hardening only: in the finally block, probe.stop() has no inner try, so if it threw it would skip probeThread.stop() and db.stop(). That leaves the throwaway DB container, which binds 127.0.0.1 and has a random password. Not raised as a finding.",
+    "Web sinks: no innerHTML, outerHTML, bypassSecurityTrust, localStorage use (only in specs), document.cookie, eval or new Function in src/Aries.Bookings.Web/src. No absolute http(s) URL in non-spec src/app code. No secret literal in src/Aries.Bookings.Web. sessionStorage is used only under the one key aries.session. The templates interpolate only with {{ }}.",
+    "Committed trail: docs/trace/F11 and docs/context/20261120* hold no secret, token, JWT-shaped string, long base64 literal, local path, machine name or OS user name. The api logs in the findings/<k>-evidence folders show only 127.0.0.1 ports and a <repo>-relative content root. The error-context files hold only UI labels.",
+    "Pre-existing and out of this diff: e2e.mjs binds the API to 0.0.0.0 inside the Docker case (E2e environment, random secrets). Not part of the round 3 change.",
+    "Packages: no package.json or project reference change in the diff paths I read. The probe uses node built-ins only."
+  ]
+}

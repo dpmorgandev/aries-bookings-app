@@ -105,3 +105,4 @@
 2026-11-20T12:18:55Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 0bca990
 2026-11-20T12:18:56Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 0bca990
 2026-11-20T12:20:46Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 0bca990
+2026-11-20T12:27:04Z · review-3 · verdicts/3-reviewer.json FAIL (P1 R1 kit CSS changed without audit-kit or the screens audit; P2 R2 dead sink code in sign-in-hold.spec, R3 e2e-probe.test overwrites e2e.json) · verdicts/3-security.json PASS · head_sha d5d634f · patch-id 413f821314dd041733335a3b938d60a7ae37ec68 · exit 1 · HEAD d5d634f
