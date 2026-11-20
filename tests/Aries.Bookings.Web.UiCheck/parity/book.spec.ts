@@ -196,3 +196,29 @@ test('BOOK-2 · book · Start 14:10 shows the time-field’s own quarter-hour er
   expect(await fieldErrorOf(page, 'Start')).toBe('Times are on the quarter hour, e.g. 14:15');
   expect(posts.length, 'POST /api/bookings requests').toBe(0);
 });
+
+// Finding F11/1 (F11-1.1): book · loading reached from Find's 'Book Thames' with GET /api/resources/<thames id> and
+// GET /api/resources held at the sink. Parity compares only the page header's name (screen.json's fixture field); the
+// signed loading page also draws the fit and the meta, and keeps the booking form loading. One test per width (the
+// title's last part picks the project); the meta has its own test, so its line is routed on its own.
+const pageHeader = (page: Page) => page.locator('[data-region="page-header"]');
+
+for (const width of ['1440', '390'] as const) {
+  test(`A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header reads Thames and 6 / 8 people / seats, and the booking form is still loading · ${width}`, async ({ page }) => {
+    await states['loading'](page);
+
+    await expect(pageHeader(page).locator('h1'), 'the page-header h1 while the resource read is held').toHaveText('Thames');
+    await expect(pageHeader(page).locator('.k-page-header__fit > span'), 'the page-header fit, part by part').toHaveText(['6', '/ 8', 'people / seats']);
+    await expect(bookingForm(page), 'the booking form is aria-busy while the read is held').toHaveAttribute('aria-busy', 'true');
+    await expect(bookingForm(page).locator('[data-comp^="skeleton"]'), 'the booking form shows its skeleton').toBeVisible();
+  });
+
+  // F11-1.1 as amended (f1ced7a): the meta is what the ready state shows from the API, whose Thames has no floor field
+  // and the description 'L4, 8 seats'. A string toHaveText compares whitespace-normalised.
+  test(`A11Y-1 · book · Finding F11/1 · loading from Find’s Book Thames: the header meta reads Room · London office · L4, 8 seats · Times are UK time. · ${width}`, async ({ page }) => {
+    await states['loading'](page);
+
+    await expect(pageHeader(page).locator('.k-page-header__meta'), 'the page-header meta while the resource read is held')
+      .toHaveText('Room · London office · L4, 8 seats · Times are UK time.');
+  });
+}

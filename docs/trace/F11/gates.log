@@ -15,3 +15,6 @@
 2026-11-20T01:56:13Z · g2 · npm test -- --reporters=json (node@24) ( Tests  323 passed (323) ) · exit 0 · HEAD 9d5973f
 2026-11-20T01:56:33Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 9d5973f
 2026-11-20T01:59:54Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 173 passed (2.1m) ) · exit 1 · HEAD 9d5973f
+2026-11-20T02:18:41Z · red-F11-1-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree) · exit 0 · HEAD f1ced7a
+2026-11-20T02:18:41Z · red-F11-1-test · npm test in src/Aries.Bookings.Web (1 failed = F11-1.2 case a; 325 passed; cases b, c pass today) · exit 1 · HEAD f1ced7a
+2026-11-20T02:18:41Z · red-F11-1-e2e · npm run e2e -- --ignore-snapshots --project=1440 --project=390 -g 'Finding F11/1' (4 failed: h1 'Book' not 'Thames', meta 'Times are UK time.' only) · exit 1 · HEAD f1ced7a

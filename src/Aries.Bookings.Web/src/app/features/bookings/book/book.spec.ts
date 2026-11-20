@@ -1,7 +1,8 @@
 import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { fields400, newBooking, page, resources } from '../../../../testing/f4-bookings';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
@@ -411,5 +412,97 @@ describe('Book', () => {
 
     expect(words(s.host())).toContain(PINNED.resourceRetired.detail);
     expect(words(s.host())).toContain('RES-2');
+  });
+});
+
+// Finding F11/1 (F11-1.2): Book is opened from Find's result link, which also hands over that result's Resource as
+// router navigation state, `{ resource: Resource }` (Router extras state, read through the router or Location, not the
+// global window.history). While GET /api/resources/<id> is held, a state resource whose id is the resourceId query
+// parameter names the page header (the signed book · loading page draws Thames, 6 / 8, Room · London office · L4);
+// any other state, or none, keeps 'Book'. The one GET is still sent and its answer is what the header shows after.
+describe('Book · opened from Find with navigation state', () => {
+  asAnEnUsBrowserInNewYork();
+
+  const url = `/book?resourceId=${thames.id}&start=2026-11-24T15:00:00.000Z&end=2026-11-24T16:00:00.000Z&attendees=6`;
+
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<unknown>>;
+
+  /** Navigates to `url` as Find's link does, with `state` as the navigation's state (none when undefined). */
+  async function openWithState(state?: Record<string, unknown>) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'book', component: Book }, { path: '**', children: [] }], withComponentInputBinding()),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    const harness = await RouterTestingHarness.create();
+    s = screenOf(harness.fixture);
+    await TestBed.inject(Router).navigateByUrl(url, state === undefined ? {} : { state });
+    await s.settle();
+  }
+
+  const header = () => s.mustFind(s.region('page-header'), 'the page-header region');
+  const heading = () => words(header().querySelector('h1'));
+  /** The fit's parts as read aloud, one space apart ("6", "/ 8", "people / seats"); '' when there is no fit. */
+  const fit = () => [...(header().querySelector('.k-page-header__fit')?.children ?? [])].map((part) => words(part)).join(' ');
+  const meta = () => words(header().querySelector('.k-page-header__meta'));
+  const formBusy = () => s.mustFind(s.region('booking-form'), 'the booking-form region').getAttribute('aria-busy');
+  const thamesReads = () => backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${thames.id}`);
+
+  /** Exactly one GET /api/resources/<thames id> was sent; it is answered with the API's Thames. */
+  async function answerTheOneRead() {
+    const reads = thamesReads();
+    expect(reads.length, `GET /api/resources/${thames.id} requests before the answer`).toBe(1);
+    reads[0].flush(thames);
+    for (const list of backend.match((r) => r.method === 'GET' && r.url === '/api/resources')) list.flush(page([resources.boardRoom, thames, kew]));
+    await s.settle();
+    expect(thamesReads().length, `GET /api/resources/${thames.id} requests after the answer`).toBe(0);
+  }
+
+  /** After the answer the header is the API's Thames: its name, 6 of its 8 seats and its type · location meta. */
+  function expectTheApisThames() {
+    expect(heading()).toBe('Thames');
+    expect(fit()).toBe('6 / 8 people / seats');
+    expect(meta().startsWith('Room · London office · L4')).toBe(true);
+    expect(meta().endsWith('Times are UK time.')).toBe(true);
+    expect(formBusy(), 'the booking form has loaded').toBeNull();
+  }
+
+  it('A11Y-1 · Finding F11/1 · opened with Find’s Thames as navigation state, the header reads Thames, 6 / 8 people / seats, Room · London office · L4 while its one GET is held', async () => {
+    await openWithState({ resource: thames });
+
+    expect(heading(), 'the h1 before the answer').toBe('Thames');
+    expect(fit(), 'the fit before the answer').toBe('6 / 8 people / seats');
+    expect(meta().startsWith('Room · London office · L4'), `the meta before the answer: "${meta()}"`).toBe(true);
+    expect(formBusy(), 'the booking form still loading').toBe('true');
+
+    await answerTheOneRead();
+    expectTheApisThames();
+  });
+
+  it('A11Y-1 · Finding F11/1 · opened with Kew’s resource as navigation state for Thames’s id, the header reads Book until the one GET answers Thames', async () => {
+    await openWithState({ resource: kew });
+
+    expect(heading(), 'the h1 before the answer').toBe('Book');
+    expect(words(header())).not.toContain('Kew');
+    expect(meta(), 'the meta before the answer').toBe('Times are UK time.');
+    expect(formBusy(), 'the booking form still loading').toBe('true');
+
+    await answerTheOneRead();
+    expectTheApisThames();
+  });
+
+  it('A11Y-1 · Finding F11/1 · opened with no navigation state, the header reads Book until the one GET answers Thames', async () => {
+    await openWithState();
+
+    expect(heading(), 'the h1 before the answer').toBe('Book');
+    expect(meta(), 'the meta before the answer').toBe('Times are UK time.');
+    expect(formBusy(), 'the booking form still loading').toBe('true');
+
+    await answerTheOneRead();
+    expectTheApisThames();
   });
 });
