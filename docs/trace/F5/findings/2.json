@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "F5/2",
+  "node": "F5",
+  "k": 2,
+  "rules": [
+    "CON-4",
+    "BOOK-3",
+    "RES-3"
+  ],
+  "status": "open",
+  "source": "security",
+  "source_ref": "S1 (docs/trace/F5/verdicts/1-security.json:19-26); S2 and S3 (:28-44) are a separate cause, see Also",
+  "what_failed": "Expected: one CON-4 check costs about the same whatever a request's end is, and a far-future end gets a prompt 422. Found: the CON-4 check walks every London calendar day from the start's date minus one to the end's date. Any signed-in user, a demo session included, can send an end in year 9999 to POST /api/bookings, PUT /api/bookings/{id} or GET /api/availability. That is about 2.9 million loop turns per resource checked, each with two Europe/London conversions and a list entry, before the 422 comes back. Availability repeats this for every resource of the type.",
+  "root_cause": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:120-144 (IsInsideOpenHours) sets its loop limit from the request's end (:123 'var last = OfficeTime.DateOf(end)'). The loop then visits every day up to that end (:124). It converts each open day to UTC (:131-132) and adds one entry per separate open run to a list (:139). Only after the whole walk does it test whether [start, end) fits in a run (:143). Nothing earlier in the pipeline cuts the walk short. BOOK-3 collects every rule together, so CON-1 failing does not stop CON-4 from running. ConstraintSet.Check runs every item (ConstraintSet.cs:54-59) and Booking.ViolationsUnder joins BOOK-2 and RES-2 with Check (Booking.cs:420-421). The API puts no ceiling on end - start (no Range or length check on start and end in Api/Contracts or AvailabilityController). Availability calls Check once per fitting resource (BookingService.cs:187-190). The alternatives re-check (AlternativeContext.cs:19) and the CON-11 preview (ConstraintService.cs:172) call the same walk. The walk does not need to be linear in the booking's length. data-model C3 defines CON-4 as '[start, end) lies inside the union of open periods ... a midnight close joins the next open day' (docs/contracts/data-model.md:45). Unless the window is open every day from 00:00 to midnight, each week has a gap. So no run of open time lasts longer than 7 days, and anything that ends more than 8 London days after its start date is outside. If the window is open every day 00:00 to midnight, every range is inside. Either way the answer needs at most about 9 days of walking. The brief (docs/trace/F5/prompts/05-api-builder.md) and the red tests (tests/Aries.Bookings.Domain.Tests/Constraints/AvailabilityWindowTests.cs:25-146, every slot within one or two days) did not ask for a long-range case. But the contract's rule is correct as written and needs no new requirement, so this is a code cause, not a brief or spec cause. Seen but not verified at run time, not a separate finding: availability adds the longest buffer to the query end before any rule runs (BookingService.cs:185). An end near 9999-12-31T23:59Z on a type with a buffer could therefore overflow DateTimeOffset and give a 500. The bounded-walk fix should keep that path in view. Also: S2 and S3 come from a different cause, a spec gap. The contracts give no upper bound for any input value. Constraint values have only the lower bounds at src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:91-95, and a huge horizon makes CON-3's request.Now.AddDays(horizon.Days) throw (ConstraintChecks.cs:66). Free-text fields such as CateringRequest.Notes (src/Aries.Bookings.Api/Contracts/CateringRequest.cs:9) are limited only by the 64 KB body cap (docs/contracts/api-contract.md:15). Neither data-model C3 (docs/contracts/data-model.md:42-48) nor api-contract C8.5 ('422 on an invalid value', docs/contracts/api-contract.md:222) gives a maximum. owasp-api API4 names only the body cap and pageSize (.claude/skills/owasp-api/SKILL.md:41). Fixing that adds new 422s and 400s and needs a spec_fix, so it is a separate finding.",
+  "root_cause_kind": "code",
+  "root_cause_key": "con-4-window-walk-linear-in-booking-length-no-cap",
+  "layer": "domain",
+  "files": [
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:120",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:123",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:124",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:131",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:139",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:143",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:54",
+    "src/Aries.Bookings.Domain/Bookings/Booking.cs:421",
+    "src/Aries.Bookings.Domain/Bookings/AlternativeContext.cs:19",
+    "src/Aries.Bookings.Services/BookingService.cs:185",
+    "src/Aries.Bookings.Services/BookingService.cs:190",
+    "src/Aries.Bookings.Services/ConstraintService.cs:172",
+    "docs/contracts/data-model.md:45",
+    "tests/Aries.Bookings.Domain.Tests/Constraints/AvailabilityWindowTests.cs:25"
+  ],
+  "proposed_fix": "In the Domain, change ConstraintChecks.IsInsideOpenHours so its cost no longer depends on how far the end is from the start. First, if the window is open on all seven days from 00:00 with a midnight close, every range is inside: return inside at once, with no walk. Otherwise a run of open time never lasts more than 7 days. So only walk the London days from the start's date minus one to the start's date plus 8 (a fixed number of days, whatever the end is). If the end is after the last day in that walk, the range is outside, and CON-4 fails with today's message words. Keep the run building and joining exactly as now for ranges inside that walk, so every existing CON-4 test and message (BST, both clock-change days, the midnight join) stays as it is. Make no API, contract or message change: the rule's meaning is the same, and only the cost is bounded. Keep the availability path in view: the end plus the longest buffer is computed before any rule runs (BookingService.cs:185). A builder touching this should make sure a far-future end there cannot overflow into a 500. Do not take on the S2 and S3 input-bound limits here. They need a contract change and are their own finding.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F5-2.1",
+      "rule_id": "CON-4",
+      "effect": "tightens",
+      "given": "A set with only CON-4 Mon–Fri 08:00–19:00 Europe/London (ConstraintSets.OfficeHours), TestClock.Now 2026-11-24T09:00:00Z",
+      "when": "Check runs on a request from Wednesday 2026-11-25T09:00:00Z to 9999-12-30T00:00:00Z",
+      "then": "It returns exactly one violation, CON-4, and the call finishes in under 100 ms (at HEAD it walks about 2.9 million London days)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-2.2",
+      "rule_id": "CON-4",
+      "effect": "tightens",
+      "given": "A set with only CON-4 open every day 00:00 to 00:00 (midnight close), TestClock.Now 2026-11-24T09:00:00Z",
+      "when": "Check runs on a request from 2026-11-25T09:00:00Z to 9999-12-30T00:00:00Z",
+      "then": "It returns no CON-4 violation (the range is inside one joined run, as data-model C3 says), and the call finishes in under 100 ms",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-2.3",
+      "rule_id": "CON-4",
+      "effect": "tightens",
+      "given": "A set with only CON-4 open Mon–Sat 00:00 to 00:00 (midnight close, Sunday closed), London time, GMT",
+      "when": "Check runs on Monday 2026-11-30T00:00:00Z to Sunday 2026-12-06T00:00:00Z, and separately on Monday 2026-11-30T00:00:00Z to Sunday 2026-12-06T00:15:00Z",
+      "then": "The first passes with no violation (six joined days touching Sunday's start). The second fails with exactly CON-4, so the fixed-length walk keeps the longest real run whole",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-2.4",
+      "rule_id": "BOOK-3",
+      "effect": "tightens",
+      "given": "A room whose effective set holds CON-1 at most 4 h and CON-4 Mon–Fri 08:00–19:00 London, a signed-in Member, the API clock at 2026-11-24T09:00:00Z",
+      "when": "The Member sends POST /api/bookings for that room with start 2026-11-25T09:00:00Z and end 9999-12-30T00:00:00Z",
+      "then": "The response is 422 application/problem+json with violations[] holding CON-1 and CON-4 in rule-ID order. Nothing is written, and the response comes back in under 2 s",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-2.5",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The seeded rooms, each with a CON-4 window that is not open every day all day, a signed-in Member, the API clock at 2026-11-24T09:00:00Z",
+      "when": "The Member sends GET /api/availability?type=Room&start=2026-11-25T09:00:00Z&end=9999-12-30T00:00:00Z",
+      "then": "The response is 200 with an empty array (no room is free and allowed for that range), never a 500, in under 2 s",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "domain",
+    "constraints",
+    "con-4",
+    "time-range",
+    "europe-london",
+    "api4",
+    "resource-consumption",
+    "availability",
+    "security"
+  ],
+  "lesson": "Bound every per-request loop by a constant or a contract cap, never by a client-sent value such as end − start, and test each rule check with a year-9999 end."
+}
