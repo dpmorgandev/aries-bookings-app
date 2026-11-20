@@ -1,11 +1,13 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SessionCache } from '../cache/session-cache';
 import type { Violation } from '../problem/problem';
 import type { Booking } from './bookings.service';
 import type { ResourceType, RuleText } from './resources.service';
 
 // api-contract C8.5 (CON-1..11): the rules in words (CON-10), each resource's and each type's ConstraintSet, and the
-// preview of a change (CON-11). Red shell (F5): every method throws until green builds it.
+// preview of a change (CON-11).
 
 export type { RuleText } from './resources.service';
 
@@ -47,53 +49,52 @@ export interface ConstraintPreview {
   brokenBookings: BrokenBooking[];
 }
 
-function notBuilt(method: string, ...args: unknown[]): never {
-  throw new Error(`ConstraintsService.${method} (${args.length} arguments) is a red shell; F5 green builds it`);
-}
-
 @Injectable({ providedIn: 'root' })
 export class ConstraintsService {
+  private readonly http = inject(HttpClient);
+  private readonly cache = inject(SessionCache);
+
   /** `GET /api/resources/{id}/rules` through the session cache, key `rules:<resourceId>` (CON-10, UX-3). */
   rules(resourceId: string): Observable<RuleText[]> {
-    return notBuilt('rules', resourceId);
+    return this.cache.get(`rules:${resourceId}`, () => this.http.get<RuleText[]>(`/api/resources/${resourceId}/rules`));
   }
 
   /** `GET /api/resource-types/{type}/rules` (Any): the type defaults in words (CON-10; find's out-of-hours line,
    * api-contract C8.5, F5 David 2026-11-20). */
   typeRules(type: ResourceType): Observable<RuleText[]> {
-    return notBuilt('typeRules', type);
+    return this.http.get<RuleText[]>(`/api/resource-types/${type}/rules`);
   }
 
   /** `GET /api/resources/{id}/constraints` (Admin): the resource's own set. */
   forResource(resourceId: string): Observable<ConstraintSet> {
-    return notBuilt('forResource', resourceId);
+    return this.http.get<ConstraintSet>(`/api/resources/${resourceId}/constraints`);
   }
 
   /** `GET /api/resource-types/{type}/constraints` (Admin): the type's defaults. */
   forType(type: ResourceType): Observable<ConstraintSet> {
-    return notBuilt('forType', type);
+    return this.http.get<ConstraintSet>(`/api/resource-types/${type}/constraints`);
   }
 
   /** `PUT /api/resources/{id}/constraints` with the whole set. */
   saveForResource(resourceId: string, set: ConstraintSet): Observable<ConstraintSet> {
-    return notBuilt('saveForResource', resourceId, set);
+    return this.http.put<ConstraintSet>(`/api/resources/${resourceId}/constraints`, set);
   }
 
   /** `PUT /api/resource-types/{type}/constraints` with the whole set. */
   saveForType(type: ResourceType, set: ConstraintSet): Observable<ConstraintSet> {
-    return notBuilt('saveForType', type, set);
+    return this.http.put<ConstraintSet>(`/api/resource-types/${type}/constraints`, set);
   }
 
   /** `POST /api/resources/{id}/constraint-previews` with the proposed set: the future active bookings it would break,
    * nothing saved (CON-11). */
   preview(resourceId: string, set: ConstraintSet): Observable<ConstraintPreview> {
-    return notBuilt('preview', resourceId, set);
+    return this.http.post<ConstraintPreview>(`/api/resources/${resourceId}/constraint-previews`, set);
   }
 
   /** `POST /api/resource-types/{type}/constraint-previews` with the proposed type defaults: the future active bookings
    * on every resource of the type that takes a changed default, nothing saved (CON-11, api-contract C8.5, F5 David
    * 2026-11-20). */
   previewForType(type: ResourceType, set: ConstraintSet): Observable<ConstraintPreview> {
-    return notBuilt('previewForType', type, set);
+    return this.http.post<ConstraintPreview>(`/api/resource-types/${type}/constraint-previews`, set);
   }
 }

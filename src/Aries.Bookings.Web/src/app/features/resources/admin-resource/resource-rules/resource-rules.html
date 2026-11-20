@@ -1,0 +1,246 @@
+<ng-template #alertIcon>
+  <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+</ng-template>
+<ng-template #spinnerIcon>
+  <span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>
+</ng-template>
+<ng-template #checkIcon>
+  <span class="k-icon" data-icon="check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
+</ng-template>
+<ng-template #warningIcon>
+  <span class="k-icon" data-icon="triangle-alert" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg></span>
+</ng-template>
+<ng-template #chevronIcon>
+  <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+</ng-template>
+<ng-template #hint let-field="field" let-id="id">
+  <p class="k-field__hint" [id]="id">{{ hintWords(field) }} <span class="k-rule-chip" data-comp="rule-chip · primitive · default">{{ ruleChip(field) }}</span></p>
+</ng-template>
+<ng-template #problemAlert let-failed>
+  <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+    <ng-container *ngTemplateOutlet="alertIcon" />
+    <div class="k-inline-alert__body">
+      <p class="k-inline-alert__title">{{ failed.title }}</p>
+      @if (failed.detail) {
+        <p class="k-inline-alert__text">{{ failed.detail }}</p>
+      }
+      @if (failed.traceId) {
+        <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+      }
+    </div>
+  </div>
+</ng-template>
+
+@if (resource(); as current) {
+  <section class="s-stack" data-region="constraints" data-req="CON-1 CON-2 CON-3 CON-4 CON-5 CON-6 CON-7 CON-8 CON-9" aria-labelledby="rs-rules-title"
+    [attr.aria-busy]="model() === null && readProblem() === null ? 'true' : null">
+    <h2 class="s-section-title" id="rs-rules-title">Rules</h2>
+    @if (readProblem(); as failed) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="alertIcon" />
+        <div class="k-inline-alert__body">
+          <p class="k-inline-alert__title">The rules for {{ current.name }} didn’t load.</p>
+          <p class="k-inline-alert__text">Reload the page to try again; if it fails again, quote the trace ID.</p>
+          @if (failed.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+          }
+        </div>
+      </div>
+    } @else if (model(); as now) {
+      <form class="s-stack" id="rs-rules" novalidate (submit)="check($event)">
+        <div class="s-measure">
+          <div class="k-field" data-comp="field · pattern · default">
+            <label class="k-field__label" for="rs-scope">Rules for</label>
+            <div class="k-select" data-comp="select · primitive · default">
+              <select class="k-select__input" id="rs-scope" name="scope" aria-describedby="rs-scope-hint" [disabled]="isBusy()" (change)="pickScope($event)">
+                <option value="resource" [selected]="scope() === 'resource'">{{ current.name }} only</option>
+                <option value="type" [selected]="scope() === 'type'">Every {{ typeWord() }}</option>
+              </select>
+              <ng-container *ngTemplateOutlet="chevronIcon" />
+            </div>
+            <p class="k-field__hint" id="rs-scope-hint">{{ scope() === 'resource' ? 'A value set here overrides the ' + typeWord() + ' default for ' + current.name + ' alone.' : 'A change here applies to every ' + typeWord() + ' without its own value.' }}</p>
+          </div>
+        </div>
+        <div class="s-columns-3">
+          <div class="k-field" [attr.data-comp]="numberErrors().includes('maxHours') ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-max">Max duration (h)</label>
+            <input class="k-number-field" id="rs-max" name="maxDuration" type="number" inputmode="numeric" min="0.25" step="0.25" [value]="now.maxHours"
+              [attr.aria-invalid]="numberErrors().includes('maxHours') ? 'true' : null" aria-describedby="rs-max-hint" data-comp="number-field · primitive · default"
+              (input)="typeNumber('maxHours', $event)">
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'max', id: 'rs-max-hint' }" />
+          </div>
+          <div class="k-field" [attr.data-comp]="numberErrors().includes('noticeHours') ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-notice">Book at least (h ahead)</label>
+            <input class="k-number-field" id="rs-notice" name="minNotice" type="number" inputmode="numeric" min="0" step="0.25" [value]="now.noticeHours"
+              [attr.aria-invalid]="numberErrors().includes('noticeHours') ? 'true' : null" aria-describedby="rs-notice-hint" data-comp="number-field · primitive · default"
+              (input)="typeNumber('noticeHours', $event)">
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'notice', id: 'rs-notice-hint' }" />
+          </div>
+          <div class="k-field" [attr.data-comp]="numberErrors().includes('horizonDays') ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-horizon">Book up to (days ahead)</label>
+            <input class="k-number-field" id="rs-horizon" name="horizon" type="number" inputmode="numeric" min="1" step="1" [value]="now.horizonDays"
+              [attr.aria-invalid]="numberErrors().includes('horizonDays') ? 'true' : null" aria-describedby="rs-horizon-hint" data-comp="number-field · primitive · default"
+              (input)="typeNumber('horizonDays', $event)">
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'horizon', id: 'rs-horizon-hint' }" />
+          </div>
+        </div>
+        <div class="k-field" data-comp="field · pattern · default" role="group" aria-labelledby="rs-days-label" aria-describedby="rs-days-hint">
+          <p class="k-field__label" id="rs-days-label">Open days</p>
+          <div class="s-cluster">
+            @for (day of weekdays; track day; let at = $index) {
+              <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="windowDays" [value]="at + 1" [checked]="now.days[at]"
+                  (change)="toggleDay(at, $event)"><ng-container *ngTemplateOutlet="checkIcon" /></span>
+                <span class="k-checkbox__label">{{ day }}</span>
+              </label>
+            }
+          </div>
+          <ng-container *ngTemplateOutlet="hint; context: { field: 'days', id: 'rs-days-hint' }" />
+        </div>
+        <div class="s-columns-3">
+          <div class="k-field" [attr.data-comp]="opensError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-opens">Opens</label>
+            <ab-time-field inputId="rs-opens" name="windowOpens" [value]="now.opens || null" [invalid]="opensError() !== null"
+              [describedBy]="opensError() ? 'rs-opens-hint rs-opens-error' : 'rs-opens-hint'" data-comp="time-field · primitive · default"
+              (valueChange)="setTime('opens', $event)" (errorChange)="opensError.set($event)" />
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'opens', id: 'rs-opens-hint' }" />
+            @if (opensError(); as words) {
+              <p class="k-field__error" id="rs-opens-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+            }
+          </div>
+          <div class="k-field" [attr.data-comp]="closesError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-closes">Closes</label>
+            <ab-time-field inputId="rs-closes" name="windowCloses" [value]="now.closes || null" [invalid]="closesError() !== null"
+              [describedBy]="closesError() ? 'rs-closes-hint rs-closes-error' : 'rs-closes-hint'" data-comp="time-field · primitive · default"
+              (valueChange)="setTime('closes', $event)" (errorChange)="closesError.set($event)" />
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'closes', id: 'rs-closes-hint' }" />
+            @if (closesError(); as words) {
+              <p class="k-field__error" id="rs-closes-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+            }
+          </div>
+          <div class="k-field" data-comp="field · pattern · default">
+            <label class="k-field__label" for="rs-who">Who may book</label>
+            <div class="k-select" data-comp="select · primitive · default">
+              <select class="k-select__input" id="rs-who" name="whoMayBook" aria-describedby="rs-who-hint" (change)="pickWho($event)">
+                @for (choice of whoChoices; track choice.value) {
+                  <option [value]="choice.value" [selected]="now.who === choice.value">{{ choice.label }}</option>
+                }
+              </select>
+              <ng-container *ngTemplateOutlet="chevronIcon" />
+            </div>
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'who', id: 'rs-who-hint' }" />
+          </div>
+        </div>
+        <div class="s-columns-3">
+          <div class="k-field" [attr.data-comp]="numberErrors().includes('bufferMinutes') ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-buffer">Gap after each booking (min)</label>
+            <input class="k-number-field" id="rs-buffer" name="buffer" type="number" inputmode="numeric" min="0" step="15" [value]="now.bufferMinutes"
+              [attr.aria-invalid]="numberErrors().includes('bufferMinutes') ? 'true' : null" aria-describedby="rs-buffer-hint" data-comp="number-field · primitive · default"
+              (input)="typeNumber('bufferMinutes', $event)">
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'buffer', id: 'rs-buffer-hint' }" />
+          </div>
+          <div class="k-field" [attr.data-comp]="numberErrors().includes('quota') ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="rs-quota">Future bookings per person</label>
+            <input class="k-number-field" id="rs-quota" name="quota" type="number" inputmode="numeric" min="1" step="1" [value]="now.quota"
+              [attr.aria-invalid]="numberErrors().includes('quota') ? 'true' : null" aria-describedby="rs-quota-hint" data-comp="number-field · primitive · default"
+              (input)="typeNumber('quota', $event)">
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'quota', id: 'rs-quota-hint' }" />
+          </div>
+          <div class="k-field" data-comp="field · pattern · default">
+            <p class="k-field__label">Approval</p>
+            <label class="k-checkbox" data-comp="checkbox · primitive · default">
+              <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="requiresApproval" value="true" [checked]="now.requiresApproval"
+                aria-describedby="rs-approval-hint" (change)="tickApproval($event)"><ng-container *ngTemplateOutlet="checkIcon" /></span>
+              <span class="k-checkbox__label">Needs an admin’s approval</span>
+            </label>
+            <ng-container *ngTemplateOutlet="hint; context: { field: 'approval', id: 'rs-approval-hint' }" />
+          </div>
+        </div>
+        @if (numberErrors().length > 0) {
+          <p class="k-field__error"><ng-container *ngTemplateOutlet="alertIcon" />{{ noNumber }}</p>
+        }
+        @if (words(); as rules) {
+          <p class="k-num">Members see, for {{ current.name }}: {{ rulesText(rules) }}</p>
+        } @else if (wordsProblem(); as failed) {
+          <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: failed }" />
+        }
+        @if (problem(); as failed) {
+          @if (failed.violations.length > 0) {
+            <section class="k-violation-list" aria-labelledby="rs-rules-viol-title"
+              [attr.data-comp]="failed.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
+              <h3 class="k-violation-list__title" id="rs-rules-viol-title"><span class="k-num">{{ failed.violations.length }}</span> {{ failed.violations.length === 1 ? 'rule stops' : 'rules stop' }} this change</h3>
+              <ul class="k-violation-list__list">
+                @for (violation of failed.violations; track $index) {
+                  <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p>&ngsp;<span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
+                }
+              </ul>
+            </section>
+          } @else {
+            <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: failed }" />
+          }
+        }
+        <div class="s-cluster">
+          <button type="submit" class="k-button k-button--primary" [disabled]="isBusy()" [attr.aria-busy]="step() === 'checking' || (step() === 'saving' && broken().length === 0) ? 'true' : null"
+            [attr.data-comp]="step() === 'checking' || (step() === 'saving' && broken().length === 0) ? 'button · primitive · busy' : isBusy() ? 'button · primitive · disabled' : 'button · primitive · default'">
+            @if (step() === 'checking') {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Checking…
+            } @else if (step() === 'saving' && broken().length === 0) {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Saving…
+            } @else {
+              Save the rules
+            }
+          </button>
+        </div>
+      </form>
+    } @else {
+      <div class="k-skeleton" data-comp="skeleton · primitive · default">
+        <span class="k-skeleton__label">Loading the rules</span>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+      </div>
+    }
+  </section>
+
+  @if (broken().length > 0 && (step() === 'preview' || step() === 'saving')) {
+    <section class="s-stack" data-region="constraint-preview" data-req="CON-11" aria-label="What the change would break">
+      <section class="k-impact-list" aria-labelledby="rs-impact-rules"
+        [attr.data-comp]="broken().length === 1 ? 'impact-list · pattern · one' : 'impact-list · pattern · many'">
+        <h3 class="k-impact-list__title" id="rs-impact-rules"><ng-container *ngTemplateOutlet="warningIcon" /><span class="k-num">{{ broken().length }}</span> future {{ broken().length === 1 ? 'booking would' : 'bookings would' }} break this rule</h3>
+        <p class="k-impact-list__lede k-num">{{ changes().join('; ') }} for {{ scope() === 'resource' ? current.name : 'every ' + typeWord() }}. If you save, these stand; new bookings follow the new rule.</p>
+        <table class="k-impact-list__table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Time</th>
+              <th scope="col">Resource · people / seats</th>
+              <th scope="col">Booked for</th>
+              <th scope="col">Booking and the rule it breaks</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of broken(); track row.booking.id) {
+              <tr class="k-impact-list__row">
+                <td class="k-impact-list__date k-num">{{ formatWeekdayDate(row.booking.start) }}</td>
+                <td class="k-impact-list__time k-num">{{ formatTime(row.booking.start) }}–{{ formatTime(row.booking.end) }}</td>
+                <th scope="row" class="k-impact-list__resource">{{ row.booking.resource.name }} <span class="k-impact-list__fit k-num"><span class="k-impact-list__people">{{ row.booking.attendees }}</span><span class="k-impact-list__of">/ {{ row.booking.resource.seats }}</span></span></th>
+                <td class="k-impact-list__who">{{ row.booking.bookedFor?.name }}</td>
+                <td class="k-impact-list__why"><span class="k-impact-list__booking">{{ row.booking.title }}</span>@for (violation of row.violations; track $index) {<span class="k-impact-list__detail">{{ violation.detail }} <span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></span>}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+      <div class="s-cluster">
+        <button type="button" class="k-button k-button--primary" [disabled]="step() === 'saving'" [attr.aria-busy]="step() === 'saving' ? 'true' : null"
+          [attr.data-comp]="step() === 'saving' ? 'button · primitive · busy' : 'button · primitive · default'" (click)="save()">
+          @if (step() === 'saving') {
+            <ng-container *ngTemplateOutlet="spinnerIcon" />Saving…
+          } @else {
+            Save the rules anyway
+          }
+        </button>
+        <button type="button" class="k-button" data-comp="button · primitive · default" [disabled]="step() === 'saving'" (click)="cancel()">Cancel the change</button>
+      </div>
+    </section>
+  }
+}

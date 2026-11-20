@@ -4,21 +4,31 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Booking, BookingInput, BookingsService } from '../../../core/api/bookings.service';
-import { Resource, ResourcesService } from '../../../core/api/resources.service';
+import { ConstraintsService } from '../../../core/api/constraints.service';
+import { CateringItem, Resource, ResourcesService, RuleText } from '../../../core/api/resources.service';
+import { UsersService } from '../../../core/api/users.service';
+import { SessionStore, User } from '../../../core/auth/session.store';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { Alternative, ApiProblem } from '../../../core/problem/problem';
 import { FieldIssue, fieldIssues, goTo, isBookingClash } from '../../../core/problem/problem-issues';
 import { formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { WriteAction, writeAction } from '../../../core/write/write-action';
 import { AlternativeCard, AlternativeState, BookingCard, DateField, TimeField } from '../../../kit';
+import { BookingField, fieldOfViolation } from './violation-fields';
 
 const NO_PEOPLE = 'Enter the number of people, 1 or more';
+const NO_HEADCOUNT = 'Enter the catering headcount, 1 or more';
 
-/** A form line the error summary links to. */
+/** A line the error summary links to: a form field's message, or (with `ruleId`) one of a 422's violations. A violation
+ * that sits beside no field links to the rules panel (`rules`). */
 interface SummaryLine {
   field: string;
   message: string;
+  ruleId?: string;
 }
+
+/** The form fields in the order the summary lists them. */
+const FIELD_ORDER: readonly BookingField[] = ['date', 'start', 'end', 'people', 'title', 'cat-head'];
 
 /** The book screen (docs/design/screens/book): one resource and slot, opened from find as
  * `/book?resourceId=&start=&end=&attendees=` (UTC instants); a 409 shows the clash and its alternatives as one-click
@@ -32,6 +42,9 @@ interface SummaryLine {
 export class Book {
   private readonly bookings = inject(BookingsService);
   private readonly resources = inject(ResourcesService);
+  private readonly constraints = inject(ConstraintsService);
+  private readonly users = inject(UsersService);
+  private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly summaryEl = viewChild<ElementRef<HTMLElement>>('summaryBox');
@@ -65,6 +78,23 @@ export class Book {
   protected readonly title = signal('');
   protected readonly peopleError = signal<string | null>(null);
 
+  /** CON-10: the words the API sent for this resource, null while they are read. */
+  protected readonly rules = signal<RuleText[] | null>(null);
+  protected readonly rulesProblem = signal<ApiProblem | null>(null);
+  /** RES-4: the catering menu and what the form asks of it. */
+  protected readonly menu = signal<CateringItem[]>([]);
+  protected readonly menuProblem = signal<ApiProblem | null>(null);
+  protected readonly cateringItem = signal('');
+  protected readonly headcount = signal('');
+  protected readonly notes = signal('');
+  protected readonly headcountError = signal<string | null>(null);
+  /** BOOK-10 (Admin): the active users the API sent, and the one chosen. */
+  protected readonly userChoices = signal<User[]>([]);
+  protected readonly usersProblem = signal<ApiProblem | null>(null);
+  protected readonly forUser = signal<string | null>(null);
+  protected readonly isAdmin = computed(() => this.session.user()?.role === 'Admin');
+  private readonly cateringAsked = signal(false);
+
   /** The last refusal: a 400's `errors{}`, a 422's violations, a 409's clash and alternatives, or anything else. */
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly showSummary = signal(false);
@@ -96,22 +126,70 @@ export class Book {
     const shown = this.clash() !== null || this.refusedRules() !== null || this.issues().length > 0;
     return problem && !shown ? problem : null;
   });
-  protected readonly dateError = computed(() => this.date.error());
-  protected readonly startError = computed(() => this.startAt.error() ?? this.issueOf('start'));
-  protected readonly endError = computed(() => this.endAt.error() ?? this.issueOf('end'));
-  protected readonly peopleWords = computed(() => this.peopleError() ?? this.issueOf('attendees'));
-  protected readonly titleError = computed(() => this.issueOf('title'));
-  protected readonly summary = computed<SummaryLine[]>(() => {
-    const own: SummaryLine[] = [
-      { field: 'date', message: this.dateError() ?? '' },
-      { field: 'start', message: this.startError() ?? '' },
-      { field: 'end', message: this.endError() ?? '' },
-      { field: 'people', message: this.peopleWords() ?? '' },
-      { field: 'title', message: this.titleError() ?? '' },
-    ].filter((line) => line.message !== '');
-    const covered = new Set(['start', 'end', 'attendees', 'title']);
-    return [...own, ...this.issues().filter((issue) => !covered.has(issue.field)).map((issue) => ({ field: issue.field, message: issue.message }))];
+  /** The rules are not known, so the booking cannot be checked: the form is held (CON-10). */
+  protected readonly locked = computed(() => this.rulesProblem() !== null);
+  protected readonly isRoom = computed(() => this.resource()?.type === 'Room');
+  /** What tells this resource apart in the header: a car's plate, else the API's description (a room's floor and seats). */
+  protected readonly identity = computed(() => this.resource()?.plate || this.resource()?.description || '');
+
+  private readonly violationLines = computed<SummaryLine[]>(() => {
+    const refused = this.refusedRules();
+    const withCatering = this.cateringAsked();
+    return (refused?.violations ?? []).map((violation) => ({
+      field: fieldOfViolation(violation, withCatering) ?? 'rules', message: violation.detail, ruleId: violation.ruleId,
+    }));
   });
+  /** What the form itself found (shape checks) and the API's 400 `errors{}`, by field. */
+  private readonly shapeMessages = computed<Record<BookingField, string[]>>(() => ({
+    date: this.messagesOf(this.date.error()),
+    start: this.messagesOf(this.startAt.error(), this.issuesOf('start')),
+    end: this.messagesOf(this.endAt.error(), this.issuesOf('end')),
+    people: this.messagesOf(this.peopleError(), this.issuesOf('attendees')),
+    title: this.messagesOf(null, this.issuesOf('title')),
+    'cat-item': [],
+    'cat-head': this.messagesOf(this.headcountError()),
+  }));
+  private readonly fieldMessages = (field: BookingField) => computed(() =>
+    [...this.shapeMessages()[field], ...this.violationLines().filter((line) => line.field === field).map((line) => line.message)]);
+  protected readonly dateMessages = this.fieldMessages('date');
+  protected readonly startMessages = this.fieldMessages('start');
+  protected readonly endMessages = this.fieldMessages('end');
+  protected readonly peopleMessages = this.fieldMessages('people');
+  protected readonly titleMessages = this.fieldMessages('title');
+  protected readonly itemMessages = this.fieldMessages('cat-item');
+  protected readonly headcountMessages = this.fieldMessages('cat-head');
+  protected readonly itemViolations = computed(() => this.violationLines().filter((line) => line.field === 'cat-item'));
+
+  protected readonly summary = computed<SummaryLine[]>(() => {
+    const shape = this.shapeMessages();
+    const own = FIELD_ORDER.flatMap((field) => shape[field].map((message) => ({ field, message })));
+    const covered = new Set(['start', 'end', 'attendees', 'title']);
+    const others = this.issues().filter((issue) => !covered.has(issue.field)).map((issue) => ({ field: issue.field, message: issue.message }));
+    return [...own, ...others, ...this.violationLines()];
+  });
+  /** "2 fields to fix", or "1 rule stops this booking" when a rule sits beside no field. */
+  protected readonly summaryTitle = computed(() => {
+    const lines = this.summary();
+    if (lines.some((line) => line.field === 'rules')) {
+      return { count: lines.length, words: lines.length === 1 ? 'rule stops this booking' : 'rules stop this booking' };
+    }
+    const count = new Set(lines.map((line) => line.field)).size;
+    return { count, words: count === 1 ? 'field to fix' : 'fields to fix' };
+  });
+
+  /** CON-10 panel lines, each marked when the refusal names its rule. */
+  protected readonly panelRules = computed(() => {
+    const failing = new Set(this.refusedRules()?.violations.map((violation) => violation.ruleId));
+    return (this.rules() ?? []).map((rule) => ({ ...rule, fails: failing.has(rule.ruleId) }));
+  });
+  protected readonly panelCount = computed(() => {
+    const [applying, failing] = [this.panelRules().length, this.panelRules().filter((rule) => rule.fails).length];
+    const applies = applying === 1 ? '1 rule applies' : `${applying} rules apply`;
+    return failing > 0 ? `${applies} · ${failing} fail` : applies;
+  });
+  /** The rules the catering add-on answers to (CON-2's notice, CON-5's seats), in the API's words and order. */
+  protected readonly cateringRules = computed(() =>
+    (this.rules() ?? []).filter((rule) => rule.ruleId === 'CON-2' || rule.ruleId === 'CON-5').map((rule) => rule.text).join(' · '));
 
   constructor() {
     effect(() => {
@@ -122,14 +200,37 @@ export class Book {
       const [start, end, people] = [this.start(), this.end(), this.attendees()];
       untracked(() => this.openWith(start, end, people));
     });
+    this.loadMenu();
+    if (this.isAdmin()) this.loadUsers();
   }
 
   protected reload(): void {
     this.load(this.resourceId());
   }
 
-  protected issueOf(field: string): string | null {
-    return this.issues().find((issue) => issue.field === field)?.message ?? null;
+  private issuesOf(field: string): string[] {
+    return this.issues().filter((issue) => issue.field === field).map((issue) => issue.message);
+  }
+
+  private messagesOf(own: string | null, issues: readonly string[] = []): string[] {
+    return own === null ? [...issues] : [own, ...issues];
+  }
+
+  /** The id of the `index`th message under the field `base` (`bk-end-error`, `bk-end-error-2`, and so on). */
+  protected errorId(base: string, index: number): string {
+    return index === 0 ? `${base}-error` : `${base}-error-${index + 1}`;
+  }
+
+  /** The kit state of a field: held while the rules are unknown, invalid with messages, else default. */
+  protected fieldState(messages: readonly string[]): 'disabled' | 'invalid' | 'default' {
+    if (this.locked()) return 'disabled';
+    return messages.length > 0 ? 'invalid' : 'default';
+  }
+
+  /** The `aria-describedby` of a field: its hint, if any, then each of its messages. */
+  protected describedBy(base: string, messages: readonly unknown[], hint?: string): string | null {
+    const ids = [...(hint ? [hint] : []), ...messages.map((_, index) => this.errorId(base, index))];
+    return ids.length > 0 ? ids.join(' ') : null;
   }
 
   protected typePeople(event: Event): void {
@@ -138,6 +239,22 @@ export class Book {
 
   protected typeTitle(event: Event): void {
     this.title.set((event.target as HTMLInputElement).value);
+  }
+
+  protected pickCateringItem(event: Event): void {
+    this.cateringItem.set((event.target as HTMLSelectElement).value);
+  }
+
+  protected typeHeadcount(event: Event): void {
+    this.headcount.set((event.target as HTMLInputElement).value);
+  }
+
+  protected typeNotes(event: Event): void {
+    this.notes.set((event.target as HTMLTextAreaElement).value);
+  }
+
+  protected pickForUser(event: Event): void {
+    this.forUser.set((event.target as HTMLSelectElement).value);
   }
 
   protected open(id: string): void {
@@ -164,6 +281,7 @@ export class Book {
     this.peopleError.set(people === null ? NO_PEOPLE : null);
     if (people === null) return;
     const body: BookingInput = { resourceId: alternative.resourceId, start: alternative.start, end: alternative.end, attendees: people, title: this.title().trim() };
+    this.addOtherUser(body);
     const key = this.alternativeKey(alternative);
     this.send(body, () => this.pendingAlternative.set(key), () => this.pendingAlternative.set(null), key);
   }
@@ -215,15 +333,33 @@ export class Book {
     return this.people().trim() !== '' && Number.isInteger(people) && people >= 1 ? people : null;
   }
 
-  /** The create body (api-contract C8.6) from the form, or null (the reasons are then shown beside the fields). */
+  /** The create body (api-contract C8.6) from the form, or null (the reasons are then shown beside the fields). With no
+   * catering and nobody else chosen it is the five fields alone. */
   private requestBody(): BookingInput | null {
     const resourceId = this.resourceId();
     const start = resolveInstant(this.date, this.startAt);
     const end = resolveInstant(this.date, this.endAt);
     const people = this.peopleCount();
+    const wantsCatering = this.cateringItem() !== '' && this.isRoom();
+    const headcount = wantsCatering ? this.cateringHeadcount() : null;
     this.peopleError.set(people === null ? NO_PEOPLE : null);
-    if (start === null || end === null || people === null) return null;
-    return { resourceId, start, end, attendees: people, title: this.title().trim() };
+    this.headcountError.set(wantsCatering && headcount === null ? NO_HEADCOUNT : null);
+    if (start === null || end === null || people === null || (wantsCatering && headcount === null)) return null;
+    const body: BookingInput = { resourceId, start, end, attendees: people, title: this.title().trim() };
+    if (wantsCatering && headcount !== null) body.catering = { itemId: this.cateringItem(), headcount, notes: this.notes().trim() || null };
+    this.addOtherUser(body);
+    return body;
+  }
+
+  private cateringHeadcount(): number | null {
+    const headcount = Number(this.headcount());
+    return this.headcount().trim() !== '' && Number.isInteger(headcount) && headcount >= 1 ? headcount : null;
+  }
+
+  /** BOOK-10: `forUserId` goes only when an Admin chose someone other than themselves. */
+  private addOtherUser(body: BookingInput): void {
+    const chosen = this.forUser();
+    if (this.isAdmin() && chosen && chosen !== this.session.user()?.id) body.forUserId = chosen;
   }
 
   /** Sends `body` as its own write action: one key for the same body, kept after a gateway failure (API-5). The screen
@@ -246,19 +382,21 @@ export class Book {
       },
       error: (problem: ApiProblem) => {
         end();
-        this.refused(problem, alternative);
+        this.refused(problem, body, alternative);
       },
     });
   }
 
-  private refused(problem: ApiProblem, alternative?: string): void {
+  private refused(problem: ApiProblem, body: BookingInput, alternative?: string): void {
     if (alternative && isBookingClash(problem)) {
       this.goneAlternatives.update((gone) => [...gone, alternative]);
       return;
     }
+    const listed = problem.status === 400 || (problem.status === 422 && problem.violations.length > 0);
+    this.cateringAsked.set(body.catering !== undefined);
     this.problem.set(problem);
-    this.showSummary.set(problem.status === 400);
-    if (problem.status === 400) this.focusSummary();
+    this.showSummary.set(listed);
+    if (listed) this.focusSummary();
   }
 
   /** Puts the slot the screen was opened with into the form. */
@@ -279,6 +417,7 @@ export class Book {
     this.seedHeader(id);
     this.isLoading.set(true);
     this.loadProblem.set(null);
+    this.loadRules(id, thisLoad);
     this.resources.get(id).subscribe({
       next: (resource) => {
         if (thisLoad !== this.loadNumber) return;
@@ -290,6 +429,39 @@ export class Book {
         this.loadProblem.set(problem);
         this.isLoading.set(false);
       },
+    });
+  }
+
+  /** CON-10: the rules in the API's words, through the session cache (UX-3). A failure holds the form (`locked`). */
+  private loadRules(id: string, thisLoad: number): void {
+    this.rules.set(null);
+    this.rulesProblem.set(null);
+    this.constraints.rules(id).subscribe({
+      next: (rules) => {
+        if (thisLoad === this.loadNumber) this.rules.set(rules);
+      },
+      error: (problem: ApiProblem) => {
+        if (thisLoad === this.loadNumber) this.rulesProblem.set(problem);
+      },
+    });
+  }
+
+  /** RES-4: the catering menu, through the session cache (UX-3). */
+  private loadMenu(): void {
+    this.resources.cateringItems().subscribe({
+      next: (items) => this.menu.set(items),
+      error: (problem: ApiProblem) => this.menuProblem.set(problem),
+    });
+  }
+
+  /** BOOK-10: the active users the API sends, with the signed-in admin chosen until another is. */
+  private loadUsers(): void {
+    this.users.listActive().subscribe({
+      next: (page) => {
+        this.userChoices.set(page.items);
+        this.forUser.set(this.session.user()?.id ?? page.items[0]?.id ?? null);
+      },
+      error: (problem: ApiProblem) => this.usersProblem.set(problem),
     });
   }
 

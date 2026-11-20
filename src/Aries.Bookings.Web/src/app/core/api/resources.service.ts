@@ -123,10 +123,6 @@ export interface CateringItemInput {
 /** api-contract C4 (API-4): the largest page, so one read shows every resource the office has. */
 const LARGEST_PAGE = 100;
 
-function notBuilt(method: string, ...args: unknown[]): never {
-  throw new Error(`ResourcesService.${method} (${args.length} arguments) is a red shell; F5 green builds it`);
-}
-
 @Injectable({ providedIn: 'root' })
 export class ResourcesService {
   private readonly http = inject(HttpClient);
@@ -184,26 +180,26 @@ export class ResourcesService {
     return this.http.post<BlockResult>(`/api/resources/${id}/blocks`, body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });
   }
 
-  // --- RES-4, the catering menu (api-contract C8.3). Red shells (F5): each throws until green builds it. -----------
+  // --- RES-4, the catering menu (api-contract C8.3). ---------------------------------------------------------------
 
   /** `GET /api/catering-items` through the session cache, key `catering-items` (UX-3). */
   cateringItems(): Observable<CateringItem[]> {
-    return notBuilt('cateringItems');
+    return this.cache.get('catering-items', () => this.http.get<CateringItem[]>('/api/catering-items'));
   }
 
   /** `POST /api/catering-items` `{name, description}` (Admin). */
   addCateringItem(body: CateringItemInput): Observable<CateringItem> {
-    return notBuilt('addCateringItem', body);
+    return this.http.post<CateringItem>('/api/catering-items', body);
   }
 
   /** `PUT /api/catering-items/{id}` `{name, description}` (Admin). */
   renameCateringItem(id: string, body: CateringItemInput): Observable<CateringItem> {
-    return notBuilt('renameCateringItem', id, body);
+    return this.http.put<CateringItem>(`/api/catering-items/${id}`, body);
   }
 
   /** `POST /api/catering-items/{id}/retirement` `{}` (Admin). api-contract C8.3's body is `{reason?}`, the reason
    * optional; the signed catering-items region has no reason field, so none is sent (F5, David 2026-11-20). */
   retireCateringItem(id: string): Observable<CateringItem> {
-    return notBuilt('retireCateringItem', id);
+    return this.http.post<CateringItem>(`/api/catering-items/${id}/retirement`, {});
   }
 }

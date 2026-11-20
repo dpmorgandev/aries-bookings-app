@@ -240,5 +240,123 @@
         </div>
       </form>
     </section>
+
+    <section class="s-stack" data-region="catering-items" data-req="RES-4" aria-labelledby="ar-ci-title" [attr.aria-busy]="items() === null && itemsProblem() === null ? 'true' : null">
+      <h2 class="s-section-title" id="ar-ci-title">Catering menu</h2>
+      @if (itemsProblem(); as failed) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The catering menu didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+            @if (failed.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+            }
+          </div>
+          <button type="button" class="k-button k-inline-alert__action" (click)="loadItems()">Load the menu again</button>
+        </div>
+      } @else {
+        <div class="k-data-table" role="region" aria-labelledby="ar-ci-cap" tabindex="0"
+          [attr.data-comp]="items() === null ? 'data-table · pattern · loading' : items()?.length === 0 ? 'data-table · pattern · empty' : 'data-table · pattern · default'">
+          <table class="k-data-table__table">
+            <caption class="k-data-table__caption" id="ar-ci-cap">
+              <strong>Menu items</strong>
+              @if (items() === null) {
+                <span class="s-sr-only"> · Loading</span>
+              } @else if (items()?.length === 0) {
+                · none yet
+              } @else {
+                · <span class="k-num">{{ items()?.length }}</span> · {{ retiredCount() === 0 ? 'none retired' : retiredCount() + ' retired' }}
+              }
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="k-data-table__num">Retire</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (items() === null) {
+                @for (n of skeletonRows; track n) {
+                  <tr>
+                    <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                    <td><span class="k-data-table__skeleton"></span></td>
+                    <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  </tr>
+                }
+              } @else if (items()?.length === 0) {
+                <tr>
+                  <td class="k-data-table__empty" colspan="3"><p class="k-data-table__empty-text"><span class="k-icon" data-icon="utensils" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg></span>No menu items yet. Add one by name below; bookers can then order it with a room.</p></td>
+                </tr>
+              } @else {
+                @for (item of items(); track item.id) {
+                  <tr>
+                    <th scope="row">{{ item.name }}</th>
+                    <td>
+                      @if (item.retired) {
+                        <span class="k-status-tag k-status-tag--retired" data-comp="status-tag · primitive · retired"><span class="k-icon" data-icon="archive" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></svg></span>Retired</span>
+                      } @else {
+                        Active
+                      }
+                    </td>
+                    <td class="k-data-table__num">
+                      @if (!item.retired) {
+                        <button type="button" class="k-button k-button--quiet" [disabled]="retiringItem() !== null"
+                          [attr.aria-busy]="retiringItem() === item.id ? 'true' : null"
+                          [attr.data-comp]="retiringItem() === item.id ? 'button · primitive · busy' : retiringItem() !== null ? 'button · primitive · disabled' : 'button · primitive · default'"
+                          (click)="retireItem(item)">
+                          @if (retiringItem() === item.id) {
+                            <ng-container *ngTemplateOutlet="spinnerIcon" />Retiring…
+                          } @else {
+                            Retire {{ item.name }}
+                          }
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (itemWriteProblem(); as failed) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">{{ failed.title }}</p>
+            @if (failed.detail) {
+              <p class="k-inline-alert__text">{{ failed.detail }}</p>
+            }
+            @if (failed.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+            }
+          </div>
+        </div>
+      }
+      <form class="s-stack" novalidate (submit)="submitItem($event)">
+        <div class="k-field" [attr.data-comp]="newItemError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="ar-ci-name">New menu item</label>
+          <input class="k-text-field" id="ar-ci-name" name="name" type="text" autocomplete="off" [value]="newItem()"
+            [attr.aria-invalid]="newItemError() ? 'true' : null" [attr.aria-describedby]="newItemError() ? 'ar-ci-name-error' : null"
+            [attr.data-comp]="newItemError() ? 'text-field · primitive · invalid' : 'text-field · primitive · default'"
+            (input)="typeNewItem($event)">
+          @if (newItemError(); as words) {
+            <p class="k-field__error" id="ar-ci-name-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+          }
+        </div>
+        <div class="s-cluster">
+          <button type="submit" class="k-button" [disabled]="addItem.busy()" [attr.aria-busy]="addItem.busy() ? 'true' : null"
+            [attr.data-comp]="addItem.busy() ? 'button · primitive · busy' : 'button · primitive · default'">
+            @if (addItem.busy()) {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Adding…
+            } @else {
+              Add menu item
+            }
+          </button>
+        </div>
+      </form>
+    </section>
   }
 </div>

@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ConstraintsService } from '../../../core/api/constraints.service';
 import { AvailabilityResult, ROOM_FEATURES, ResourceType, ResourcesService, RoomFeature } from '../../../core/api/resources.service';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { ApiProblem } from '../../../core/problem/problem';
 import { formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { DateField, TimeField } from '../../../kit';
+import { OpenHours, openHoursOf, runsOutside, stripHours } from './open-hours';
 
 type SearchPhase = 'idle' | 'loading' | 'done' | 'failed';
 
@@ -34,6 +36,7 @@ const NAMES: Record<string, { singular: string; plural: string }> = { Room: { si
 })
 export class Find {
   private readonly resources = inject(ResourcesService);
+  private readonly constraints = inject(ConstraintsService);
   private searchNumber = 0;
 
   protected readonly roomFeatures = ROOM_FEATURES;
@@ -51,9 +54,17 @@ export class Find {
   protected readonly results = signal<AvailabilityResult[]>([]);
   protected readonly problem = signal<ApiProblem | null>(null);
   protected readonly asked = signal<AskedSlot | null>(null);
+  /** The type's CON-4 hours, set only when a search that found nothing asked outside them (CON-4, CON-10). */
+  protected readonly outOfHours = signal<OpenHours | null>(null);
+  protected readonly strip = computed(() => {
+    const hours = this.outOfHours();
+    const slot = this.asked();
+    return hours && slot ? stripHours(hours, formatTime(slot.start), formatTime(slot.end)) : [];
+  });
 
   private readonly names = computed(() => NAMES[this.asked()?.type ?? this.type()] ?? { singular: 'resource', plural: 'resources' });
   protected readonly noun = computed(() => this.names().plural);
+  protected readonly nounCapitalised = computed(() => this.noun().charAt(0).toUpperCase() + this.noun().slice(1));
   protected readonly singular = computed(() => this.names().singular);
   protected readonly featureWords = computed(() =>
     ROOM_FEATURES.filter((f) => this.asked()?.features.includes(f.value)).map((f) => f.label));
@@ -128,17 +139,33 @@ export class Find {
     this.asked.set({ type, day, start, end, people, features });
     this.phase.set('loading');
     this.problem.set(null);
+    this.outOfHours.set(null);
     this.resources.availability({ type, start, end, attendees: people, features }).subscribe({
       next: (found) => {
         if (searchNumber !== this.searchNumber) return;
         this.results.set(found);
         this.phase.set('done');
+        if (found.length === 0) this.readOpenHours(searchNumber, type, start, end);
       },
       error: (problem: ApiProblem) => {
         if (searchNumber !== this.searchNumber) return;
         this.problem.set(problem);
         this.phase.set('failed');
       },
+    });
+  }
+
+  /** Nothing is free: the type's rules in words say whether the slot runs outside its hours. A failed read leaves the
+   * plain empty state, which is still true. */
+  private readOpenHours(searchNumber: number, type: ResourceType, start: string, end: string): void {
+    this.constraints.typeRules(type).subscribe({
+      next: (rules) => {
+        const con4 = rules.find((rule) => rule.ruleId === 'CON-4');
+        const hours = con4 ? openHoursOf(con4.text) : null;
+        if (searchNumber !== this.searchNumber || !hours) return;
+        if (runsOutside(hours, formatTime(start), formatTime(end))) this.outOfHours.set(hours);
+      },
+      error: () => undefined,
     });
   }
 }
