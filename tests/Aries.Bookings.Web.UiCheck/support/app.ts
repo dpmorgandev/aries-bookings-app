@@ -208,13 +208,30 @@ export async function accessibilityProblems(page: Page, where: string): Promise<
     start.remove();
   });
   await page.keyboard.press('Tab');
-  const focus = await page.evaluate(() => {
+  // F11 (criteria F4-6.1, F4-6.5; design-system C10): on a signed-in screen (a session held under `aries.session`) the
+  // one Tab from the top must land on the app-shell's "Skip to main content" link, drawn with a solid outline of at
+  // least 2 px; any other first stop is a line. A page with no session (sign-in, or a probe page with no storage)
+  // keeps the plain check: something takes focus and shows a visible 2 px outline.
+  const focus = await page.evaluate((key) => {
+    let signedIn = false;
+    try {
+      signedIn = sessionStorage.getItem(key) !== null;
+    } catch {
+      signedIn = false;
+    }
     const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body) return 'nothing took focus';
+    if (!el || el === document.body) return signedIn ? 'nothing took focus, not the "Skip to main content" link' : 'nothing took focus';
+    const what = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
     const style = getComputedStyle(el);
-    const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
-    return outline ? null : `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}" has no visible 2 px outline`;
-  });
+    const width = parseFloat(style.outlineWidth);
+    if (signedIn) {
+      const isSkip = el.tagName === 'A' && (el.textContent ?? '').replace(/\s+/g, ' ').trim() === 'Skip to main content';
+      if (!isSkip) return `the first Tab reached ${what}, not the "Skip to main content" link`;
+      return style.outlineStyle === 'solid' && width >= 2 ? null : `${what} has no solid 2 px outline (${style.outlineStyle} ${style.outlineWidth})`;
+    }
+    const outline = style.outlineStyle !== 'none' && width >= 2;
+    return outline ? null : `${what} has no visible 2 px outline`;
+  }, SESSION_KEY);
   if (focus) found.push(`${where} · focus: ${focus}`);
   return found;
 }
