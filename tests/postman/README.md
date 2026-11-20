@@ -52,7 +52,8 @@ its last booking and retiring the room, so it can run again against the same dat
 
 `F5 constraints and catering` runs in order and runs as Admin or Member through `X-Sign-In-As`, one sign-in each. It
 needs the demo seed's type defaults (rooms 4 h, Mon-Fri 08:00-19:00). It writes: each run adds a room and a menu item
-named with the run's timestamp, reads the room's rules (CON-10), previews a limit that saves nothing (CON-11), sets
+named with the run's timestamp, reads the room's rules (CON-10), previews a limit that saves nothing (CON-11), reads
+the Room type's rules and previews a tighter Room default that saves nothing either (CON-10, CON-11), sets
 the room's own limit and meets one 422 listing CON-1 and CON-4 (BOOK-3), CON-4 and CON-5 alone, books lunch with
 catering and cancels it (RES-4, the order cancelled with it), makes the room need approval and approves a Pending
 booking (CON-9), then clears the room's own constraints, cancels every booking, retires the item and retires the room,

@@ -15,6 +15,9 @@ public interface ICateringService
     /// <summary>One <c>catering_item.updated</c> entry in the same save (AUDIT-1).</summary>
     Task<Result<CateringItem>> UpdateItemAsync(Actor actor, Guid id, CateringItemDetails details, CancellationToken ct);
 
-    /// <summary>One <c>catering_item.retired</c> entry with the reason in the same save (AUDIT-1); twice is a 409 RES-4.</summary>
-    Task<Result<CateringItem>> RetireItemAsync(Actor actor, Guid id, string reason, CancellationToken ct);
+    /// <summary>
+    /// One <c>catering_item.retired</c> entry with the reason, which is optional (api-contract C8.3), in the same save
+    /// (AUDIT-1); twice is a 409 RES-4.
+    /// </summary>
+    Task<Result<CateringItem>> RetireItemAsync(Actor actor, Guid id, string? reason, CancellationToken ct);
 }

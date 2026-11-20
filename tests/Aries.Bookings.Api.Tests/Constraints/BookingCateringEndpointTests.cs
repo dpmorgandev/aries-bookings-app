@@ -103,7 +103,7 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
         var response = await BookAsync(member.Client, room.Id, "2026-11-25T08:00:00Z", "2026-11-25T09:00:00Z", BookingApi.Catering(SandwichesId, 4, null));
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-2", Ct);
-        Assert.Equal(["CON-2"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "CON-2", SignedWords.TooLittleNoticeTitle, SignedWords.CateringTooLittleNotice(24, 23));
         await AssertNothingWrittenAsync(room.Id, ordersBefore, entriesBefore);
     }
 
@@ -137,6 +137,9 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-1", Ct);
         Problem.AssertWords(problem, SignedWords.BookingTooLongTitle, SignedWords.RulesFailed(2));
         Assert.Equal(["CON-1", "CON-5"], Problem.ViolationRuleIds(problem));
+        Assert.Equal(
+            [SignedWords.BookingTooLong(5, "Doublewood", 4), SignedWords.TooManyPeople(9, "Doublewood", 6)],
+            Problem.ViolationDetails(problem));
         await AssertNothingWrittenAsync(room.Id, ordersBefore, entriesBefore);
     }
 
@@ -150,7 +153,7 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
         var response = await BookAsync(member.Client, room.Id, "2026-11-30T12:00:00Z", "2026-11-30T13:00:00Z", BookingApi.Catering(RetiredId, 4, null));
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-4", Ct);
-        Assert.Equal(["RES-4"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "RES-4", SignedWords.RuleNotMet, SignedWords.NoLongerOnTheMenu("Fruit bowl 65"));
     }
 
     [Fact]
@@ -250,6 +253,6 @@ public sealed class BookingCateringEndpointTests(ApiFactory factory) : IClassFix
         var response = await BookAsync(driver.Client, car.Id, "2026-11-30T12:00:00Z", "2026-11-30T13:00:00Z", BookingApi.Catering(SandwichesId, 2, null), attendees: 2);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "RES-4", Ct);
-        Assert.Equal(["RES-4"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "RES-4", SignedWords.RuleNotMet, SignedWords.CateringNeedsARoom("Car"));
     }
 }

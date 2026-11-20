@@ -18,6 +18,8 @@ public sealed class ConstraintServiceTests
     private static readonly Guid ShortId = new("0193b2c0-0000-7000-8000-000000000842");
     private static readonly Guid CancelledId = new("0193b2c0-0000-7000-8000-000000000843");
     private static readonly Guid PastId = new("0193b2c0-0000-7000-8000-000000000844");
+    private static readonly Guid OwnLimitId = new("0193b2c0-0000-7000-8000-000000000845");
+    private static readonly Guid CarTripId = new("0193b2c0-0000-7000-8000-000000000846");
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -236,6 +238,121 @@ public sealed class ConstraintServiceTests
         var result = await harness.ConstraintService().PreviewAsync(ServiceHarness.Admin, LarchId, [new MaxDuration(0)], Ct);
 
         Assert.Equal(["CON-1"], result.Violations.Select(violation => violation.RuleId));
+        AssertNothingWritten(harness);
+    }
+
+    // --- The type-level routes (api-contract C8.5; F5, David 2026-11-20) ---------------------------------------------
+
+    private static Constraint[] RoomDefaultsWithMax(int maxMinutes) =>
+        [new MaxDuration(maxMinutes), new Horizon(60), new AvailabilityWindow(Weekdays, new TimeOnly(8, 0), new TimeOnly(19, 0))];
+
+    [Fact]
+    [Trait("Rule", "CON-10")]
+    public async Task A_Member_reads_the_Room_type_rules_from_its_defaults_and_nothing_is_written()
+    {
+        var harness = Harness();
+
+        var result = await harness.ConstraintService().GetTypeRulesAsync(BookingPeople.Member, "Room", Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(
+            [
+                new RuleText("CON-1", "Max 4 h"),
+                new RuleText("CON-3", "Book up to 60 days ahead"),
+                new RuleText("CON-4", "Mon–Fri 08:00–19:00"),
+            ],
+            result.Value);
+        AssertNothingWritten(harness);
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-10")]
+    public async Task A_driver_reads_the_Car_type_rules_from_its_defaults()
+    {
+        var harness = Harness();
+
+        var result = await harness.ConstraintService().GetTypeRulesAsync(Driver, "Car", Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(
+            ["Max 3 days", "Book up to 60 days ahead", "Drivers only", "30 min turnaround", "Up to 2 future car bookings each"],
+            result.Value.Select(rule => rule.Text));
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-10")]
+    public async Task The_rules_of_an_unknown_type_are_not_found()
+    {
+        var harness = Harness();
+
+        var result = await harness.ConstraintService().GetTypeRulesAsync(BookingPeople.Member, "Boat", Ct);
+
+        Assert.Equal(ViolationKind.NotFound, Assert.Single(result.Violations).Kind);
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-11")]
+    [Trait("Rule", "CON-1")]
+    public async Task The_type_preview_lists_only_the_booking_on_a_room_taking_the_default_and_writes_nothing()
+    {
+        var harness = Harness(
+            Held(LongId, LarchId, BookingPeople.MemberId, Day(30, 10), Day(30, 13)),
+            Held(OwnLimitId, RowanId, BookingPeople.OtherMemberId, Day(30, 10), Day(30, 13)),
+            Held(CarTripId, CarId, DriverId, Day(30, 10), Day(30, 13), 30));
+        harness.Constraints.ForResource(RowanId, Set(new MaxDuration(240)));
+
+        var result = await harness.ConstraintService().PreviewForTypeAsync(ServiceHarness.Admin, "Room", RoomDefaultsWithMax(120), Ct);
+
+        Assert.True(result.IsSuccess);
+        var broken = Assert.Single(result.Value);
+        Assert.Equal(LongId, broken.Booking.Booking.Id);
+        var violation = Assert.Single(broken.Violations);
+        Assert.Equal("CON-1", violation.RuleId);
+        Assert.Equal("3 h asked; Larch allows at most 2 h. Shorten the booking or pick another room.", violation.Message);
+        AssertNothingWritten(harness);
+        Assert.Equal(240, harness.Constraints.CommittedForType("Room")?.Find<MaxDuration>()?.Minutes);
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-11")]
+    public async Task The_type_preview_ignores_cancelled_and_past_bookings()
+    {
+        var cancelled = new BookingBuilder().WithId(CancelledId).OnResource(LarchId).From(Day(30, 10), Day(30, 13))
+            .For(BookingPeople.MemberId).Cancelled(BookingPeople.MemberId, TestClock.Now, null).Build();
+        var past = new BookingBuilder().WithId(PastId).OnResource(LarchId)
+            .From(TestClock.Now.AddDays(-1), TestClock.Now.AddDays(-1).AddHours(3)).For(BookingPeople.MemberId).Build();
+        var harness = Harness(cancelled, past);
+
+        var result = await harness.ConstraintService().PreviewForTypeAsync(ServiceHarness.Admin, "Room", RoomDefaultsWithMax(120), Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.Empty(result.Value);
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-11")]
+    public async Task A_type_preview_for_an_unknown_type_is_not_found_and_writes_nothing()
+    {
+        var harness = Harness();
+
+        var result = await harness.ConstraintService().PreviewForTypeAsync(ServiceHarness.Admin, "Boat", RoomDefaultsWithMax(120), Ct);
+
+        Assert.Equal(ViolationKind.NotFound, Assert.Single(result.Violations).Kind);
+        AssertNothingWritten(harness);
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-11")]
+    [Trait("Rule", "CON-1")]
+    public async Task A_type_preview_of_an_invalid_value_is_refused_under_its_rule_and_writes_nothing()
+    {
+        var harness = Harness();
+
+        var result = await harness.ConstraintService().PreviewForTypeAsync(ServiceHarness.Admin, "Room", RoomDefaultsWithMax(0), Ct);
+
+        var violation = Assert.Single(result.Violations);
+        Assert.Equal("CON-1", violation.RuleId);
+        Assert.Equal(ViolationKind.BusinessRule, violation.Kind);
         AssertNothingWritten(harness);
     }
 }

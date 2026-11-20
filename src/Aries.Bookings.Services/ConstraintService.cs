@@ -36,4 +36,11 @@ public sealed class ConstraintService : IConstraintService
     public Task<Result<IReadOnlyList<BrokenBooking>>> PreviewAsync(
         Actor actor, Guid resourceId, IReadOnlyList<Constraint> proposed, CancellationToken ct) =>
         throw new NotImplementedException();
+
+    public Task<Result<IReadOnlyList<RuleText>>> GetTypeRulesAsync(Actor actor, string typeCode, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<Result<IReadOnlyList<BrokenBooking>>> PreviewForTypeAsync(
+        Actor actor, string typeCode, IReadOnlyList<Constraint> proposed, CancellationToken ct) =>
+        throw new NotImplementedException();
 }

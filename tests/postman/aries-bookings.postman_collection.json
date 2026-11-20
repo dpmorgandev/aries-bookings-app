@@ -3696,6 +3696,153 @@
           }
         },
         {
+          "name": "CON-10 · Member reads the Room type's rules → 200, the type defaults' words",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('every rule is {ruleId, text}', () => pm.response.json().forEach(r => { pm.expect(r.ruleId).to.match(/^CON-\\d+$/); pm.expect(r.text).to.be.a('string').and.not.empty; }));",
+                  "pm.test('CON-4 Mon–Fri 08:00–19:00, and no seats line at type level', () => { const rules = pm.response.json(); pm.expect(rules).to.deep.include({ ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00' }); pm.expect(rules.map(r => r.ruleId)).to.not.include('CON-5'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resource-types/Room/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resource-types",
+                "Room",
+                "rules"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CON-11 · Admin previews a 1 h Room default → 200 listing the 2 h booking, nothing saved",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const broken = pm.response.json().brokenBookings;",
+                  "pm.test('brokenBookings is a list of {booking, violations}', () => { pm.expect(broken).to.be.an('array'); broken.forEach(b => { pm.expect(b.booking.id).to.be.a('string'); pm.expect(b.violations).to.be.an('array').and.not.empty; }); });",
+                  "pm.test('the 2 h booking on the run room is listed under CON-1', () => { const item = broken.find(b => b.booking.id === pm.collectionVariables.get('f5BookingId')); pm.expect(item).to.be.an('object'); pm.expect(item.violations.map(v => v.ruleId)).to.include('CON-1'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resource-types/Room/constraint-previews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resource-types",
+                "Room",
+                "constraint-previews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":60,\"minNoticeMinutes\":null,\"horizonDays\":60,\"availabilityWindow\":{\"days\":[1,2,3,4,5],\"opens\":\"08:00\",\"closes\":\"19:00\"},\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-11 · Admin reads the Room type defaults → 200, still 4 h (the preview saved nothing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the Room default CON-1 is still 240 min', () => pm.expect(pm.response.json().maxDurationMinutes).to.eql(240));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resource-types/Room/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resource-types",
+                "Room",
+                "constraints"
+              ]
+            }
+          }
+        },
+        {
           "name": "CON-1 · Admin sets a 3 h limit on the room → 200",
           "event": [
             {

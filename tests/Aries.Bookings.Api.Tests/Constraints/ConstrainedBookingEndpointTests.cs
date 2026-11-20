@@ -123,14 +123,14 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
         var response = await BookAsync(member.Client, room.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", attendees: 7);
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-5", Ct);
-        Assert.Equal(["CON-5"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "CON-5", SignedWords.TooManyPeopleTitle, SignedWords.TooManyPeople(7, "Elder", 6));
         Assert.True(Json.Has(problem, "alternatives"));
         await AssertNothingWrittenAsync(room.Id, 0, entriesBefore);
     }
 
     [Fact]
     [Trait("Rule", "CON-3")]
-    public async Task A_start_61_days_ahead_is_422_CON_3()
+    public async Task A_start_63_days_ahead_is_422_CON_3_with_its_signed_words()
     {
         var member = await factory.SharedMemberAsync();
         var room = await RoomAsync(6, "Fig");
@@ -138,7 +138,26 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
         var response = await BookAsync(member.Client, room.Id, "2027-01-26T10:00:00Z", "2027-01-26T11:00:00Z");
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-3", Ct);
-        Assert.Equal(["CON-3"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(problem, "CON-3", SignedWords.TooFarAheadTitle, SignedWords.TooFarAhead("Fig", 60, "26/01/2027"));
+        Assert.False(Json.Has(problem, "alternatives"), "CON-3 is not in C2.5's list, so this 422 has no alternatives.");
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-2")]
+    [Trait("Rule", "AUDIT-1")]
+    public async Task A_room_needing_48_h_notice_booked_25_h_ahead_is_422_CON_2_with_its_signed_words_and_nothing_written()
+    {
+        var member = await factory.SharedMemberAsync();
+        var room = await RoomAsync(17, "Nothofagus");
+        await ConstraintRows.InsertResourceAsync(factory, room.Id, "MinNotice", new ConstraintRows.Values(Minutes: 2880), Ct);
+        var entriesBefore = await AuditRows.CountAsync(factory, Ct);
+
+        var response = await BookAsync(member.Client, room.Id, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z");
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-2", Ct);
+        Problem.AssertSingleViolation(problem, "CON-2", SignedWords.TooLittleNoticeTitle, SignedWords.TooLittleNotice("Nothofagus", 48, 25));
+        Assert.False(Json.Has(problem, "alternatives"), "CON-2 is not in C2.5's list, so this 422 has no alternatives.");
+        await AssertNothingWrittenAsync(room.Id, 0, entriesBefore);
     }
 
     [Fact]
@@ -286,7 +305,9 @@ public sealed class ConstrainedBookingEndpointTests(ApiFactory factory) : IClass
 
         var response = await BookAsync(member.Client, room.Id, "2026-11-25T18:00:00Z", "2026-11-25T20:00:00Z");
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-4", Ct);
+        Problem.AssertSingleViolation(
+            problem, "CON-4", SignedWords.OutsideHoursTitle, SignedWords.OutsideHours("Kowhai", "Mon–Fri 08:00–19:00", "18:00–20:00"));
     }
 
     [Fact]

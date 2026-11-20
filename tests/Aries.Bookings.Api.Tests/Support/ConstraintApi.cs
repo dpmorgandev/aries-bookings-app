@@ -57,6 +57,12 @@ public static class ConstraintApi
 
     public static string PreviewPath(Guid resourceId) => $"/api/resources/{resourceId}/constraint-previews";
 
+    /// <summary>CON-10, the type defaults' words (api-contract C8.5; F5, David 2026-11-20).</summary>
+    public static string TypeRulesPath(string type) => $"/api/resource-types/{type}/rules";
+
+    /// <summary>CON-11, a proposed type default set (api-contract C8.5; F5, David 2026-11-20).</summary>
+    public static string TypePreviewPath(string type) => $"/api/resource-types/{type}/constraint-previews";
+
     /// <summary>Mon–Fri 08:00–19:00, the rooms' default window.</summary>
     public static WireWindow OfficeHours() => new([1, 2, 3, 4, 5], "08:00", "19:00");
 
@@ -123,9 +129,16 @@ public static class ConstraintApi
         [.. rules.Select(rule => (Json.String(rule, "ruleId"), Json.String(rule, "text")))];
 
     /// <summary><c>GET /api/resources/{id}/rules</c> as (ruleId, text) pairs.</summary>
-    public static async Task<IReadOnlyList<(string? RuleId, string? Text)>> ReadRulesAsync(HttpClient client, Guid resourceId, CancellationToken ct)
+    public static Task<IReadOnlyList<(string? RuleId, string? Text)>> ReadRulesAsync(HttpClient client, Guid resourceId, CancellationToken ct) =>
+        ReadRulesAtAsync(client, RulesPath(resourceId), ct);
+
+    /// <summary><c>GET /api/resource-types/{type}/rules</c> as (ruleId, text) pairs.</summary>
+    public static Task<IReadOnlyList<(string? RuleId, string? Text)>> ReadTypeRulesAsync(HttpClient client, string type, CancellationToken ct) =>
+        ReadRulesAtAsync(client, TypeRulesPath(type), ct);
+
+    private static async Task<IReadOnlyList<(string? RuleId, string? Text)>> ReadRulesAtAsync(HttpClient client, string path, CancellationToken ct)
     {
-        var response = await client.GetAsync(RulesPath(resourceId), ct);
+        var response = await client.GetAsync(path, ct);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await Json.ReadAsync(response, ct);
         Assert.Equal(JsonValueKind.Array, body.ValueKind);

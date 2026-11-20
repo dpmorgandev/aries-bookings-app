@@ -23,6 +23,6 @@ public sealed class CateringService : ICateringService
     public Task<Result<CateringItem>> UpdateItemAsync(Actor actor, Guid id, CateringItemDetails details, CancellationToken ct) =>
         throw new NotImplementedException();
 
-    public Task<Result<CateringItem>> RetireItemAsync(Actor actor, Guid id, string reason, CancellationToken ct) =>
+    public Task<Result<CateringItem>> RetireItemAsync(Actor actor, Guid id, string? reason, CancellationToken ct) =>
         throw new NotImplementedException();
 }

@@ -52,7 +52,8 @@ public sealed class QuotaConcurrencyTests(ApiFactory factory) : IClassFixture<Ap
             responses.Select(response => response.StatusCode).Order());
         var refused = Assert.Single(responses, response => response.StatusCode == HttpStatusCode.UnprocessableEntity);
         var problem = await Problem.AssertRuleAsync(refused, HttpStatusCode.UnprocessableEntity, "CON-8", Ct);
-        Assert.Equal(["CON-8"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(
+            problem, "CON-8", SignedWords.BookingLimitReachedTitle, SignedWords.BookingLimitReached(driver.User.Name, 2, "Car"));
         Assert.Equal(
             1,
             await BookingRows.CountOnResourceAsync(factory, second.Id, Ct) + await BookingRows.CountOnResourceAsync(factory, third.Id, Ct));
@@ -73,7 +74,8 @@ public sealed class QuotaConcurrencyTests(ApiFactory factory) : IClassFixture<Ap
         var response = await BookAsync(driver.Client, first.Id, "2026-11-30T10:00:00Z", "2026-11-30T12:00:00Z", "f5-con8-third");
 
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "CON-8", Ct);
-        Assert.Equal(["CON-8"], Problem.ViolationRuleIds(problem));
+        Problem.AssertSingleViolation(
+            problem, "CON-8", SignedWords.BookingLimitReachedTitle, SignedWords.BookingLimitReached(driver.User.Name, 2, "Car"));
         Assert.Equal(1, await BookingRows.CountOnResourceAsync(factory, first.Id, Ct));
     }
 

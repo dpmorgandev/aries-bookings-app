@@ -142,4 +142,55 @@ public static class SignedWords
     /// <summary>422 CON-6: <paramref name="user"/> is the for user's name.</summary>
     public static string DriversOnly(string resource, string user) =>
         $"{resource} can be booked by drivers only, and {user} is not marked as a driver. Ask an admin to mark you as a driver, or book a room.";
+
+    /// <summary>422 CON-2 (a booking's own notice and catering's, RES-4): the title.</summary>
+    public const string TooLittleNoticeTitle = "Too little notice";
+
+    /// <summary>422 CON-2, a booking's own notice: <paramref name="notice"/> and <paramref name="startsIn"/> in whole hours.</summary>
+    public static string TooLittleNotice(string resource, int notice, int startsIn) =>
+        $"{resource} needs {notice} h notice; this starts in {startsIn} h. Pick a later start.";
+
+    /// <summary>422 CON-2, catering notice (RES-4): <paramref name="notice"/> and <paramref name="startsIn"/> in whole hours.</summary>
+    public static string CateringTooLittleNotice(int notice, int startsIn) =>
+        $"Catering needs {notice} h notice; this meeting starts in {startsIn} h. Remove the catering or move the meeting.";
+
+    /// <summary>422 CON-3: the title.</summary>
+    public const string TooFarAheadTitle = "Too far ahead";
+
+    /// <summary>422 CON-3: <paramref name="date"/> is the start's London date, UX-1 form (<c>26/01/2027</c>).</summary>
+    public static string TooFarAhead(string resource, int days, string date) =>
+        $"{resource} can be booked up to {days} days ahead; {date} is further. Pick an earlier date.";
+
+    /// <summary>422 CON-5, attendees or catering headcount: the title.</summary>
+    public const string TooManyPeopleTitle = "Too many people";
+
+    /// <summary>422 CON-5: <paramref name="people"/> is the attendees or the catering headcount asked for.</summary>
+    public static string TooManyPeople(int people, string resource, int seats) =>
+        $"{people} people asked; {resource} seats {seats}. Pick a larger room or invite fewer people.";
+
+    /// <summary>422 CON-8: the title.</summary>
+    public const string BookingLimitReachedTitle = "Booking limit reached";
+
+    /// <summary>
+    /// 422 CON-8: <paramref name="user"/> is the for user's name, <paramref name="type"/> the resource type's wire value
+    /// (<c>Car</c>), as C2.8's RES-1 rows fill <c>{type}</c>.
+    /// </summary>
+    public static string BookingLimitReached(string user, int count, string type) =>
+        $"{user} already has {count} future {type} bookings, the most allowed. Cancel one, or pick another day.";
+
+    /// <summary>422 RES-4, a retired catering item (title <see cref="RuleNotMet"/>).</summary>
+    public static string NoLongerOnTheMenu(string item) => $"{item} is no longer on the menu. Pick another item.";
+
+    /// <summary>422 RES-4, catering on a booking that is not a room (title <see cref="RuleNotMet"/>): <paramref name="type"/> is the wire value (<c>Car</c>).</summary>
+    public static string CateringNeedsARoom(string type) => $"Catering goes with a room booking, not a {type}. Remove the catering.";
+
+    /// <summary>
+    /// 409 CON-9, approving or rejecting a booking that is not pending (title <see cref="Conflict"/>):
+    /// <paramref name="status"/> is the booking's C9 wire status in lower case (<c>active</c>, <c>cancelled</c>).
+    /// </summary>
+    public static string NotPending(string status) =>
+        $"This booking is {status}, so it can't be approved or rejected. Only a pending booking can.";
+
+    /// <summary>409 RES-4, <c>POST /api/catering-items/{id}/retirement</c> on a retired item (title <see cref="Conflict"/>).</summary>
+    public static string ItemAlreadyRetired(string item) => $"{item} is already retired, so nothing changed.";
 }

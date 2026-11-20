@@ -28,3 +28,30 @@
 2026-11-20T16:57:15Z · red-web · npm run build (node@24) · exit 0 · HEAD cfd916b
 2026-11-20T16:57:28Z · red-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD cfd916b
 2026-11-20T16:58:04Z · note · npm test with --reporters=json exited 0 with 55 failing (the new F5 specs; json numFailedTests 55, success false); plain 'npm test' exits 1 on the same tree. The g2 web command's exit code alone cannot fail the gate; read numFailedTests · HEAD cfd916b
+2026-11-20T17:17:15Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD be186f9
+2026-11-20T17:17:18Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.AvailabilityWindowTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:21Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.BookingUnderConstraintsTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:23Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.CapacityAndWhoMayBookTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:26Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.ConstraintDescribeTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:29Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.ConstraintSetTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:32Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.MaxDurationTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:35Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.NoticeAndHorizonTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:37Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Constraints.QuotaTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:40Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Bookings.BookingDecisionTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:43Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Bookings.CateringTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:46Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Constraints.BookingServiceChangeAndDecisionTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:49Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Constraints.BookingServiceConstraintTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:52Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Constraints.CateringServiceTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:54Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Constraints.ConstrainedAvailabilityTests · exit 0 · HEAD be186f9
+2026-11-20T17:17:57Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Constraints.ConstraintServiceTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:07Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.BookingCateringEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:16Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.BookingDecisionEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:25Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.CateringItemsEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:35Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.ConstrainedAvailabilityEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:45Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.ConstrainedBookingEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:18:54Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.ConstraintsEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:19:03Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.OpenApiConstraintsTests · exit 0 · HEAD be186f9
+2026-11-20T17:19:12Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.QuotaConcurrencyTests · exit 0 · HEAD be186f9
+2026-11-20T17:19:22Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.RulesAndPreviewEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:19:31Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.TypeRulesAndPreviewEndpointTests · exit 0 · HEAD be186f9
+2026-11-20T17:19:44Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests (guards) · exit 0 · HEAD be186f9

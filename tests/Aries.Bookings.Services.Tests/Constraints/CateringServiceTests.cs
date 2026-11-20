@@ -99,6 +99,23 @@ public sealed class CateringServiceTests
 
     [Fact]
     [Trait("Rule", "RES-4")]
+    [Trait("Rule", "AUDIT-1")]
+    public async Task An_admin_retires_an_item_without_a_reason_and_its_entry_has_no_reason()
+    {
+        var harness = Harness();
+
+        var result = await harness.CateringService().RetireItemAsync(ServiceHarness.Admin, SandwichesId, null, Ct);
+
+        Assert.True(result.IsSuccess);
+        Assert.True(Assert.Single(harness.CateringItems.Committed, item => item.Id == SandwichesId).IsRetired);
+        Assert.Equal(1, harness.UnitOfWork.SaveCount);
+        var entry = Assert.Single(harness.AuditLog.Committed);
+        Assert.Equal("catering_item.retired", entry.Action);
+        Assert.Null(entry.Reason);
+    }
+
+    [Fact]
+    [Trait("Rule", "RES-4")]
     public async Task Retiring_a_retired_item_is_a_RES_4_conflict_and_nothing_is_written()
     {
         var harness = Harness();

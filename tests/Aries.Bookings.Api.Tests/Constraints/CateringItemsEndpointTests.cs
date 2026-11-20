@@ -7,8 +7,8 @@ namespace Aries.Bookings.Api.Tests.Constraints;
 /// <summary>
 /// RES-4's menu (api-contract C8.3, C9 amendment AC): <c>GET /api/catering-items</c> (Any; members see active items
 /// only) as <c>CateringItem[]</c> = <c>{id, name, description, retired}</c>; <c>POST</c> 201, <c>PUT</c> 200 and
-/// <c>POST …/retirement</c> 200 (Admin), each read back and each one <c>catering_item.*</c> entry (AUDIT-1); a second
-/// retirement 409 RES-4; 400 shape; 401; 403 for a Member; 404 unknown id.
+/// <c>POST …/retirement</c> <c>{reason?}</c> 200 (Admin; the reason optional, C8.3), each read back and each one
+/// <c>catering_item.*</c> entry (AUDIT-1); a second retirement 409 RES-4; 400 shape; 401; 403 for a Member; 404 unknown id.
 /// </summary>
 public sealed class CateringItemsEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
@@ -124,7 +124,8 @@ public sealed class CateringItemsEndpointTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(admin.Client, $"{Path}/{Id(5)}/retirement", new { reason = "Again" }, Ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "RES-4", Ct);
+        Problem.AssertWords(problem, SignedWords.Conflict, SignedWords.ItemAlreadyRetired("Flapjacks 64"));
         Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
     }
 
@@ -143,16 +144,19 @@ public sealed class CateringItemsEndpointTests(ApiFactory factory) : IClassFixtu
 
     [Fact]
     [Trait("Rule", "RES-4")]
-    [Trait("Rule", "API-3")]
-    public async Task A_retirement_without_a_reason_is_400_keyed_by_its_path()
+    [Trait("Rule", "AUDIT-1")]
+    public async Task A_retirement_without_a_reason_is_200_and_its_entry_has_no_reason()
     {
         var admin = await factory.SharedAdminAsync();
         await CateringRows.InsertItemAsync(factory, Id(6), "Brownies 64", "Chocolate brownies", false, Ct);
 
-        var response = await Http.PostAsync(admin.Client, $"{Path}/{Id(6)}/retirement", new { reason = "  " }, Ct);
+        var response = await Http.PostAsync(admin.Client, $"{Path}/{Id(6)}/retirement", new { reason = (string?)null }, Ct);
 
-        var errors = await Problem.AssertValidationAsync(response, Ct);
-        Problem.AssertKeys(errors, "$.reason");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        AssertItem(await Json.ReadAsync(response, Ct), Id(6), "Brownies 64", "Chocolate brownies", true);
+        AssertItem(Find(await ListAsync(admin.Client), Id(6)), Id(6), "Brownies 64", "Chocolate brownies", true);
+        var entry = await AuditRows.AssertSingleAsync(factory, Id(6), "catering_item.retired", "CateringItem", admin.User.Id, "Api", Ct);
+        Assert.Null(entry.Reason);
     }
 
     [Fact]

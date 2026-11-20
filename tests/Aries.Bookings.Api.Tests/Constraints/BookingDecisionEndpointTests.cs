@@ -84,8 +84,33 @@ public sealed class BookingDecisionEndpointTests(ApiFactory factory) : IClassFix
 
         var response = await Http.PostAsync(admin.Client, $"/api/bookings/{booking.Id}/approval", new { reason = (string?)null }, Ct);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "CON-9", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "CON-9", Ct);
+        Problem.AssertWords(problem, SignedWords.Conflict, SignedWords.NotPending("active"));
         Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, booking.Id, Ct));
+        Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
+    }
+
+    [Fact]
+    [Trait("Rule", "CON-9")]
+    [Trait("Rule", "AUDIT-1")]
+    public async Task Rejecting_a_cancelled_booking_is_409_CON_9_with_its_signed_words_and_writes_nothing()
+    {
+        var admin = await factory.SharedAdminAsync();
+        await ConstraintRows.InsertSeedTypeDefaultsAsync(factory, Ct);
+        var room = await BookingApi.InsertRoomAsync(factory, Id(7), "Rata", 6, null, Ct);
+        await ConstraintRows.InsertResourceAsync(factory, room.Id, "RequiresApproval", new ConstraintRows.Values(), Ct);
+        var member = await BookingApi.InsertMemberAsync(factory, Ct);
+        var booking = new TestBookingBuilder().WithId(Id(57)).OnResource(room.Id).From(Tomorrow(10), Tomorrow(11)).For(member.Id)
+            .Cancelled(member.Id, TestClock.Now.AddHours(-1), null).Build();
+        await BookingRows.InsertAsync(factory, booking, Ct);
+        var entriesBefore = await AuditRows.CountAsync(factory, Ct);
+
+        var response = await Http.PostAsync(admin.Client, $"/api/bookings/{booking.Id}/rejection", new { reason = "Held for the auditors" }, Ct);
+
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "CON-9", Ct);
+        Problem.AssertWords(problem, SignedWords.Conflict, SignedWords.NotPending("cancelled"));
+        Assert.False(Json.Has(problem, "violations"), "A 409 has one violation and no violations[] (api-contract C2.4).");
+        Assert.Equal("Cancelled", await BookingRows.StatusAsync(factory, booking.Id, Ct));
         Assert.Equal(entriesBefore, await AuditRows.CountAsync(factory, Ct));
     }
 

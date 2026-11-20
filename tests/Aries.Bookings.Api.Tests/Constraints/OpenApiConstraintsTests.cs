@@ -64,6 +64,19 @@ public sealed class OpenApiConstraintsTests(ApiFactory factory) : IClassFixture<
 
     [Fact]
     [Trait("Rule", "API-1")]
+    [Trait("Rule", "CON-10")]
+    [Trait("Rule", "CON-11")]
+    public async Task OpenApi_lists_the_type_rules_and_type_preview_routes_with_their_statuses()
+    {
+        var document = await DocumentAsync();
+
+        AssertStatuses(document, "/api/resource-types/{type}/rules", "get", "200", "401", "404");
+        AssertStatuses(document, "/api/resource-types/{type}/constraint-previews", "post", "200", "400", "401", "403", "404", "422");
+        AssertProblemContent(document, "/api/resource-types/{type}/constraint-previews", "post", "422");
+    }
+
+    [Fact]
+    [Trait("Rule", "API-1")]
     [Trait("Rule", "RES-4")]
     public async Task OpenApi_lists_the_catering_item_routes_with_their_statuses()
     {

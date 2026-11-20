@@ -30,4 +30,15 @@ public interface IConstraintService
     /// defaults) would break, each with its violations. Nothing is saved and no audit entry is written.
     /// </summary>
     Task<Result<IReadOnlyList<BrokenBooking>>> PreviewAsync(Actor actor, Guid resourceId, IReadOnlyList<Constraint> proposed, CancellationToken ct);
+
+    /// <summary>CON-10: the words of the type's default constraints (api-contract C8.5, <c>GET /api/resource-types/{type}/rules</c>); reads write nothing.</summary>
+    Task<Result<IReadOnlyList<RuleText>>> GetTypeRulesAsync(Actor actor, string typeCode, CancellationToken ct);
+
+    /// <summary>
+    /// CON-11: the future active bookings on every resource of the type whose effective set takes the type default for
+    /// a kind, checked with <paramref name="proposed"/> as the type's defaults (api-contract C8.5,
+    /// <c>POST /api/resource-types/{type}/constraint-previews</c>). Nothing is saved and no audit entry is written.
+    /// </summary>
+    Task<Result<IReadOnlyList<BrokenBooking>>> PreviewForTypeAsync(
+        Actor actor, string typeCode, IReadOnlyList<Constraint> proposed, CancellationToken ct);
 }
