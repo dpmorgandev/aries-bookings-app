@@ -96,7 +96,9 @@ const states: Record<string, Reach> = {
     await expect(form(page).locator('[data-comp^="error-summary"]')).toBeVisible();
   },
 
-  preview: (page) => startRetiring(page, boardRoom.id, boardRoom.name),
+  // Found at F5 green (B1): the signed preview page shows the retire preview and the rules' preview together, so its
+  // state is reached with both (retireWithTheRulesPreview, in the F5 section below).
+  preview: (page) => retireWithTheRulesPreview(page),
 
   confirm: askToRetireHampstead,
 
@@ -290,9 +292,9 @@ test('RES-2 · admin-resource · retire preview reads Board Room’s future book
 
 // --- F5: the rules (constraints, CON-1..9) and their preview (constraint-preview, CON-11) -----------------------------
 //
-// constraints is checked by the parity tests above through ready, busy, success and violation (it is in scope now).
-// constraint-preview is drawn only in the signed preview state, and F3's `admin-resource · preview` reaches the
-// retire preview, which has no constraint preview; that test stays as it is (the receipt names it). The signed
+// constraints is checked by the parity tests above through ready, busy, success, violation and preview (it is in scope
+// now). constraint-preview is drawn only in the signed preview state, which shows it beside the retire preview, so
+// `admin-resource · preview` reaches both: Retire Board Room started (F3) and the rules' preview below (B1). The signed
 // constraint preview is variant preview-con11, "Max 4 h to 2 h for every room": it is scoped to every room, so it
 // previews the Room defaults with POST /api/resource-types/Room/constraint-previews, not Board Room's route
 // (api-contract C8.5, F5 David 2026-11-20). The parity reach answers that route, and only that route, with
@@ -341,6 +343,20 @@ async function previewEveryRoomAtTwoHours(page: Page) {
   await editMaxDuration(page, '2', 'Every room');
   await saveRules(page).click();
   await expect(constraintPreview(page).locator('[data-comp^="impact-list"] tbody tr')).toHaveCount(rows.brokenBookings.length);
+}
+
+/** The whole signed preview state (preview.html): Retire Board Room started with its five future bookings listed, then
+ * the rules for every room at Max 2 h previewed with preview-con11's three rows. */
+async function retireWithTheRulesPreview(page: Page) {
+  const rows = previewRows();
+  await answer(page, typePreview, 200, rows);
+  await startRetiring(page, boardRoom.id, boardRoom.name);
+  await expect(rulesForm(page).getByLabel('Max duration (h)')).toHaveValue('4');
+  await rulesForm(page).getByLabel('Rules for').selectOption({ label: 'Every room' });
+  await rulesForm(page).getByLabel('Max duration (h)').fill('2');
+  await saveRules(page).click();
+  await expect(constraintPreview(page).locator('[data-comp^="impact-list"] tbody tr')).toHaveCount(rows.brokenBookings.length);
+  await expect(retire(page).locator('[data-comp^="impact-list"] tbody tr')).toHaveCount(futureBookingsOf(boardRoom.id).length);
 }
 
 for (const width of ['1440', '390'] as const) {

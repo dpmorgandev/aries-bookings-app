@@ -370,8 +370,9 @@ describe('AdminResources · the catering menu (RES-4)', () => {
     retire.click();
     await s.settle();
 
-    expect(retirements().length, 'POST …/retirement requests for a double click').toBe(1);
-    expect(retirements()[0].request.body, 'C8.3 `{reason?}` with no reason').toStrictEqual({});
+    const sent = retirements();
+    expect(sent.length, 'POST …/retirement requests for a double click').toBe(1);
+    expect(sent[0].request.body, 'C8.3 `{reason?}` with no reason').toStrictEqual({});
     const busy = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/).filter((b) => b.getAttribute('aria-busy') === 'true');
     expect(busy.length, 'the retire control is aria-busy').toBe(1);
     expect(busy[0].disabled).toBe(true);

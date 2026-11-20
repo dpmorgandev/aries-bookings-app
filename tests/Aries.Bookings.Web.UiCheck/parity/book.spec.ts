@@ -10,7 +10,7 @@ import {
 } from '../support/constraints';
 import { driversOnly, kewOverflow } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
-import { expectParity, regionsInScope } from '../parity';
+import { RuledLine, expectParity, regionsInScope } from '../parity';
 
 // docs/design/screens/book, F4 regions: booking-form, clash-panel, success (BOOK-1, BOOK-2, BOOK-9, UX-1, UX-2). The
 // book screen is reached as a member reaches it: find (Room, Tue 24/11/2026, 6 people, Screen), then a result's Book
@@ -88,8 +88,7 @@ async function refusedWithField400(page: Page): Promise<Request[]> {
 // - pending: Board Room, Tue 24/11/2026 10:00–11:00 for 2 (Board Room needs an admin's approval, CON-9); the POST is
 //   answered with the 201 Pending the API gives, so the shared database keeps the slot free.
 // - error: the rules read answered 500; the screen says the booking can't be checked yet.
-// Left: nudge (UTIL-4, F6). book · ready and book · busy are reached as Sam (F4's tests, kept as they are); the signed
-// pages are an Admin's, with book-for, so `BOOK-10 · book · ready as an Admin` below reaches them as Priya Shah.
+// Left: nudge (UTIL-4, F6). book · ready and book · busy are reached as the signed pages' Admin, Priya Shah (see states).
 const PENDING_TITLE = 'Team workshop';
 const RULES_DID_NOT_LOAD = 'The rules for Thames did not load, so this booking can’t be checked yet. Reload the page to try again.';
 
@@ -131,14 +130,19 @@ async function openThamesAsAdmin(page: Page) {
   await openBookFromResults(page, thames.name);
 }
 
-/** The signed ready page as an Admin sees it: Thames, with Book for. */
+/** The signed ready page as its Admin, Priya Shah, sees it: Thames, with Book for, Sam Okafor chosen as signed. */
 async function readyAsAdmin(page: Page) {
   await openThamesAsAdmin(page);
-  await expect(bookFor(page).getByLabel('Book for', { exact: true }), 'an admin’s Book for').toBeVisible();
+  const forWhom = bookFor(page).getByLabel('Book for', { exact: true });
+  await expect(forWhom, 'an admin’s Book for').toBeVisible();
+  await forWhom.selectOption({ label: sam.name });
 }
 
+// Found at F5 green (B1): the signed ready and busy pages are an Admin's (Priya Shah, with Book for, Sam Okafor chosen)
+// and book-for is in scope, so these two states are reached as that Admin; a Member has no Book for (BOOK-10 · a Member
+// sees … no Book for, below).
 const states: Record<string, Reach> = {
-  ready: openThames,
+  ready: readyAsAdmin,
 
   loading: async (page) => {
     await preparePage(page);
@@ -151,7 +155,7 @@ const states: Record<string, Reach> = {
   },
 
   busy: async (page) => {
-    await openThames(page);
+    await readyAsAdmin(page);
     await moveToTheTakenSlot(page);
     const booking = await hold(page, api('POST', '/api/bookings'));
     await bookButton(page, thames.name).click();
@@ -231,7 +235,19 @@ const states: Record<string, Reach> = {
   },
 };
 
-parityTests(SCREEN, states);
+// Found at F5 green (B1): book · overflow's signed page shows two lines api-contract C2.8 rules otherwise, so check 7
+// compares them as C2.8 does. The signed words are docs/design/screens/book/overflow.html's; the sent words are
+// kewOverflow's, the C2.8 row the reach answers with.
+const overflowCon4 = kewOverflow.violations.find((v) => v.ruleId === 'CON-4')?.detail;
+if (!overflowCon4) throw new Error('kewOverflow has no CON-4 violation');
+const ruledLines: RuledLine[] = [
+  { state: 'overflow', signed: 'Kew can be booked Mon–Fri 08:00–19:00; 18:00–01:00 runs outside it. Move it inside those hours.',
+    sent: overflowCon4, ruling: 'api-contract C2.8, 422 CON-4: fixture overflow’s "runs outside it" is a known difference' },
+  { state: 'overflow', signed: 'The booking ends on another day. Book one day at a time.',
+    sent: null, ruling: 'api-contract C2.8: fixture overflow’s BOOK-2 "ends on another day" has no rule behind it and is dropped' },
+];
+
+parityTests(SCREEN, states, { ruledLines });
 
 test('A11Y-1 · book · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
@@ -343,9 +359,9 @@ for (const width of ['1440', '390'] as const) {
 
 // --- F5 -----------------------------------------------------------------------------------------------------------------
 
-// BOOK-10: the signed ready and busy pages are an Admin's (Book for lists the seven active users). F4's ready and busy
-// parity tests reach them as Sam and stay as they are; these reach them as Priya Shah and run checks 1-7 over every
-// region in scope. They take no shot: the one baseline name per state belongs to F4's test (the receipt asks).
+// BOOK-10: the signed ready and busy pages are an Admin's (Book for lists the seven active users). These reach them as
+// Priya Shah and run checks 1-7 over every region in scope. They take no shot: the one baseline name per state belongs
+// to the parity tests above, which reach the same states as the same Admin since B1.
 for (const width of ['1440', '390'] as const) {
   test(`BOOK-10 · book · ready as an Admin, with Book for, matches the signed ready page · ${width}`, async ({ page }) => {
     await readyAsAdmin(page);
@@ -435,13 +451,22 @@ test('UX-2 · book · with Sandwich platter for 6, a double click on Book Thames
   });
 });
 
-// BOOK-10: an Admin's Book for lists the active users the API sent; choosing Jordan Lee sends `forUserId`, held.
+// BOOK-10: an Admin's Book for lists the active users the API sent, in the API's order (GET /api/users lists by name,
+// as admin-users shows since F3); choosing Jordan Lee sends `forUserId`, held.
 test('BOOK-10 · book · as an Admin, Book for offers the seven active users and booking for Jordan Lee sends forUserId with exactly the C8.6 body', async ({ page }) => {
   const posts = requestsTo(page, 'POST', '/api/bookings');
-  await openThamesAsAdmin(page);
+  await preparePage(page);
+  await signedInAs(page, 'Admin');
+  await openFind(page, THAMES_FREE_SEARCH);
+  const usersRead = readResponse(page, '/api/users');
+  await openBookFromResults(page, thames.name);
+  const usersResponse = await usersRead;
+  expect(usersResponse.status(), `GET ${usersResponse.url()} answered ${await usersResponse.text()}`).toBe(200);
+  const sent = ((await usersResponse.json()) as { items: { name: string; active: boolean }[] }).items.filter((u) => u.active).map((u) => u.name);
+  expect([...sent].sort(), 'the API’s active users are the seed’s seven').toEqual(activeUsers.map((u) => u.name).sort());
   const forWhom = bookFor(page).getByLabel('Book for', { exact: true });
   await expect(forWhom, 'an admin’s Book for').toBeVisible();
-  await expect(forWhom.locator('option')).toHaveText(activeUsers.map((u) => u.name));
+  await expect(forWhom.locator('option')).toHaveText(sent);
   await forWhom.selectOption({ label: jordan.name });
   await bookingForm(page).getByLabel('Title', { exact: true }).fill(title);
   const booking = await hold(page, api('POST', '/api/bookings'));

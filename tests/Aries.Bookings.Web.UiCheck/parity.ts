@@ -17,9 +17,26 @@ const PLACEHOLDERS: RegExp[] = [
 const UNSETTLED = new Set(['busy', 'loading']);
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
+/**
+ * A signed message line that api-contract rules a known difference for one state (check 7): the API sends `sent`
+ * instead of the signed words, or, with `sent: null`, the contract drops the line from that state. Each must be found
+ * among that state's signed message lines, or the check fails (a stale ruling never hides a line).
+ */
+export interface RuledLine {
+  state: string;
+  /** The signed words, exactly as the signed page shows them (a whole sentence or more of one message line). */
+  signed: string;
+  /** The contract's words that replace them, compared exactly; null where the contract drops the line. */
+  sent: string | null;
+  /** The contract row that rules it, for the failure message. */
+  ruling: string;
+}
+
 export interface ParityOptions {
   /** Regions checked for presence and order only (check 1), because their behaviour belongs to a later node. */
   presenceOnly?: readonly string[];
+  /** Signed message lines the contract words differently or drops, per state (check 7). */
+  ruledLines?: readonly RuledLine[];
 }
 
 /** The text a fixture field must show, resolved from seed.json (`seed.users[priya-shah].name`); instants in UX-1's
@@ -66,24 +83,43 @@ async function signedComponents(page: Page, screenId: string, state: string): Pr
   }, signedPage(screenId, state));
 }
 
-/** e2e C1 check 7 (F3/10): the message lines a signed page shows. The trace line is not one. */
-const MESSAGE_LINES = '.k-error-summary__title, .k-error-summary__list li, .k-field__error, .k-inline-alert__title, .k-inline-alert__text';
+/** e2e C1 check 7 (F3/10): the message lines a signed page shows, one selector per kind of line. The trace line is not
+ * one. */
+const MESSAGE_LINE_KINDS = ['.k-error-summary__title', '.k-error-summary__list li', '.k-field__error', '.k-inline-alert__title', '.k-inline-alert__text'] as const;
+
+/** A kit rule chip (`k-rule-chip`) is inline-flex with an icon, so a laid-out reading (`innerText`) breaks the line
+ * before its rule ID, in the signed page as in the app: "detail \nCON-1". */
+const RULE_CHIP = '.k-rule-chip';
 
 const normalise = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-/** The signed page's message lines of this state, whitespace-normalised, by the `data-region` they sit in. */
-async function signedMessageLines(page: Page, screenId: string, state: string): Promise<Record<string, string[]>> {
-  const byRegion = await page.evaluate(([html, selector]) => {
+/** One signed message line: its text, whitespace-normalised; the selector of its kind; whether it carries a rule chip. */
+interface SignedLine { text: string; kind: string; chip: boolean }
+
+/** The signed page's message lines of this state, by the `data-region` they sit in. */
+async function signedMessageLines(page: Page, screenId: string, state: string): Promise<Record<string, SignedLine[]>> {
+  const byRegion = await page.evaluate(([html, kinds, chip]) => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    const out: Record<string, string[]> = {};
-    for (const el of doc.querySelectorAll(selector)) {
+    const out: Record<string, { text: string; kind: string; chip: boolean }[]> = {};
+    for (const el of doc.querySelectorAll(kinds.join(', '))) {
       const region = el.closest('[data-region]')?.getAttribute('data-region');
       if (!region) continue;
-      (out[region] ??= []).push(el.textContent ?? '');
+      const kind = kinds.find((k) => el.matches(k)) ?? '';
+      (out[region] ??= []).push({ text: el.textContent ?? '', kind, chip: el.querySelector(chip) !== null });
     }
     return out;
-  }, [signedPage(screenId, state), MESSAGE_LINES] as const);
-  return Object.fromEntries(Object.entries(byRegion).map(([region, lines]) => [region, lines.map(normalise).filter((l) => l !== '')]));
+  }, [signedPage(screenId, state), [...MESSAGE_LINE_KINDS], RULE_CHIP] as const);
+  return Object.fromEntries(Object.entries(byRegion).map(([region, lines]) => [region,
+    lines.map((l) => ({ ...l, text: normalise(l.text) })).filter((l) => l.text !== '')]));
+}
+
+/** The live region's message lines of one kind that carry a rule chip, each read as the signed side reads its line: the
+ * element's text, whitespace-normalised. */
+async function liveChipLines(region: ReturnType<Page['locator']>, kind: string): Promise<string[]> {
+  const texts = await region.evaluate((el, [selector, chip]) => [...el.querySelectorAll(selector)]
+    .filter((line) => line.querySelector(chip) !== null)
+    .map((line) => line.textContent ?? ''), [kind, RULE_CHIP] as const);
+  return texts.map(normalise).filter((t) => t !== '');
 }
 
 /**
@@ -117,6 +153,11 @@ const regionSelector = (id: string) => `[data-region="${id}"]`;
  * 7. each message line of the signed state page (error-summary title and items, field errors, inline-alert titles and
  *    texts; not the trace line) appears, whitespace-normalised, as an exact sentence in the same region (F3/10).
  *    The live region is read line by line as it is laid out (`innerText`), so two blocks never run into one sentence.
+ *    A signed line that carries a rule chip is the one exception: the chip's layout breaks the laid-out line before its
+ *    rule ID on both sides, so that line is matched, as an exact sentence, against the text of each live line of the
+ *    same kind (say `.k-error-summary__list li`) that carries a rule chip: "detail CON-1" against "detail CON-1".
+ *    A line the contract rules a known difference (options.ruledLines) is compared in the contract's words, exactly, or,
+ *    where the contract drops it, must not be shown.
  */
 export async function expectParity(page: Page, screenId: string, state: string, inScope: readonly string[], options: ParityOptions = {}) {
   const screen = screenJson(screenId);
@@ -146,6 +187,11 @@ export async function expectParity(page: Page, screenId: string, state: string, 
 
   const signed = await signedComponents(page, screenId, state);
   const signedLines = await signedMessageLines(page, screenId, state);
+  const ruled = (options.ruledLines ?? []).filter((r) => r.state === state);
+  for (const r of ruled) {
+    expect(Object.values(signedLines).flat().some((l) => hasSentence(l.text, r.signed)),
+      `${screenId} · ${state} signs the ruled line "${r.signed}" (${r.ruling})`).toBe(true);
+  }
 
   for (const r of regions) {
     const region = page.locator(regionSelector(r.id));
@@ -180,12 +226,21 @@ export async function expectParity(page: Page, screenId: string, state: string, 
       expect(text, `${r.id} shows ${field.source}`).toContain(expected);
     }
 
-    // 7. Signed message lines, each an exact sentence of one laid-out line of the live region.
+    // 7. Signed message lines, each an exact sentence of one laid-out line of the live region; a line with a rule chip,
+    //    an exact sentence of a live line of its kind that carries a rule chip too, read as the signed line is read.
     const lines = signedLines[r.id] ?? [];
     if (lines.length > 0) {
       const live = (await region.innerText()).split(/\n+/).map(normalise).filter((l) => l !== '');
       for (const line of lines) {
-        expect(live.some((l) => hasSentence(l, line)), `${r.id} shows the signed message line "${line}"`).toBe(true);
+        const ruling = ruled.find((rl) => hasSentence(line.text, rl.signed));
+        if (ruling && ruling.sent === null) {
+          expect(text, `${r.id} does not show the dropped line "${ruling.signed}" (${ruling.ruling})`).not.toContain(ruling.signed);
+          continue;
+        }
+        const expected = ruling ? line.text.replace(ruling.signed, ruling.sent ?? '') : line.text;
+        const candidates = line.chip ? await liveChipLines(region, line.kind) : live;
+        expect(candidates.some((l) => hasSentence(l, expected)),
+          `${r.id} shows the signed message line "${expected}"${ruling ? ` (${ruling.ruling})` : ''}`).toBe(true);
       }
     }
   }
