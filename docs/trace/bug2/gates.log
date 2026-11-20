@@ -82,3 +82,15 @@
 2026-11-20T00:18:23Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 7e03eb6
 2026-11-20T00:21:52Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 183 passed (2.9m) ) · exit 1 · HEAD 7e03eb6
 2026-11-20T00:38:00Z · note · finding bug2/5 (investigation round 2 of the g4 stall) is kind environment and replaces bug2/4's cause (kind test, superseded); both waiting for David on their criteria (bug2-5.1 adds a loopback probe, bug2-5.2 named sign-in limits). FAIL-1 environment route: g4 retried once next · exit 0 · HEAD a2fa77b
+2026-11-20T00:38:18Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 63e0bc7
+2026-11-20T00:38:42Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 63e0bc7
+2026-11-20T00:38:54Z · g1 · npm run lint (node@24) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:39:08Z · g1 · npm run build (node@24) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:39:16Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:39:22Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:39:29Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:39:47Z · g2 · npm test -- --reporters=json (node@24) ( Tests  306 passed (306) ) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:40:09Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 63e0bc7
+2026-11-20T00:02:47Z · bug2-3.1 · git grep identity attrs in docs/trace (0 lines); machine name in tracked files (0); OS user name (0); either name in any main..HEAD commit (0); .githooks/pre-commit --all (exit 0) · exit 0 · HEAD bced005
+2026-11-20T00:43:57Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 183 passed (3.2m) ) · exit 1 · HEAD 63e0bc7
+2026-11-20T00:44:38Z · note · environment retry failed (g4 183/185, same two journeys on workers 4 and 5); per FAIL-1 the node stops for David. Evidence findings/6-evidence.md · exit 1 · HEAD 63e0bc7
