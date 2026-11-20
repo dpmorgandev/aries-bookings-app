@@ -95,12 +95,13 @@ async function openSink(): Promise<{ origin: string; letGo: () => void }> {
 
 type Held = 'demo-accounts' | 'main-bundle' | null;
 
-/** Serves the stand-in sign-in on `context`; the `held` request is sent on to the sink and never answered. */
+/** Serves the stand-in sign-in on `context`; the `held` request is left paused and never answered. */
 async function serveStandIn(context: BrowserContext, held: Held, sinkOrigin: string) {
   await context.route(`${STAND_IN}/**`, async (route: Route) => {
     const url = new URL(route.request().url());
     const isHeld = (held === 'demo-accounts' && url.pathname === '/api/demo-accounts') || (held === 'main-bundle' && url.pathname === MAIN_BUNDLE);
-    if (isHeld) return route.continue({ url: `${sinkOrigin}${url.pathname}${url.search}` });
+    // Left paused, never answered: Chromium fails a request from this server-less page sent on to a loopback sink at once.
+    if (isHeld) return new Promise<void>(() => undefined);
     if (url.pathname === '/sign-in') return route.fulfill({ status: 200, contentType: 'text/html', body: SIGN_IN_HTML });
     if (url.pathname === MAIN_BUNDLE) return route.fulfill({ status: 200, contentType: 'text/javascript', body: MAIN_JS });
     if (url.pathname === '/api/demo-accounts') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(DEMO_ACCOUNTS) });
