@@ -129,3 +129,17 @@
 2026-11-20T20:25:07Z · refactor-web · npm run build (node@24) · exit 0 · HEAD d1ec94f
 2026-11-20T20:25:19Z · refactor-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD d1ec94f
 2026-11-20T20:25:26Z · refactor-web · npm run lint (node@24) · exit 0 · HEAD d1ec94f
+2026-11-20T20:26:04Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7643397
+2026-11-20T20:26:17Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 7643397
+2026-11-20T20:26:23Z · g1 · npm run lint (node@24) · exit 0 · HEAD 7643397
+2026-11-20T20:26:30Z · g1 · npm run build (node@24) · exit 0 · HEAD 7643397
+2026-11-20T20:26:33Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 222 ) · exit 0 · HEAD 7643397
+2026-11-20T20:26:36Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 218 ) · exit 0 · HEAD 7643397
+2026-11-20T20:26:41Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 7643397
+2026-11-20T20:26:53Z · g2 · npm test -- --reporters=json (node@24) ( Tests  388 passed (388) ) · exit 0 · HEAD 7643397
+2026-11-20T20:26:53Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 7643397
+2026-11-20T20:27:12Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 473 ) · exit 0 · HEAD 7643397
+2026-11-20T21:15:44Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 252 passed (2.7m) ) · exit 0 · HEAD 7643397
+2026-11-20T21:15:44Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 7643397
+2026-11-20T21:15:44Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 7643397
+2026-11-20T21:17:32Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 7643397
