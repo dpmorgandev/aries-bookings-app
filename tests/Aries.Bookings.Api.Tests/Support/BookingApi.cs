@@ -17,6 +17,21 @@ public static class BookingApi
     public static object CreateBody(Guid resourceId, string start, string end, int attendees = 4, string title = "Quarterly planning") =>
         new { resourceId, start, end, attendees, title };
 
+    /// <summary>
+    /// F5's <c>POST /api/bookings</c> <c>{resourceId, start, end, attendees, title, catering?, forUserId?}</c> (api-contract
+    /// C8.6): <c>catering</c> is RES-4's <c>{itemId, headcount, notes}</c>; <c>forUserId</c> is BOOK-10's (Admin only).
+    /// </summary>
+    public static object CreateBodyWith(
+        Guid resourceId, string start, string end, int attendees, string title, object? catering = null, Guid? forUserId = null) =>
+        new { resourceId, start, end, attendees, title, catering, forUserId };
+
+    /// <summary>F5's <c>PUT /api/bookings/{id}</c>: the create body minus <c>resourceId</c> and <c>forUserId</c>, <c>catering</c> included.</summary>
+    public static object ChangeBodyWith(string start, string end, int attendees, string title, object? catering) =>
+        new { start, end, attendees, title, catering };
+
+    /// <summary>RES-4's <c>catering</c> = <c>{itemId, headcount, notes}</c>.</summary>
+    public static object Catering(Guid itemId, int headcount, string? notes) => new { itemId, headcount, notes };
+
     /// <summary><c>PUT /api/bookings/{id}</c>: the create body minus <c>resourceId</c> (and <c>forUserId</c>).</summary>
     public static object ChangeBody(string start, string end, int attendees = 4, string title = "Quarterly planning") =>
         new { start, end, attendees, title };

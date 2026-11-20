@@ -1,4 +1,5 @@
 using Aries.Bookings.Domain.Common;
+using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
 
@@ -153,6 +154,27 @@ public sealed class Booking
             checkedInAt: null));
     }
 
+    /// <summary>
+    /// A new booking for <paramref name="forUser"/> (BOOK-10: made by <paramref name="madeByUserId"/>), created at
+    /// <paramref name="now"/> under the resource's effective <paramref name="rules"/>. Every 422 rule is collected
+    /// together (architecture C4, BOOK-3): BOOK-2, RES-2 and CON-1..8 (<see cref="ConstraintSet.Check"/>, with
+    /// <paramref name="forUserBookingsOfType"/> for CON-8). On success it holds its slot to
+    /// <c>End + rules.BufferMinutes</c> (CON-7) and starts <c>Pending</c> when the rules need approval (CON-9), else
+    /// <c>Confirmed</c>.
+    /// </summary>
+    public static Result<Booking> Create(
+        Guid id,
+        Resource resource,
+        User forUser,
+        Guid madeByUserId,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        string? title,
+        ConstraintSet rules,
+        IReadOnlyList<Booking> forUserBookingsOfType,
+        DateTimeOffset now) => throw new NotImplementedException();
+
     /// <summary>RES-5: a confirmed block with its reason, buffer 0, for nobody; BOOK-2's interval and grid checked as for a booking.</summary>
     public static Result<Booking> CreateBlock(
         Guid id,
@@ -254,6 +276,34 @@ public sealed class Booking
             DecidedByUserId,
             CheckedInAt));
     }
+
+    /// <summary>
+    /// BOOK-5 under the effective <paramref name="rules"/>: every rule re-checked as if new (BOOK-2, RES-2, CON-1..8),
+    /// this booking never counting against itself (CON-8); the slot is held to <c>End + rules.BufferMinutes</c> (CON-7).
+    /// A block or a booking that no longer holds its slot is refused as by the other <c>Change</c>.
+    /// </summary>
+    public Result<Booking> Change(
+        Resource resource,
+        User forUser,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        string? title,
+        ConstraintSet rules,
+        IReadOnlyList<Booking> forUserBookingsOfType,
+        DateTimeOffset now) => throw new NotImplementedException();
+
+    /// <summary>
+    /// CON-9: an admin approves a <c>Pending</c> booking, so it becomes <c>Confirmed</c> with <c>DecidedAt</c> and
+    /// <c>DecidedByUserId</c> set. Any other status is a 409 CON-9 conflict.
+    /// </summary>
+    public Result<Booking> Approve(Guid adminId, DateTimeOffset now) => throw new NotImplementedException();
+
+    /// <summary>
+    /// CON-9: an admin rejects a <c>Pending</c> booking, so it becomes <c>Rejected</c> and frees its slot, with
+    /// <c>DecidedAt</c> and <c>DecidedByUserId</c> set. Any other status is a 409 CON-9 conflict.
+    /// </summary>
+    public Result<Booking> Reject(Guid adminId, DateTimeOffset now) => throw new NotImplementedException();
 
     /// <summary>
     /// BOOK-4, in api-contract C4's order: someone else's booking cancelled by a Member is <c>Forbidden</c>; an

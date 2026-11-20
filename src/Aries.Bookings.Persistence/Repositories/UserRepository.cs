@@ -43,6 +43,8 @@ internal sealed class UserRepository(BookingsDbContext db, TimeProvider clock) :
         return new Page<User>([.. records.Select(UserMapper.ToDomain)], query.PageNumber, query.PageSize, totalCount);
     }
 
+    public Task LockAsync(Guid id, CancellationToken ct) => throw new NotImplementedException();
+
     public void Add(User user)
     {
         var record = UserMapper.ToRecord(user);

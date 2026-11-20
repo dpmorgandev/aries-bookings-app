@@ -101,6 +101,9 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         return [.. rows.Select(ToView)];
     }
 
+    public Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(
+        Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct) => throw new NotImplementedException();
+
     public void Add(Booking booking) => db.Set<BookingRecord>().Add(BookingMapper.ToRecord(booking));
 
     public void Update(Booking booking) =>

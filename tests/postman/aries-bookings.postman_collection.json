@@ -3402,6 +3402,1557 @@
       ]
     },
     {
+      "name": "F5 constraints and catering",
+      "description": "CON-1, CON-4, CON-5, CON-9, CON-10, CON-11, BOOK-3, RES-4, and BOOK-1, BOOK-4, RES-2 and USER-2 where F5 touches them. Run in order: later requests use the room, bookings and menu item the first ones create. Each request runs as Admin or Member through a disabled X-Sign-In-As header; the collection script signs in once per role for the run. It needs the demo seed (the room, car and catering type defaults). The run adds its own room and menu item (named with the run's timestamp), sets and clears the room's own constraints, books it three weeks ahead on a weekday, then cancels every booking, retires the item and retires the room, so it can run again against the same data. CON-2 (24 h catering notice), CON-6, CON-7 and CON-8 (drivers and cars) and BOOK-10 (an admin booking for a Member) are left to the API tests: they need a slot within 24 h, a driver or another user's id, which a by-hand run against shared data can't pin.",
+      "item": [
+        {
+          "name": "RES-1 · Admin adds the run's room (setup) → 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// One run's own room, slots and menu item (the data persists between runs), set at the start of the folder.",
+                  "// The day is three weeks ahead (inside CON-3's 60 days, past CON-2's 24 h), moved on to a Monday if it falls on a weekend.",
+                  "// Times are UTC with Z (UX-1). The 'inside' slots are inside Mon–Fri 08:00–19:00 London (CON-4) in GMT and in BST alike;",
+                  "// the 'outside' ones end after 19:00 London in both.",
+                  "const run = String(Date.now());",
+                  "const day = new Date();",
+                  "day.setUTCDate(day.getUTCDate() + 21);",
+                  "while (day.getUTCDay() === 0 || day.getUTCDay() === 6) day.setUTCDate(day.getUTCDate() + 1);",
+                  "const date = day.toISOString().slice(0, 10);",
+                  "const at = (hh, mm) => date + 'T' + hh + ':' + mm + ':00Z';",
+                  "pm.collectionVariables.set('f5Run', run);",
+                  "pm.collectionVariables.set('f5RoomName', 'F5 Room ' + run);",
+                  "pm.collectionVariables.set('f5ItemName', 'F5 Platter ' + run);",
+                  "pm.collectionVariables.set('f5Start', at('09', '00'));",
+                  "pm.collectionVariables.set('f5End', at('11', '00'));",
+                  "pm.collectionVariables.set('f5LateStart', at('15', '00'));",
+                  "pm.collectionVariables.set('f5LateEnd', at('20', '00'));",
+                  "pm.collectionVariables.set('f5PastCloseStart', at('18', '00'));",
+                  "pm.collectionVariables.set('f5PastCloseEnd', at('19', '30'));",
+                  "pm.collectionVariables.set('f5LunchStart', at('12', '00'));",
+                  "pm.collectionVariables.set('f5LunchEnd', at('13', '00'));",
+                  "pm.collectionVariables.set('f5ApprovalStart', at('14', '00'));",
+                  "pm.collectionVariables.set('f5ApprovalEnd', at('15', '00'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('f5RoomId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{f5RoomName}}\",\"type\":\"Room\",\"location\":\"Postman floor 5\",\"description\":\"Room for one F5 Postman run\",\"seats\":6,\"features\":[\"Screen\",\"Whiteboard\"],\"plate\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-10 · Member reads the room's rules → 200, the room type's words",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('every rule is {ruleId, text}', () => pm.response.json().forEach(r => { pm.expect(r.ruleId).to.match(/^CON-\\d+$/); pm.expect(r.text).to.be.a('string').and.not.empty; }));",
+                  "pm.test('CON-1 Max 4 h, CON-4 Mon–Fri 08:00–19:00, CON-5 Up to 6 people', () => { const rules = pm.response.json(); pm.expect(rules).to.deep.include({ ruleId: 'CON-1', text: 'Max 4 h' }); pm.expect(rules).to.deep.include({ ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00' }); pm.expect(rules).to.deep.include({ ruleId: 'CON-5', text: 'Up to 6 people' }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "rules"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-1 · Member books 2 h inside the room's 4 h → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Active, no catering', () => { pm.expect(pm.response.json().status).to.eql('Active'); pm.expect(pm.response.json().catering).to.eql(null); });",
+                  "pm.collectionVariables.set('f5BookingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5Start}}\",\"end\":\"{{f5End}}\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-11 · Admin previews a 1 h limit → 200 listing the 2 h booking, nothing saved",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const broken = pm.response.json().brokenBookings;",
+                  "pm.test('the 2 h booking is listed under CON-1', () => { const item = broken.find(b => b.booking.id === pm.collectionVariables.get('f5BookingId')); pm.expect(item).to.be.an('object'); pm.expect(item.violations.map(v => v.ruleId)).to.eql(['CON-1']); pm.expect(item.violations[0].detail).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraint-previews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraint-previews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":60,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-11 · Admin reads the room's own constraints → 200, none (the preview saved nothing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('every field empty', () => { const set = pm.response.json(); pm.expect(set.maxDurationMinutes).to.eql(null); pm.expect(set.availabilityWindow).to.eql(null); pm.expect(set.requiresApproval).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CON-1 · Admin sets a 3 h limit on the room → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('maxDurationMinutes 180, the rest empty', () => { const set = pm.response.json(); pm.expect(set.maxDurationMinutes).to.eql(180); pm.expect(set.quota).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":180,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-10 · Member reads the room's rules → 200, Max 3 h",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('CON-1 Max 3 h', () => pm.expect(pm.response.json().find(r => r.ruleId === 'CON-1').text).to.eql('Max 3 h'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/rules",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "rules"
+              ]
+            }
+          }
+        },
+        {
+          "name": "CON-1 · a 0 min limit → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-1', () => pm.expect(pm.response.json().ruleId).to.eql('CON-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-1', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-1']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":0,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "USER-2 · Member reads the room's constraints → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-3 · Member books 5 h ending after 19:00 → 422 listing CON-1 and CON-4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-1', () => pm.expect(pm.response.json().ruleId).to.eql('CON-1'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-1 and CON-4', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-1', 'CON-4']));",
+                  "pm.test('title Booking too long, detail 2 rules failed.', () => { pm.expect(pm.response.json().title).to.eql('Booking too long'); pm.expect(pm.response.json().detail).to.eql('2 rules failed.'); });",
+                  "pm.test('no alternatives: CON-1 is not in C2.5', () => pm.expect(pm.response.json()).to.not.have.property('alternatives'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5LateStart}}\",\"end\":\"{{f5LateEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-4 · Member books 1.5 h ending after 19:00 → 422 with alternatives",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-4', () => pm.expect(pm.response.json().ruleId).to.eql('CON-4'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-4', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-4']));",
+                  "pm.test('title Outside booking hours', () => pm.expect(pm.response.json().title).to.eql('Outside booking hours'));",
+                  "pm.test('alternatives present', () => pm.expect(pm.response.json()).to.have.property('alternatives'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5PastCloseStart}}\",\"end\":\"{{f5PastCloseEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-5 · Member books for 7 in the 6-seat room → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-5', () => pm.expect(pm.response.json().ruleId).to.eql('CON-5'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-5', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-5']));",
+                  "pm.test('alternatives present', () => pm.expect(pm.response.json()).to.have.property('alternatives'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5LunchStart}}\",\"end\":\"{{f5LunchEnd}}\",\"attendees\":7,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-4 · Admin adds the run's menu item (setup) → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('{id, name, description, retired}', () => { const item = pm.response.json(); pm.expect(item.name).to.eql(pm.collectionVariables.get('f5ItemName')); pm.expect(item.retired).to.eql(false); });",
+                  "pm.collectionVariables.set('f5ItemId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catering-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catering-items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"{{f5ItemName}}\",\"description\":\"Sandwiches for one F5 Postman run\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-4 · Member lists the menu → 200 with the run's item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the run\\'s item, active only', () => { const items = pm.response.json(); pm.expect(items.map(i => i.id)).to.include(pm.collectionVariables.get('f5ItemId')); items.forEach(i => pm.expect(i.retired).to.eql(false)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catering-items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catering-items"
+              ]
+            }
+          }
+        },
+        {
+          "name": "RES-4 · Member books lunch with catering for 4 → 201 with the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('catering {itemId, itemName, headcount, notes, status}', () => { const catering = pm.response.json().catering; pm.expect(catering.itemId).to.eql(pm.collectionVariables.get('f5ItemId')); pm.expect(catering.itemName).to.eql(pm.collectionVariables.get('f5ItemName')); pm.expect(catering.headcount).to.eql(4); pm.expect(catering.notes).to.eql('One vegetarian'); pm.expect(catering.status).to.eql('Active'); });",
+                  "pm.collectionVariables.set('f5CateredId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5LunchStart}}\",\"end\":\"{{f5LunchEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\",\"catering\":{\"itemId\":\"{{f5ItemId}}\",\"headcount\":4,\"notes\":\"One vegetarian\"}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-5 · catering for 9 in the 6-seat room → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-5', () => pm.expect(pm.response.json().ruleId).to.eql('CON-5'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);",
+                  "pm.test('violations[] lists CON-5', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['CON-5']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5ApprovalStart}}\",\"end\":\"{{f5ApprovalEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\",\"catering\":{\"itemId\":\"{{f5ItemId}}\",\"headcount\":9,\"notes\":null}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-4 · Member cancels the catered booking → 200, the order cancelled",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('booking and order cancelled', () => { pm.expect(pm.response.json().status).to.eql('Cancelled'); pm.expect(pm.response.json().catering.status).to.eql('Cancelled'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5CateredId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5CateredId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-4 · Admin retires the run's menu item (cleanup) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('retired', () => pm.expect(pm.response.json().retired).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catering-items/{{f5ItemId}}/retirement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catering-items",
+                "{{f5ItemId}}",
+                "retirement"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-4 · retiring it again → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId RES-4', () => pm.expect(pm.response.json().ruleId).to.eql('RES-4'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/catering-items/{{f5ItemId}}/retirement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "catering-items",
+                "{{f5ItemId}}",
+                "retirement"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-9 · Admin makes the room need approval → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('requiresApproval true', () => pm.expect(pm.response.json().requiresApproval).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":null,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":true}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-9 · Member books the room → 201 Pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Pending', () => pm.expect(pm.response.json().status).to.eql('Pending'));",
+                  "pm.collectionVariables.set('f5PendingId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"resourceId\":\"{{f5RoomId}}\",\"start\":\"{{f5ApprovalStart}}\",\"end\":\"{{f5ApprovalEnd}}\",\"attendees\":4,\"title\":\"F5 Postman planning\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "USER-2 · Member approves their own booking → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5PendingId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5PendingId}}",
+                "approval"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-9 · Admin approves it → 200 Active",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Active', () => pm.expect(pm.response.json().status).to.eql('Active'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5PendingId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5PendingId}}",
+                "approval"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-9 · approving it again → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('problem+json', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+                  "pm.test('ruleId CON-9', () => pm.expect(pm.response.json().ruleId).to.eql('CON-9'));",
+                  "pm.test('traceId present', () => pm.expect(pm.response.json().traceId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5PendingId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5PendingId}}",
+                "approval"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":null}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-1 · Admin clears the room's own constraints (cleanup) → 200, none",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('every field empty', () => { const set = pm.response.json(); pm.expect(set.maxDurationMinutes).to.eql(null); pm.expect(set.requiresApproval).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":null,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":null,\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · Member cancels the approved booking (cleanup) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5PendingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5PendingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "BOOK-4 · Member cancels the 2 h booking (cleanup) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{f5BookingId}}/cancellation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "{{f5BookingId}}",
+                "cancellation"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "RES-2 · Admin retires the run's room (cleanup) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/retirement",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "retirement"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"reason\":\"Postman run finished\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "F10 skeleton live",
       "description": "The live skeleton, by hand against live.postman_environment.json (QA never runs Postman against live, e2e C3). Two demo sign-ins per run, one each as Admin and Member; every later request reuses them. On a cold Render instance the first request can take a minute.",
       "item": [

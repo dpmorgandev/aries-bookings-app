@@ -30,9 +30,31 @@ public sealed class ServiceHarness
         Users = new FakeUserRepository([.. admins, .. users]) { UnitOfWork = UnitOfWork };
         Resources = new FakeResourceRepository(resources) { UnitOfWork = UnitOfWork };
         Bookings = new FakeBookingRepository(Users, Resources, bookings ?? []) { UnitOfWork = UnitOfWork };
+        Constraints = new FakeConstraintRepository { UnitOfWork = UnitOfWork };
+        CateringItems = new FakeCateringItemRepository { UnitOfWork = UnitOfWork };
+        CateringOrders = new FakeCateringOrderRepository { UnitOfWork = UnitOfWork };
     }
 
     public FakeBookingRepository Bookings { get; }
+
+    /// <summary>F5: each resource's own constraints and each type's defaults (CON-1..9).</summary>
+    public FakeConstraintRepository Constraints { get; }
+
+    /// <summary>F5: RES-4's menu.</summary>
+    public FakeCateringItemRepository CateringItems { get; }
+
+    /// <summary>F5: RES-4's orders, each a child of its room booking.</summary>
+    public FakeCateringOrderRepository CateringOrders { get; }
+
+    /// <summary>F5's booking service: every constraint (BOOK-3) and catering (RES-4) checked and written in the one save.</summary>
+    public BookingService ConstrainedBookingService() =>
+        new(Bookings, Resources, Users, Constraints, CateringItems, CateringOrders, AuditLog, UnitOfWork, Clock);
+
+    /// <summary>F5's constraint use cases (CON-1..11).</summary>
+    public ConstraintService ConstraintService() => new(Constraints, Resources, Bookings, Users, AuditLog, UnitOfWork, Clock);
+
+    /// <summary>F5's catering-menu use cases (RES-4).</summary>
+    public CateringService CateringService() => new(CateringItems, Users, AuditLog, UnitOfWork, Clock);
 
     /// <summary>The booking world: the two admins, <see cref="BookingPeople"/>'s Members, these resources and bookings.</summary>
     public static ServiceHarness ForBookings(Resource[] resources, params Booking[] bookings) =>

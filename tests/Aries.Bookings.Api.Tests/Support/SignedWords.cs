@@ -118,4 +118,28 @@ public static class SignedWords
     /// <summary>422 RES-1 attribute: a type without a plate was given one.</summary>
     public static string HasNoPlate(string type, string plate) =>
         $"A {type} has no plate, but \"{plate}\" was given. Remove the plate.";
+
+    /// <summary>422 with more than one violation (api-contract C2.4): the top-level <c>detail</c>.</summary>
+    public static string RulesFailed(int count) => $"{count} rules failed.";
+
+    /// <summary>422 CON-1 (api-contract C2.4's example; F5 dispatch, signed): the title.</summary>
+    public const string BookingTooLongTitle = "Booking too long";
+
+    /// <summary>422 CON-1: <paramref name="asked"/> and <paramref name="most"/> in whole hours.</summary>
+    public static string BookingTooLong(int asked, string resource, int most) =>
+        $"{asked} h asked; {resource} allows at most {most} h. Shorten the booking or pick another room.";
+
+    /// <summary>422 CON-4: the title.</summary>
+    public const string OutsideHoursTitle = "Outside booking hours";
+
+    /// <summary>422 CON-4: <paramref name="window"/> as CON-10 words it (<c>Mon–Fri 08:00–19:00</c>), <paramref name="slot"/> in London time.</summary>
+    public static string OutsideHours(string resource, string window, string slot) =>
+        $"{resource} can be booked {window}; {slot} ends outside it. Move it inside those hours.";
+
+    /// <summary>422 CON-6: the title.</summary>
+    public const string DriversOnlyTitle = "Drivers only";
+
+    /// <summary>422 CON-6: <paramref name="user"/> is the for user's name.</summary>
+    public static string DriversOnly(string resource, string user) =>
+        $"{resource} can be booked by drivers only, and {user} is not marked as a driver. Ask an admin to mark you as a driver, or book a room.";
 }

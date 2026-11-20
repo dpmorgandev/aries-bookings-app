@@ -24,6 +24,13 @@ public sealed class FakeUserRepository(params User[] users) : IUserRepository
     public Task<User?> FindByEmailAsync(string normalisedEmail, CancellationToken ct) =>
         Task.FromResult(users.SingleOrDefault(user => string.Equals(user.Email, normalisedEmail, StringComparison.Ordinal)));
 
+    /// <summary>CON-8's row lock (architecture C7): recorded on the unit of work as <c>lock:&lt;id&gt;</c>.</summary>
+    public Task LockAsync(Guid id, CancellationToken ct)
+    {
+        UnitOfWork.Events.Add($"lock:{id}");
+        return Task.CompletedTask;
+    }
+
     public Task<Page<User>> ListAsync(UserQuery query, CancellationToken ct)
     {
         LastQuery = query;

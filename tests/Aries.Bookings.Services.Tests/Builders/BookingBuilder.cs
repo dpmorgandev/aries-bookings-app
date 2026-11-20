@@ -58,6 +58,12 @@ public sealed class BookingBuilder
         return this;
     }
 
+    public BookingBuilder WithStatus(BookingStatus value)
+    {
+        status = value;
+        return this;
+    }
+
     public BookingBuilder WithAttendees(int value)
     {
         attendees = value;

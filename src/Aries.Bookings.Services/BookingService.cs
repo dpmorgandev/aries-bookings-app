@@ -24,6 +24,25 @@ public sealed class BookingService(
     /// <summary>A booking asks for no features, so BOOK-9 keeps every feature of its resource optional.</summary>
     private static readonly IReadOnlySet<RoomFeature> NoFeatures = new HashSet<RoomFeature>();
 
+    /// <summary>F5: the constraints (CON-1..9) and catering (RES-4) the booking use cases check and write.</summary>
+    public BookingService(
+        IBookingRepository bookings,
+        IResourceRepository resources,
+        IUserRepository users,
+        IConstraintRepository constraints,
+        ICateringItemRepository cateringItems,
+        ICateringOrderRepository cateringOrders,
+        IAuditLog auditLog,
+        IUnitOfWork unitOfWork,
+        TimeProvider clock)
+        : this(bookings, resources, users, auditLog, unitOfWork, clock) => throw new NotImplementedException();
+
+    public Task<Result<BookingView>> ApproveAsync(Actor actor, Guid id, string? reason, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct) =>
+        throw new NotImplementedException();
+
     public async Task<Result<Page<BookingView>>> ListAsync(Actor actor, BookingQuery query, CancellationToken ct)
     {
         if (actor.Role != Role.Admin && query.UserId is { } userId && userId != actor.UserId)

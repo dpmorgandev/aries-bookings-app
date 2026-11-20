@@ -8,6 +8,12 @@ public interface IUserRepository
 
     Task<User?> FindByEmailAsync(string normalisedEmail, CancellationToken ct);
 
+    /// <summary>
+    /// CON-8 (Q14, architecture C7): <c>SELECT 1 FROM users WHERE id = @id FOR UPDATE</c> inside the transaction
+    /// <c>IUnitOfWork.BeginAsync</c> opened, so a second booking for the same user waits for the first commit.
+    /// </summary>
+    Task LockAsync(Guid id, CancellationToken ct);
+
     /// <summary>Filters and pages in the database (USER-1's admin list).</summary>
     Task<Page<User>> ListAsync(UserQuery query, CancellationToken ct);
 

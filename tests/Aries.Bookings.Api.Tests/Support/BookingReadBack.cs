@@ -30,7 +30,11 @@ public sealed record ExpectedBooking(
     string? CancelledAt,
     Person? CancelledBy,
     string? CancelReason,
-    string CreatedAt);
+    string CreatedAt,
+    ExpectedCatering? Catering = null);
+
+/// <summary>Api-contract C9 amendment AC's <c>Booking.catering</c> = <c>{itemId, itemName, headcount, notes, status}</c> (RES-4).</summary>
+public sealed record ExpectedCatering(Guid ItemId, string ItemName, int Headcount, string? Notes, string Status);
 
 /// <summary>Testing C2's shared read-back helper for bookings and blocks.</summary>
 public static class BookingReadBack
@@ -86,13 +90,29 @@ public static class BookingReadBack
             Assert.Equal(expected.Title, Json.String(booking, "title"));
         }
 
-        Assert.Equal(JsonValueKind.Null, Json.Property(booking, "catering").ValueKind);
+        AssertCatering(Json.Property(booking, "catering"), expected.Catering);
         AssertPerson(Json.Property(booking, "bookedFor"), expected.BookedFor);
         AssertPerson(Json.Property(booking, "bookedBy"), expected.BookedBy);
         Assert.Equal(expected.CancelledAt, Json.String(booking, "cancelledAt"));
         AssertPerson(Json.Property(booking, "cancelledBy"), expected.CancelledBy);
         Assert.Equal(expected.CancelReason, Json.String(booking, "cancelReason"));
         Assert.Equal(expected.CreatedAt, Json.String(booking, "createdAt"));
+    }
+
+    /// <summary>The booking's catering order (RES-4), or null when it has none.</summary>
+    public static void AssertCatering(JsonElement catering, ExpectedCatering? expected)
+    {
+        if (expected is null)
+        {
+            Assert.Equal(JsonValueKind.Null, catering.ValueKind);
+            return;
+        }
+
+        Assert.Equal(expected.ItemId, Json.Property(catering, "itemId").GetGuid());
+        Assert.Equal(expected.ItemName, Json.String(catering, "itemName"));
+        Assert.Equal(expected.Headcount, Json.Property(catering, "headcount").GetInt32());
+        Assert.Equal(expected.Notes, Json.String(catering, "notes"));
+        Assert.Equal(expected.Status, Json.String(catering, "status"));
     }
 
     /// <summary>Reads <c>GET /api/bookings/{id}</c> with the client's token and compares it (testing C2's full read-back).</summary>
