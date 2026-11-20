@@ -361,7 +361,7 @@ nodes:
   migrations: false
   budget: 1.5h
   status: in_progress
-  attempts: 0
+  attempts: 1
   signed_off: null
   cut: []
   acceptance: ['Given the seeded e2e app signed in as Sam (Member) with GET /api/bookings held, When /bookings is in its
