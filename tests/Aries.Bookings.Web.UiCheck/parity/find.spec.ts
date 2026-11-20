@@ -18,6 +18,9 @@ async function openSignedIn(page: Page) {
   await signedInAs(page, 'Member');
 }
 
+const OUT_OF_HOURS_SEARCH = { ...READY_SEARCH, start: '18:00', end: '20:00' };
+const OVERFLOW_SEARCH = { date: '24/11/2026', start: '08:00', end: '09:00', people: 2, features: [] };
+
 const states: Record<string, Reach> = {
   ready: async (page) => {
     await openSignedIn(page);
@@ -45,6 +48,24 @@ const states: Record<string, Reach> = {
     await answer(page, api('GET', '/api/availability'), 500, problem(500, 'Something went wrong'));
     await fillSearch(page, READY_SEARCH);
     await expect(results(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
+  },
+
+  // F5 (CON-4, CON-10). out-of-hours: Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen (variant find-out-of-hours),
+  // past the rooms' 19:00 close, so the real API offers none. overflow: Room, Tue 24/11/2026 08:00–09:00 for 2 with
+  // no features: all six rooms are free and allowed, each with its rules. Left: nudge (UTIL-4, F6), proposal (AGENT-4, F7).
+  'out-of-hours': async (page) => {
+    await openSignedIn(page);
+    await openFind(page, OUT_OF_HOURS_SEARCH);
+    await expect(results(page)).toContainText('No room can be booked 18:00–20:00.');
+  },
+
+  // The signed overflow cards carry each room's rules; Board Room's include CON-9's words (derived.json, the API's
+  // RuleText for seed constraint 012), so the state is reached once they are on its card.
+  overflow: async (page) => {
+    await openSignedIn(page);
+    await openFind(page, OVERFLOW_SEARCH);
+    await expect(resultCards(page)).toHaveCount(6);
+    await expect(resultCards(page).filter({ hasText: 'Board Room' }).locator('.k-resource-card__rules')).toContainText('Needs an admin’s approval');
   },
 };
 
@@ -169,4 +190,33 @@ test('RES-3 · Finding F4/11 · find · empty · a 60-character action label wra
   expect(g.lines, 'the 60-character label wraps onto more than one line').toBeGreaterThan(1);
   expectInsideTheEmptyState(g);
   expect(g.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(390);
+});
+
+// --- F5 -----------------------------------------------------------------------------------------------------------------
+
+// CON-10 on the real API: each card's rules are the words its `AvailabilityResult.rules` carried, in the API's order,
+// joined as the signed card joins them, and no words of the screen's own.
+test('CON-10 · find · Room 24/11/2026 08:00–09:00 for 2: each of the six cards shows the rules the availability answer sent for it, in order', async ({ page }) => {
+  await openSignedIn(page);
+  const read = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/availability');
+  await openFind(page, OVERFLOW_SEARCH);
+  const answered = (await (await read).json()) as { resource: { name: string }; rules: { ruleId: string; text: string }[] }[];
+
+  expect(answered.map((r) => r.resource.name).sort(), 'the six rooms the API offers').toEqual(
+    ['Board Room', 'Focus Pod 1', 'Focus Pod 2', 'Hampstead', 'Kew', 'Thames']);
+  await expect(resultCards(page)).toHaveCount(answered.length);
+  for (const result of answered) {
+    expect(result.rules.length, `the API sends ${result.resource.name}’s rules`).toBeGreaterThan(0);
+    const card = resultCards(page).filter({ hasText: result.resource.name });
+    await expect(card.locator('.k-resource-card__rules')).toHaveText(`Rules ${result.rules.map((r) => r.text).join(' · ')}`);
+  }
+});
+
+// CON-4: a search outside the rooms' hours offers nothing, and says why in the signed words.
+test('CON-4 · find · Room 24/11/2026 18:00–20:00 offers no room and says rooms can be booked Mon–Fri 08:00–19:00, naming CON-4', async ({ page }) => {
+  await states['out-of-hours'](page);
+
+  await expect(results(page)).toContainText('Rooms can be booked Mon–Fri 08:00–19:00; 18:00–20:00 runs outside it. Move it inside those hours.');
+  await expect(results(page)).toContainText('CON-4');
+  await expect(resultCards(page)).toHaveCount(0);
 });

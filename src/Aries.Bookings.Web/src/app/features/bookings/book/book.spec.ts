@@ -3,9 +3,14 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { fields400, newBooking, page, resources } from '../../../../testing/f4-bookings';
+import { ApiResource, fields400, newBooking, page, resources, serverError } from '../../../../testing/f4-bookings';
+import {
+  DESIGN_NOW, activeUsers, cateredThames, cateringItems, driversOnly, menu, pendingBoardRoom, poolCar2, rules as f5Rules, sessionOf,
+  thamesForJordan, twoRulesBroken, users,
+} from '../../../../testing/f5-constraints';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
+import { SessionStore } from '../../../core/auth/session.store';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
@@ -504,5 +509,306 @@ describe('Book · opened from Find with navigation state', () => {
 
     await answerTheOneRead();
     expectTheApisThames();
+  });
+});
+
+// F5 on the book screen (docs/design/screens/book): the rules panel (CON-10), every violation of one 422 (BOOK-3), the
+// catering add-on (RES-4), booking for someone else (BOOK-10, Admin only) and a booking that waits for approval
+// (CON-9). The rule words are the API's `RuleText[]` from GET /api/resources/{id}/rules (derived.json's words); the
+// screen shows them and never words of its own. The 422s are variants violations-422 and car-422, word for word. The
+// session is seed.json's Sam Okafor (Member) or Priya Shah (Admin) at the design now, Mon 23/11/2026 10:00 London.
+// Bodies are api-contract C8.6's, compared with exact equality (F3/8). The screen keeps the F4 behaviour its earlier
+// tests above prove: with no catering and nobody else chosen, the body is the five F4 fields alone.
+describe('Book · F5 rules, violations, catering, book-for and approval', () => {
+  asAnEnUsBrowserInNewYork();
+
+  let fixture: ComponentFixture<Book>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<Book>>;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(DESIGN_NOW));
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    sessionStorage.clear();
+  });
+
+  type Who = 'Admin' | 'Member';
+  interface Opening { resource?: ApiResource; start?: string; end?: string; attendees?: string; as?: Who }
+
+  function configure(as: Who) {
+    TestBed.configureTestingModule({
+      imports: [Book],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    TestBed.inject(SessionStore).set(sessionOf(as === 'Admin' ? users.priya : users.sam));
+    backend = TestBed.inject(HttpTestingController);
+  }
+
+  /** A Book screen for `resource` and the slot (Thames, Tue 24/11/2026 14:00–15:00, 6 people unless given). */
+  async function mount(o: Opening = {}) {
+    fixture = TestBed.createComponent(Book);
+    fixture.componentRef.setInput('resourceId', (o.resource ?? thames).id);
+    fixture.componentRef.setInput('start', o.start ?? '2026-11-24T14:00:00Z');
+    fixture.componentRef.setInput('end', o.end ?? '2026-11-24T15:00:00Z');
+    fixture.componentRef.setInput('attendees', o.attendees ?? '6');
+    s = screenOf(fixture);
+    await s.settle();
+  }
+
+  async function open(o: Opening = {}) {
+    configure(o.as ?? 'Member');
+    await mount(o);
+  }
+
+  const rulesUrl = (id: string) => `/api/resources/${id}/rules`;
+  const ruleReads = (id: string) => backend.match((r) => r.method === 'GET' && r.url === rulesUrl(id));
+  const menuReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/catering-items');
+  const userReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/users');
+
+  /** Answers every read the screen has sent: the resource, the session's resource list, its rules, the catering menu
+   * and (for an Admin) the users. */
+  async function answerReads(resource: ApiResource = thames, ruleList: readonly { ruleId: string; text: string }[] = f5Rules.thames) {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${resource.id}`)) read.flush(resource);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === '/api/resources')) read.flush(page([resources.boardRoom, thames, kew]));
+    for (const read of ruleReads(resource.id)) read.flush(ruleList);
+    for (const read of menuReads()) read.flush(menu);
+    for (const read of userReads()) read.flush(page(activeUsers));
+    await s.settle();
+  }
+
+  const form = () => s.region('booking-form');
+  const panel = () => s.mustFind(s.region('rules-panel'), 'the rules-panel region');
+  const catering = () => s.mustFind(s.region('catering'), 'the catering region');
+  const success = () => s.region('success');
+  const creates = (): TestRequest[] => backend.match((r) => r.method === 'POST' && r.url === '/api/bookings');
+  const bookButton = (name = 'Thames') => s.button(form(), new RegExp(`^(Book ${name}|Booking…)$`));
+  const select = (root: ParentNode | null, label: string) => s.control(root, label) as unknown as HTMLSelectElement;
+  const optionTexts = (el: HTMLSelectElement) => [...el.options].map((o) => words(o));
+  const items = (root: ParentNode | null) => [...(root?.querySelectorAll('li') ?? [])].map((li) => words(li));
+
+  /** Picks the option a person reads as `text`, whatever its value. */
+  function choose(el: HTMLSelectElement, text: string) {
+    const option = s.mustFind([...el.options].find((o) => words(o) === text), `the option "${text}"`);
+    el.value = option.value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  /** The POST body with its instants in one spelling. */
+  const bodyOf = (sent: TestRequest | undefined) => {
+    const body = s.mustFind(sent, 'a POST /api/bookings').request.body as Record<string, unknown>;
+    return { ...body, start: instant(body['start']), end: instant(body['end']) };
+  };
+
+  async function titleAndBook(title = 'Team workshop', name = 'Thames') {
+    s.type(s.control(form(), 'Title'), title);
+    await s.settle();
+    bookButton(name).click();
+    await s.settle();
+  }
+
+  it('CON-10 · the rules panel reads GET /api/resources/{id}/rules once and shows Rules for Thames: the API’s five words, each with its rule ID, in the API’s order', async () => {
+    await open();
+    const reads = ruleReads(thames.id);
+    expect(reads.length, `GET ${rulesUrl(thames.id)} requests`).toBe(1);
+    reads[0].flush(f5Rules.thames);
+    await answerReads();
+
+    expect(words(panel())).toContain('Rules for Thames');
+    expect(words(panel())).toContain('5 rules apply');
+    expect(items(panel())).toEqual(f5Rules.thames.map((r) => `${r.text} ${r.ruleId}`));
+  });
+
+  it('CON-10 · the panel shows what the API sends for the resource: Kew’s rules say Up to 6 people, and no word of Thames’s', async () => {
+    await open({ resource: kew });
+    await answerReads(kew, f5Rules.kew);
+
+    expect(words(panel())).toContain('Rules for Kew');
+    expect(items(panel())).toEqual(f5Rules.kew.map((r) => `${r.text} ${r.ruleId}`));
+    expect(words(panel())).not.toContain('Up to 8 people');
+  });
+
+  it('CON-10 · the rules read failing shows the signed line in the booking form, with its trace ID', async () => {
+    await open();
+    for (const read of ruleReads(thames.id)) read.flush(serverError('00-f5-rules-500'), { status: 500, statusText: 'Server Error' });
+    await answerReads();
+
+    expect(words(form())).toContain('The rules for Thames did not load, so this booking can’t be checked yet. Reload the page to try again.');
+    expect(words(form())).toContain('00-f5-rules-500');
+  });
+
+  it('BOOK-3 · one 422 lists both violations at once: the summary and the violation list show each detail then its rule ID, the summary takes focus, and the rules panel marks CON-1 and CON-4 as failing', async () => {
+    await open();
+    await answerReads();
+    s.type(s.control(form(), 'Date'), '25/11/2026');
+    s.type(s.control(form(), 'Start'), '16:00');
+    s.type(s.control(form(), 'End'), '21:00');
+    await titleAndBook('Offsite prep');
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    expect(bodyOf(sent[0])).toStrictEqual({
+      resourceId: thames.id, start: '2026-11-25T16:00:00.000Z', end: '2026-11-25T21:00:00.000Z', attendees: 6, title: 'Offsite prep',
+    });
+    sent[0].flush(twoRulesBroken, { status: 422, statusText: 'Unprocessable Entity' });
+    await s.settle();
+
+    const expected = twoRulesBroken.violations.map((v) => `${v.detail} ${v.ruleId}`);
+    const summary = s.mustFind(s.region('error-summary'), 'the error-summary region');
+    expect(items(summary), 'the error summary lists every violation').toEqual(expected);
+    expect(items(s.region('violation-list')), 'the violation list lists every violation').toEqual(expected);
+    expect(summary.contains(document.activeElement), 'the error summary has focus after the refused submit').toBe(true);
+    expect(words(panel())).toContain('5 rules apply · 2 fail');
+    const marked = [...panel().querySelectorAll('li')].map((li) => ({ rule: words(li).split(' ').pop(), fails: words(li).startsWith('Fails ') }));
+    expect(marked).toEqual([
+      { rule: 'CON-1', fails: true }, { rule: 'CON-2', fails: false }, { rule: 'CON-3', fails: false },
+      { rule: 'CON-4', fails: true }, { rule: 'CON-5', fails: false },
+    ]);
+    expect(success()?.querySelector('[data-comp^="success-banner"]') ?? null, 'nothing booked').toBeNull();
+  });
+
+  it('BOOK-3 · a 422 with one violation (car-422, CON-6) lists it in the summary and the violation list, naming Jordan Lee and the rule', async () => {
+    await open({ resource: poolCar2 as unknown as ApiResource, start: '2026-11-24T09:00:00Z', end: '2026-11-24T13:00:00Z', attendees: '2' });
+    await answerReads(poolCar2 as unknown as ApiResource, []);
+    await titleAndBook('Client visit', 'Pool Car 2');
+    s.mustFind(creates()[0], 'the POST').flush(driversOnly, { status: 422, statusText: 'Unprocessable Entity' });
+    await s.settle();
+
+    const expected = [`${driversOnly.violations[0].detail} CON-6`];
+    expect(items(s.region('error-summary'))).toEqual(expected);
+    expect(items(s.region('violation-list'))).toEqual(expected);
+  });
+
+  it('RES-4 · the catering add-on offers No catering and the API’s menu, with the rules that apply to it in the API’s words', async () => {
+    await open();
+    const reads = menuReads();
+    expect(reads.length, 'GET /api/catering-items requests').toBe(1);
+    reads[0].flush(menu);
+    await answerReads();
+
+    expect(optionTexts(select(catering(), 'Item'))).toEqual(['No catering', ...menu.map((i) => i.name)]);
+    expect(words(catering())).toContain('Catering: order 24 h ahead · Up to 8 people');
+    expect(words(catering())).toContain('Thames seats 8');
+  });
+
+  it('RES-4 · with Sandwich platter for 6 chosen, Book Thames posts exactly C8.6’s body with catering {itemId, headcount, notes: null}, and the 201 shows Sandwich platter · 6 on the booking', async () => {
+    await open();
+    await answerReads();
+    choose(select(catering(), 'Item'), 'Sandwich platter');
+    s.type(s.control(catering(), 'Headcount'), '6');
+    await titleAndBook();
+
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    expect(bodyOf(sent[0])).toStrictEqual({
+      resourceId: thames.id, start: '2026-11-24T14:00:00.000Z', end: '2026-11-24T15:00:00.000Z', attendees: 6, title: 'Team workshop',
+      catering: { itemId: cateringItems.sandwiches.id, headcount: 6, notes: null },
+    });
+    sent[0].flush(cateredThames, { status: 201, statusText: 'Created' });
+    await s.settle();
+    expect(words(success()?.querySelector('[data-comp^="booking-card"]'))).toContain('Sandwich platter · 6');
+  });
+
+  it('UX-2 · with catering chosen, Book Thames is disabled and aria-busy while the POST is in flight, and a double click sends one', async () => {
+    await open();
+    await answerReads();
+    choose(select(catering(), 'Item'), 'Coffee and tea');
+    s.type(s.control(catering(), 'Headcount'), '6');
+    s.type(s.control(form(), 'Title'), 'Team workshop');
+    await s.settle();
+    bookButton().click();
+    bookButton().click();
+    await s.settle();
+
+    expect(creates().length, 'POST /api/bookings requests for a double click').toBe(1);
+    expect(bookButton().disabled).toBe(true);
+    expect(bookButton().getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('UX-3 · the rules and the menu are read once per session: a second Book screen for Thames sends neither read and still shows them', async () => {
+    await open();
+    expect(ruleReads(thames.id).map((r) => r.flush(f5Rules.thames)).length, 'the first screen’s rules reads').toBe(1);
+    expect(menuReads().map((r) => r.flush(menu)).length, 'the first screen’s menu reads').toBe(1);
+    await answerReads();
+    fixture.destroy();
+    await mount();
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${thames.id}`)) read.flush(thames);
+    await s.settle();
+
+    expect(ruleReads(thames.id).length, 'rules reads on the second screen').toBe(0);
+    expect(menuReads().length, 'menu reads on the second screen').toBe(0);
+    expect(items(panel())).toEqual(f5Rules.thames.map((r) => `${r.text} ${r.ruleId}`));
+    expect(optionTexts(select(catering(), 'Item'))).toEqual(['No catering', ...menu.map((i) => i.name)]);
+  });
+
+  it('UX-3 · a booking made (201) clears the cache: the next Book screen reads the rules and the menu again', async () => {
+    await open();
+    expect(ruleReads(thames.id).map((r) => r.flush(f5Rules.thames)).length, 'the first screen’s rules reads').toBe(1);
+    await answerReads();
+    await titleAndBook();
+    s.mustFind(creates()[0], 'the POST').flush(newBooking(thames, '2026-11-24T14:00:00Z', '2026-11-24T15:00:00Z'), { status: 201, statusText: 'Created' });
+    await s.settle();
+    fixture.destroy();
+    await mount();
+
+    expect(ruleReads(thames.id).length, 'rules reads after the write').toBe(1);
+    expect(menuReads().length, 'menu reads after the write').toBe(1);
+  });
+
+  it('BOOK-10 · for an Admin, Book for reads GET /api/users?active=true and offers the seven active users; choosing Jordan Lee posts forUserId with exactly C8.6’s body', async () => {
+    await open({ as: 'Admin' });
+    const reads = userReads();
+    expect(reads.length, 'GET /api/users requests').toBe(1);
+    expect(reads[0].request.params.get('active'), 'only active users are offered (the API filters, C4.3)').toBe('true');
+    reads[0].flush(page(activeUsers));
+    await answerReads();
+
+    const forWhom = select(s.mustFind(s.region('book-for'), 'the book-for region'), 'Book for');
+    expect(optionTexts(forWhom)).toEqual(activeUsers.map((u) => u.name));
+    choose(forWhom, 'Jordan Lee');
+    await titleAndBook();
+
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    expect(bodyOf(sent[0])).toStrictEqual({
+      resourceId: thames.id, start: '2026-11-24T14:00:00.000Z', end: '2026-11-24T15:00:00.000Z', attendees: 6, title: 'Team workshop',
+      forUserId: users.jordan.id,
+    });
+    sent[0].flush(thamesForJordan, { status: 201, statusText: 'Created' });
+    await s.settle();
+    expect(words(success()?.querySelector('[data-comp^="booking-card"]'))).toContain('For Jordan Lee');
+  });
+
+  it('BOOK-10 · for a Member the screen shows the rules and the catering add-on but no Book for, and reads no users', async () => {
+    await open({ as: 'Member' });
+    await answerReads();
+
+    expect(items(panel())).toEqual(f5Rules.thames.map((r) => `${r.text} ${r.ruleId}`));
+    expect(catering()).toBeTruthy();
+    expect(s.region('book-for'), 'no book-for region for a Member').toBeNull();
+    expect(userReads().length, 'GET /api/users requests').toBe(0);
+  });
+
+  it('CON-9 · a 201 with status Pending reads as Sent for approval, says an admin approves it before it is confirmed, and the card says Pending, never Booked', async () => {
+    await open({ resource: resources.boardRoom, start: '2026-11-24T10:00:00Z', end: '2026-11-24T11:00:00Z', attendees: '2' });
+    await answerReads(resources.boardRoom, f5Rules.boardRoom);
+    await titleAndBook('Team workshop', 'Board Room');
+    s.mustFind(creates()[0], 'the POST').flush(pendingBoardRoom, { status: 201, statusText: 'Created' });
+    await s.settle();
+
+    const banner = s.mustFind(success()?.querySelector('[data-comp^="success-banner"]'), 'the success banner');
+    expect(words(banner.querySelector('.k-success-banner__word'))).toBe('Sent for approval');
+    expect(words(banner)).toContain('An admin approves it before it is confirmed.');
+    expect(words(banner)).not.toContain('Booked');
+    const card = s.mustFind(success()?.querySelector('[data-comp^="booking-card"]'), 'the booking card');
+    expect(words(card)).toContain('Pending');
+    expect(words(card)).toContain('Needs an admin’s approval CON-9');
   });
 });

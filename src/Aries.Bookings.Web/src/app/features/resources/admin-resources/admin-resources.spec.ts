@@ -5,7 +5,9 @@ import { provideRouter } from '@angular/router';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
+import * as f5 from '../../../../testing/f5-constraints';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
+import { screenOf } from '../../../../testing/screen-harness';
 import { AdminResources } from './admin-resources';
 
 // UX-2, UX-3, RES-1 on the admin-resources screen (docs/design/screens/admin-resources). Rows are seed.json's nine
@@ -247,5 +249,160 @@ describe('AdminResources', () => {
     const h1 = mustFind(header.querySelector('h1'), 'the h1');
     expect(words(h1)).toBe('Resources');
     expect(back[0].compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING, 'the link comes before the h1').toBeTruthy();
+  });
+});
+
+// F5 (RES-4, UX-2, UX-3): the catering menu (docs/design/screens/admin-resources, region catering-items, "Catering
+// menu"). Items are seed.json's five (api-contract C9 `CateringItem`); variant catering-retire retires Fruit bowl.
+// The signed region draws the list with each item's status and a Retire button per active item, and one "New menu
+// item" field with "Add menu item"; it draws no rename control and no reason for a retirement (the tester's receipt
+// names both: PUT /api/catering-items/{id} is covered at the service, and the API asks a retirement for a reason).
+// The add body is the red API tests' `{name, description}`, compared with exact equality (F3/8); an item added by name
+// alone carries that name as its description, as each seed item does. The fixture has no row for an added item, so
+// the red API tests' Cheese board stands in.
+describe('AdminResources · the catering menu (RES-4)', () => {
+  let fixture: ComponentFixture<AdminResources>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<AdminResources>>;
+  const cheeseBoard = { id: '00000000-0000-4000-8000-3000000f5001', name: 'Cheese board', description: 'Cheese board', retired: false };
+  const withFruitRetired = f5.menu.map((item) => (item.id === f5.fruitBowlRetired.id ? f5.fruitBowlRetired : item));
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResources],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResources);
+    s = screenOf(fixture);
+    await s.settle();
+    for (const read of backend.match((r) => r.method === 'GET' && (r.url === '/api/resources' || r.url.startsWith('/api/resources?')))) {
+      read.flush(page(seedResources));
+    }
+    await s.settle();
+  });
+
+  const menuReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/catering-items');
+  const adds = () => backend.match((r) => r.method === 'POST' && r.url === '/api/catering-items');
+  const retirements = () => backend.match((r) => r.method === 'POST' && r.url === `/api/catering-items/${f5.cateringItems.fruit.id}/retirement`);
+  const menuRegion = () => s.mustFind(s.region('catering-items'), 'the catering-items region');
+  /** Each row as [item, status]. */
+  const rows = () => [...menuRegion().querySelectorAll('tbody tr')].map((tr) => [words(tr.querySelector('th')), words(tr.querySelector('td'))]);
+  const addButton = () => s.button(menuRegion(), /^(Add menu item|Adding…)$/);
+
+  async function answerMenu(items: unknown[] = f5.menu) {
+    for (const read of menuReads()) read.flush(items);
+    await s.settle();
+  }
+
+  it('RES-4 · the menu reads GET /api/catering-items once and lists each item with its status, a Retire button for each active one', async () => {
+    const reads = menuReads();
+    expect(reads.length, 'GET /api/catering-items requests').toBe(1);
+    reads[0].flush(withFruitRetired);
+    await s.settle();
+
+    expect(rows()).toEqual([
+      ['Coffee and tea', 'Active'], ['Breakfast pastries', 'Active'], ['Sandwich platter', 'Active'], ['Fruit bowl', 'Retired'], ['Vegan lunch box', 'Active'],
+    ]);
+    expect(s.buttons(menuRegion(), /^Retire /).map((b) => words(b))).toEqual([
+      'Retire Coffee and tea', 'Retire Breakfast pastries', 'Retire Sandwich platter', 'Retire Vegan lunch box',
+    ]);
+  });
+
+  it('RES-4 · Add menu item posts exactly {name, description} and lists Cheese board only after the 201', async () => {
+    await answerMenu();
+    s.type(s.control(menuRegion(), 'New menu item'), 'Cheese board');
+    await s.settle();
+    addButton().click();
+    await s.settle();
+
+    const sent = adds();
+    expect(sent.length, 'POST /api/catering-items requests').toBe(1);
+    expect(sent[0].request.body).toStrictEqual({ name: 'Cheese board', description: 'Cheese board' });
+    expect(rows().map(([name]) => name), 'nothing listed before the 201').not.toContain('Cheese board');
+    sent[0].flush(cheeseBoard, { status: 201, statusText: 'Created' });
+    await s.settle();
+    await answerMenu([...f5.menu, cheeseBoard]);
+
+    expect(rows()).toContainEqual(['Cheese board', 'Active']);
+  });
+
+  it('UX-2 · Add menu item is disabled and aria-busy while the POST is in flight, and a double click sends one', async () => {
+    await answerMenu();
+    s.type(s.control(menuRegion(), 'New menu item'), 'Cheese board');
+    await s.settle();
+    addButton().click();
+    addButton().click();
+    await s.settle();
+
+    expect(adds().length, 'POST /api/catering-items requests for a double click').toBe(1);
+    expect(addButton().disabled).toBe(true);
+    expect(addButton().getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('RES-4 · Retire Fruit bowl posts one …/retirement and the row reads Retired only after the 200', async () => {
+    await answerMenu();
+    s.button(menuRegion(), /^Retire Fruit bowl$/).click();
+    await s.settle();
+    // A confirm step with a reason, if the screen asks for one, is answered with the red API tests' reason.
+    const reasonField = s.findControl(menuRegion(), 'Reason');
+    if (reasonField) {
+      s.type(reasonField, 'Supplier stopped making them');
+      await s.settle();
+      const confirm = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/);
+      confirm[confirm.length - 1].click();
+      await s.settle();
+    }
+
+    const sent = retirements();
+    expect(sent.length, 'POST …/retirement requests').toBe(1);
+    expect(rows().find(([name]) => name === 'Fruit bowl')?.[1], 'still Active before the 200').toBe('Active');
+    sent[0].flush(f5.fruitBowlRetired);
+    await s.settle();
+    await answerMenu(withFruitRetired);
+
+    expect(rows().find(([name]) => name === 'Fruit bowl')?.[1]).toBe('Retired');
+    expect(s.buttons(menuRegion(), /^Retire Fruit bowl$/), 'no Retire button for a retired item').toEqual([]);
+  });
+
+  it('UX-2 · Retire Fruit bowl is disabled and aria-busy while its POST is in flight, and a double click sends one', async () => {
+    await answerMenu();
+    const retire = s.button(menuRegion(), /^Retire Fruit bowl$/);
+    retire.click();
+    retire.click();
+    await s.settle();
+    const reasonField = s.findControl(menuRegion(), 'Reason');
+    if (reasonField) {
+      s.type(reasonField, 'Supplier stopped making them');
+      await s.settle();
+      const confirm = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/);
+      confirm[confirm.length - 1].click();
+      confirm[confirm.length - 1].click();
+      await s.settle();
+    }
+
+    expect(retirements().length, 'POST …/retirement requests for a double click').toBe(1);
+    const busy = s.buttons(menuRegion(), /^(Retire Fruit bowl|Retiring…)$/).filter((b) => b.getAttribute('aria-busy') === 'true');
+    expect(busy.length, 'the retire control is aria-busy').toBe(1);
+    expect(busy[0].disabled).toBe(true);
+  });
+
+  it('UX-3 · the menu is held for the session: a second Resources screen shows it with no second GET', async () => {
+    await answerMenu();
+    fixture.destroy();
+    fixture = TestBed.createComponent(AdminResources);
+    s = screenOf(fixture);
+    await s.settle();
+    for (const read of backend.match((r) => r.method === 'GET' && (r.url === '/api/resources' || r.url.startsWith('/api/resources?')))) {
+      read.flush(page(seedResources));
+    }
+    await s.settle();
+
+    expect(menuReads().length, 'GET /api/catering-items on the second screen').toBe(0);
+    expect(rows().map(([name]) => name)).toEqual(f5.menu.map((i) => i.name));
   });
 });

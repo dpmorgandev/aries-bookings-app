@@ -25,3 +25,6 @@
 2026-11-20T16:00:26Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.QuotaConcurrencyTests · exit 0 · HEAD d36758e
 2026-11-20T16:00:44Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.RulesAndPreviewEndpointTests · exit 0 · HEAD d36758e
 2026-11-20T16:00:54Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests (guards) · exit 0 · HEAD d36758e
+2026-11-20T16:57:15Z · red-web · npm run build (node@24) · exit 0 · HEAD cfd916b
+2026-11-20T16:57:28Z · red-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD cfd916b
+2026-11-20T16:58:04Z · note · npm test with --reporters=json exited 0 with 55 failing (the new F5 specs; json numFailedTests 55, success false); plain 'npm test' exits 1 on the same tree. The g2 web command's exit code alone cannot fail the gate; read numFailedTests · HEAD cfd916b

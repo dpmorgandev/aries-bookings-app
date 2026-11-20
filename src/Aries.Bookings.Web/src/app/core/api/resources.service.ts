@@ -106,8 +106,26 @@ export interface BlockResult {
   clashingBookings: Booking[];
 }
 
+/** api-contract C9 amendment AC `CateringItem` (RES-4): an item of the catering menu. */
+export interface CateringItem {
+  id: string;
+  name: string;
+  description: string;
+  retired: boolean;
+}
+
+/** `POST /api/catering-items` and `PUT /api/catering-items/{id}` body (RES-4). */
+export interface CateringItemInput {
+  name: string;
+  description: string;
+}
+
 /** api-contract C4 (API-4): the largest page, so one read shows every resource the office has. */
 const LARGEST_PAGE = 100;
+
+function notBuilt(method: string, ...args: unknown[]): never {
+  throw new Error(`ResourcesService.${method} (${args.length} arguments) is a red shell; F5 green builds it`);
+}
 
 @Injectable({ providedIn: 'root' })
 export class ResourcesService {
@@ -164,5 +182,27 @@ export class ResourcesService {
   /** `POST /api/resources/{id}/blocks` with `key` on the request's IDEMPOTENCY_KEY context (RES-5, API-5). */
   block(id: string, body: BlockInput, key: string): Observable<BlockResult> {
     return this.http.post<BlockResult>(`/api/resources/${id}/blocks`, body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });
+  }
+
+  // --- RES-4, the catering menu (api-contract C8.3). Red shells (F5): each throws until green builds it. -----------
+
+  /** `GET /api/catering-items` through the session cache, key `catering-items` (UX-3). */
+  cateringItems(): Observable<CateringItem[]> {
+    return notBuilt('cateringItems');
+  }
+
+  /** `POST /api/catering-items` `{name, description}` (Admin). */
+  addCateringItem(body: CateringItemInput): Observable<CateringItem> {
+    return notBuilt('addCateringItem', body);
+  }
+
+  /** `PUT /api/catering-items/{id}` `{name, description}` (Admin). */
+  renameCateringItem(id: string, body: CateringItemInput): Observable<CateringItem> {
+    return notBuilt('renameCateringItem', id, body);
+  }
+
+  /** `POST /api/catering-items/{id}/retirement` `{reason}` (Admin). */
+  retireCateringItem(id: string, reason: string): Observable<CateringItem> {
+    return notBuilt('retireCateringItem', id, reason);
   }
 }

@@ -53,13 +53,23 @@ export interface Booking {
   createdAt: string;
 }
 
-/** `POST /api/bookings` body (api-contract C8.6), without the optional `catering` and `forUserId`. */
+/** `catering` of the create and change bodies (api-contract C8.6, RES-4): an add-on to a room booking. */
+export interface CateringOrder {
+  itemId: string;
+  headcount: number;
+  notes: string | null;
+}
+
+/** `POST /api/bookings` body (api-contract C8.6). `catering` (RES-4) and `forUserId` (BOOK-10, Admin only) are sent
+ * only when the form sets them; absent, the body is the five fields alone. */
 export interface BookingInput {
   resourceId: string;
   start: string;
   end: string;
   attendees: number;
   title: string;
+  catering?: CateringOrder;
+  forUserId?: string;
 }
 
 /** `PUT /api/bookings/{id}` body (api-contract C8.6): the create body minus `resourceId` and `forUserId`. */
