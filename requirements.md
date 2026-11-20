@@ -359,3 +359,4 @@ constraints, blocks and bookings.
 - 2026-11-20 · F11/2 · David: "Yes, add it (Recommended)" · Criterion F11-2.2 adds to USER-2: every e2e run writes probe.log in its run folder, one timed line per sign-in and API request, so a stall names its layer (also answers bug2/5 criterion 5.2).
 - 2026-11-20 · F11/1 · David: "Keep 'L4, 8 seats' (Recommended)" · Book's page header shows the API's location text ("L4, 8 seats"); the signed page's "L4" came from the seed and is a known difference, not a defect.
 - 2026-11-20 · bug2/5 · David: "Yes, answered by F11/2 (Recommended)" · bug2/5 criteria 5.1 and 5.2 are answered by F11-2.1 and F11-2.2; bug2/5 closes when F11/2 is fixed.
+- 2026-11-20 · F5 · David: "Amend C4 to 409 (Recommended)" · api-contract C4: approving or rejecting a booking that is not pending (CON-9) and retiring a catering item already retired (RES-4) are 409 state conflicts, like BOOK-4 and RES-2; CON-9 leaves the 422 row.

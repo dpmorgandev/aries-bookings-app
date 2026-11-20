@@ -211,9 +211,9 @@ No `alternatives` here: CON-1 is not in C2.5's list, because another slot or res
 | 401 / 403 | C3 |
 | 404 | unknown id |
 | 403 (ownership) | a Member acting on, or reading, another user's booking (`Forbidden`, BOOK-4 / USER-2) |
-| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired, RES-5 changing a block (F4/8); an `Idempotency-Key` still in progress (C11) |
+| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired, RES-5 changing a block (F4/8), CON-9 approving or rejecting a booking that is not pending, RES-4 retiring a catering item already retired (F5, David 2026-11-20); an `Idempotency-Key` still in progress (C11) |
 | 413 / 429 / 500 | C1.6, C3.8, C2.7 |
-| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, CON-9, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
+| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
 | 503 | assistant without a key or OpenAI unreachable (assistant.spec) |
 
 Order per request (each step returns on failure; architecture C4): 400 shape → 401 → 403 role → idempotency on
