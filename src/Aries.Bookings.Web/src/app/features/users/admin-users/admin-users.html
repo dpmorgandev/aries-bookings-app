@@ -23,223 +23,221 @@
   </div>
 </ng-template>
 
-<main class="s-page" id="main-admin-users">
-  <div class="s-stack-loose">
-    <div class="s-stack" data-region="page-header" data-req="">
-      <header class="k-page-header" data-comp="page-header · layout · default">
-        <div class="k-page-header__row">
-          <div class="k-page-header__heading">
-            <h1 class="k-page-header__title">Users</h1>
-          </div>
+<div class="s-stack-loose">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">Users</h1>
         </div>
-      </header>
-    </div>
+      </div>
+    </header>
+  </div>
 
-    <section class="s-stack" data-region="user-table" data-req="USER-1 USER-3 CON-6 API-4" aria-label="Users" [attr.aria-busy]="isLoading() ? 'true' : null">
-      @if (tableProblem(); as problem) {
-        <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
-      }
-      @if (loadProblem(); as problem) {
-        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-          <ng-container *ngTemplateOutlet="alertIcon" />
-          <div class="k-inline-alert__body">
-            @if (problem.status === 403) {
-              <p class="k-inline-alert__title">You don’t have access to this.</p>
-              <p class="k-inline-alert__text">{{ problem.detail }}</p>
-            } @else {
-              <p class="k-inline-alert__title">The users didn’t load.</p>
-              <p class="k-inline-alert__text">The server didn’t answer. Load the users again; if it fails again, quote the trace ID.</p>
-            }
-            @if (problem.traceId) {
-              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
-            }
-          </div>
-          @if (problem.status !== 403) {
-            <button type="button" class="k-button k-inline-alert__action" (click)="load()">Load users again</button>
+  <section class="s-stack" data-region="user-table" data-req="USER-1 USER-3 CON-6 API-4" aria-label="Users" [attr.aria-busy]="isLoading() ? 'true' : null">
+    @if (tableProblem(); as problem) {
+      <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
+    }
+    @if (loadProblem(); as problem) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="alertIcon" />
+        <div class="k-inline-alert__body">
+          @if (problem.status === 403) {
+            <p class="k-inline-alert__title">You don’t have access to this.</p>
+            <p class="k-inline-alert__text">{{ problem.detail }}</p>
+          } @else {
+            <p class="k-inline-alert__title">The users didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Load the users again; if it fails again, quote the trace ID.</p>
+          }
+          @if (problem.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
           }
         </div>
-      } @else if (rows() === null) {
-        <div class="k-skeleton" data-comp="skeleton · primitive · default">
-          <span class="k-skeleton__label">Loading</span>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-        </div>
-      } @else if (rows()?.length === 0) {
-        <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="au-empty-title">
-          <h2 class="k-empty-state__title" id="au-empty-title">No other users yet. Add a user so they can sign in.</h2>
-          <a class="k-button k-empty-state__action" href="#add-user" (click)="goTo($event, 'au-name')">
-            <span class="k-icon" data-icon="users" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>Add a user
-          </a>
-        </section>
-      } @else {
-        <div class="k-data-table" role="region" aria-labelledby="au-table-cap" tabindex="0" data-comp="data-table · pattern · default">
-          <table class="k-data-table__table">
-            <caption class="k-data-table__caption" id="au-table-cap"><strong>Users</strong> · <span class="k-num">{{ totalCount() }}</span> · only drivers can book cars</caption>
-            <thead>
-              <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Role</th>
-                <th scope="col">Driver</th>
-                <th scope="col">Sign-in</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (user of rows(); track user.id) {
-                @let isFlagging = driverFlag.busy() && flagged()?.id === user.id;
-                <tr>
-                  <th scope="row">{{ user.name }}</th>
-                  <td>{{ user.email }}</td>
-                  <td>{{ user.role }}</td>
-                  <td>
-                    @if (user.isDriver) {
-                      <span><span class="k-icon" data-icon="car" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Driver</span>
-                    } @else {
-                      <span class="k-data-table__muted">Not a driver</span>
-                    }
-                    @if (user.active) {
-                      &ensp;<button type="button" class="k-button" data-comp="button · primitive · default" [disabled]="driverFlag.busy()"
-                        [attr.aria-busy]="isFlagging ? 'true' : null"
-                        [attr.aria-label]="(isFlagging ? 'Setting driver flag for ' : user.isDriver ? 'Remove driver flag for ' : 'Set driver flag for ') + user.name + (isFlagging ? '…' : '')"
-                        (click)="toggleDriver(user)">
-                        @if (isFlagging) {
-                          <ng-container *ngTemplateOutlet="spinnerIcon" />Setting driver flag…
-                        } @else {
-                          {{ user.isDriver ? 'Remove driver flag' : 'Set driver flag' }}
-                        }
-                      </button>
-                    }
-                  </td>
-                  <td>
-                    @if (user.active) {
-                      <span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default"
-                        [disabled]="deactivation.busy()" (click)="askToDeactivate(user)">Deactivate {{ user.name }}</button>
-                    } @else {
-                      <span class="k-status-tag k-status-tag--deactivated" data-comp="status-tag · primitive · deactivated"><span class="k-icon" data-icon="user-x" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="17" x2="22" y1="8" y2="13" /><line x1="22" x2="17" y1="8" y2="13" /></svg></span>Deactivated</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-    </section>
-
-    <section class="s-stack" data-region="add-user" data-req="USER-1 UX-2" id="add-user" aria-labelledby="au-title">
-      <h2 class="s-section-title" id="au-title">Add a user</h2>
-      @if (added(); as user) {
-        <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
-          <ng-container *ngTemplateOutlet="successIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Added</strong> {{ user.name }}, {{ user.email }}, as a {{ user.role }}. {{ user.name }} now appears in the user list.</p>
-        </div>
-      }
-      @if (addIssues().length > 0) {
-        <div #addSummary class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="au-summary-title"
-          [attr.data-comp]="addIssues().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
-          <h4 class="k-error-summary__title" id="au-summary-title">
-            <ng-container *ngTemplateOutlet="alertIcon" />
-            <span><span class="k-num">{{ addIssues().length }}</span> {{ addIssues().length === 1 ? 'field' : 'fields' }} to fix</span>
-          </h4>
-          <ul class="k-error-summary__list">
-            @for (issue of addIssues(); track $index) {
-              <li><a class="k-link" [href]="'#au-' + issue.field" (click)="goTo($event, 'au-' + issue.field)">{{ issue.message }}</a></li>
-            }
-          </ul>
-        </div>
-      }
-      @if (addProblem(); as problem) {
-        <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
-      }
-      <form class="s-stack" [formGroup]="addForm" (ngSubmit)="submitAdd()" novalidate>
-        <div class="s-columns-3">
-          @let nameIssue = addIssueOf('name');
-          <div class="k-field" [attr.data-comp]="nameIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="au-name">Name</label>
-            <input class="k-text-field" id="au-name" name="name" type="text" formControlName="name" autocomplete="off"
-              [attr.aria-invalid]="nameIssue ? 'true' : null" [attr.aria-describedby]="nameIssue ? 'au-name-error' : null"
-              [attr.data-comp]="nameIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
-            @if (nameIssue) {
-              <p class="k-field__error" id="au-name-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ nameIssue.message }}</p>
-            }
-          </div>
-          @let emailIssue = addIssueOf('email');
-          <div class="k-field" [attr.data-comp]="emailIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="au-email">Email</label>
-            <input class="k-text-field" id="au-email" name="email" type="email" formControlName="email" spellcheck="false" autocomplete="off"
-              [attr.aria-invalid]="emailIssue ? 'true' : null" [attr.aria-describedby]="emailIssue ? 'au-email-error' : null"
-              [attr.data-comp]="emailIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
-            @if (emailIssue) {
-              <p class="k-field__error" id="au-email-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ emailIssue.message }}</p>
-            }
-          </div>
-          <div class="k-field" data-comp="field · pattern · default">
-            <label class="k-field__label" for="au-role">Role</label>
-            <div class="k-select" data-comp="select · primitive · default">
-              <select class="k-select__input" id="au-role" name="role" formControlName="role">
-                <option value="Member">Member</option>
-                <option value="Admin">Admin</option>
-              </select>
-              <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-            </div>
-          </div>
-        </div>
-        <label class="k-checkbox" data-comp="checkbox · primitive · default">
-          <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" id="au-driver" name="isDriver" formControlName="isDriver"><ng-container *ngTemplateOutlet="checkIcon" /></span>
-          <span class="k-checkbox__label">Driver (can book cars)</span>
-        </label>
-        <div class="s-cluster">
-          <button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default"
-            [disabled]="add.busy()" [attr.aria-busy]="add.busy() ? 'true' : null">
-            @if (add.busy()) {
-              <ng-container *ngTemplateOutlet="spinnerIcon" />Adding user…
-            } @else {
-              Add user
-            }
-          </button>
-        </div>
-      </form>
-    </section>
-
-    @if (target() || deactivated()) {
-      <section class="s-stack" data-region="deactivate" data-req="USER-3" aria-label="Deactivate a user">
-        @if (target(); as user) {
-          <dialog class="k-confirm-dialog" open aria-labelledby="au-dlg-title" aria-describedby="au-dlg-body"
-            [attr.data-comp]="deactivation.busy() ? 'confirm-dialog · pattern · busy' : 'confirm-dialog · pattern · reason-required'">
-            <h2 class="k-confirm-dialog__title" id="au-dlg-title">Deactivate {{ user.name }}?</h2>
-            <p class="k-confirm-dialog__body k-num" id="au-dlg-body">{{ user.name }} can no longer sign in once deactivated. Nothing is deleted: their bookings stay as they are.</p>
-            <div class="k-field">
-              <label class="k-field__label" for="au-dlg-reason">Reason (required)</label>
-              <textarea #reasonField class="k-textarea" id="au-dlg-reason" name="reason" rows="3" required [formControl]="reason"
-                [attr.aria-invalid]="reasonIssue() ? 'true' : null"
-                [attr.aria-describedby]="reasonIssue() ? 'au-dlg-hint au-dlg-reason-error' : 'au-dlg-hint'"></textarea>
-              <p class="k-field__hint" id="au-dlg-hint">The activity log shows this reason.</p>
-              @if (reasonIssue(); as issue) {
-                <p class="k-field__error" id="au-dlg-reason-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ issue.message }}</p>
-              }
-            </div>
-            @if (deactivateProblem(); as problem) {
-              <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
-            }
-            <div class="k-confirm-dialog__actions">
-              <button type="button" class="k-button k-button--danger" [disabled]="deactivation.busy()"
-                [attr.aria-busy]="deactivation.busy() ? 'true' : null" (click)="confirmDeactivation()">
-                @if (deactivation.busy()) {
-                  <ng-container *ngTemplateOutlet="spinnerIcon" />Deactivating {{ user.name }}…
-                } @else {
-                  Deactivate {{ user.name }}
-                }
-              </button>
-              <button type="button" class="k-button" [disabled]="deactivation.busy()" (click)="keepActive()">Keep {{ user.name }} active</button>
-            </div>
-          </dialog>
-        } @else if (deactivated(); as user) {
-          <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
-            <ng-container *ngTemplateOutlet="successIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Deactivated</strong> {{ user.name }}. {{ user.name }} can no longer sign in. Nothing is deleted: their bookings stay as they are.</p>
-          </div>
+        @if (problem.status !== 403) {
+          <button type="button" class="k-button k-inline-alert__action" (click)="load()">Load users again</button>
         }
+      </div>
+    } @else if (rows() === null) {
+      <div class="k-skeleton" data-comp="skeleton · primitive · default">
+        <span class="k-skeleton__label">Loading</span>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+      </div>
+    } @else if (rows()?.length === 0) {
+      <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="au-empty-title">
+        <h2 class="k-empty-state__title" id="au-empty-title">No other users yet. Add a user so they can sign in.</h2>
+        <a class="k-button k-empty-state__action" href="#add-user" (click)="goTo($event, 'au-name')">
+          <span class="k-icon" data-icon="users" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>Add a user
+        </a>
       </section>
+    } @else {
+      <div class="k-data-table" role="region" aria-labelledby="au-table-cap" tabindex="0" data-comp="data-table · pattern · default">
+        <table class="k-data-table__table">
+          <caption class="k-data-table__caption" id="au-table-cap"><strong>Users</strong> · <span class="k-num">{{ totalCount() }}</span> · only drivers can book cars</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col">Driver</th>
+              <th scope="col">Sign-in</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of rows(); track user.id) {
+              @let isFlagging = driverFlag.busy() && flagged()?.id === user.id;
+              <tr>
+                <th scope="row">{{ user.name }}</th>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+                <td>
+                  @if (user.isDriver) {
+                    <span><span class="k-icon" data-icon="car" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span> Driver</span>
+                  } @else {
+                    <span class="k-data-table__muted">Not a driver</span>
+                  }
+                  @if (user.active) {
+                    &ensp;<button type="button" class="k-button" data-comp="button · primitive · default" [disabled]="driverFlag.busy()"
+                      [attr.aria-busy]="isFlagging ? 'true' : null"
+                      [attr.aria-label]="(isFlagging ? 'Setting driver flag for ' : user.isDriver ? 'Remove driver flag for ' : 'Set driver flag for ') + user.name + (isFlagging ? '…' : '')"
+                      (click)="toggleDriver(user)">
+                      @if (isFlagging) {
+                        <ng-container *ngTemplateOutlet="spinnerIcon" />Setting driver flag…
+                      } @else {
+                        {{ user.isDriver ? 'Remove driver flag' : 'Set driver flag' }}
+                      }
+                    </button>
+                  }
+                </td>
+                <td>
+                  @if (user.active) {
+                    <span>Active</span>&ensp;<button type="button" class="k-button" data-comp="button · primitive · default"
+                      [disabled]="deactivation.busy()" (click)="askToDeactivate(user)">Deactivate {{ user.name }}</button>
+                  } @else {
+                    <span class="k-status-tag k-status-tag--deactivated" data-comp="status-tag · primitive · deactivated"><span class="k-icon" data-icon="user-x" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="17" x2="22" y1="8" y2="13" /><line x1="22" x2="17" y1="8" y2="13" /></svg></span>Deactivated</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     }
-  </div>
-</main>
+  </section>
+
+  <section class="s-stack" data-region="add-user" data-req="USER-1 UX-2" id="add-user" aria-labelledby="au-title">
+    <h2 class="s-section-title" id="au-title">Add a user</h2>
+    @if (added(); as user) {
+      <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+        <ng-container *ngTemplateOutlet="successIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Added</strong> {{ user.name }}, {{ user.email }}, as a {{ user.role }}. {{ user.name }} now appears in the user list.</p>
+      </div>
+    }
+    @if (addIssues().length > 0) {
+      <div #addSummary class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="au-summary-title"
+        [attr.data-comp]="addIssues().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
+        <h4 class="k-error-summary__title" id="au-summary-title">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <span><span class="k-num">{{ addIssues().length }}</span> {{ addIssues().length === 1 ? 'field' : 'fields' }} to fix</span>
+        </h4>
+        <ul class="k-error-summary__list">
+          @for (issue of addIssues(); track $index) {
+            <li><a class="k-link" [href]="'#au-' + issue.field" (click)="goTo($event, 'au-' + issue.field)">{{ issue.message }}</a></li>
+          }
+        </ul>
+      </div>
+    }
+    @if (addProblem(); as problem) {
+      <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
+    }
+    <form class="s-stack" [formGroup]="addForm" (ngSubmit)="submitAdd()" novalidate>
+      <div class="s-columns-3">
+        @let nameIssue = addIssueOf('name');
+        <div class="k-field" [attr.data-comp]="nameIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="au-name">Name</label>
+          <input class="k-text-field" id="au-name" name="name" type="text" formControlName="name" autocomplete="off"
+            [attr.aria-invalid]="nameIssue ? 'true' : null" [attr.aria-describedby]="nameIssue ? 'au-name-error' : null"
+            [attr.data-comp]="nameIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
+          @if (nameIssue) {
+            <p class="k-field__error" id="au-name-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ nameIssue.message }}</p>
+          }
+        </div>
+        @let emailIssue = addIssueOf('email');
+        <div class="k-field" [attr.data-comp]="emailIssue ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="au-email">Email</label>
+          <input class="k-text-field" id="au-email" name="email" type="email" formControlName="email" spellcheck="false" autocomplete="off"
+            [attr.aria-invalid]="emailIssue ? 'true' : null" [attr.aria-describedby]="emailIssue ? 'au-email-error' : null"
+            [attr.data-comp]="emailIssue ? 'text-field · primitive · invalid' : 'text-field · primitive · default'">
+          @if (emailIssue) {
+            <p class="k-field__error" id="au-email-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ emailIssue.message }}</p>
+          }
+        </div>
+        <div class="k-field" data-comp="field · pattern · default">
+          <label class="k-field__label" for="au-role">Role</label>
+          <div class="k-select" data-comp="select · primitive · default">
+            <select class="k-select__input" id="au-role" name="role" formControlName="role">
+              <option value="Member">Member</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+          </div>
+        </div>
+      </div>
+      <label class="k-checkbox" data-comp="checkbox · primitive · default">
+        <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" id="au-driver" name="isDriver" formControlName="isDriver"><ng-container *ngTemplateOutlet="checkIcon" /></span>
+        <span class="k-checkbox__label">Driver (can book cars)</span>
+      </label>
+      <div class="s-cluster">
+        <button type="submit" class="k-button k-button--primary" data-comp="button · primitive · default"
+          [disabled]="add.busy()" [attr.aria-busy]="add.busy() ? 'true' : null">
+          @if (add.busy()) {
+            <ng-container *ngTemplateOutlet="spinnerIcon" />Adding user…
+          } @else {
+            Add user
+          }
+        </button>
+      </div>
+    </form>
+  </section>
+
+  @if (target() || deactivated()) {
+    <section class="s-stack" data-region="deactivate" data-req="USER-3" aria-label="Deactivate a user">
+      @if (target(); as user) {
+        <dialog class="k-confirm-dialog" open aria-labelledby="au-dlg-title" aria-describedby="au-dlg-body"
+          [attr.data-comp]="deactivation.busy() ? 'confirm-dialog · pattern · busy' : 'confirm-dialog · pattern · reason-required'">
+          <h2 class="k-confirm-dialog__title" id="au-dlg-title">Deactivate {{ user.name }}?</h2>
+          <p class="k-confirm-dialog__body k-num" id="au-dlg-body">{{ user.name }} can no longer sign in once deactivated. Nothing is deleted: their bookings stay as they are.</p>
+          <div class="k-field">
+            <label class="k-field__label" for="au-dlg-reason">Reason (required)</label>
+            <textarea #reasonField class="k-textarea" id="au-dlg-reason" name="reason" rows="3" required [formControl]="reason"
+              [attr.aria-invalid]="reasonIssue() ? 'true' : null"
+              [attr.aria-describedby]="reasonIssue() ? 'au-dlg-hint au-dlg-reason-error' : 'au-dlg-hint'"></textarea>
+            <p class="k-field__hint" id="au-dlg-hint">The activity log shows this reason.</p>
+            @if (reasonIssue(); as issue) {
+              <p class="k-field__error" id="au-dlg-reason-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ issue.message }}</p>
+            }
+          </div>
+          @if (deactivateProblem(); as problem) {
+            <ng-container *ngTemplateOutlet="problemAlert; context: { $implicit: problem }" />
+          }
+          <div class="k-confirm-dialog__actions">
+            <button type="button" class="k-button k-button--danger" [disabled]="deactivation.busy()"
+              [attr.aria-busy]="deactivation.busy() ? 'true' : null" (click)="confirmDeactivation()">
+              @if (deactivation.busy()) {
+                <ng-container *ngTemplateOutlet="spinnerIcon" />Deactivating {{ user.name }}…
+              } @else {
+                Deactivate {{ user.name }}
+              }
+            </button>
+            <button type="button" class="k-button" [disabled]="deactivation.busy()" (click)="keepActive()">Keep {{ user.name }} active</button>
+          </div>
+        </dialog>
+      } @else if (deactivated(); as user) {
+        <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+          <ng-container *ngTemplateOutlet="successIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Deactivated</strong> {{ user.name }}. {{ user.name }} can no longer sign in. Nothing is deleted: their bookings stay as they are.</p>
+        </div>
+      }
+    </section>
+  }
+</div>

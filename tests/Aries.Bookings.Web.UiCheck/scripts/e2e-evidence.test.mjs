@@ -5,10 +5,12 @@
 // folder of its own under artifacts/e2e-runs/ holding its Playwright JSON report, the failing test's error-context.md
 // and trace.zip, and the API process's log; the second run must leave the first run's folder exactly as it was.
 // It needs what `npm run e2e` needs (Docker or E2E_DATABASE, dotnet, the web app's packages); E2E_SKIP_BUILD is
-// passed through unchanged to both runs.
+// passed through unchanged to both runs. Each run's latest-report copy goes to a temp file (E2E_LATEST_REPORT), never to
+// artifacts/test-results/e2e.json, the full suite's report that the ratchet and QA read.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,12 +21,16 @@ const repo = path.resolve(uiCheck, '..', '..');
 const runsRoot = path.join(repo, 'artifacts', 'e2e-runs');
 const PROBE_TITLE = 'bug2-1.1 · evidence probe · a test that times out on purpose';
 
+/** Where these runs' latest-report copies go: a temp folder of this test file's own, removed when it ends. */
+const latestDir = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-evidence-latest-'));
+test.after(() => fs.rmSync(latestDir, { recursive: true, force: true }));
+
 /** One `npm run e2e -- --ignore-snapshots` (filtered to the probe), its console echoed to stderr and kept. */
 function runSuite() {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [path.join(uiCheck, 'scripts', 'e2e.mjs'), '--ignore-snapshots', 'evidence-probe'], {
       cwd: uiCheck,
-      env: { ...process.env, E2E_EVIDENCE_PROBE: '1' },
+      env: { ...process.env, E2E_EVIDENCE_PROBE: '1', E2E_LATEST_REPORT: path.join(latestDir, 'e2e.json') },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let output = '';

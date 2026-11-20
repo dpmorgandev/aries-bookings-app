@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "F11/5",
+  "node": "F11",
+  "k": 5,
+  "rules": [
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R1 (P1) in docs/trace/F11/verdicts/3-reviewer.json, review round 3, head_sha d5d634f; P2s R2 and R3 are answered in notes",
+  "what_failed": "Commit ee7ee3d changed kit CSS after D3: data-assistant.css:98 and :134-139 widen the body rules for s-page and app-shell. design-system C12 and screens C9 then require audit-kit.mjs and the screens audit over every screen to run again. Neither ran. gates.log:80 records 'audit-kit not run (its node_modules are not installed in this worktree)' with exit 0, and the loop went on to g1-g5 and review.",
+  "root_cause": "The cause is the harness. Nothing in the /feature loop runs the design audits after a kit change, and the one agent told to run them is not allowed to install what they need. The contracts are clear. docs/contracts/design-system.md:192-193 says 'After D3, any change to tokens.css, the kit CSS or the fonts is a design change. It follows screens C9: both audits re-run'. docs/contracts/screens.md:158-159 says 'a kit CSS change re-runs audit-kit.mjs and the audit over every screen'. design-system.md:164 and screens.md:80 name these audits as A11Y-1's checks for the kit and the screens. The /feature gate table has only g1-g5: build, lint, unit, API, e2e and ratchet (.claude/skills/feature/SKILL.md:93-99). It has no design-audit gate, so the rule at SKILL.md:22-23 ('A gate with no result is a FAIL') never applied, and the orchestrator logged the skipped audit as exit 0 (gates.log:80). The designer agent file runs audit-kit only in the F1 kit stage (.claude/agents/designer.md:43). The feature-node stage at :48-50 names no audit, and :71 forbids 'npm install'. So the designer could only report that the audit could not run. The audits need .claude/scripts/design/node_modules, which holds @playwright/test, @axe-core/playwright and lucide-static 1.67.0 (audit-kit.mjs:4, audit-kit.mjs:84-86, audit-screens.mjs:134-135). That folder is not installed in this worktree or in the main checkout. The brief made it worse: docs/trace/F11/prompts/20-designer.md:34-37 asked only for e2e and the build and did not mention C12. That alone was not the cause, because the designer could not have installed the dependencies anyway. R1 is confirmed as written. From the CSS, the sink and the signed pages should render as before: the old selectors are kept as the first branch of each rule (:98, :134, :137), no colour or k-* root is added, and the sink's body has a plain main (audit-kit.mjs:76). So both audits are expected to pass.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "kit-css-change-in-feature-loop-has-no-design-audit-gate",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/feature/SKILL.md:93",
+    ".claude/skills/feature/SKILL.md:22",
+    ".claude/agents/designer.md:43",
+    ".claude/agents/designer.md:48",
+    ".claude/agents/designer.md:71",
+    "docs/trace/F11/prompts/20-designer.md:34",
+    "docs/trace/F11/gates.log:80",
+    "docs/contracts/design-system.md:192",
+    "docs/contracts/screens.md:158",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:98",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:134",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:137",
+    ".claude/scripts/design/audit-kit.mjs:4",
+    ".claude/scripts/design/audit-kit.mjs:81",
+    ".claude/scripts/design/audit-kit.mjs:98",
+    ".claude/scripts/design/audit-kit.mjs:180",
+    ".claude/scripts/design/audit-kit.mjs:199",
+    ".claude/scripts/design/audit-screens.mjs:32",
+    ".claude/scripts/design/audit-screens.mjs:176",
+    ".claude/scripts/design/audit-screens.mjs:227",
+    ".claude/scripts/design/audit-screens.mjs:237",
+    ".claude/scripts/design/package.json:5",
+    ".gitignore:15"
+  ],
+  "proposed_fix": "No code changes. The orchestrator runs the two audits itself, as a gate called gD, in the F11 worktree, and logs each command in gates.log with its exit code and HEAD. Step 1, install: in .claude/scripts/design run 'npx -y -p node@24 npm ci'. This is in scope and is not a package request. The four packages are the ones David approved on 17/11/2026 (package.json:5), pinned in that folder's own package-lock.json. npm ci does not rewrite package.json or the lockfile. node_modules is gitignored (.gitignore:15), so no tracked harness file changes and /harness-change is not needed. Before and after, 'git status --porcelain -- .claude' must be empty. Both audits launch the installed Google Chrome (channel 'chrome', audit-kit.mjs:98, audit-screens.mjs:144). It is present at Program Files/Google/Chrome, so no Playwright browser download is needed. Step 2, kit audit, from the worktree root: 'npx -y -p node@24 node .claude/scripts/design/audit-kit.mjs' (no --tokens-only). It writes docs/design/stylekit/kitchen-sink.html, docs/design/stylekit/audit.json, and docs/design/stylekit/_shots/sink-1440.png, sink-390.png and the sink-<w>-NN.png tiles (old tiles are deleted first). It also deletes and rewrites docs/design/stylekit/components/** (:180-193). It passes when it exits 0, all 11 rows read pass, and audit.json has every check pass true and all 26 contrast pairs passing. Step 3, screens audit, after step 2 because it reads stylekit/audit.json and the snippets (audit-screens.mjs:32-33): 'npx -y -p node@24 node .claude/scripts/design/audit-screens.mjs --shots'. Run it over every screen, as C9 says, so with no --screens. Never pass --sign: :237 and :275-298 rewrite all 13 screen.json files with a new signedAt, and only David's D4 can do that. It writes docs/design/screens/audit.json, docs/design/screens/<id>/_shots/<state>-{1440,390}.png for the 13 screens, and docs/design/review.html. It passes when it exits 0, all 9 rows (including check.mjs) read pass, and screens/audit.json has an empty failing and every attempts value 0. Step 4, did anything signed change: run 'git status --porcelain -- docs/design'. Every text file must be byte-identical to HEAD: kitchen-sink.html, components/**, both audit.json files and review.html. A changed text file fails the gate and goes back to FAIL-1. For each PNG that differs, the orchestrator opens the HEAD copy (git show HEAD:<path>) next to the new one. If none differs visibly, it logs the list and restores those files with 'git restore -- <paths>', so no unsigned artefact lands. If any differs visibly, it stops for David as C12 requires: he sees every screen whose shot changed and signs again, and a dated D3 line goes in signoff.md. Then review round 4 runs with this gate in the packet. Later, not needed to close this finding: offer David a timed /harness-change. It would add gD to the /feature gate table whenever 'git diff main...HEAD --name-only' touches src/Aries.Bookings.Web/src/app/kit/tokens.css, kit/css/** or the fonts. It would let the orchestrator do the locked npm ci for that folder, and make every kit-change brief name design-system C12.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F11-5.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "The F11 worktree at the post-finding HEAD, with ee7ee3d's kit CSS (data-assistant.css:98, :134-139), .claude/scripts/design/node_modules installed by 'npx -y -p node@24 npm ci' from its own lockfile, and 'git status --porcelain' empty",
+      "when": "From the worktree root the orchestrator runs 'npx -y -p node@24 node .claude/scripts/design/audit-kit.mjs', then 'npx -y -p node@24 node .claude/scripts/design/audit-screens.mjs --shots' (all 13 screens, no --screens, no --sign), then 'git status --porcelain -- docs/design .claude'",
+      "then": "audit-kit exits 0 with checks 1-11 all pass, and docs/design/stylekit/audit.json shows 26 of 26 contrast pairs passing. audit-screens exits 0 with checks 1-9 all pass, and docs/design/screens/audit.json has failing {} and every attempts value 0. Under .claude nothing changes. Under docs/design no text file differs from HEAD, and every PNG that differs has no visible change from its HEAD copy, or else it goes to David under design-system C12 before the node goes on. gates.log has one gD line per command, each with exit 0 and the HEAD sha7",
+      "testable": false,
+      "untestable_reason": "This is a gate run of two existing audit scripts against the current HEAD, and both are expected to pass. Nothing in it can be written as a failing test on HEAD, and the fix is to run them, not to change code or tests. The orchestrator checks it from the exit codes, the two audit.json files and git status."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "design-audit",
+    "kit-css",
+    "a11y-1",
+    "design-system-c12",
+    "screens-c9",
+    "gates",
+    "web"
+  ],
+  "lesson": "When a node changes tokens.css, kit CSS or the fonts after D3, the orchestrator itself installs .claude/scripts/design from its lockfile and runs audit-kit.mjs and then audit-screens.mjs --shots over every screen as a gate; an audit that could not run is a FAIL, never exit 0.",
+  "notes": [
+    "R1 check against the contracts: confirmed on every point. design-system.md:164 names audit-kit as A11Y-1's check for the kit. design-system.md:192-193 makes any kit CSS change after D3 a design change under screens C9. screens.md:158-160 requires audit-kit.mjs and the audit over every screen. gates.log:80 shows neither ran. One limit, so nobody reads too much into a pass: both audits render only the sink and the signed static pages, where body has main or .k-app-shell directly. The new branches '> app-root > * > .s-page' (:98) and '> app-root > .k-app-shell' (:134, :138) never match there. A pass proves the signed renders and the kit's A11Y-1 checks are unchanged. It does not test the app's new behaviour. That is covered only indirectly, by g4 at 0bca990 (axe, 24 px and first-Tab, 203 of 203). The reviewer's 'no test in the suite checks the new rules' stays true after this gate. A regression test of body margin 0 and an edge-to-edge bar under app-root would pass on HEAD, so it cannot go through FAIL-1's red step. If David wants one, it is a separate tester addition. Otherwise the QA shots, which David ruled the new baselines (tests/ratchet.rulings.txt:11-12), show it.",
+    "Kind: not environment. Nothing failed or was down; the folder was simply never installed, and nothing in the loop installs it. Not brief alone either: 20-designer.md:34-37 left out C12, but designer.md:71 forbids npm install, so a better brief would still have ended in 'could not run'. The orchestrator owns gates (SKILL.md:21-23).",
+    "Writes and tracked files: both scripts rewrite tracked files under docs/design, so a run can show up in git status even when it passes. Chrome PNG bytes can differ between runs or Chrome versions without any visible change. That is why step 4 compares by eye and restores byte-only PNG changes rather than committing them. The f4-time-field-list-*.png shots in stylekit/_shots are left alone by audit-kit, which deletes only sink-<w>-* tiles (:124).",
+    "P2s, fold both into this round: one web-tester refactor dispatch (tests/ and scripts/ are its scope, as review 3 point 2 says), no red step, before g1-g5 and gD. R2 (runner/sign-in-hold.spec.ts): drop the unused sinkOrigin parameter of serveStandIn (:99), openSink (:67-94) and its call (:117) with the letGo in restore. Rewrite the comments at :14-15 and :113-114, which still describe a sink, to say the held request is left paused and never answered (:103-104). Fix :9's cite of support/app.ts:44 to the context close's current line, checked when the change is made. R3 (scripts/e2e-probe.test.mjs:134, :153): its two nested runs go through e2e.mjs:218-221, which copies their 1-2 test report over artifacts/test-results/e2e.json. Give e2e.mjs a way to send that copy somewhere else, for example a latest-report path the probe test sets to a temp location. The probe test's runs then never touch the file g4, g5 and QA read, and the gate order stops mattering. After that the tester reruns the e2e-probe tests (node --test scripts/e2e-probe.test.mjs). The orchestrator reruns g4 and then g5, so e2e.json comes from the full suite."
+  ]
+}

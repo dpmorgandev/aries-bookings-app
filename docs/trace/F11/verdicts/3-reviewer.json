@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F11",
+  "round": 3,
+  "head_sha": "d5d634fce6e6922a06765d5dab8ec0db7ea8afb7",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "A11Y-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css",
+      "line": 98,
+      "what": "Kit CSS changed after D3 (ee7ee3d: s-page and app-shell body rules, :98 and :134-139) without audit-kit.mjs or the screens audit re-run, and no test in the suite checks the new rules.",
+      "why": "design-system C12 and screens C9: after D3 any kit CSS change is a design change and both audits re-run. C11 calls audit-kit A11Y-1's check for the kit, and the A11Y-1 row names the kit and screens audits. gates.log 12:07:32 says it was not run (no node_modules). Reading the diff, the old selectors are kept and no colour is added, so I expect both audits to pass. The fix is to run them, not to change code."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/runner/sign-in-hold.spec.ts",
+      "line": 99,
+      "what": "Dead code after a856137: serveStandIn's sinkOrigin is unused and openSink (:67-94, opened at :117) holds nothing; comments :14-15 and :113 still describe a sink.",
+      "why": "code-quality 'No dead code' (unused parameters) and 'comments say why': here the comments contradict the code. :9 also cites support/app.ts:44 for the context close, which is now :131. a856137 left this for a tester refactor, and none followed."
+    },
+    {
+      "id": "R3",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/scripts/e2e-probe.test.mjs",
+      "line": 134,
+      "what": "Its two runs (:134, :153) go through e2e.mjs:218-221, which copies a 1-2 test report over artifacts/test-results/e2e.json, the file the ratchet and QA read.",
+      "why": "code-quality: no side effects a name does not announce. This overwrite broke g5 at ee7ee3d, and only gate order keeps it safe now. A check that overwrites another gate's input makes later gate results depend on run order."
+    }
+  ],
+  "notes": [
+    "head_sha is HEAD d5d634fce6e6922a06765d5dab8ec0db7ea8afb7, read from .git/refs/heads/feature/F11. The code I reviewed is at 3d6533a. packet-3.md's header still says HEAD 7f374fd. I have no git, so I could not confirm that 1f04b04, 7f374fd, 3d6533a and d5d634f touch only docs/.",
+    "Point 1 (a856137, red spec changed after red on David's yes): I accept it as a strengthening. Per the commit body, at red 6d97d0f Chromium failed the forwarded request at once, so nothing was held, and red failed only because app.ts had no step limit. At HEAD, expectHeldSignInError (:179-195) asserts every part of F11-2.1's then: fails in 9-12 s, names Admin, the stand-in /sign-in URL, the held path, 'no answer', 8-12 s waited, and neither forbidden message. Gaps: findings/2.json:46 still says the held request goes 'to a sink, as hold() does', which no longer matches the mechanism. gates.log has no red run of the changed spec against the pre-fix app.ts, only the green run at 11:58:40. By reading, it would have stayed 'still-waiting'.",
+    "Point 2 (the web-tester wrote fix 751829b): consistent with layer 'tests'. support/app.ts and scripts/ are the tester's own scope, and no production code changed. The one control on an agent turning its own red green is prompt 19's 'without changing either test file'. I could not diff 6d97d0f against 751829b to confirm it. The harness should put each red commit's test diff against HEAD in the packet.",
+    "Point 3 (kit change with no red test): see R1. The selectors are right for the app: Shell's host carries k-app-shell (shell.ts:34) as a child of app-root, and sign-in and kit-sink put main.s-page under their component host. The signed pages keep their original body selectors. The g4 run at 0bca990 includes ee7ee3d, and its axe, 24 px and first-Tab checks pass (203/203). The _preamble.md:365-370 rewording now matches the F11/4 structure. David's 'Fix now' ruling is in tests/ratchet.rulings.txt:11-12; no signoff.md line was added. That fits, since no signed page's render changes, but the audits are still owed.",
+    "Point 4 (gate g6): I accept the reorder. The ratchet input g5 read at 0bca990 came from the full g4 run. The cause underneath is R3. Note for David: no /feature gate runs scripts/*.test.mjs, so these F11-2.2 tests run only because the orchestrator added them.",
+    "Point 5 (first probe caught a live 10 s stall on both targets with its own thread held): the worker-thread design (probe.mjs:11-14, probe-worker.mjs) is a sound answer. The main thread keeps writing a 'no answer' line every 500 ms through a stall. But this means the host's loopback stall was still live at 751829b, after F11-2.3's three clean runs. F11/2 'fixed' means the tests now name the held layer, not that the host cause is gone. A later g4 can still stall, now with a named error. That evidence is only in the commit body and not in a run folder under docs/trace.",
+    "F11-2.1 tests: runner/sign-in-hold.spec.ts:208 and :215 carry USER-2 titles and fail on assertions without the step limits. The stand-in guard (:197) proves the stand-in itself signs in. support/app.ts:103-134 adds 10 s limits to goto and the picker wait, and heldSignInError (:80-101) logs paths only, never queries. F11-2.2: e2e-probe.test.mjs checks the line format, the two targets, steps of at most 800 ms, a start at the first 200 from /health, an end after the tests, no secret-shaped strings, and the longest-gap lines on a failed run. e2e.mjs stops the probe on every exit path.",
+    "Rules: A11Y-1 and USER-2 keep their success- and failure-path tests from round 2 (my round 2 notes). This round adds two USER-2 failure-path tests. No NotImplementedException in src/. angular.json's 650 kB warning matches David's ruling; the build reports 609.65 kB.",
+    "Lessons: bug2/4 applied (own step limits, named errors, probe.log in the run folder). F11/1, F11/3, F11/4, F4/6 and F3/7 do not apply this round: no change to regions in scope, list waits, screen roots or page headers."
+  ]
+}

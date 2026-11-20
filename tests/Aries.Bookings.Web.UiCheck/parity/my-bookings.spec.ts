@@ -1,5 +1,5 @@
 import { Page, expect, test } from '@playwright/test';
-import { WIDTHS, answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
+import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { apiBookingOf } from '../support/bookings';
 import { seed, variant } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
@@ -117,16 +117,12 @@ const states: Record<string, Reach> = {
 
 parityTests(SCREEN, states);
 
-// F4/6, David's ruling of 2026-11-19: the app-shell (skip link, header, nav) is a new node before F5, and F4 leaves
-// the my-bookings loading state's focus line to it. In that state the screen has nothing to focus until the read
-// answers, and the shell's skip link is what will take the first Tab. So exactly these lines are left out, by name;
-// every other axe, target and focus line of every state, loading included, still fails the test. The app-shell
-// node removes this exception.
-const LEFT_TO_THE_APP_SHELL_NODE = WIDTHS.map((width) => `${SCREEN} · loading · ${width} · focus: nothing took focus`);
-
+// F4/6, David's ruling of 2026-11-19: F4 left the loading state's focus line ("nothing took focus": the screen has
+// nothing to focus until the read answers) to the app-shell node. F11 (criterion F4-6.1) removes that exception: the
+// shell's "Skip to main content" link takes the first Tab in every state, loading included, and every line of every
+// state fails the test.
 test('A11Y-1 · my-bookings · axe', async ({ context }) => {
-  const problems = await accessibilityOfEveryState(context, SCREEN, states);
-  expect(problems.filter((line) => !LEFT_TO_THE_APP_SHELL_NODE.includes(line))).toEqual([]);
+  expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
 });
 
 // BOOK-6 on the seeded app: the upcoming list is read from today's London date, soonest first; the past list up to

@@ -9,6 +9,7 @@ import { KitSink } from './features/kit-sink/kit-sink/kit-sink';
 import { NotFound } from './features/not-found/not-found/not-found';
 import { AdminResource } from './features/resources/admin-resource/admin-resource';
 import { AdminResources } from './features/resources/admin-resources/admin-resources';
+import { Shell } from './shell/shell';
 import { SignIn } from './features/sign-in/sign-in/sign-in';
 import { AdminUsers } from './features/users/admin-users/admin-users';
 
@@ -18,14 +19,21 @@ import { AdminUsers } from './features/users/admin-users/admin-users';
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'find' },
   { path: 'sign-in', component: SignIn, title: 'Sign in · Aries bookings' },
-  { path: 'find', component: Find, canActivate: [authGuard], title: 'Find · Aries bookings' },
-  { path: 'book', component: Book, canActivate: [authGuard], title: 'Book · Aries bookings' },
-  { path: 'bookings', component: MyBookings, canActivate: [authGuard], title: 'My bookings · Aries bookings' },
-  { path: 'bookings/:id', component: BookingDetail, canActivate: [authGuard], title: 'Booking · Aries bookings' },
-  { path: 'admin/users', component: AdminUsers, canActivate: [authGuard, roleGuard('Admin')], title: 'Users · Aries bookings' },
-  { path: 'admin/resources', component: AdminResources, canActivate: [authGuard, roleGuard('Admin')], title: 'Resources · Aries bookings' },
-  { path: 'admin/resources/:id', component: AdminResource, canActivate: [authGuard, roleGuard('Admin')], title: 'Resource · Aries bookings' },
-  { path: 'forbidden', component: NotFound, canActivate: [authGuard], data: { forbidden: true }, title: 'No access · Aries bookings' },
   { path: 'kit', component: KitSink, title: 'Kit · Aries bookings' },
-  { path: '**', component: NotFound, title: 'Not found · Aries bookings' },
+  // design-system C7: every other screen draws inside the app-shell, which holds the one main landmark.
+  {
+    path: '',
+    component: Shell,
+    children: [
+      { path: 'find', component: Find, canActivate: [authGuard], title: 'Find · Aries bookings' },
+      { path: 'book', component: Book, canActivate: [authGuard], title: 'Book · Aries bookings' },
+      { path: 'bookings', component: MyBookings, canActivate: [authGuard], title: 'My bookings · Aries bookings' },
+      { path: 'bookings/:id', component: BookingDetail, canActivate: [authGuard], title: 'Booking · Aries bookings' },
+      { path: 'admin/users', component: AdminUsers, canActivate: [authGuard, roleGuard('Admin')], title: 'Users · Aries bookings' },
+      { path: 'admin/resources', component: AdminResources, canActivate: [authGuard, roleGuard('Admin')], title: 'Resources · Aries bookings' },
+      { path: 'admin/resources/:id', component: AdminResource, canActivate: [authGuard, roleGuard('Admin')], title: 'Resource · Aries bookings' },
+      { path: 'forbidden', component: NotFound, canActivate: [authGuard], data: { forbidden: true }, title: 'No access · Aries bookings' },
+      { path: '**', component: NotFound, title: 'Not found · Aries bookings' },
+    ],
+  },
 ];

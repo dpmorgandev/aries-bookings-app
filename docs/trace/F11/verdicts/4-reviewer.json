@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F11",
+  "round": 4,
+  "head_sha": "99741820717b8024db05184f87623c2899233c38",
+  "verdict": "PASS",
+  "rules_checked": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs",
+      "line": 39,
+      "what": "6d62080 is a Step: refactor commit that adds runner behaviour (E2E_LATEST_REPORT). No test shows a nested scripts/*.test.mjs run leaves artifacts/test-results/e2e.json untouched.",
+      "why": "tdd and review-checklist §2: a refactor changes no behaviour. The only proof the R3 fix works is the sha256 check reported in gates.log 12:49:57, which is a gate summary and not a test. The comment at :17-19 also has a stray line break mid-sentence."
+    }
+  ],
+  "notes": [
+    "head_sha is HEAD 99741820717b8024db05184f87623c2899233c38, read from .git/refs/heads/feature/F11. The prompt says the code under review is at the packet commit 7bdce8a and that 9974182 touches docs/trace only. I have no git, so I could not check that diff myself.",
+    "src/ has not changed since round 3. Every src/ blob index in packet-4's diff matches packet-3's: data-assistant.css 122190e..0497067, shell.* 9778c11/1c503a3/7a0ecaa, and all eight screen templates, book.ts, app.routes.ts, app.spec.ts and angular.json. So kit CSS and docs/design/screens/_preamble.md (b825e1b..ef2fd75) are the same as at 3d6533a. That backs the gD-carry line. Between rounds 3 and 4 only these changed: sign-in-hold.spec.ts, e2e-probe.test.mjs, e2e-evidence.test.mjs, e2e.mjs, build.dag.yaml (attempts 5) and docs/trace.",
+    "Round 3 R1 (F11/5, design audits) is answered. gates.log 12:44:52 records gD at 768b86e: npm ci from the locked .claude/scripts/design, audit-kit exit 0 with checks 1-11 and 26 of 26 contrast pairs passing, and audit-screens --shots over 13 screens with no --sign, exit 0, checks 1-9 and failing {}. The committed audit files agree. docs/design/stylekit/audit.json has 37 'pass' entries (11 checks plus 26 pairs). docs/design/screens/audit.json has failing {} and attempts 0 for all 13 screens. gD wrote the same text files ignoring CR, so this agreement backs the gD line. It is not independent proof: the regenerated files were restored, and no gD run folder was kept under docs/trace.",
+    "Limit of the gD pass (as findings/5.json notes say): both audits render only the sink and the signed static pages. The new '> app-root > ...' branches never match there. The app-side effect is covered only indirectly, by g4 at 6d62080 (203/203: axe, 24 px, first-Tab). The QA shots that David ruled the baselines (tests/ratchet.rulings.txt) remain the visual check.",
+    "The find/empty-390 Chrome drift went to David, who ruled to leave the signed shot. That is the C12 path F11-5.1 names. The signed artefact did not change, so no signoff.md line is needed. I could not check the claim that the drift reproduces with ee7ee3d~1's kit CSS. Only gates.log says so.",
+    "Round 3 R2 (sign-in-hold.spec) is fixed. openSink, the sinkOrigin parameter and the node:http/net imports are gone. Comments :12-13 and :67 and :72-73 now describe the paused route. The :7 cite of support/app.ts:131 is correct: the context close is at app.ts:131, and app.ts is unchanged (b220319). Every expect line in expectHeldSignInError and the three tests is byte-identical to packet-3.md:7412-7453, so nothing was weakened.",
+    "Round 3 R3 (e2e.json overwrite) is fixed in code. e2e.mjs:39-41 uses E2E_LATEST_REPORT when it is set. e2e-probe.test.mjs:38-39,46 and e2e-evidence.test.mjs:25-26,33 point it at a temp folder they remove after. All assertions in both files match their earlier versions (packet-3.md:7516-7620 for the probe test; the main diff of e2e-evidence is header, import, temp dir and env only). See R1 for the missing test.",
+    "Rules: A11Y-1 and USER-2 keep the success- and failure-path tests listed in my round 2 and round 3 notes (app-shell journeys, support/app.ts first-Tab check, my-bookings axe, signed-out redirect, app.spec.ts, and the sign-in-hold USER-2 failure tests). No NotImplementedException, innerHTML or bypassSecurityTrust in src/. No .skip or fixme in UiCheck. shell.ts and shell.html are as reviewed in round 2.",
+    "TDD order: each finding has red before green (278bc2e/9d5973f, c5c1c2d/514bfea, bdd4cd5/cea34de, 89c8759/322ea74, 6d97d0f/751829b). The only refactor commit, 6d62080, changes test infrastructure but no assertion (see R1). Commits carry Node, Step and Finding. Red and green carry Rule.",
+    "Lessons: F11/5 applied. The orchestrator installed from the lockfile and ran both audits as gate gD, and the brief says an audit that cannot run is a FAIL. bug2/4 and bug2/5 still apply (named step limits, probe.log). F11/4, F11/3, F11/1, F4/6 and F3/7 do not apply this round: no change to screen roots, list waits, regions_in_scope or page headers.",
+    "Open for David, not findings: no /feature gate runs gD or scripts/*.test.mjs (g6 is an orchestrator extra). He has deferred the harness change until after F11. F4-6.5 (e2e with baselines) is still for the QA run, since every g4 used --ignore-snapshots."
+  ]
+}

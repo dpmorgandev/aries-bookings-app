@@ -354,8 +354,10 @@ From the kit:
 - Dates dd/mm/yyyy with a short weekday where it helps; times 24-hour with an en dash; "Times are UK time" once.
 
 Layout (W1):
-- `<main>` carries `s-page` (max width, holds `s-measure`). A section heading inside a page is `s-section-title`,
-  one step below the page's h1.
+- A page drawn without the shell (sign-in) has its own `<main>`, which carries `s-page` (max width, holds
+  `s-measure`). A shell page has no `s-page`: its content (`s-stack-loose`) sits straight inside
+  `main.k-app-shell__main`, which is the same frame. A section heading inside a page is `s-section-title`, one step
+  below the page's h1.
 
 Buttons (W1, review rounds 5–6):
 - Exactly one filled (primary) button per state. Button variants are files: `button/default.html` plain,

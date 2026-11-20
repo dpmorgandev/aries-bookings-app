@@ -29,19 +29,107 @@ export async function preparePage(page: Page) {
 // with that worker's stored session, the opaque value the app itself wrote under `aries.session`.
 const sessions = new Map<Role, string>();
 
+// F11/2 (bug2-5.2): the sign-in page's load and the wait for the demo-picker button each get a limit of their own,
+// well inside the 30 s test, so a held request reads as the request and not as a test timeout.
+const SIGN_IN_STEP_MS = 10_000;
+
+type Pending = { method: string; origin: string; path: string; sentAt: number; answered: number | null };
+type Failed = Pending & { failedAt: number; why: string };
+
+/**
+ * Tracks `page`'s requests from now on: `waiting()` lists those to the sign-in page's own origin (the origin of its
+ * first navigation) that have neither finished nor failed, `failed()` those that failed. Each keeps the origin and path it was sent with (a route
+ * may send it on elsewhere), the path only (a query could carry a value that must not reach a log).
+ */
+function trackRequests(page: Page) {
+  const pending = new Map<Request, Pending>();
+  const failures: Failed[] = [];
+  let origin: string | null = null;
+  let firstNavigation: string | null = null;
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (firstNavigation === null && request.isNavigationRequest()) {
+      firstNavigation = url.href;
+      origin = url.origin;
+    }
+    pending.set(request, { method: request.method(), origin: url.origin, path: url.pathname, sentAt: Date.now(), answered: null });
+  });
+  page.on('response', (response) => {
+    const entry = pending.get(response.request());
+    if (entry) entry.answered = response.status();
+  });
+  page.on('requestfinished', (request) => void pending.delete(request));
+  page.on('requestfailed', (request) => {
+    const entry = pending.get(request);
+    pending.delete(request);
+    if (entry) failures.push({ ...entry, failedAt: Date.now(), why: request.failure()?.errorText ?? 'no reason given' });
+  });
+  // Before any navigation there is no origin yet, so every request is listed.
+  const sameOrigin = (entry: Pending) => origin === null || entry.origin === origin;
+  return {
+    signInUrl: () => firstNavigation,
+    waiting: (): Pending[] => [...pending.values()].filter(sameOrigin),
+    failed: (): Failed[] => failures.filter(sameOrigin),
+  };
+}
+
+/**
+ * One error naming the role, the step, the page URL and every same-origin request still waiting, one per line, then
+ * any that failed (a request that failed was not held: it is no answer only while it waits).
+ */
+function heldSignInError(role: Role, step: string, page: Page, requests: ReturnType<typeof trackRequests>, cause: unknown): Error {
+  const now = Date.now();
+  const shown = page.url();
+  const url = shown && shown !== 'about:blank' ? shown : (requests.signInUrl() ?? shown);
+  const why = cause instanceof Error ? cause.message.split('\n')[0] : String(cause);
+  const waiting = requests.waiting().sort((a, b) => a.sentAt - b.sentAt);
+  const lines = waiting.map((r) => {
+    const seconds = ((now - r.sentAt) / 1000).toFixed(1);
+    return r.answered === null
+      ? `  ${r.method} ${r.path} · sent, no answer after ${seconds} s`
+      : `  ${r.method} ${r.path} · answered ${r.answered}, body not finished after ${seconds} s`;
+  });
+  const failed = requests.failed().map((r) => {
+    const seconds = ((r.failedAt - r.sentAt) / 1000).toFixed(1);
+    return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;
+  });
+  return new Error(
+    `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +
+      (lines.length > 0 ? `same-origin requests still waiting:\n${lines.join('\n')}` : 'no same-origin request was still waiting') +
+      (failed.length > 0 ? `\nsame-origin requests that failed:\n${failed.join('\n')}` : ''),
+  );
+}
+
 async function signInThroughPicker(browser: Browser, role: Role): Promise<string> {
   const context = await browser.newContext(contextOptions);
+  let failed = false;
   try {
     const page = await context.newPage();
     await preparePage(page);
-    await page.goto('/sign-in');
+    const requests = trackRequests(page);
+    try {
+      await page.goto('/sign-in', { timeout: SIGN_IN_STEP_MS });
+    } catch (e) {
+      throw heldSignInError(role, 'the /sign-in page load', page, requests, e);
+    }
     await assertSecureContext(page);
-    await page.locator('[data-region="demo-picker"]').getByRole('button', { name: new RegExp(`Sign in as ${role}`) }).click();
+    const button = page.locator('[data-region="demo-picker"]').getByRole('button', { name: new RegExp(`Sign in as ${role}`) });
+    try {
+      await button.waitFor({ state: 'visible', timeout: SIGN_IN_STEP_MS });
+    } catch (e) {
+      throw heldSignInError(role, `the wait for the demo picker's 'Sign in as ${role}' button`, page, requests, e);
+    }
+    await button.click();
     const stored = await waitForStoredSession(page, role, 10_000);
     expect(stored, `the demo picker signed in as ${role}`).toBeTruthy();
     return stored;
+  } catch (e) {
+    failed = true;
+    throw e;
   } finally {
-    await context.close();
+    // A failed close must not replace the error that says why the sign-in failed.
+    if (failed) await context.close().catch(() => undefined);
+    else await context.close();
   }
 }
 
@@ -208,13 +296,30 @@ export async function accessibilityProblems(page: Page, where: string): Promise<
     start.remove();
   });
   await page.keyboard.press('Tab');
-  const focus = await page.evaluate(() => {
+  // F11 (criteria F4-6.1, F4-6.5; design-system C10): on a signed-in screen (a session held under `aries.session`) the
+  // one Tab from the top must land on the app-shell's "Skip to main content" link, drawn with a solid outline of at
+  // least 2 px; any other first stop is a line. A page with no session (sign-in, or a probe page with no storage)
+  // keeps the plain check: something takes focus and shows a visible 2 px outline.
+  const focus = await page.evaluate((key) => {
+    let signedIn = false;
+    try {
+      signedIn = sessionStorage.getItem(key) !== null;
+    } catch {
+      signedIn = false;
+    }
     const el = document.activeElement as HTMLElement | null;
-    if (!el || el === document.body) return 'nothing took focus';
+    if (!el || el === document.body) return signedIn ? 'nothing took focus, not the "Skip to main content" link' : 'nothing took focus';
+    const what = `${el.tagName.toLowerCase()} "${(el.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40)}"`;
     const style = getComputedStyle(el);
-    const outline = style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2;
-    return outline ? null : `${el.tagName.toLowerCase()} "${(el.textContent ?? '').trim().slice(0, 40)}" has no visible 2 px outline`;
-  });
+    const width = parseFloat(style.outlineWidth);
+    if (signedIn) {
+      const isSkip = el.tagName === 'A' && (el.textContent ?? '').replace(/\s+/g, ' ').trim() === 'Skip to main content';
+      if (!isSkip) return `the first Tab reached ${what}, not the "Skip to main content" link`;
+      return style.outlineStyle === 'solid' && width >= 2 ? null : `${what} has no solid 2 px outline (${style.outlineStyle} ${style.outlineWidth})`;
+    }
+    const outline = style.outlineStyle !== 'none' && width >= 2;
+    return outline ? null : `${what} has no visible 2 px outline`;
+  }, SESSION_KEY);
   if (focus) found.push(`${where} · focus: ${focus}`);
   return found;
 }

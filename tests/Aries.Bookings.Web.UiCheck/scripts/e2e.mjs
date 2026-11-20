@@ -11,7 +11,13 @@
 // report (e2e.json), its HTML report (playwright-report/), its output folder (test-results/: error contexts, traces)
 // and the API process's stdout and stderr (api.stdout.log, api.stderr.log, also echoed to the console as before). No
 // run clears or writes into another run's folder. The JSON report is then copied to artifacts/test-results/e2e.json,
-// which the test ratchet and QA read.
+// which the test ratchet and QA read, or to E2E_LATEST_REPORT if set (a file path; scripts/*.test.mjs point it at a
+// temp file, so their short nested runs never replace the full suite's report).
+// Probe (F11/2, bug2-5.1): the run's folder also holds probe.log, a line every 500 ms for the API's GET /health and for
+// a loopback HTTP server this script starts itself (scripts/probe.mjs, its sockets on a thread of their own,
+// scripts/probe-worker.mjs), from /health's first 200 until the API has
+// stopped. A failed run then prints each target's longest gap with its UTC start, so a stall names its layer: both
+// targets stalling at once is the host's loopback path, /health alone is the API.
 // Secrets (the signing key, the seed accounts' shared password, the database password) are made at random for the
 // run and live only in the child processes' environments.
 import { spawn, spawnSync } from 'node:child_process';
@@ -20,6 +26,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { longestGaps, startProbe, startProbeThread } from './probe.mjs';
 
 const DESIGN_NOW = '2026-11-23T10:00:00Z';
 const PLAYWRIGHT_IMAGE = 'mcr.microsoft.com/playwright:v1.65.1-noble';
@@ -29,7 +36,9 @@ const repo = path.resolve(uiCheck, '..', '..');
 const web = path.join(repo, 'src', 'Aries.Bookings.Web');
 const appDir = path.join(repo, 'artifacts', 'e2e-app');
 const runsRoot = path.join(repo, 'artifacts', 'e2e-runs');
-const latestReport = path.join(repo, 'artifacts', 'test-results', 'e2e.json');
+const latestReport = process.env.E2E_LATEST_REPORT
+  ? path.resolve(process.env.E2E_LATEST_REPORT)
+  : path.join(repo, 'artifacts', 'test-results', 'e2e.json');
 const playwrightArgs = process.argv.slice(2);
 const onWindows = process.platform === 'win32';
 const inDocker = process.platform !== 'linux' && process.env.E2E_DOCKER !== '0' && !playwrightArgs.includes('--ignore-snapshots');
@@ -130,16 +139,17 @@ function startApp(args, options, runDir) {
   return app;
 }
 
-async function waitForHealth(url, app, timeoutMs) {
+/**
+ * Waits for the first 200 from `url`, asked through the probe's thread, and returns that ask (when it was sent, its
+ * status, its elapsed ms): probe.log's first line.
+ */
+async function waitForHealth(url, app, ask, timeoutMs) {
   const until = Date.now() + timeoutMs;
   while (Date.now() < until) {
     if (app.exitCode !== null) throw new Error(`the app exited with ${app.exitCode} before /health answered`);
-    try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {
-      // not listening yet
-    }
+    // Not listening yet is no answer; anything but 200 is not up yet.
+    const answer = await ask(url, 5_000).done;
+    if (answer.status === 200) return answer;
     await sleep(500);
   }
   throw new Error(`${url} did not answer 200 in ${timeoutMs / 1000} s`);
@@ -170,10 +180,17 @@ async function main() {
   appEnv.Auth__SigningKey = secret(48);
   appEnv.Seed__DemoPassword = seedSecret;
 
-  const app = startApp([path.join(appDir, 'Aries.Bookings.Api.dll')], { cwd: appDir, env: appEnv }, runDir);
+  const healthUrl = `http://127.0.0.1:${port}/health`;
+  const probeLog = path.join(runDir, 'probe.log');
+  let probeThread = null;
+  let probe = null;
+  let app = null;
   let status = 1;
   try {
-    await waitForHealth(`http://127.0.0.1:${port}/health`, app, 180_000);
+    probeThread = await startProbeThread();
+    app = startApp([path.join(appDir, 'Aries.Bookings.Api.dll')], { cwd: appDir, env: appEnv }, runDir);
+    const firstOk = await waitForHealth(healthUrl, app, probeThread.ask, 180_000);
+    probe = startProbe(probeLog, [healthUrl, probeThread.url], probeThread.ask, { target: healthUrl, ...firstOk });
     // The browser always sees http://127.0.0.1:<port>, a secure context (e2e C1, F3/2). In Docker, scripts/loopback.mjs
     // forwards that port inside the container to the app on the host (E2E_APP_ORIGIN).
     const testEnv = { ...process.env, BASE_URL: `http://127.0.0.1:${port}` };
@@ -190,8 +207,17 @@ async function main() {
         ], { env: testEnv })
       : runAsync('npx', ['playwright', 'test', ...playwrightArgs], { cwd: uiCheck, env: testEnv }));
   } finally {
-    await app.stop();
-    db.stop();
+    // The probe runs until the API has stopped, then ends; the loopback server goes on every path, probe or not.
+    try {
+      if (app) await app.stop();
+    } finally {
+      if (probe) {
+        const rows = await probe.stop();
+        if (status !== 0) for (const said of longestGaps(rows, path.relative(repo, probeLog).split(path.sep).join('/'))) console.error(said);
+      }
+      if (probeThread) await probeThread.stop();
+      db.stop();
+    }
     const report = path.join(runDir, 'e2e.json');
     if (fs.existsSync(report)) {
       fs.mkdirSync(path.dirname(latestReport), { recursive: true });

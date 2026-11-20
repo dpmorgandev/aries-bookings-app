@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F11",
+  "round": 1,
+  "head_sha": "d49785b3e88a5646932eef97d0e50269e9a18136",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API5:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "Sign out (src/Aries.Bookings.Web/src/app/shell/shell.ts:55) calls SessionStore.clear(), which removes sessionStorage key aries.session and sets the signal to null. It then calls SessionCache.clear() and navigates to /sign-in. The header is drawn only under @if (user()), so no shell is left. shell.spec.ts:179 and journeys/app-shell.spec.ts:234 cover it. web-architecture C6 is met. Shell repeats AuthService.signOut (core/api/auth.service.ts:45) instead of calling it. The two are identical today, so I did not file it.",
+    "Routes (app.routes.ts): '' redirect, /sign-in and /kit stay outside the Shell and public. Every moved route keeps authGuard with its runGuardsAndResolvers setting. The three admin routes (admin/users, admin/resources, admin/resources/:id) keep roleGuard('Admin'). /forbidden keeps authGuard. The '**' route has no authGuard, but it was unguarded before F11 (docs/trace/F3/packet-1.md:6983 shows the same line). It renders only a static not-found page and echoes the path through escaped interpolation. No data is reachable, so I did not file it.",
+    "Role-based nav (shell.ts:13-26, shell.html:7): the links are UI only. With no user the role defaults to Member, which is the narrower list. The nav adds no API call, and the API enforcement for USER-2 (401/403) was not changed in this diff. The Admin nav links /admin/bookings, /admin/utilisation and /activity have no route yet and fall to '**' (not-found), so they reach nothing.",
+    "Router state Find to Book (find.html:190, book.ts:41 and 297-301): the state is read once from currentNavigation and used only if it is an object whose id equals the resourceId query value. It fills the header until the GET /api/resources/{id} answer replaces it. Every page action (the create body, the alternatives) still takes its input from the query parameters and the form, never from the seed. The Resource shape holds no sensitive field (id, name, type, location, description, seats, features, plate, retired). history.state may outlive sign-out in the same tab, but it holds reference data every signed-in user can read and the guards stop a later visitor reaching /book.",
+    "XSS: no innerHTML, outerHTML, bypassSecurityTrust, eval, new Function, insertAdjacentHTML or document.write in src/Aries.Bookings.Web/src. No localStorage or document.cookie. The only Authorization write is auth.interceptor.ts:9. No absolute http(s) URL in non-spec app code except the SVG xmlns, which is not a request. Shell and not-found use only {{ }} interpolation and property or attribute bindings. The skip link href is built from a fixed id (main-member or main-admin).",
+    "Committed trail: I searched docs/trace/F11 (findings, evidence folders, prompts, gates.log, 1.json to 3.json) and docs/context for drive-letter paths, user-profile or home paths, AppData, worktree paths, COMPUTERNAME, USERNAME, computer= and user= attributes, JWT, sk-, ghp_, github_pat_, PEM headers, Bearer values, and password or connection strings with values. I found none. The logs use <repo> and <home> in place of path prefixes. The run ports (127.0.0.1 with a port) are throwaway loopback ports. 2-evidence.md names the host's network-filter product and David's exception for it. That is host configuration, not a machine or user name, so I did not file it.",
+    "Test code (tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:55-61, support/app.ts) reads the access token that the e2e sign-in stored at runtime. It uses it against the E2e instance only, and no token or password is committed.",
+    "Out, API1:2023: no route with an id and no list added or changed; the diff is Angular web and tests only.",
+    "Out, API3:2023: no request or response shape added in the API.",
+    "Out, API4:2023: no list, search, upload or assistant call added.",
+    "Out, API6:2023: no booking write path changed; book.ts only seeds a display header.",
+    "Out, API7:2023: no outbound call; every client call is a relative /api path.",
+    "Out, API8:2023: no Program.cs, header, CORS or options change; no CORS added.",
+    "Out, API9:2023: no route added under /api; the new Angular routes are client routes only.",
+    "Out, API10:2023: the assistant adapter and tool handlers are not touched.",
+    "Out, LLM01, LLM02, LLM05, LLM06 and LLM07:2025: F11 is not the assistant node and the assistant panel is F7's.",
+    "Always checks: no raw SQL in the diff; no new package or project reference (no package.json or csproj change); no secret under src/Aries.Bookings.Web; no CORS."
+  ]
+}

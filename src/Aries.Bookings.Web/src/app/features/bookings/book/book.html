@@ -21,235 +21,233 @@
   }
 </ng-template>
 
-<main class="s-page" id="main-book">
-  <div class="s-stack-loose">
-    <div class="s-stack" data-region="page-header" data-req="">
-      <header class="k-page-header" data-comp="page-header · layout · default">
-        <a class="k-link k-page-header__back" routerLink="/find"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to results</a>
-        <div class="k-page-header__row">
-          <div class="k-page-header__heading">
-            <h1 class="k-page-header__title">{{ resource()?.name ?? 'Book' }}</h1>
-            @if (resource(); as current) {
-              @if (current.seats !== null && peopleCount() !== null) {
-                <span class="k-page-header__fit"><span>{{ peopleCount() }}</span><span class="k-page-header__seats">/ {{ current.seats }}</span><span class="k-page-header__unit">people / seats</span></span>
-              }
-            }
-          </div>
-        </div>
-        <p class="k-page-header__meta k-num">
+<div class="s-stack-loose">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <a class="k-link k-page-header__back" routerLink="/find"><span class="k-icon" data-icon="arrow-left" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg></span>Back to results</a>
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">{{ resource()?.name ?? 'Book' }}</h1>
           @if (resource(); as current) {
-            {{ current.type }} · {{ current.location }}{{ current.description ? ' · ' + current.description : '' }} · Times are UK time.
-          } @else {
-            Times are UK time.
-          }
-        </p>
-      </header>
-    </div>
-
-    @if (showSummary() && summary().length > 0) {
-      <div class="s-stack" data-region="error-summary" data-req="BOOK-3 API-2">
-        <div #summaryBox class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="bk-summary-title"
-          [attr.data-comp]="summary().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
-          <h4 class="k-error-summary__title" id="bk-summary-title">
-            <ng-container *ngTemplateOutlet="alertIcon" />
-            <span><span class="k-num">{{ summary().length }}</span> {{ summary().length === 1 ? 'field' : 'fields' }} to fix</span>
-          </h4>
-          <ul class="k-error-summary__list">
-            @for (line of summary(); track $index) {
-              <li><a class="k-link" [href]="'#bk-' + line.field" (click)="goTo($event, 'bk-' + line.field)">{{ line.message }}</a></li>
+            @if (current.seats !== null && peopleCount() !== null) {
+              <span class="k-page-header__fit"><span>{{ peopleCount() }}</span><span class="k-page-header__seats">/ {{ current.seats }}</span><span class="k-page-header__unit">people / seats</span></span>
             }
-          </ul>
+          }
         </div>
       </div>
-    }
+      <p class="k-page-header__meta k-num">
+        @if (resource(); as current) {
+          {{ current.type }} · {{ current.location }}{{ current.description ? ' · ' + current.description : '' }} · Times are UK time.
+        } @else {
+          Times are UK time.
+        }
+      </p>
+    </header>
+  </div>
 
-    <section data-region="booking-form" data-req="BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2" aria-label="Request"
-      [attr.aria-busy]="isLoading() ? 'true' : null">
-      @if (loadProblem(); as failed) {
+  @if (showSummary() && summary().length > 0) {
+    <div class="s-stack" data-region="error-summary" data-req="BOOK-3 API-2">
+      <div #summaryBox class="k-error-summary" role="alert" tabindex="-1" aria-labelledby="bk-summary-title"
+        [attr.data-comp]="summary().length > 1 ? 'error-summary · pattern · many' : 'error-summary · pattern · one'">
+        <h4 class="k-error-summary__title" id="bk-summary-title">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <span><span class="k-num">{{ summary().length }}</span> {{ summary().length === 1 ? 'field' : 'fields' }} to fix</span>
+        </h4>
+        <ul class="k-error-summary__list">
+          @for (line of summary(); track $index) {
+            <li><a class="k-link" [href]="'#bk-' + line.field" (click)="goTo($event, 'bk-' + line.field)">{{ line.message }}</a></li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  <section data-region="booking-form" data-req="BOOK-2 BOOK-3 CON-1 CON-2 CON-3 CON-4 CON-5 UX-1 UX-2" aria-label="Request"
+    [attr.aria-busy]="isLoading() ? 'true' : null">
+    @if (loadProblem(); as failed) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="alertIcon" />
+        <div class="k-inline-alert__body">
+          @if (failed.status === 404) {
+            <p class="k-inline-alert__title">Not found</p>
+          } @else {
+            <p class="k-inline-alert__title">The resource didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Load it again; if it fails again, quote the trace ID.</p>
+          }
+          @if (failed.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+          }
+        </div>
+        @if (failed.status !== 404) {
+          <button type="button" class="k-button k-inline-alert__action" (click)="reload()">Load the resource again</button>
+        }
+      </div>
+    } @else if (isLoading()) {
+      <div class="k-skeleton" data-comp="skeleton · primitive · default">
+        <span class="k-skeleton__label">Loading the resource</span>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+      </div>
+    } @else if (resource(); as current) {
+      @if (banner(); as failed) {
         <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
           <ng-container *ngTemplateOutlet="alertIcon" />
           <div class="k-inline-alert__body">
-            @if (failed.status === 404) {
-              <p class="k-inline-alert__title">Not found</p>
-            } @else {
-              <p class="k-inline-alert__title">The resource didn’t load.</p>
-              <p class="k-inline-alert__text">The server didn’t answer. Load it again; if it fails again, quote the trace ID.</p>
+            <p class="k-inline-alert__title">{{ failed.title }}</p>
+            @if (failed.detail) {
+              <p class="k-inline-alert__text">{{ failed.detail }}</p>
             }
             @if (failed.traceId) {
               <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
             }
           </div>
-          @if (failed.status !== 404) {
-            <button type="button" class="k-button k-inline-alert__action" (click)="reload()">Load the resource again</button>
-          }
         </div>
-      } @else if (isLoading()) {
-        <div class="k-skeleton" data-comp="skeleton · primitive · default">
-          <span class="k-skeleton__label">Loading the resource</span>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-        </div>
-      } @else if (resource(); as current) {
-        @if (banner(); as failed) {
-          <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-            <ng-container *ngTemplateOutlet="alertIcon" />
-            <div class="k-inline-alert__body">
-              <p class="k-inline-alert__title">{{ failed.title }}</p>
-              @if (failed.detail) {
-                <p class="k-inline-alert__text">{{ failed.detail }}</p>
-              }
-              @if (failed.traceId) {
-                <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
-              }
-            </div>
-          </div>
-        }
-        <form class="s-stack" id="bk-form" novalidate (submit)="submit($event)">
-          <div class="s-columns-3">
-            <div class="k-field" [attr.data-comp]="dateError() ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="bk-date">Date</label>
-              <ab-date-field inputId="bk-date" name="date" [value]="date.value()" [today]="today" [invalid]="dateError() !== null"
-                [describedBy]="dateError() ? 'bk-date-hint bk-date-error' : 'bk-date-hint'" data-comp="date-field · primitive · default"
-                (valueChange)="date.accept($event)" (errorChange)="date.fail($event)" />
-              <p class="k-field__hint" id="bk-date-hint">dd/mm/yyyy</p>
-              @if (dateError(); as words) {
-                <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-date-error', words: words }" />
-              }
-            </div>
-            <div class="k-field" [attr.data-comp]="startError() ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="bk-start">Start</label>
-              <ab-time-field inputId="bk-start" name="start" [value]="startAt.value()" [invalid]="startError() !== null"
-                [describedBy]="startError() ? 'bk-start-error' : null" data-comp="time-field · primitive · default"
-                (valueChange)="startAt.accept($event)" (errorChange)="startAt.fail($event)" />
-              @if (startError(); as words) {
-                <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-start-error', words: words }" />
-              }
-            </div>
-            <div class="k-field" [attr.data-comp]="endError() ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="bk-end">End</label>
-              <ab-time-field inputId="bk-end" name="end" [value]="endAt.value()" [invalid]="endError() !== null"
-                [describedBy]="endError() ? 'bk-end-error' : null" data-comp="time-field · primitive · default"
-                (valueChange)="endAt.accept($event)" (errorChange)="endAt.fail($event)" />
-              @if (endError(); as words) {
-                <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-end-error', words: words }" />
-              }
-            </div>
-          </div>
-          <div class="s-columns">
-            <div class="k-field" [attr.data-comp]="peopleWords() ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="bk-people">People</label>
-              <input class="k-number-field" id="bk-people" name="attendees" type="number" inputmode="numeric" min="1" step="1"
-                [value]="people()" [attr.aria-invalid]="peopleWords() ? 'true' : null"
-                [attr.aria-describedby]="peopleWords() ? 'bk-people-error' : null"
-                [attr.data-comp]="peopleWords() ? 'number-field · primitive · invalid' : 'number-field · primitive · default'"
-                (input)="typePeople($event)">
-              @if (peopleWords(); as words) {
-                <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-people-error', words: words }" />
-              }
-            </div>
-            <div class="k-field" [attr.data-comp]="titleError() ? 'field · pattern · invalid' : 'field · pattern · default'">
-              <label class="k-field__label" for="bk-title">Title</label>
-              <input class="k-text-field" id="bk-title" name="title" type="text" autocomplete="off" [value]="title()"
-                [attr.aria-invalid]="titleError() ? 'true' : null" [attr.aria-describedby]="titleError() ? 'bk-title-error' : null"
-                [attr.data-comp]="titleError() ? 'text-field · primitive · invalid' : 'text-field · primitive · default'"
-                (input)="typeTitle($event)">
-              @if (titleError(); as words) {
-                <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-title-error', words: words }" />
-              }
-            </div>
-          </div>
-          <div class="s-cluster">
-            <button type="submit" class="k-button k-button--primary" [disabled]="isWriting() || booked() !== null"
-              [attr.aria-busy]="isBooking() ? 'true' : null"
-              [attr.data-comp]="isBooking() ? 'button · primitive · busy' : isWriting() || booked() !== null ? 'button · primitive · disabled' : 'button · primitive · default'">
-              @if (isBooking()) {
-                <ng-container *ngTemplateOutlet="spinnerIcon" />Booking…
-              } @else {
-                Book {{ current.name }}
-              }
-            </button>
-          </div>
-        </form>
       }
-    </section>
-
-    @if (refusedRules(); as refused) {
-      <div class="s-stack" data-region="violation-list" data-req="BOOK-3 API-2 CON-4">
-        <section class="k-violation-list" aria-labelledby="bk-viol-title"
-          [attr.data-comp]="refused.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
-          <h2 class="k-violation-list__title" id="bk-viol-title"><span class="k-num">{{ refused.violations.length }}</span> {{ refused.violations.length === 1 ? 'rule stops' : 'rules stop' }} this booking</h2>
-          <ul class="k-violation-list__list">
-            @for (violation of refused.violations; track $index) {
-              <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
+      <form class="s-stack" id="bk-form" novalidate (submit)="submit($event)">
+        <div class="s-columns-3">
+          <div class="k-field" [attr.data-comp]="dateError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="bk-date">Date</label>
+            <ab-date-field inputId="bk-date" name="date" [value]="date.value()" [today]="today" [invalid]="dateError() !== null"
+              [describedBy]="dateError() ? 'bk-date-hint bk-date-error' : 'bk-date-hint'" data-comp="date-field · primitive · default"
+              (valueChange)="date.accept($event)" (errorChange)="date.fail($event)" />
+            <p class="k-field__hint" id="bk-date-hint">dd/mm/yyyy</p>
+            @if (dateError(); as words) {
+              <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-date-error', words: words }" />
             }
-          </ul>
-        </section>
-        @if (refused.alternatives.length > 0) {
-          <section class="k-clash-panel" aria-labelledby="bk-viol-alt-title">
-            <div class="k-clash-panel__head"><h2 class="k-clash-panel__title" id="bk-viol-alt-title">Free instead</h2></div>
-            <table class="k-clash-panel__table">
-              <thead>
-                <tr><th scope="col">Room</th><th scope="col">Time</th><th scope="col">People / seats</th><th scope="col">Status</th><th scope="col"><span class="k-clash-panel__hidden">Action</span></th></tr>
-              </thead>
-              <tbody class="k-clash-panel__alternatives">
-                <ng-container *ngTemplateOutlet="alternativesRows; context: { $implicit: refused }" />
-              </tbody>
-            </table>
-          </section>
-        }
-      </div>
-    }
-
-    @if (clash(); as taken) {
-      <div class="s-stack" data-region="clash-panel" data-req="BOOK-1 BOOK-9">
-        <section class="k-clash-panel" data-comp="clash-panel · pattern · default" role="alert" aria-labelledby="bk-clash-title">
-          <div class="k-clash-panel__head">
-            <h2 class="k-clash-panel__title" id="bk-clash-title"><ng-container *ngTemplateOutlet="crossIcon" />{{ taken.title }}</h2>
-            <span class="k-clash-panel__rule">{{ taken.ruleId }}</span>
           </div>
-          @if (taken.detail) {
-            <p class="k-clash-panel__detail k-num">{{ taken.detail }}</p>
-          }
-          <table class="k-clash-panel__table">
-            <caption class="k-clash-panel__caption k-num">{{ clashDay(taken) }} · what you asked for, then what is free</caption>
-            <thead>
-              <tr>
-                <th scope="col">Room</th>
-                <th scope="col">Time</th>
-                <th scope="col">People / seats</th>
-                <th scope="col">Status</th>
-                <th scope="col"><span class="k-clash-panel__hidden">Action</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5">Asked for</th></tr>
-              <tr class="k-clash-panel__clash">
-                <th scope="row" class="k-clash-panel__name">{{ resource()?.name }}</th>
-                <td class="k-clash-panel__time k-num">{{ clashTime(taken) }}</td>
-                <td class="k-clash-panel__fit-cell"><span class="k-clash-panel__boxes" aria-hidden="true">@for (box of personBoxes(resource()?.seats ?? null); track box) {<span class="k-clash-panel__person"></span>}@for (box of seatBoxes(resource()?.seats ?? null); track box) {<span class="k-clash-panel__seat"></span>}</span><span class="k-clash-panel__fit k-num"><span class="k-clash-panel__people">{{ peopleCount() }}</span><span class="k-clash-panel__of">/ {{ resource()?.seats }}</span></span></td>
-                <td><span class="k-clash-panel__status"><ng-container *ngTemplateOutlet="crossIcon" />Booked</span></td>
-                <td></td>
-              </tr>
-            </tbody>
-            @if (taken.alternatives.length > 0) {
-              <tbody class="k-clash-panel__alternatives">
-                <ng-container *ngTemplateOutlet="alternativesRows; context: { $implicit: taken }" />
-              </tbody>
+          <div class="k-field" [attr.data-comp]="startError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="bk-start">Start</label>
+            <ab-time-field inputId="bk-start" name="start" [value]="startAt.value()" [invalid]="startError() !== null"
+              [describedBy]="startError() ? 'bk-start-error' : null" data-comp="time-field · primitive · default"
+              (valueChange)="startAt.accept($event)" (errorChange)="startAt.fail($event)" />
+            @if (startError(); as words) {
+              <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-start-error', words: words }" />
             }
-          </table>
-          <p class="k-clash-panel__legend">People / seats: your {{ peopleCount() }} against each room’s seats. One box per seat; a filled box is one of your people, an empty box an empty seat.</p>
-        </section>
-      </div>
-    }
-
-    @if (booked(); as made) {
-      <div class="s-stack" data-region="success" data-req="UX-2 CON-9">
-        <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
-          <ng-container *ngTemplateOutlet="doneIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Booked</strong> {{ made.resource.name }}, <span class="k-num">{{ formatWeekdayDate(made.start) }}, {{ formatTime(made.start) }}–{{ formatTime(made.end) }}</span>@if (made.attendees !== null && made.resource.seats !== null) {, <span class="k-success-banner__fit k-num"><span class="k-success-banner__people">{{ made.attendees }}</span><span class="k-success-banner__of">/ {{ made.resource.seats }}</span></span> people / seats}.</p>
-          <a class="k-link k-success-banner__link" [routerLink]="['/bookings', made.id]">Open booking</a>
+          </div>
+          <div class="k-field" [attr.data-comp]="endError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="bk-end">End</label>
+            <ab-time-field inputId="bk-end" name="end" [value]="endAt.value()" [invalid]="endError() !== null"
+              [describedBy]="endError() ? 'bk-end-error' : null" data-comp="time-field · primitive · default"
+              (valueChange)="endAt.accept($event)" (errorChange)="endAt.fail($event)" />
+            @if (endError(); as words) {
+              <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-end-error', words: words }" />
+            }
+          </div>
         </div>
-        <ab-booking-card [booking]="made" [href]="'/bookings/' + made.id" (opened)="open($event)" />
-      </div>
+        <div class="s-columns">
+          <div class="k-field" [attr.data-comp]="peopleWords() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="bk-people">People</label>
+            <input class="k-number-field" id="bk-people" name="attendees" type="number" inputmode="numeric" min="1" step="1"
+              [value]="people()" [attr.aria-invalid]="peopleWords() ? 'true' : null"
+              [attr.aria-describedby]="peopleWords() ? 'bk-people-error' : null"
+              [attr.data-comp]="peopleWords() ? 'number-field · primitive · invalid' : 'number-field · primitive · default'"
+              (input)="typePeople($event)">
+            @if (peopleWords(); as words) {
+              <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-people-error', words: words }" />
+            }
+          </div>
+          <div class="k-field" [attr.data-comp]="titleError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+            <label class="k-field__label" for="bk-title">Title</label>
+            <input class="k-text-field" id="bk-title" name="title" type="text" autocomplete="off" [value]="title()"
+              [attr.aria-invalid]="titleError() ? 'true' : null" [attr.aria-describedby]="titleError() ? 'bk-title-error' : null"
+              [attr.data-comp]="titleError() ? 'text-field · primitive · invalid' : 'text-field · primitive · default'"
+              (input)="typeTitle($event)">
+            @if (titleError(); as words) {
+              <ng-container *ngTemplateOutlet="fieldError; context: { id: 'bk-title-error', words: words }" />
+            }
+          </div>
+        </div>
+        <div class="s-cluster">
+          <button type="submit" class="k-button k-button--primary" [disabled]="isWriting() || booked() !== null"
+            [attr.aria-busy]="isBooking() ? 'true' : null"
+            [attr.data-comp]="isBooking() ? 'button · primitive · busy' : isWriting() || booked() !== null ? 'button · primitive · disabled' : 'button · primitive · default'">
+            @if (isBooking()) {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Booking…
+            } @else {
+              Book {{ current.name }}
+            }
+          </button>
+        </div>
+      </form>
     }
-  </div>
-</main>
+  </section>
+
+  @if (refusedRules(); as refused) {
+    <div class="s-stack" data-region="violation-list" data-req="BOOK-3 API-2 CON-4">
+      <section class="k-violation-list" aria-labelledby="bk-viol-title"
+        [attr.data-comp]="refused.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'">
+        <h2 class="k-violation-list__title" id="bk-viol-title"><span class="k-num">{{ refused.violations.length }}</span> {{ refused.violations.length === 1 ? 'rule stops' : 'rules stop' }} this booking</h2>
+        <ul class="k-violation-list__list">
+          @for (violation of refused.violations; track $index) {
+            <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="alertIcon" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
+          }
+        </ul>
+      </section>
+      @if (refused.alternatives.length > 0) {
+        <section class="k-clash-panel" aria-labelledby="bk-viol-alt-title">
+          <div class="k-clash-panel__head"><h2 class="k-clash-panel__title" id="bk-viol-alt-title">Free instead</h2></div>
+          <table class="k-clash-panel__table">
+            <thead>
+              <tr><th scope="col">Room</th><th scope="col">Time</th><th scope="col">People / seats</th><th scope="col">Status</th><th scope="col"><span class="k-clash-panel__hidden">Action</span></th></tr>
+            </thead>
+            <tbody class="k-clash-panel__alternatives">
+              <ng-container *ngTemplateOutlet="alternativesRows; context: { $implicit: refused }" />
+            </tbody>
+          </table>
+        </section>
+      }
+    </div>
+  }
+
+  @if (clash(); as taken) {
+    <div class="s-stack" data-region="clash-panel" data-req="BOOK-1 BOOK-9">
+      <section class="k-clash-panel" data-comp="clash-panel · pattern · default" role="alert" aria-labelledby="bk-clash-title">
+        <div class="k-clash-panel__head">
+          <h2 class="k-clash-panel__title" id="bk-clash-title"><ng-container *ngTemplateOutlet="crossIcon" />{{ taken.title }}</h2>
+          <span class="k-clash-panel__rule">{{ taken.ruleId }}</span>
+        </div>
+        @if (taken.detail) {
+          <p class="k-clash-panel__detail k-num">{{ taken.detail }}</p>
+        }
+        <table class="k-clash-panel__table">
+          <caption class="k-clash-panel__caption k-num">{{ clashDay(taken) }} · what you asked for, then what is free</caption>
+          <thead>
+            <tr>
+              <th scope="col">Room</th>
+              <th scope="col">Time</th>
+              <th scope="col">People / seats</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="k-clash-panel__hidden">Action</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5">Asked for</th></tr>
+            <tr class="k-clash-panel__clash">
+              <th scope="row" class="k-clash-panel__name">{{ resource()?.name }}</th>
+              <td class="k-clash-panel__time k-num">{{ clashTime(taken) }}</td>
+              <td class="k-clash-panel__fit-cell"><span class="k-clash-panel__boxes" aria-hidden="true">@for (box of personBoxes(resource()?.seats ?? null); track box) {<span class="k-clash-panel__person"></span>}@for (box of seatBoxes(resource()?.seats ?? null); track box) {<span class="k-clash-panel__seat"></span>}</span><span class="k-clash-panel__fit k-num"><span class="k-clash-panel__people">{{ peopleCount() }}</span><span class="k-clash-panel__of">/ {{ resource()?.seats }}</span></span></td>
+              <td><span class="k-clash-panel__status"><ng-container *ngTemplateOutlet="crossIcon" />Booked</span></td>
+              <td></td>
+            </tr>
+          </tbody>
+          @if (taken.alternatives.length > 0) {
+            <tbody class="k-clash-panel__alternatives">
+              <ng-container *ngTemplateOutlet="alternativesRows; context: { $implicit: taken }" />
+            </tbody>
+          }
+        </table>
+        <p class="k-clash-panel__legend">People / seats: your {{ peopleCount() }} against each room’s seats. One box per seat; a filled box is one of your people, an empty box an empty seat.</p>
+      </section>
+    </div>
+  }
+
+  @if (booked(); as made) {
+    <div class="s-stack" data-region="success" data-req="UX-2 CON-9">
+      <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+        <ng-container *ngTemplateOutlet="doneIcon" /><p class="k-success-banner__text"><strong class="k-success-banner__word">Booked</strong> {{ made.resource.name }}, <span class="k-num">{{ formatWeekdayDate(made.start) }}, {{ formatTime(made.start) }}–{{ formatTime(made.end) }}</span>@if (made.attendees !== null && made.resource.seats !== null) {, <span class="k-success-banner__fit k-num"><span class="k-success-banner__people">{{ made.attendees }}</span><span class="k-success-banner__of">/ {{ made.resource.seats }}</span></span> people / seats}.</p>
+        <a class="k-link k-success-banner__link" [routerLink]="['/bookings', made.id]">Open booking</a>
+      </div>
+      <ab-booking-card [booking]="made" [href]="'/bookings/' + made.id" (opened)="open($event)" />
+    </div>
+  }
+</div>

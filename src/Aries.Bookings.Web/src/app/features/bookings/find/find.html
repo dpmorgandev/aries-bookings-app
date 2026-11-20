@@ -11,191 +11,190 @@
   <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>
 </ng-template>
 
-<main class="s-page" id="main-find">
-  <div class="s-stack-loose">
-    <div class="s-stack-tight" data-region="page-header" data-req="">
-      <header class="k-page-header" data-comp="page-header · layout · default">
-        <div class="k-page-header__row">
-          <div class="k-page-header__heading">
-            <h1 class="k-page-header__title">Find</h1>
-          </div>
+<div class="s-stack-loose">
+  <div class="s-stack-tight" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">Find</h1>
         </div>
-        <p class="k-page-header__meta k-num">Times are UK time.</p>
-      </header>
-    </div>
+      </div>
+      <p class="k-page-header__meta k-num">Times are UK time.</p>
+    </header>
+  </div>
 
-    <div class="s-stack" data-region="search-form" data-req="RES-3 UX-1">
-      <form class="k-filter-bar" role="search" aria-label="Find a resource" novalidate (submit)="submit($event)"
-        [attr.data-comp]="phase() === 'done' ? 'filter-bar · pattern · applied' : 'filter-bar · pattern · default'">
-        <div class="k-filter-bar__fields">
-          <div class="k-field">
-            <label class="k-field__label" for="find-type">Type</label>
-            <div class="k-select">
-              <select class="k-select__input" id="find-type" name="type" (change)="pickType($event)">
-                <option value="Room" [selected]="type() === 'Room'">Room</option>
-                <option value="Car" [selected]="type() === 'Car'">Car</option>
-              </select>
-              <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
-            </div>
-          </div>
-          <div class="k-field" [attr.data-comp]="date.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="find-date">Date</label>
-            <ab-date-field inputId="find-date" name="date" [value]="date.value()" [today]="today" [invalid]="date.error() !== null"
-              [describedBy]="date.error() ? 'find-date-hint find-date-error' : 'find-date-hint'" data-comp="date-field · primitive · default"
-              (valueChange)="date.accept($event)" (errorChange)="date.fail($event)" />
-            <p class="k-field__hint" id="find-date-hint">dd/mm/yyyy</p>
-            @if (date.error(); as words) {
-              <p class="k-field__error" id="find-date-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
-            }
-          </div>
-          <div class="k-field" [attr.data-comp]="start.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="find-start">Start</label>
-            <ab-time-field inputId="find-start" name="start" [value]="start.value()" [invalid]="start.error() !== null"
-              [describedBy]="start.error() ? 'find-start-error' : null" data-comp="time-field · primitive · default"
-              (valueChange)="start.accept($event)" (errorChange)="start.fail($event)" />
-            @if (start.error(); as words) {
-              <p class="k-field__error" id="find-start-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
-            }
-          </div>
-          <div class="k-field" [attr.data-comp]="end.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="find-end">End</label>
-            <ab-time-field inputId="find-end" name="end" [value]="end.value()" [invalid]="end.error() !== null"
-              [describedBy]="end.error() ? 'find-end-error' : null" data-comp="time-field · primitive · default"
-              (valueChange)="end.accept($event)" (errorChange)="end.fail($event)" />
-            @if (end.error(); as words) {
-              <p class="k-field__error" id="find-end-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
-            }
-          </div>
-          <div class="k-field" [attr.data-comp]="peopleError() ? 'field · pattern · invalid' : 'field · pattern · default'">
-            <label class="k-field__label" for="find-attendees">People</label>
-            <input class="k-number-field" id="find-attendees" name="attendees" type="number" inputmode="numeric" min="1" step="1"
-              [value]="people()" [attr.aria-invalid]="peopleError() ? 'true' : null"
-              [attr.aria-describedby]="peopleError() ? 'find-attendees-error' : null"
-              [attr.data-comp]="peopleError() ? 'number-field · primitive · invalid' : 'number-field · primitive · default'"
-              (input)="typePeople($event)">
-            @if (peopleError(); as words) {
-              <p class="k-field__error" id="find-attendees-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
-            }
+  <div class="s-stack" data-region="search-form" data-req="RES-3 UX-1">
+    <form class="k-filter-bar" role="search" aria-label="Find a resource" novalidate (submit)="submit($event)"
+      [attr.data-comp]="phase() === 'done' ? 'filter-bar · pattern · applied' : 'filter-bar · pattern · default'">
+      <div class="k-filter-bar__fields">
+        <div class="k-field">
+          <label class="k-field__label" for="find-type">Type</label>
+          <div class="k-select">
+            <select class="k-select__input" id="find-type" name="type" (change)="pickType($event)">
+              <option value="Room" [selected]="type() === 'Room'">Room</option>
+              <option value="Car" [selected]="type() === 'Car'">Car</option>
+            </select>
+            <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
           </div>
         </div>
-        <div class="s-split">
-          @if (type() === 'Room') {
-            <div class="k-field" role="group" aria-labelledby="find-features">
-              <span class="k-field__label" id="find-features">Features</span>
-              <div class="s-cluster">
-                @for (feature of roomFeatures; track feature.value) {
-                  <label class="k-checkbox" data-comp="checkbox · primitive · default">
-                    <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" [value]="feature.value"
-                      [checked]="has(feature.value)" (change)="toggleFeature(feature.value, $event)"><ng-container *ngTemplateOutlet="checkIcon" /></span>
-                    <span class="k-checkbox__label">{{ feature.label }}</span>
-                  </label>
-                }
-              </div>
-            </div>
+        <div class="k-field" [attr.data-comp]="date.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="find-date">Date</label>
+          <ab-date-field inputId="find-date" name="date" [value]="date.value()" [today]="today" [invalid]="date.error() !== null"
+            [describedBy]="date.error() ? 'find-date-hint find-date-error' : 'find-date-hint'" data-comp="date-field · primitive · default"
+            (valueChange)="date.accept($event)" (errorChange)="date.fail($event)" />
+          <p class="k-field__hint" id="find-date-hint">dd/mm/yyyy</p>
+          @if (date.error(); as words) {
+            <p class="k-field__error" id="find-date-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
           }
-          <div class="k-filter-bar__actions">
-            <button type="submit" class="k-button" [disabled]="phase() === 'loading'" [attr.aria-busy]="phase() === 'loading' ? 'true' : null">
-              <ng-container *ngTemplateOutlet="searchIcon" />Find {{ type() === 'Room' ? 'rooms' : 'cars' }}
-            </button>
-          </div>
         </div>
-        @if (phase() === 'done') {
-          @let slot = asked();
-          @if (slot) {
-            <div class="k-filter-bar__applied">
-              <p class="k-filter-bar__count" role="status"><span class="k-num">{{ results().length }}</span> {{ results().length === 1 ? singular() : noun() }} free</p>
-              <ul class="k-filter-bar__chips" aria-label="Filters applied">
-                <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Type</span> {{ slot.type }}</li>
-                <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Date</span> {{ formatWeekdayDate(slot.day) }}</li>
-                <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Time</span> {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}</li>
-                <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">People</span> {{ slot.people }}</li>
-                @if (featureWords().length > 0) {
-                  <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Features</span> {{ featureWords().join(', ') }}</li>
-                }
-              </ul>
-              <a class="k-link k-filter-bar__clear" routerLink="/find">Clear filters</a>
-            </div>
+        <div class="k-field" [attr.data-comp]="start.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="find-start">Start</label>
+          <ab-time-field inputId="find-start" name="start" [value]="start.value()" [invalid]="start.error() !== null"
+            [describedBy]="start.error() ? 'find-start-error' : null" data-comp="time-field · primitive · default"
+            (valueChange)="start.accept($event)" (errorChange)="start.fail($event)" />
+          @if (start.error(); as words) {
+            <p class="k-field__error" id="find-start-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
           }
-        }
-      </form>
-    </div>
-
-    <section class="s-stack" data-region="results" data-req="RES-3 CON-10 UTIL-4 AGENT-4" aria-labelledby="find-results-title"
-      [attr.aria-busy]="phase() === 'loading' ? 'true' : null">
-      <h2 class="s-sr-only" id="find-results-title">Results</h2>
-      @switch (phase()) {
-        @case ('idle') {
-          <p>Choose a type, a day, a start and end, and how many people, then press Find.</p>
-        }
-        @case ('loading') {
-          <div class="k-skeleton" data-comp="skeleton · primitive · default">
-            <span class="k-skeleton__label">Loading</span>
-            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-          </div>
-        }
-        @case ('failed') {
-          @let failed = problem();
-          @if (failed) {
-            <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-              <ng-container *ngTemplateOutlet="alertIcon" />
-              <div class="k-inline-alert__body">
-                <p class="k-inline-alert__title">The free {{ noun() }} didn’t load.</p>
-                @if (failed.status === 0 || failed.status >= 500) {
-                  <p class="k-inline-alert__text">The server didn’t answer. Search again; if it fails again, quote the trace ID.</p>
-                } @else {
-                  <p class="k-inline-alert__text">{{ failed.detail ?? failed.title }}</p>
-                }
-                @if (failed.traceId) {
-                  <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
-                }
-              </div>
-              <button type="button" class="k-button k-inline-alert__action" (click)="search()">Search again</button>
-            </div>
+        </div>
+        <div class="k-field" [attr.data-comp]="end.error() ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="find-end">End</label>
+          <ab-time-field inputId="find-end" name="end" [value]="end.value()" [invalid]="end.error() !== null"
+            [describedBy]="end.error() ? 'find-end-error' : null" data-comp="time-field · primitive · default"
+            (valueChange)="end.accept($event)" (errorChange)="end.fail($event)" />
+          @if (end.error(); as words) {
+            <p class="k-field__error" id="find-end-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
           }
-        }
-        @case ('done') {
-          @let slot = asked();
-          @if (results().length === 0 && slot) {
-            <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="find-empty-title">
-              <h2 class="k-empty-state__title" id="find-empty-title">No {{ singular() }}{{ featureWords().length > 0 ? ' with ' + featureWords().join(' and ') : '' }} is free {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} for {{ slot.people }}. {{ withoutLastLabel() !== null ? 'Untick ' + withoutLastLabel() + ' or try another time.' : 'Try another time.' }}</h2>
-              @if (withoutLastLabel(); as last) {
-                <button type="button" class="k-button k-empty-state__action" (click)="searchWithoutLast()"><ng-container *ngTemplateOutlet="searchIcon" />Find {{ noun() }} without {{ last }}</button>
+        </div>
+        <div class="k-field" [attr.data-comp]="peopleError() ? 'field · pattern · invalid' : 'field · pattern · default'">
+          <label class="k-field__label" for="find-attendees">People</label>
+          <input class="k-number-field" id="find-attendees" name="attendees" type="number" inputmode="numeric" min="1" step="1"
+            [value]="people()" [attr.aria-invalid]="peopleError() ? 'true' : null"
+            [attr.aria-describedby]="peopleError() ? 'find-attendees-error' : null"
+            [attr.data-comp]="peopleError() ? 'number-field · primitive · invalid' : 'number-field · primitive · default'"
+            (input)="typePeople($event)">
+          @if (peopleError(); as words) {
+            <p class="k-field__error" id="find-attendees-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+          }
+        </div>
+      </div>
+      <div class="s-split">
+        @if (type() === 'Room') {
+          <div class="k-field" role="group" aria-labelledby="find-features">
+            <span class="k-field__label" id="find-features">Features</span>
+            <div class="s-cluster">
+              @for (feature of roomFeatures; track feature.value) {
+                <label class="k-checkbox" data-comp="checkbox · primitive · default">
+                  <span class="k-checkbox__control"><input class="k-checkbox__input" type="checkbox" name="features" [value]="feature.value"
+                    [checked]="has(feature.value)" (change)="toggleFeature(feature.value, $event)"><ng-container *ngTemplateOutlet="checkIcon" /></span>
+                  <span class="k-checkbox__label">{{ feature.label }}</span>
+                </label>
               }
-            </section>
-          } @else {
-            <ul class="s-list s-stack" [attr.aria-label]="'Free ' + noun() + ', fewest seats first'">
-              @for (result of results(); track result.resource.id; let i = $index) {
-                <li>
-                  <article class="k-resource-card" data-comp="resource-card · pattern · default" [attr.aria-labelledby]="'find-rc-' + i">
-                    <div class="k-resource-card__head">
-                      <h3 class="k-resource-card__name" [id]="'find-rc-' + i">{{ result.resource.name }}</h3>
-                      <span class="k-resource-card__boxes" aria-hidden="true">@for (box of personBoxes(result); track box) {<span class="k-resource-card__person"></span>}@for (box of seatBoxes(result); track box) {<span class="k-resource-card__seat"></span>}</span><span class="k-resource-card__fit k-num"><span class="k-resource-card__people">{{ slot?.people }}</span><span class="k-resource-card__of">/ {{ result.resource.seats }}</span></span><span class="k-resource-card__unit">people / seats</span>
-                    </div>
-                    <p class="k-resource-card__meta">{{ meta(result) }}</p>
-                    @if (slot) {
-                      <div class="k-availability-strip" data-comp="availability-strip · pattern · free">
-                        <p class="k-availability-strip__status"><ng-container *ngTemplateOutlet="freeIcon" /><span class="k-availability-strip__word">Free</span> <span class="k-num">{{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}</span></p>
-                        <p class="k-availability-strip__sub k-num">{{ formatWeekdayDate(slot.start) }}</p>
-                      </div>
-                    }
-                    @if (result.rules.length > 0) {
-                      <p class="k-resource-card__rules"><span class="k-resource-card__label">Rules</span> {{ rulesText(result) }}</p>
-                    }
-                    @if (slot) {
-                      <div class="k-resource-card__actions">
-                        <a class="k-button" routerLink="/book"
-                          [queryParams]="{ resourceId: result.resource.id, start: slot.start, end: slot.end, attendees: slot.people }">Book {{ result.resource.name }}, {{ result.resource.seats }} seats</a>
-                      </div>
-                    }
-                  </article>
-                </li>
+            </div>
+          </div>
+        }
+        <div class="k-filter-bar__actions">
+          <button type="submit" class="k-button" [disabled]="phase() === 'loading'" [attr.aria-busy]="phase() === 'loading' ? 'true' : null">
+            <ng-container *ngTemplateOutlet="searchIcon" />Find {{ type() === 'Room' ? 'rooms' : 'cars' }}
+          </button>
+        </div>
+      </div>
+      @if (phase() === 'done') {
+        @let slot = asked();
+        @if (slot) {
+          <div class="k-filter-bar__applied">
+            <p class="k-filter-bar__count" role="status"><span class="k-num">{{ results().length }}</span> {{ results().length === 1 ? singular() : noun() }} free</p>
+            <ul class="k-filter-bar__chips" aria-label="Filters applied">
+              <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Type</span> {{ slot.type }}</li>
+              <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Date</span> {{ formatWeekdayDate(slot.day) }}</li>
+              <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">Time</span> {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}</li>
+              <li class="k-filter-bar__chip k-num"><span class="k-filter-bar__key">People</span> {{ slot.people }}</li>
+              @if (featureWords().length > 0) {
+                <li class="k-filter-bar__chip"><span class="k-filter-bar__key">Features</span> {{ featureWords().join(', ') }}</li>
               }
             </ul>
-          }
+            <a class="k-link k-filter-bar__clear" routerLink="/find">Clear filters</a>
+          </div>
         }
       }
-    </section>
+    </form>
   </div>
-</main>
+
+  <section class="s-stack" data-region="results" data-req="RES-3 CON-10 UTIL-4 AGENT-4" aria-labelledby="find-results-title"
+    [attr.aria-busy]="phase() === 'loading' ? 'true' : null">
+    <h2 class="s-sr-only" id="find-results-title">Results</h2>
+    @switch (phase()) {
+      @case ('idle') {
+        <p>Choose a type, a day, a start and end, and how many people, then press Find.</p>
+      }
+      @case ('loading') {
+        <div class="k-skeleton" data-comp="skeleton · primitive · default">
+          <span class="k-skeleton__label">Loading</span>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+        </div>
+      }
+      @case ('failed') {
+        @let failed = problem();
+        @if (failed) {
+          <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+            <ng-container *ngTemplateOutlet="alertIcon" />
+            <div class="k-inline-alert__body">
+              <p class="k-inline-alert__title">The free {{ noun() }} didn’t load.</p>
+              @if (failed.status === 0 || failed.status >= 500) {
+                <p class="k-inline-alert__text">The server didn’t answer. Search again; if it fails again, quote the trace ID.</p>
+              } @else {
+                <p class="k-inline-alert__text">{{ failed.detail ?? failed.title }}</p>
+              }
+              @if (failed.traceId) {
+                <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+              }
+            </div>
+            <button type="button" class="k-button k-inline-alert__action" (click)="search()">Search again</button>
+          </div>
+        }
+      }
+      @case ('done') {
+        @let slot = asked();
+        @if (results().length === 0 && slot) {
+          <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="find-empty-title">
+            <h2 class="k-empty-state__title" id="find-empty-title">No {{ singular() }}{{ featureWords().length > 0 ? ' with ' + featureWords().join(' and ') : '' }} is free {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} for {{ slot.people }}. {{ withoutLastLabel() !== null ? 'Untick ' + withoutLastLabel() + ' or try another time.' : 'Try another time.' }}</h2>
+            @if (withoutLastLabel(); as last) {
+              <button type="button" class="k-button k-empty-state__action" (click)="searchWithoutLast()"><ng-container *ngTemplateOutlet="searchIcon" />Find {{ noun() }} without {{ last }}</button>
+            }
+          </section>
+        } @else {
+          <ul class="s-list s-stack" [attr.aria-label]="'Free ' + noun() + ', fewest seats first'">
+            @for (result of results(); track result.resource.id; let i = $index) {
+              <li>
+                <article class="k-resource-card" data-comp="resource-card · pattern · default" [attr.aria-labelledby]="'find-rc-' + i">
+                  <div class="k-resource-card__head">
+                    <h3 class="k-resource-card__name" [id]="'find-rc-' + i">{{ result.resource.name }}</h3>
+                    <span class="k-resource-card__boxes" aria-hidden="true">@for (box of personBoxes(result); track box) {<span class="k-resource-card__person"></span>}@for (box of seatBoxes(result); track box) {<span class="k-resource-card__seat"></span>}</span><span class="k-resource-card__fit k-num"><span class="k-resource-card__people">{{ slot?.people }}</span><span class="k-resource-card__of">/ {{ result.resource.seats }}</span></span><span class="k-resource-card__unit">people / seats</span>
+                  </div>
+                  <p class="k-resource-card__meta">{{ meta(result) }}</p>
+                  @if (slot) {
+                    <div class="k-availability-strip" data-comp="availability-strip · pattern · free">
+                      <p class="k-availability-strip__status"><ng-container *ngTemplateOutlet="freeIcon" /><span class="k-availability-strip__word">Free</span> <span class="k-num">{{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}</span></p>
+                      <p class="k-availability-strip__sub k-num">{{ formatWeekdayDate(slot.start) }}</p>
+                    </div>
+                  }
+                  @if (result.rules.length > 0) {
+                    <p class="k-resource-card__rules"><span class="k-resource-card__label">Rules</span> {{ rulesText(result) }}</p>
+                  }
+                  @if (slot) {
+                    <div class="k-resource-card__actions">
+                      <a class="k-button" routerLink="/book"
+                        [queryParams]="{ resourceId: result.resource.id, start: slot.start, end: slot.end, attendees: slot.people }"
+                        [state]="{ resource: result.resource }">Book {{ result.resource.name }}, {{ result.resource.seats }} seats</a>
+                    </div>
+                  }
+                </article>
+              </li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+</div>
