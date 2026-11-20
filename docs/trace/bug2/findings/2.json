@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "bug2/2",
+  "node": "bug2",
+  "k": 2,
+  "rules": [
+    "USER-2"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g2 (gates.log:46), CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure",
+  "what_failed": "After green at b9916d1, g2's Architecture.Tests run should have passed 37 of 37, as it did at 9c06c32 (gates.log:35). It passed 36 and exited 2 (gates.log:46). CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure failed at CiWorkflowTests.cs:345 with 'Assert.Contains() Failure: Item not found in collection'. The collection was [\"artifacts/e2e-runs\"] and the missing item was \"tests/Aries.Bookings.Web.UiCheck/test-results\" (2-evidence/Architecture.log:1-5).",
+  "root_cause": "The architecture test checks a location that no contract names. Two lines in it, tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs:345-346, require the e2e job's upload-artifact path to include the literal strings tests/Aries.Bookings.Web.UiCheck/test-results and tests/Aries.Bookings.Web.UiCheck/playwright-report. The class comment (CiWorkflowTests.cs:7) says the test enforces e2e C4. But e2e C4 (docs/contracts/e2e.md:116) says only 'Failure artefacts (`test-results/`, the HTML report) are uploaded'. It names the folders and does not say where they live. Those strings were simply Playwright's default output places. bug2-1.1 (9c06c32) moved them. playwright.config.ts:9-11 now puts the JSON report, playwright-report/ and test-results/ under E2E_RUN_DIR, and scripts/e2e.mjs:31 and :101-114 set that to a new folder under artifacts/e2e-runs/ for every `npm run e2e`. CI's e2e job runs exactly that command (ci.yml:88-89). So b9916d1's upload path artifacts/e2e-runs (ci.yml:98) still holds the run's test-results/ and HTML report, and still meets e2e C4. The old paths would now upload nothing. So ci.yml is right, the contract is right and needs no SPEC FIX, and the test is the stale part. Changing it makes the failure impossible. The test exists on main, so G11 makes it a protected file for every agent role. The api-tester's Architecture.Tests scope covers only files not yet on main (docs/contracts/harness.md:47-49), and G11 denies an Architecture.Tests file that main already has (harness.md:190-192). No dispatched agent may edit it. The fix has to come as a requests[] item of kind protected-file (harness.md:64-65). Here the api-tester would raise it, because Architecture.Tests is the API side. The orchestrator applies it only after David says yes, in a build(bug2) commit (docs/contracts/orchestration.md:24-27). Also: brief. Prompt 07 (docs/trace/bug2/prompts/07-web-tester.md:27-33) told the web-tester to move Playwright's output folders. Under 'Keep what other steps read today working' it named only artifacts/test-results/e2e.json. It did not say that ci.yml:93-98 uploads those folders, or that CiWorkflowTests.cs:345-346 checks the old paths. That is the F4/3 lesson (name the earlier test that pins what the change touches) not applied. So the CI change came back as a separate REQUEST, and the orchestrator applied it without the matching test change.",
+  "root_cause_kind": "test",
+  "root_cause_key": "ci-workflow-test-pins-playwright-default-output-paths",
+  "layer": "tests",
+  "files": [
+    "tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs:345",
+    "tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs:346",
+    "tests/Aries.Bookings.Architecture.Tests/CiWorkflowTests.cs:7",
+    ".github/workflows/ci.yml:98",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:10",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:11",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:31",
+    "docs/contracts/e2e.md:116",
+    "docs/contracts/harness.md:192",
+    "docs/contracts/orchestration.md:24",
+    "docs/trace/bug2/prompts/07-web-tester.md:30"
+  ],
+  "proposed_fix": "Change CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure so it requires the folder the runner actually writes. Keep the existing checks: exactly one upload-artifact step in jobs.e2e, with if: failure(). Replace the two Assert.Contains lines for the UiCheck default folders with one check that the step's path includes artifacts/e2e-runs. Put that string in a named constant next to UiCheck, with a comment that scripts/e2e.mjs writes every run's e2e.json, playwright-report/ and test-results/ there (e2e C4: failure artefacts uploaded). The failure message should name the expected path, the runner that writes it and e2e C4. The test stays untraited (testing C2), and its name can stay because the uploaded folder still holds the test results and the HTML report. Leave e2e.md C4 alone: it names the folders, not where they are. Because the file exists on main (G11), the api-tester puts the change in requests[] as kind protected-file, with the exact wording, and does not edit the file. The orchestrator prints the REQUEST, and only on David's yes applies it in a build(bug2) commit. Then g1 to g5 run again from the top at the new HEAD. When a brief moves a file or path, the orchestrator should grep tests/ for that path and name each test that checks it in the same brief (F4/3).",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug2-2.1",
+      "rule_id": "USER-2",
+      "effect": "changes",
+      "given": "HEAD's .github/workflows/ci.yml, where the e2e job has a single actions/upload-artifact@v4 step with if: failure() and path: artifacts/e2e-runs",
+      "when": "dotnet run --project tests/Aries.Bookings.Architecture.Tests is run",
+      "then": "CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure passes, and Architecture.Tests reports 37 succeeded, 0 failed",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-2.2",
+      "rule_id": "USER-2",
+      "effect": "changes",
+      "given": "a copy of ci.yml whose e2e upload-artifact path is the pre-b9916d1 pair tests/Aries.Bookings.Web.UiCheck/test-results and tests/Aries.Bookings.Web.UiCheck/playwright-report (folders scripts/e2e.mjs no longer writes)",
+      "when": "the same test checks that workflow",
+      "then": "it fails, and its message names artifacts/e2e-runs as the folder scripts/e2e.mjs writes each run's test-results/ and HTML report into (e2e C4)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "architecture-tests",
+    "ci",
+    "e2e",
+    "uicheck",
+    "protected-file",
+    "evidence"
+  ],
+  "lesson": "When a change moves a file or output path, grep tests/ for the old path and name each test that checks it in the same brief and REQUEST, as a protected-file request if main already has that test."
+}

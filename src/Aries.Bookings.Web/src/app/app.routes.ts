@@ -14,7 +14,9 @@ import { AdminUsers } from './features/users/admin-users/admin-users';
 
 // web-architecture C5: /sign-in is public; every other route has authGuard; admin routes add roleGuard('Admin').
 // `forbidden` is where roleGuard sends the wrong role: the not-found screen's forbidden state, naming the path.
+// `/` goes to the home the sign-in page lands on (/find), so authGuard decides it like any other route.
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', redirectTo: 'find' },
   { path: 'sign-in', component: SignIn, title: 'Sign in · Aries bookings' },
   { path: 'find', component: Find, canActivate: [authGuard], title: 'Find · Aries bookings' },
   { path: 'book', component: Book, canActivate: [authGuard], title: 'Book · Aries bookings' },

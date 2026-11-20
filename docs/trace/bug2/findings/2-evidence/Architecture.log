@@ -1,0 +1,17 @@
+failed Aries.Bookings.Architecture.Tests.CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure (3ms)
+  Assert.Contains() Failure: Item not found in collection
+  Collection: ["artifacts/e2e-runs"]
+  Not found:  "tests/Aries.Bookings.Web.UiCheck/test-results"
+    at Aries.Bookings.Architecture.Tests.CiWorkflowTests.E2e_job_uploads_the_test_results_and_html_report_on_failure() in <repo>\tests\Aries.Bookings.Architecture.Tests\CiWorkflowTests.cs:345
+    at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+    at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+  In process file artifacts produced:
+    - <repo>\artifacts\test-results\Aries.Bookings.Architecture.Tests.xml
+
+Test run summary: Failed! - <repo>\tests\Aries.Bookings.Architecture.Tests\bin\Debug\net10.0\Aries.Bookings.Architecture.Tests.dll (net10.0|x64)
+  total: 37
+  failed: 1
+  succeeded: 36
+  skipped: 0
+  duration: 900ms

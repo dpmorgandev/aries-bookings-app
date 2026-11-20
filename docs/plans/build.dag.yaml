@@ -338,9 +338,9 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 45m
-  status: pending
-  attempts: 0
-  signed_off: null
+  status: done
+  attempts: 4
+  signed_off: {on: "2026-11-20T01:11:31Z", words: "sign off"}
   cut: []
   acceptance: ["t1: a failing test reproduces the symptom, tagged Rule USER-2", "Given a signed-out visitor, When they open /, Then authGuard sends them to /sign-in (with returnUrl) and the not-found screen is not shown"]
 - id: F11

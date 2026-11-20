@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug2",
+  "round": 3,
+  "head_sha": "bced005bb5d262b5764128562f75f2c6faa1979f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API2:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "head_sha: the prompt gave 3a300f70e8686c110fda7060f88c8ffce2e86540, the packet commit. The stop hook reports HEAD as bced005bb5d262b5764128562f75f2c6faa1979f, the prompt commit after it. The prompt says that commit touches docs/trace only, so this verdict covers the same code and evidence as the packet. I use the hook's HEAD. I have no git tool, so I could not check that commit's file list myself.",
+    "S1 from round 2 is answered at HEAD. The xunit report at docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml line 1 now has placeholder values for the machine and user attributes, and so do packet-2.md line 684, packet-3.md, findings/2-evidence.md line 35 and findings/3-evidence.md. I took the real machine and OS user values from the uncommitted, gitignored raw copy under artifacts/bug2-evidence/2-raw/ (artifacts/ is in .gitignore). I searched for both, case-insensitively, over docs/trace, docs/context, docs/plans, docs/contracts, tests, scripts, src, .github and .claude, and found no hit. The .git/config file has none either.",
+    "No committed file I read holds a local path, a secret or a token. Path hits in docs/trace/bug2 are only https:// session links, placeholder <repo> prefixes and repo-relative paths. The only password hit is the template text Password=${dbSecret} in the e2e runner diff, which is a placeholder, not a value. I found no sk-, ghp_, github_pat_, PEM header or JWT-shaped literal. The only long hex strings are xunit's sha256 collection ids.",
+    "History: .git/refs holds only main, feature/bug2, remote refs and tags. There is no refs/original and no backup branch, which matches rewrite-20261119.md. I could not run git log -S over the branch to prove no commit holds either value, so I rely on the rewrite note and on the tree being clean. Please run that check before any push.",
+    "Diff since round 2: the stat lines for every source, test and workflow file (ci.yml, app.routes.ts and its spec, CiWorkflowTests.cs, signed-out-root.spec.ts, playwright.config.ts, evidence-probe.spec.ts, e2e-evidence.test.mjs, e2e.mjs, rule-counts.json) are the same in packet-2 and packet-3. The rest of the diff is docs/trace and docs/context text. So the round 2 findings on CI upload logs and the runner's spawn and shell use are unchanged: arguments go as arrays, and the run folder name comes from the UTC time. Windows shellQuote is partial and only operator argv reaches it, which is hardening and not raised.",
+    "Routes at HEAD: app.routes.ts adds { path: '', pathMatch: 'full', redirectTo: 'find' }. The target is a constant, so there is no open redirect. find, book, bookings, bookings/:id, forbidden and the admin routes keep authGuard, and the admin routes keep roleGuard('Admin'). Only sign-in and kit are unguarded, and the ** route shows no data. The API still enforces roles itself.",
+    "Hardening, not raised: .claude/hooks/privacy.txt still has no pattern for a machine name or a bare OS user name, so the pre-commit scan would not catch a repeat. Finding bug2/3 records this and defers the guard under harness.md C13 until a second occurrence. Also, the failed gate's xunit XML now holds literal < characters inside attribute values, so it is no longer well-formed XML. That does not affect security.",
+    "API2:2023 is In because the diff touches the route guard path for /. API8:2023 is In because the diff touches CI artifact upload, run logs and committed evidence.",
+    "API1, API3, API4, API5, API6 and API10 are Out: no API route, DTO, list, admin capability, booking flow or assistant code changed. API7 is Out: no outbound call was added, and the runner's health check goes only to 127.0.0.1. API9 is Out: no route was added.",
+    "LLM01, LLM02, LLM05, LLM06 and LLM07 are Out: this is not the assistant node and no assistant code changed.",
+    "Raw SQL: none. Web XSS sinks (innerHTML, bypassSecurityTrust, localStorage, eval): none added. Bundle: the only src/Aries.Bookings.Web change is one route line and a spec, with no key or password. CORS: none added. Packages: no new package or reference."
+  ]
+}

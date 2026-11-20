@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "bug2/4",
+  "node": "bug2",
+  "k": 4,
+  "rules": [
+    "USER-2"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 (QA step 2 full suite, HEAD 7e03eb6, gates line 2026-11-20T00:21:52Z), findings/4-evidence.md",
+  "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 185 of 185, as it did at 5adf411 with the same code. Instead it passed 183 and exited 1. Two journeys hit the 30 s test timeout: 'RES-5 · an admin blocks Board Room …' (journeys/admin-block.spec.ts:26, worker 4) and 'RES-2 · saving Pool Car 1 unchanged …' (journeys/admin-resource-save.spec.ts:10, worker 5). They started 11 ms apart, at 00:20:51.941 and 00:20:51.952 UTC. In both, the page at timeout was /sign-in showing 'Loading the demo accounts' and an empty list, so GET /api/demo-accounts had not been answered. The error shown is the finally block at support/app.ts:44, not the step that stalled.",
+  "root_cause": "No file:line in this evidence proves why the demo-accounts request went unanswered. What can be proved: (A) Where the stall was. Both pages were fresh browsers on new workers, and Kestrel served them /sign-in and the main JS bundle: the page rendered and assertSecureContext at support/app.ts:38 passed. BASE_URL is the API itself (scripts/e2e.mjs:179), with no Docker browser under --ignore-snapshots (e2e.mjs:35). The API also answered database-backed calls just before. 'sign-in · busy · 390' (start 00:20:49.373) clicked 'Sign in as Member', so a real GET /api/demo-accounts had been answered. 'sign-in · deactivated · 390' (start 00:20:50.587, 610 ms) got a real 401 from POST /api/sessions. Both are in parity/sign-in.spec.ts:19-46. The new workers 6 and 7 started at 00:21:32.95 and signed in and passed in about 1.5 s. So for about 30 to 41 s, starting 0.7 s after a working DB-backed call, the API's /api path stopped answering both workers together while static files were served. That points at the leg both requests share (MVC, EF Core, Npgsql, the run's Postgres container), not at either test. (B) What it was not. Rate limit: GET demo-accounts has no policy (src/Aries.Bookings.Api/Controllers/DemoController.cs:21-24). The sign-in policy covers only demo-sessions (:36) and is lifted to 1000 a minute in E2e (src/Aries.Bookings.Api/Configuration/TestOnlySettings.cs:14, Program.cs:33-35). Its rejections are an immediate 429 with QueueLimit 0, never a wait (ApiServiceCollectionExtensions.cs:84), and the page never reached the POST anyway. Test sinks: hold() routes are per page (support/app.ts:146-158), and signInThroughPicker opens a new context with no routes (support/app.ts:33-39). Pool exhaustion: the connection string sets no pool or timeout values (e2e.mjs:97), so with Npgsql's defaults a full pool fails after about 15 s. That exception would be logged at Error (src/Aries.Bookings.Api/Errors/UnexpectedExceptionHandler.cs:24,33) and the picker would show its problem (src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:64-67). Neither happened: api.stdout.log holds only start-up lines and api.stderr.log is empty. Locks: the query is a plain no-tracking read (src/Aries.Bookings.Persistence/Repositories/DemoAccountRepository.cs:13-18). The only raw SQL is IdempotencyStore.cs:29 and the only transactions are at UnitOfWork.cs:18. Nothing takes a table lock, and row locks do not block plain reads. Code: unchanged since the 185/185 run at 5adf411. (C) Why the evidence cannot name the cause, which is the defect this finding fixes. 1. The API logs Microsoft.AspNetCore and EF Core at Warning only (src/Aries.Bookings.Api/appsettings.json:5-6). e2e.mjs:160-171 does not raise them, so the API log cannot say whether the request arrived, reached the database, or finished. 2. The Postgres container is started with --rm (e2e.mjs:85) and stopped with no 'docker logs' taken (e2e.mjs:88, :194), so slow statements, lock waits and restarts are lost. 3. The click at support/app.ts:39 has no limit of its own, and playwright.config.ts:37-50 sets no actionTimeout. When the list never fills, the click waits the whole 30 s for a button that never appears. The bounded wait F3/2 added at app.ts:40 and :53-61 never starts, so a stalled sign-in reads as an anonymous test timeout and not as 'GET /api/demo-accounts sent, no answer'. What I could and could not read: I read e2e.log, both error-context.md files, api.stdout.log and api.stderr.log, e2e.json (start times, worker indexes, durations; no stdout or steps) and the gate output. I could not read either trace.zip (artifacts/bug2-evidence/4-raw/…/trace.zip) or the HTML report's data/*.zip. They are compressed archives, and I have no tool that unpacks them, so their network and action logs are unread. They would show whether the browser sent GET /api/demo-accounts and whether any response or failure came back. Same as bug2/1? Very likely the same stall. It has the same signature: two workers stalled together for the full 30 s on real-API steps while every other test passed, on the same Windows host with Docker Postgres. bug2/1's book page had rendered and then no 409 came back, and the F4 kit run had two 30 s sign-in or goto stalls. But it is unproven in all three. bug2/1's key (e2e-failed-run-evidence-overwritten-by-unscripted-g4-rerun) names the lost evidence, and that fix held: this run's evidence was kept. So this is a new key, not a repeat. Kind is test, not environment: no line shows Docker, the network or the machine failing, and the provable defect is that the UiCheck runner and sign-in helper capture nothing that names the stalled step.",
+  "root_cause_kind": "test",
+  "root_cause_key": "e2e-parallel-worker-api-stall-unattributed-no-request-db-log-unbounded-signin-click",
+  "layer": "tests",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:39",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:40",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:44",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:37",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:85",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:88",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:160",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:194",
+    "src/Aries.Bookings.Api/appsettings.json:5",
+    "src/Aries.Bookings.Api/Controllers/DemoController.cs:21",
+    "src/Aries.Bookings.Api/Configuration/ApiServiceCollectionExtensions.cs:84",
+    "src/Aries.Bookings.Api/Errors/UnexpectedExceptionHandler.cs:24",
+    "src/Aries.Bookings.Persistence/Repositories/DemoAccountRepository.cs:13",
+    "src/Aries.Bookings.Web/src/app/features/sign-in/sign-in/sign-in.ts:62",
+    "tests/Aries.Bookings.Web.UiCheck/parity/sign-in.spec.ts:35"
+  ],
+  "proposed_fix": "Step 0, before any code change, done by the orchestrator. The raw traces still exist under artifacts/bug2-evidence/4-raw/. Unpack both trace.zip files (Windows tar handles zip) and add their network and action entries for /api/demo-accounts to findings/4-evidence/ as text, redacted as 4-evidence.md already does. That alone may answer whether the request was sent and whether it ever got a response. Then, in the UiCheck project only (no production code, no package): 1. support/app.ts, signInThroughPicker. Before the click, wait at most 10 s for the demo-picker's role button, while recording the page's GET /api/demo-accounts request and response. Past that, throw one error that names the role, the page URL and what happened to GET /api/demo-accounts: not sent, sent with no answer after N s, or answered with a status. This is the same style as waitForStoredSession's F3/2 error. Then the 10 s session wait runs as now. 2. scripts/e2e.mjs, the app's environment. Raise Microsoft.AspNetCore.Hosting.Diagnostics to Information for the E2e run only, through an environment variable in appEnv, so api.stdout.log gets one 'Request starting' and one 'Request finished … status … ms' line per request. An unanswered request then shows as a start with no finish. These lines carry method, path and status, never headers or tokens, but check them against the evidence-redaction rule. 3. scripts/e2e.mjs, the Docker Postgres path. Start postgres:17 with statement logging for slow statements (log_min_duration_statement 1000 ms) and lock waits (log_lock_waits on). In the finally, before docker stop, write 'docker logs <id>' to postgres.log in the run's folder. With E2E_DATABASE (CI), say in the log that the server's log is not captured. 4. Do not raise the test timeout, add retries, or call it environment until a captured run shows the cause. The next stall then names its layer: browser, API request, or database.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug2-4.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "a page whose GET /api/demo-accounts is held unanswered (sent to a sink, as hold() does), on a worker that has not signed in yet",
+      "when": "signedInAs(page, 'Admin') runs, so signInThroughPicker opens /sign-in and looks for 'Sign in as Admin'",
+      "then": "it fails in about 10 s, well under the 30 s test timeout, with one error that names Admin and says GET /api/demo-accounts was sent and not answered. When the same request is instead answered with 500, the error names the status 500. In neither case is the failure 'Test timeout of 30000ms exceeded'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-4.2",
+      "rule_id": "USER-2",
+      "effect": "adds",
+      "given": "npm run e2e -- --ignore-snapshots run against the seeded app, with one test that calls GET /api/demo-accounts",
+      "when": "the run ends and api.stdout.log in that run's artifacts/e2e-runs/<UTC timestamp>/ folder is read",
+      "then": "it has a 'Request starting' line and a 'Request finished' line for GET /api/demo-accounts with status 200 and an elapsed time in ms. No line holds an Authorization header, a token, the seed password or the signing key",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-4.3",
+      "rule_id": "USER-2",
+      "effect": "adds",
+      "given": "npm run e2e on the Docker Postgres path (E2E_DATABASE unset)",
+      "when": "the run ends, whether it passed or failed",
+      "then": "the run's folder has a postgres.log taken from the container before it was stopped. It shows the server started with log_min_duration_statement = 1000 and log_lock_waits = on (for example the settings echoed at start, or a statement over 1 s logged with its duration)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "sign-in",
+    "demo-picker",
+    "usER-2-picker",
+    "timeout",
+    "flaky",
+    "evidence",
+    "logging",
+    "postgres",
+    "parallel-workers"
+  ],
+  "lesson": "Give every e2e wait on a real API call its own limit and a named error, and log each request and the database in the run folder, so a stall names its layer instead of reading as a 30 s test timeout."
+}

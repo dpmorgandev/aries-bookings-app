@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "id": "bug2/3",
+  "node": "bug2",
+  "k": 3,
+  "rules": [
+    "USER-2"
+  ],
+  "status": "fixed",
+  "source": "security",
+  "source_ref": "S1 (verdicts/2-security.json, head_sha 38bb9a5); reviewer verdicts/2-reviewer.json PASS",
+  "what_failed": "Committed evidence should hold no local identity (CLAUDE.md: nothing private ships; harness G8). The xunit report copied into docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml:1 still has xunit's computer=\"<machine>\" and user=\"<user>\" attributes with the real machine name and OS user name. The diff of that file carries the same two values into docs/trace/bug2/packet-2.md:684. The pre-commit scan passed both commits, and security round 2 returned FAIL S1 (P1, API8:2023).",
+  "root_cause": "This is a harness gap: no rule says what must be removed from copied run output before it is committed. The fix for bug2/1 (harness e2e-g4-evidence) added .claude/skills/feature/SKILL.md:170. That step says 'copy that run's reports, test-results/ (error contexts, traces) and API log into findings/<k>-evidence/', and findings/ is committed, but the step gives no redaction rule. So the orchestrator wrote its own: it replaced path prefixes with <repo> and kept the raw files in artifacts/bug2-evidence/2-raw/ (findings/2-evidence.md:34). It took the privacy scan as the definition of private, so the scan's gap became the redaction's gap. The scan is .claude/hooks/privacy.txt. It has user-path patterns (:5-9), key and password patterns (:11-21) and email patterns (:23-26), and nothing for a machine name or a bare OS user name. Contract C12 lists the same four classes and no other (docs/contracts/harness.md:265-271). An xunit v3 report always writes computer= and user= on its first line. After the paths were swapped, .githooks/pre-commit:24-27 passed the staged xml in 1e4303b (3-evidence.md:17). SKILL.md:105 writes packet-2.md as the raw git diff main...HEAD, so the same line entered 1742cbe and passed the same scan. No dispatched agent's brief is involved: the orchestrator did the copy itself, and security caught the leak as it should. Earlier findings: none has the same cause. bug2/1 (e2e-failed-run-evidence-overwritten-by-unscripted-g4-rerun) is the fix that created this copy step. F2/4 (precommit-hook-has-no-all-mode-ci-scan-noop) is a different gap in the same scan. So bug2/3 is the first real occurrence. docs/contracts/harness.md:287 says a new guard needs two real occurrences named by finding ID, and 'a one-off is fixed in the brief or the prompt'. A computer=/user= pattern in privacy.txt would be such a guard, and it does not qualify yet. Rule note: the rule this serves is harness G8/C12 (the security verdict cites API8:2023). USER-2 is carried only because it is the node's one rule row. Tracked text: a case-insensitive search of docs/trace for the two literal values finds only the two lines above. The other hits are in gitignored obj/, bin/ and node_modules/. History: per 3-evidence.md:17-20, the values are also in commits 1e4303b and 1742cbe. They are not on main or GitHub, and bug2 has never been pushed.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "copied-run-evidence-redaction-misses-machine-and-os-user-name",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/feature/SKILL.md:170",
+    ".claude/skills/feature/SKILL.md:105",
+    ".claude/hooks/privacy.txt:5",
+    ".claude/hooks/privacy.txt:23",
+    ".githooks/pre-commit:24",
+    ".githooks/pre-commit:21",
+    "docs/contracts/harness.md:265",
+    "docs/contracts/harness.md:287",
+    "docs/trace/bug2/findings/2-evidence.md:34",
+    "docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml:1",
+    "docs/trace/bug2/packet-2.md:684"
+  ],
+  "proposed_fix": "1. HEAD (forward fix, the orchestrator in a docs/trace commit). In docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml line 1 and docs/trace/bug2/packet-2.md line 684, replace only the two attribute values with the placeholders <machine> and <user>, as 3-evidence.md already does. Leave everything else in both files as it is. Add one line to 2-evidence.md saying the machine name and OS user name were also replaced. The raw copies stay uncommitted in artifacts/bug2-evidence/2-raw/. Do not write the real values in any commit message, finding or context snapshot. 2. Harness (through /harness-change, on David's yes; kind harness allows it under harness.md C13(a)). Reword FAIL-1 step 1 at SKILL.md:170. Copied run output keeps its raw form only under artifacts/. The committed copy in findings/<k>-evidence/ swaps three things for placeholders: path prefixes (<repo>), the machine name (<machine>, for example xunit's computer= value) and the OS user name (<user>, for example xunit's user= value). Before committing, the orchestrator searches the copy for this machine's name and this OS user name, taken from the environment at run time. This is a change to the step's wording, not a new guard. 3. Not now: a privacy.txt pattern for computer=/user= attribute values, with the matching C12 wording in harness.md:265-271. That is a new scan guard, and harness.md:287 needs two real occurrences. Record bug2/3 as the first. If it happens again, the second finding names both IDs. David can choose to add it sooner, but that goes against the creep rule as written. 4. History (David's choice, not a criterion). Option A, keep history: the forward fix clears HEAD only. 1e4303b and 1742cbe keep the two values, merge --no-ff carries both commits onto main, and David's later push of main sends them to GitHub, where git show <sha> reveals them. CI's pre-commit --all scans only tracked files at HEAD (.githooks/pre-commit:21), so it will not flag them. This needs no rewrite and breaks no rule, but it accepts that a machine name and an OS user name ship in history, which goes against 'nothing private ships'. Option B, rewrite the unpushed branch before any push: re-make feature/bug2 from the parent of 1e4303b, with the two files redacted in 1e4303b and 1742cbe (for example an interactive rebase that edits those two commits). The branch was never pushed, so the first push later creates the branch on GitHub and is not a force push. Costs: every commit from 1e4303b on gets a new SHA. The gates.log HEAD lines, the head_sha in verdicts/2-reviewer.json and 2-security.json (38bb9a5), the recorded patch-id, the HEAD lines in the prompts, and the SHAs cited in findings and evidence would then point at commits that are no longer on the branch. The trail would need a dated note of the rewrite, and the gates and review would have to run again at the new HEAD (they run again after this fix anyway). A rebase replays the commits it only picks without running pre-commit on them. Whether that counts as a hook bypass is David's reading; the two edited commits do run the hook. The old objects stay in the local reflog until gc, but they are local only. Option C, a squash merge to main: not available, because the repo rule is merge --no-ff. It would need a rule change.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug2-3.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "HEAD of feature/bug2 after the forward fix, where docs/trace/bug2/findings/2-evidence/Aries.Bookings.Architecture.Tests.xml line 1 and docs/trace/bug2/packet-2.md line 684 had xunit's computer= and user= attributes with real values",
+      "when": "git grep -n -I -i -E '(computer|user)=\"[^\"<]+\"' -- docs/trace is run, then a case-insensitive git grep over every tracked file for this machine's name and this OS user name (read from the environment at run time, never written into the check), then .githooks/pre-commit --all",
+      "then": "both greps list no line. The two lines show computer=\"<machine>\" and user=\"<user>\", and every other byte of both files matches the previous HEAD. pre-commit --all exits 0",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-3.2",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": ".claude/skills/feature/SKILL.md after the /harness-change",
+      "when": "the orchestrator follows FAIL-1 step 1 for the next failed gate that produces an xunit or Playwright report",
+      "then": "step 1 says the raw copy stays under artifacts/, uncommitted. The committed copy in findings/<k>-evidence/ swaps path prefixes, the machine name and the OS user name for <repo>, <machine> and <user>. A search for the run-time machine and user names over the copy is clean before it is committed",
+      "testable": false,
+      "untestable_reason": "This is an instruction the orchestrator follows by hand. No automated test runs the orchestrator. A mechanical check, such as a privacy.txt pattern, is a new guard, and harness.md:287 allows one only after a second real occurrence."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "privacy-scan",
+    "evidence",
+    "fail-1",
+    "xunit",
+    "api8",
+    "history"
+  ],
+  "lesson": "Before committing copied run output, replace the machine name and OS user name (for example xunit's computer= and user=) as well as path prefixes; the privacy scan is not the definition of private."
+}
