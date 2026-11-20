@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F5",
+  "round": 1,
+  "head_sha": "5ece15e7a56864ced06acfb5e970e01fa1f6bcc6",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs",
+      "line": 124,
+      "what": "CON-4 check loops once per calendar day between start and end, with no cap on end minus start. A far-future end makes one request cost millions of timezone conversions.",
+      "why": "api-contract C2/owasp-api API4: cost must be bounded. Any signed-in user, including an anonymous demo session, can send an end up to year 9999 to POST /api/bookings, PUT /api/bookings/{id} or GET /api/availability. BOOK-3 runs every rule together, so CON-1 does not stop it, and the seeded rooms carry a Mon-Fri window. The result is CPU and memory exhaustion."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs",
+      "line": 93,
+      "what": "Constraint values have only a lower bound; a huge horizon is accepted and stored, then the CON-3 date arithmetic throws, so every booking and search on that scope returns 500.",
+      "why": "Input bounds on ConstraintSetBody are missing: horizon days, minutes, buffer and quota accept int.MaxValue. It is admin-only, so this is hardening: the fix is a 422 with an upper limit. A saved bad value poisons booking and availability for the whole resource or type."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/CateringRequest.cs",
+      "line": 9,
+      "what": "No length limit on catering notes, title, reasons, item name and description, or the who-may-book flag; each can be up to the 64 KB body cap and is stored and audited.",
+      "why": "owasp-api API4 and API3: free-text request fields should be bounded per field. The only limit is the 64 KB body cap, so large strings land in the notes column, the audit before/after values and the lists shown to admins."
+    },
+    {
+      "id": "S4",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 142,
+      "what": "The type-level constraint preview reads every active resource of the type and every future active booking on each. It makes one query per resource and per distinct user, and returns an uncapped list.",
+      "why": "owasp-api API4: no unbounded query or response. Admin-only, and small for the demo data, but it grows with the data and has no cap or paging."
+    },
+    {
+      "id": "S5",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 83,
+      "what": "A type-level constraint write is audited under a freshly made random entity id, with no resource id. The entry never says which type (Room, Car or Catering) was changed.",
+      "why": "AUDIT-1 'what: entity': the trail cannot answer who changed a type's defaults. The field changes carry only rule ids and words. Resource-level writes are fine (entity and resource id are set)."
+    },
+    {
+      "id": "S6",
+      "rule_id": "G8",
+      "severity": "P2",
+      "file": "docs/trace/F5/findings/1-evidence/e2e.json",
+      "line": 5,
+      "what": "Copied Playwright reports (here and retry/e2e.json) keep absolute Windows paths: the user segment is a placeholder, but the drive, checkout layout, worktrees path and npm cache id remain.",
+      "why": "'Nothing private ships: no local paths.' The harness C12 scan does not flag these because the placeholder is accepted, and the other logs use a repo placeholder instead. No user or machine name, key or token was found anywhere in the F5 trail."
+    }
+  ],
+  "notes": [
+    "head_sha is the current HEAD (the prompt commit after the packet commit, which touches docs/trace only), as the stop hook requires. The code reviewed is the packet commit 5f7b9dae06f638ac2981da56bffda3e9bc0ba277.",
+    "API1:2023 In, checked. Every new id route sits behind [Authorize(Roles = Admin)] except the rules routes, which are any-signed-in per the contract and return only rule words. Create takes forUserId: a Member naming another user gets 403 before any lookup, and only an Admin gets 404 for an unknown user. PUT does not bind forUserId; unknown JSON fields are rejected (Disallow), so it is a 400. Change, cancel and get compare the booking's owner with the actor or require Admin. Booking lists filter by actor in the query.",
+    "API3:2023 In, checked. All new bodies (ConstraintSetBody, CateringRequest, CateringItemRequest, ApprovalRequest, RejectionRequest, CateringRetirementRequest) are Api/Contracts records, not Domain types. Unknown members are refused, integer enum values are refused, and a status or role cannot be set. The rejection reason is [Required]. Admin-only responses (broken bookings, users) expose names only to Admins. Catering items hide retired ones from Members.",
+    "API4:2023 In, S1-S4 above. The 64 KB body cap and the page-size ranges are in place.",
+    "API5:2023 In, checked. Constraint GET/PUT/preview, catering item write, approval and rejection routes each carry the Admin role attribute, and the writes also call ForbiddenWriteAsync (a deactivated admin gets 403). Preview is read-only and fine.",
+    "API6:2023 In, checked. CON-8 is guarded by BeginAsync then a parameterised 'SELECT 1 FROM users WHERE id = {id} FOR UPDATE' (ExecuteSqlInterpolated, a Guid, no string building) on the for-user, before the quota count. A refused use case rolls back. A save refused by the database (exclusion or unique) rolls back inside SaveChangesAsync. A thrown exception leaves the transaction to the scope dispose. Idempotency stays on POST /api/bookings; a refused first request releases its key after the rollback, so no write is left under a held key.",
+    "API9:2023 In, checked. All new routes are [ApiController] controllers under /api with ProducesResponseType, so they are in OpenAPI; there are no debug or test-only routes.",
+    "API2:2023 Out: no auth, token, session or JWT configuration changed; the new routes use the existing fallback policy.",
+    "API7:2023 Out: no outbound HTTP call and no URL taken from a request.",
+    "API8:2023 Out: no Program.cs, header or options change in the diff. I still confirmed there is no AddCors or UseCors, Cache-Control no-store is present, and the problem factory logs exceptions only through the redactor (it never returns them). The {type} route value is echoed only in a JSON problem detail.",
+    "API10:2023 and LLM01/02/05/06/07:2025 Out: no assistant, tool handler or model output in this node.",
+    "Always: no secret, key, token, PEM block or connection-string password in the added lines or the F5 trail (only ${...} placeholders in docker-compose from an earlier node). The raw SQL is two parameterised interpolated calls (user lock and idempotency); the migration has no Sql calls. No csproj or package.json change, so no new package or reference. Web: no innerHTML, bypassSecurityTrust, localStorage, eval or document.write; Authorization is set only in auth.interceptor.ts; no absolute URL outside spec files and inline SVG xmlns. Catering notes, rule words and violation text are shown with {{ }} or a textarea [value].",
+    "Not exploitable, observed only: GET /api/resources/{id}/rules does not filter rules by user (the contract says 'only those that apply to this user'); rule words are not sensitive, so no finding. An admin can book for a deactivated user; the contract is silent on this.",
+    "Trail check: no machine name, OS user name, local path or token in gates.log, the prompts, the context files, findings/1.json, 1-evidence.md or the .log and error-context .md files. Their content root is a <repo> placeholder. The only local-path remainder is in the two e2e.json files (S6)."
+  ]
+}

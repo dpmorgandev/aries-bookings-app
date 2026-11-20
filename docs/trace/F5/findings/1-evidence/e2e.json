@@ -1,17 +1,17 @@
 {
   "config": {
     "argv": [
-      "C:\\Users\\<user>\\AppData\\Local\\npm-cache\\_npx\\387698761821791d\\node_modules\\node\\bin\\node.exe",
-      "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\node_modules\\@playwright\\test\\cli.js",
+      "<home>\\AppData\\Local\\npm-cache\\_npx\\<id>\\node_modules\\node\\bin\\node.exe",
+      "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "--ignore-snapshots"
     ],
-    "configFile": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\playwright.config.ts",
+    "configFile": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\playwright.config.ts",
     "rootDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/tests/Aries.Bookings.Web.UiCheck",
     "failOnFlakyTests": false,
     "forbidOnly": true,
     "fullyParallel": false,
-    "globalSetup": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\global-setup.ts",
+    "globalSetup": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\global-setup.ts",
     "globalTeardown": null,
     "globalTimeout": 0,
     "grep": {},
@@ -83,15 +83,15 @@
       {
         "grep": {},
         "grepInvert": {},
-        "outputDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
+        "outputDir": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 2
         },
         "name": "1440",
-        "testDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
-        "snapshotDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
+        "snapshotDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
         "testIgnore": "journeys/**",
         "testMatch": [
           "parity/**/*.spec.ts",
@@ -122,15 +122,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
+        "outputDir": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 2
         },
         "name": "390",
-        "testDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
-        "snapshotDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
+        "snapshotDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
         "testIgnore": "journeys/**",
         "testMatch": [
           "parity/**/*.spec.ts",
@@ -161,15 +161,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
+        "outputDir": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 2
         },
         "name": "journeys",
-        "testDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
-        "snapshotDir": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
+        "snapshotDir": "<repo>\\tests\\Aries.Bookings.Web.UiCheck",
         "testIgnore": [],
         "testMatch": "journeys/**/*.spec.ts",
         "timeout": 30000,
@@ -255,9 +255,9 @@
                   "duration": 10288,
                   "error": {
                     "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s",
-                    "stack": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n    at heldSignInError (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:32:3)\n    at openReady (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:37:3)\n    at C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9",
+                    "stack": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n    at heldSignInError (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:32:3)\n    at openReady (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:37:3)\n    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9",
                     "location": {
-                      "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                      "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                       "column": 10,
                       "line": 96
                     },
@@ -266,11 +266,11 @@
                   "errors": [
                     {
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                         "column": 10,
                         "line": 96
                       },
-                      "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n\n   at support\\app.ts:96\n\n  94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;\n  95 |   });\n> 96 |   return new Error(\n     |          ^\n  97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +\n  98 |       (lines.length > 0 ? `same-origin requests still waiting:\\n${lines.join('\\n')}` : 'no same-origin request was still waiting') +\n  99 |       (failed.length > 0 ? `\\nsame-origin requests that failed:\\n${failed.join('\\n')}` : ''),\n    at heldSignInError (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:32:3)\n    at openReady (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:37:3)\n    at C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9"
+                      "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n\n   at support\\app.ts:96\n\n  94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;\n  95 |   });\n> 96 |   return new Error(\n     |          ^\n  97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +\n  98 |       (lines.length > 0 ? `same-origin requests still waiting:\\n${lines.join('\\n')}` : 'no same-origin request was still waiting') +\n  99 |       (failed.length > 0 ? `\\nsame-origin requests that failed:\\n${failed.join('\\n')}` : ''),\n    at heldSignInError (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:32:3)\n    at openReady (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts:37:3)\n    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9"
                     }
                   ],
                   "stdout": [],
@@ -282,16 +282,16 @@
                     {
                       "name": "error-context",
                       "contentType": "text/markdown",
-                      "path": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resource-admin-resource-·-ready-·-1440-1440\\error-context.md"
+                      "path": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resource-admin-resource-·-ready-·-1440-1440\\error-context.md"
                     },
                     {
                       "name": "trace",
                       "contentType": "application/zip",
-                      "path": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resource-admin-resource-·-ready-·-1440-1440\\trace.zip"
+                      "path": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resource-admin-resource-·-ready-·-1440-1440\\trace.zip"
                     }
                   ],
                   "errorLocation": {
-                    "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                    "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                     "column": 10,
                     "line": 96
                   }
@@ -1480,7 +1480,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
                         "line": 157,
                         "column": 15
                       }
@@ -1504,7 +1504,7 @@
                         {
                           "type": "serial",
                           "location": {
-                            "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
+                            "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
                             "line": 157,
                             "column": 15
                           }
@@ -1532,7 +1532,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
                         "line": 157,
                         "column": 15
                       }
@@ -1556,7 +1556,7 @@
                         {
                           "type": "serial",
                           "location": {
-                            "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
+                            "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resource.spec.ts",
                             "line": 157,
                             "column": 15
                           }
@@ -1602,9 +1602,9 @@
                   "duration": 10296,
                   "error": {
                     "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s",
-                    "stack": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n    at heldSignInError (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:29:3)\n    at openReady (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:34:3)\n    at C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9",
+                    "stack": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n    at heldSignInError (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:29:3)\n    at openReady (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:34:3)\n    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9",
                     "location": {
-                      "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                      "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                       "column": 10,
                       "line": 96
                     },
@@ -1613,11 +1613,11 @@
                   "errors": [
                     {
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                         "column": 10,
                         "line": 96
                       },
-                      "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n\n   at support\\app.ts:96\n\n  94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;\n  95 |   });\n> 96 |   return new Error(\n     |          ^\n  97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +\n  98 |       (lines.length > 0 ? `same-origin requests still waiting:\\n${lines.join('\\n')}` : 'no same-origin request was still waiting') +\n  99 |       (failed.length > 0 ? `\\nsame-origin requests that failed:\\n${failed.join('\\n')}` : ''),\n    at heldSignInError (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:29:3)\n    at openReady (C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:34:3)\n    at C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9"
+                      "message": "Error: signing in as Admin through the demo picker: the /sign-in page load did not finish within 10 s at http://127.0.0.1:56652/sign-in (page.goto: Timeout 10000ms exceeded.); same-origin requests still waiting:\n  GET /main-5TX63OOF.js · sent, no answer after 10.0 s\n  GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s\n\n   at support\\app.ts:96\n\n  94 |     return `  ${r.method} ${r.path} · failed ${seconds} s after it was sent (${r.why})`;\n  95 |   });\n> 96 |   return new Error(\n     |          ^\n  97 |     `signing in as ${role} through the demo picker: ${step} did not finish within ${SIGN_IN_STEP_MS / 1000} s at ${url} (${why}); ` +\n  98 |       (lines.length > 0 ? `same-origin requests still waiting:\\n${lines.join('\\n')}` : 'no same-origin request was still waiting') +\n  99 |       (failed.length > 0 ? `\\nsame-origin requests that failed:\\n${failed.join('\\n')}` : ''),\n    at heldSignInError (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:96:10)\n    at signInThroughPicker (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:113:13)\n    at signedInAs (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts:157:14)\n    at open (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:29:3)\n    at openReady (<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-resources.spec.ts:34:3)\n    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\suite.ts:21:9"
                     }
                   ],
                   "stdout": [],
@@ -1629,16 +1629,16 @@
                     {
                       "name": "error-context",
                       "contentType": "text/markdown",
-                      "path": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resources-admin-resources-·-ready-·-1440-1440\\error-context.md"
+                      "path": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resources-admin-resources-·-ready-·-1440-1440\\error-context.md"
                     },
                     {
                       "name": "trace",
                       "contentType": "application/zip",
-                      "path": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resources-admin-resources-·-ready-·-1440-1440\\trace.zip"
+                      "path": "<repo>\\artifacts\\e2e-runs\\2026-11-20T18-57-26-003Z\\test-results\\parity-admin-resources-admin-resources-·-ready-·-1440-1440\\trace.zip"
                     }
                   ],
                   "errorLocation": {
-                    "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
+                    "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\support\\app.ts",
                     "column": 10,
                     "line": 96
                   }
@@ -3175,7 +3175,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
                         "line": 134,
                         "column": 15
                       }
@@ -3199,7 +3199,7 @@
                         {
                           "type": "serial",
                           "location": {
-                            "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
+                            "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
                             "line": 134,
                             "column": 15
                           }
@@ -3227,7 +3227,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
                         "line": 134,
                         "column": 15
                       }
@@ -3251,7 +3251,7 @@
                         {
                           "type": "serial",
                           "location": {
-                            "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
+                            "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\parity\\admin-users.spec.ts",
                             "line": 134,
                             "column": 15
                           }
@@ -8438,7 +8438,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\book-for.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\book-for.spec.ts",
                         "line": 13,
                         "column": 15
                       }
@@ -8467,7 +8467,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\book-for.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\book-for.spec.ts",
                         "line": 13,
                         "column": 15
                       }
@@ -8513,7 +8513,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\catering-cancelled.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\catering-cancelled.spec.ts",
                         "line": 17,
                         "column": 15
                       }
@@ -8542,7 +8542,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\catering-cancelled.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\catering-cancelled.spec.ts",
                         "line": 17,
                         "column": 15
                       }
@@ -8664,7 +8664,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
                         "line": 37,
                         "column": 15
                       }
@@ -8693,7 +8693,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
                         "line": 37,
                         "column": 15
                       }
@@ -8722,7 +8722,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
                         "line": 37,
                         "column": 15
                       }
@@ -8751,7 +8751,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
                         "line": 37,
                         "column": 15
                       }
@@ -8780,7 +8780,7 @@
                     {
                       "type": "serial",
                       "location": {
-                        "file": "C:\\Users\\<user>\\Documents\\Jobs\\aries-bookings-app\\.claude\\worktrees\\F5\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
+                        "file": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\member-books.spec.ts",
                         "line": 37,
                         "column": 15
                       }
