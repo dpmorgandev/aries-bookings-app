@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F11",
+  "round": 4,
+  "head_sha": "99741820717b8024db05184f87623c2899233c38",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "API8:2023 In (checked, no finding): E2E_LATEST_REPORT in tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:39-41 is read from the process environment that launches the runner. That is the developer's own shell or the two scripts/*.test.mjs files, which set it to a path under their own os.tmpdir() folder. No request, API or browser data reaches it. Anyone who can set it can already run code in that shell, so it adds no new boundary. e2e.mjs:221-225 copies only the run's own e2e.json and creates the target's parent folder, so it writes to a chosen path only as the running user. Hardening only, not raised: the path is not checked to stay under a folder the runner picks.",
+    "Temp folders hold nothing secret. The folder is made with fs.mkdtempSync under os.tmpdir() and removed in test.after (e2e-evidence.test.mjs:25-26, e2e-probe.test.mjs:38-39). It holds one copy of the Playwright JSON report. That report already goes unchanged to artifacts/e2e-runs/<ts>/, which .gitignore:10 ignores. The runs are filtered to the evidence probe and one guard that needs no sign-in. E2E_SEED_PASSWORD is read only by parity/sign-in.spec.ts and is not exercised. The signing key and DB password go only into the API child's environment. Minor: a killed test process would leave the folder behind with that same non-secret report.",
+    "No other src or API code changed in 6d62080. The two scripts/*.test.mjs diffs only add the env var and the temp folder. The dead sink code left runner/sign-in-hold.spec.ts. The stand-in there serves a fixed page on localhost:47111 through context routes only, with a made-up session value 'stand-in-session-<role>' that is not a token. Demo accounts are example.com fixtures from docs/design/fixture/seed.json.",
+    "Trail added since round 3 (gates.log lines 77-124, findings/5-evidence.md, findings/5.json, docs/context/20261120-122723-f11-finding-5.md, prompts 23-26): searched for a secret (sk-, ghp_, github_pat_, PEM header, Password= with value, JWT shape), a user-profile path, the OS user name, a machine name and an email. No hit in these files. gates.log:78 uses the placeholder <repo>. gates.log:77 refers to the host's web filter without naming the product. findings/5.json refers to the stock Chrome install folder only, which names no machine or user. The only secret-pattern hits in docs/trace/F11 are the pattern names ghp_ and github_pat_ listed in the round 1 and 2 security notes, not values. The name 'David' appears as the project owner in gates.log:77 and :109, not as a machine or OS identity.",
+    "API1:2023 Out: no route, id route or list changed; nothing in this round touches src/Aries.Bookings.Api.",
+    "API2:2023 Out: no auth, session, token or Program.cs change since round 3 (PASS); no stored token or Authorization use in the new diff.",
+    "API3:2023 Out: no request or response shape added.",
+    "API4:2023 Out: no list, search, upload or assistant call added; a test run's local report copy only.",
+    "API5:2023 Out: no admin capability or role check changed since round 3.",
+    "API6:2023 Out: no booking, quota or confirmation code changed.",
+    "API7:2023 Out: no outbound call from the app. The runner's URLs are its own loopback health and probe URLs.",
+    "API9:2023 Out: no route added.",
+    "API10:2023 Out and LLM01, LLM02, LLM05, LLM06, LLM07:2025 Out: no assistant adapter, tool or prompt touched.",
+    "Always checks: no raw SQL; no web XSS sink; no CORS; no src/Aries.Bookings.Web change since round 3 (PASS), so the bundle check from round 3 stands; no package.json or project reference change in the round 4 delta."
+  ]
+}
