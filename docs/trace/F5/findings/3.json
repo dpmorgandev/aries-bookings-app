@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "F5/3",
+  "node": "F5",
+  "k": 3,
+  "rules": [
+    "CON-1",
+    "CON-2",
+    "AUDIT-1"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1 (docs/trace/F5/verdicts/1-reviewer.json:31-39); R7 (:85-93), R8 (:94-102) and S5 (docs/trace/F5/verdicts/1-security.json:55-62) are a separate cause, see Also",
+  "what_failed": "Expected: PUT /api/resources/{id}/constraints and PUT /api/resource-types/{type}/constraints replace the scope's set, answer 200 with the stored ConstraintSet, and write one constraint.set or constraint.removed entry per kind whose value changed (api-contract C8.5, data-model C3, C8). Found: a value change whose CON-10 words stay the same is never saved and never audited, yet the PUT answers 200 with the new value. Examples: a room's CON-1 going from 100 to 102 min ('Max 1.7 h' both times), or the Catering CON-2 notice going from 1440 to 1441 min ('Book 24 h ahead' both times). Bookings are still checked against the old stored minutes.",
+  "root_cause": "ConstraintService decides whether to write by comparing CON-10's display words, not the typed values. Stage (src/Aries.Bookings.Services/ConstraintService.cs:206-221) turns the before and after sets into ruleId-to-words maps through ConstraintSet.Describe (:208-209, src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:83-84). It counts a kind as changed only when the words differ (:211) and returns that count (:220). SetForResourceAsync calls store.SetForResource and SaveChangesAsync only if the count is above 0 (:47-52). SetForTypeAsync does the same (:83-88). Both then return the proposed set whatever was stored (:54, :90), and the controllers send it as the 200 body (src/Aries.Bookings.Api/Controllers/ResourceConstraintsController.cs:52, ResourceTypeConstraintsController.cs:52). The words are lossy on purpose. ConstraintWords.Hours keeps one decimal, or none for a whole hour (src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:21-22). Duration and Notice go through Hours for 60 min or more (:27-35). So 100 and 102 min both give '1.7 h', and Notice(1440) and Notice(1441) both give '24 h'. Who() trims and lower-cases the flag (:54), so the words can hide other value changes too. The audit change pair is built from the same words (ConstraintService.cs:216), so even a recorded change shows lossy before and after values, not the stored minutes. The brief is not the cause. Prompt 05 says 'PUT replaces the whole set for that scope ... each kind changed writes one constraint.set or constraint.removed entry' (docs/trace/F5/prompts/05-api-builder.md:78-79). It never says to compare by words, and the contract requires the stored value (docs/contracts/api-contract.md:222; docs/contracts/data-model.md:42-43, 97, 130). The tests let it through because every PUT uses whole-hour or whole-day values that map one-to-one onto words: 120 (tests/Aries.Bookings.Services.Tests/Constraints/ConstraintServiceTests.cs:54), 2880 (:131), and 240, 90 and the office window (tests/Aries.Bookings.Api.Tests/Constraints/ConstraintsEndpointTests.cs:228). Also: R7, S5 and R8 come from a second, different cause. The cause is the port IConstraintRepository.SetForResource/SetForType (src/Aries.Bookings.Services/Ports/IConstraintRepository.cs:21,24): it takes only the ConstraintSet, so a constraint row's identity and timestamp are made in Persistence. ConstraintRepository takes its own TimeProvider (src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:14), reads it a second time (:46), makes row ids with Guid.CreateVersion7 there (:54) and stamps updated_at with that second now (:60). As a result Services never knows a constraint row's id. For a type-scope write it audits under a fresh Guid.CreateVersion7(now) with no resource id (ConstraintService.cs:83), which names no entity, and the entry never says which type changed. This may also need a contract answer, because a type has a text key, not a uuid (docs/contracts/data-model.md:95), and C8 does not say what entity_id names for a type-default constraint (:123). The fix there is the port shape and the audit target, not the change test, so it needs its own finding with its own criteria.",
+  "root_cause_kind": "code",
+  "root_cause_key": "constraint-put-change-detected-by-con-10-words-not-typed-values",
+  "layer": "services",
+  "files": [
+    "src/Aries.Bookings.Services/ConstraintService.cs:47",
+    "src/Aries.Bookings.Services/ConstraintService.cs:48",
+    "src/Aries.Bookings.Services/ConstraintService.cs:54",
+    "src/Aries.Bookings.Services/ConstraintService.cs:84",
+    "src/Aries.Bookings.Services/ConstraintService.cs:90",
+    "src/Aries.Bookings.Services/ConstraintService.cs:206",
+    "src/Aries.Bookings.Services/ConstraintService.cs:211",
+    "src/Aries.Bookings.Services/ConstraintService.cs:216",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:21",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:27",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:34",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:83",
+    "src/Aries.Bookings.Api/Controllers/ResourceConstraintsController.cs:52",
+    "src/Aries.Bookings.Api/Controllers/ResourceTypeConstraintsController.cs:52",
+    "tests/Aries.Bookings.Services.Tests/Constraints/ConstraintServiceTests.cs:54",
+    "tests/Aries.Bookings.Services.Tests/Constraints/ConstraintServiceTests.cs:131",
+    "tests/Aries.Bookings.Api.Tests/Constraints/ConstraintsEndpointTests.cs:228",
+    "docs/contracts/api-contract.md:222",
+    "docs/contracts/data-model.md:42"
+  ],
+  "proposed_fix": "In ConstraintService, decide which kinds changed by comparing the typed constraint values of the before and after sets, kind by kind, never their CON-10 words. A kind is changed when it is in only one of the two sets, or when any stored value differs: minutes, days, count, the window's open days, opens and closes, or who-may-book's roles and flag. Compare the window's days and the allowed roles as sets by their contents. The domain records hold them as IReadOnlySet, so plain record equality compares references and would see two equal windows as different. Give the domain one place for this value comparison, for example on Constraint or ConstraintSet, so Services does not repeat it per kind. Keep one constraint.set or constraint.removed entry per changed kind, keyed by rule id as now. Write before and after from the stored values, so they can never be equal for a real change: CON-1 100 to 102 must read as 100 and 102 minutes, not '1.7 h' twice. When at least one kind changed, call SetForResource or SetForType and save once. A PUT whose values are all equal writes nothing and still answers 200. Apply the same change to the resource path (:47-52) and the type path (:83-88). Add tests with non-whole-hour values. Do not take on R7, S5 or R8 (the audit entity id, the second clock read, ids made in Persistence) here; they are the Also cause and get their own finding.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F5-3.1",
+      "rule_id": "CON-1",
+      "effect": "tightens",
+      "given": "Services harness: room Larch has its own CON-1 MaxDuration(100), and no other own rows",
+      "when": "An Admin calls SetForResourceAsync for Larch with [MaxDuration(102)]",
+      "then": "The result succeeds with MaxDuration 102. The committed set for Larch holds MaxDuration 102. UnitOfWork.SaveCount is 1. Exactly one audit entry is committed, action constraint.set, entity type Constraint, resource id Larch. Its CON-1 change has before and after that are not equal, before showing 100 and after showing 102 (at HEAD nothing is saved, SaveCount is 0 and no entry is written)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-3.2",
+      "rule_id": "CON-2",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres with the seed type defaults inserted (Catering CON-2 MinNotice 1440 min), a signed-in Admin, and the count of constraint.set entries taken",
+      "when": "The Admin sends PUT /api/resource-types/Catering/constraints with {\"minNoticeMinutes\":1441}",
+      "then": "The response is 200 with minNoticeMinutes 1441. GET /api/resource-types/Catering/constraints then reads back minNoticeMinutes 1441. The Catering MinNotice row in constraints holds minutes 1441. The constraint.set count has gone up by exactly 1",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-3.3",
+      "rule_id": "CON-1",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres: a room with its own MaxDuration row of 100 minutes and its own AvailabilityWindow row Mon–Fri 08:00–19:00, a signed-in Admin",
+      "when": "The Admin sends PUT /api/resources/{id}/constraints with maxDurationMinutes 102 and the same window, its days listed as [5,4,3,2,1]",
+      "then": "The response is 200 with maxDurationMinutes 102. A GET reads back 102 and the same window. The room's MaxDuration row holds minutes 102. Exactly one new audit entry exists for the room: constraint.set for CON-1. There is no entry for CON-4, because a window with the same days in another order has not changed",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-3.4",
+      "rule_id": "AUDIT-1",
+      "effect": "tightens",
+      "given": "Services harness: the Catering type has a CON-2 MinNotice(1440) default",
+      "when": "An Admin calls SetForTypeAsync for Catering with [MinNotice(1441)]",
+      "then": "The committed Catering set holds MinNotice 1441, SaveCount is 1, and exactly one constraint.set entry is committed. Its CON-2 change has before showing 1440 and after showing 1441, and the two are not equal",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "services",
+    "constraints",
+    "con-1",
+    "con-2",
+    "con-10",
+    "audit-1",
+    "change-detection",
+    "value-equality",
+    "api-contract-c8-5"
+  ],
+  "lesson": "Decide whether a write changed anything by comparing the stored typed values, sets by their contents, never display words, and test each write with a non-whole-hour value."
+}
