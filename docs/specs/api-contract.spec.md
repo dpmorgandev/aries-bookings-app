@@ -310,7 +310,7 @@ resources free for `[start, end)` and allowed for this user (every CON rule pass
 | `GET`/`PUT /api/resource-types/{type}/constraints` | Admin | the type defaults, same shapes |
 | `POST /api/resources/{id}/constraint-previews` body `ConstraintSet` | Admin | 200 `{brokenBookings: [{booking, violations: [{ruleId, detail}]}]}`, nothing saved (CON-11) |
 | `POST /api/resource-types/{type}/constraint-previews` body `ConstraintSet` | Admin | 200, the same shape: every resource of the type whose effective set takes the type default for a kind, checked with the proposed set (CON-11; F5, David 2026-11-20) |
-| `GET /api/resource-types/{type}/rules` | Any | 200 `RuleText[]` of the type defaults (CON-10; find's out-of-hours line; F5, David 2026-11-20) |
+| `GET /api/resource-types/{type}/rules?start=&end=` | Any | 200 `RuleText[]` of the type defaults (CON-10). `start` and `end` are optional. Send both or neither: one alone is 400 naming the missing one, and both are validated as C8.4's are. With no slot every item is `{ruleId, text}`. With a slot, the CON-4 item also carries `outside` (bool): the domain's own CON-4 check of `[start, end)` against the type's default window (open days, Europe/London, a midnight close joins the next open day). It also carries `opens` and `closes` (`HH:mm` London) of that window on the start's London day, both null when that day is closed. A type with no CON-4 default has no CON-4 item. Find's out-of-hours line shows only when the availability search is empty and this item says `outside: true`. It draws its strip from `opens` and `closes` and never reads times out of `text` (web-architecture C4.3; F5/4) |
 
 `ConstraintSet` fields are owned by data-model (one optional field per CON rule).
 
