@@ -60,3 +60,15 @@
 2026-11-20T03:28:57Z · red-F11-4-e2e · npm run e2e -- --ignore-snapshots --project=journeys --no-deps -g 'app-shell frame' (4 failed: s-page roots, main-<screen> ids, header inset 48/32 px not 24/16; the /sign-in and /kit guard passes); npm test 326/326 (app.spec R2 case passes at HEAD) · exit 1 · HEAD 872ef66
 2026-11-20T03:35:12Z · note · a gates run started at 03:34 against uncommitted green work (staging had been refused) was stopped (its child process ran on to g2 and was killed at 03:36); every line it wrote is removed, nothing from it is reused · exit 0 · HEAD 89c8759
 2026-11-20T03:35:13Z · green-F11-4 · roles check web-builder (whole tree) ok; npm run build; npm test 326/326; s-page left only on sign-in and kit-sink · exit 0 · HEAD 89c8759
+2026-11-20T03:35:52Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD e44db8b
+2026-11-20T03:36:05Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD e44db8b
+2026-11-20T03:36:10Z · g1 · npm run lint (node@24) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:16Z · g1 · npm run build (node@24) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:19Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:23Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:27Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:39Z · g2 · npm test -- --reporters=json (node@24) ( Tests  326 passed (326) ) · exit 0 · HEAD e44db8b
+2026-11-20T03:36:56Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD e44db8b
+2026-11-20T03:39:20Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 200 passed (1.9m) ) · exit 0 · HEAD e44db8b
+2026-11-20T03:39:20Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD e44db8b
+2026-11-20T03:39:21Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD e44db8b
