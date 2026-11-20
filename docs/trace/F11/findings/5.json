@@ -6,7 +6,7 @@
   "rules": [
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1 (P1) in docs/trace/F11/verdicts/3-reviewer.json, review round 3, head_sha d5d634f; P2s R2 and R3 are answered in notes",
   "what_failed": "Commit ee7ee3d changed kit CSS after D3: data-assistant.css:98 and :134-139 widen the body rules for s-page and app-shell. design-system C12 and screens C9 then require audit-kit.mjs and the screens audit over every screen to run again. Neither ran. gates.log:80 records 'audit-kit not run (its node_modules are not installed in this worktree)' with exit 0, and the loop went on to g1-g5 and review.",
