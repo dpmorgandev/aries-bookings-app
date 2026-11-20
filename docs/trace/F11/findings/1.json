@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "id": "F11/1",
+  "node": "F11",
+  "k": 1,
+  "rules": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 ran the full UiCheck at 9d5973f. `book · loading` failed at 1440 and 390 on parity check 6 (parity.ts:180). The page-header region was expected to contain seed.resources[thames].name, \"Thames\", but it read \"Back to resultsBook Times are UK time.\" The heading stayed \"Book\" while GET /api/resources/<thames id> was held. Every other loading state of the eight screens passed, and so did every other book state.",
+  "root_cause": "The book screen has nothing to name the resource with while its read is held. The field went unchecked until F11 put the page-header region in parity's scope. (1) Code: Book's `resource` signal starts null (src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:55) and is set only from the answer to `resources.get(id)` (book.ts:275-283, which calls resources.service.ts:124-126, an uncached GET /api/resources/{id}). The header therefore falls back to 'Book' (book.html:31), with only 'Times are UK time.' as its meta (book.html:42-44). Find's result link passes only ids and the slot as query parameters (features/bookings/find/find.html:188-189), even though Find already holds the full `Resource` from availability (resources.service.ts:89-93). The signed loading page draws the full header, with 'Thames', '6 / 8' and 'Room · London office · L4 · Times are UK time.' (docs/design/screens/book/loading.html:36-40). screen.json pins 'Thames' as a loading page-header fixture field (docs/design/screens/book/screen.json:349-354). (2) Why it passed on main: parity checks only the regions of DAG nodes that are done or in_progress (tests/Aries.Bookings.Web.UiCheck/support/fixture.ts:115-119). The only node that puts `page-header` in scope for book is F11 (docs/plans/build.dag.yaml:356-357). F11 is pending on main and in_progress at HEAD (build.dag.yaml:363), so on main the page-header was never compared and the gap could not show. The F11 diff (parent Shell route, onSameUrlNavigation 'reload', runGuardsAndResolvers 'always', <main> to <div class=\"s-page\">) did not change how Book gets its resource. Find is unchanged, the hold matches the same two reads, and the snapshot shows the held state rendered correctly inside the shell's main. Those router changes are not the cause. Also: the briefs did not name the tests this scope change turns on. 01-web-tester.md:59 says only 'the page-header region is in scope'. It did not ask the tester to run the existing parity states with page-header newly in scope, or to list the check-6 fields that now fail, so red never named book · loading. 02-web-builder.md:74 says pages change shape 'only where the shell is added', which steered the builder away from page-header content. The builder then reported these two failures in two full runs and still returned green (1-evidence.md:27-28).",
+  "root_cause_kind": "code",
+  "root_cause_key": "book-loading-header-has-no-resource-until-held-read-answers",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:55",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:275",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:31",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:42",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:188",
+    "src/Aries.Bookings.Web/src/app/core/api/resources.service.ts:124",
+    "docs/design/screens/book/loading.html:36",
+    "docs/design/screens/book/screen.json:350",
+    "tests/Aries.Bookings.Web.UiCheck/support/fixture.ts:115",
+    "tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:71",
+    "docs/plans/build.dag.yaml:357"
+  ],
+  "proposed_fix": "Give the book screen the resource Find already has, so the page header can be drawn before the resource read answers. On Find's 'Book <name>' result link, also pass that result's Resource (from the availability answer) to the book route as router navigation state, next to the existing query parameters. In Book, when the component is created, read that state. If its resource id equals the resourceId query parameter, seed the `resource` signal with it so the header shows the name, the people/seats fit and the type · location meta. Book still sends its one GET /api/resources/{id}, keeps the booking-form region in its loading state until that read answers, and replaces the seeded value with the API's answer. Ignore state whose id does not match, and keep today's 'Book' fallback when the page is opened directly with no state. Do not use the session cache for this: availability is never cached (web-architecture C5a), and the reach holds GET /api/resources as well. Leave the parity test, screen.json and the signed page unchanged. After the fix, run the full UiCheck without the failure limit, so the 16 tests that did not run in this run report too.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F11-1.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "The seeded e2e app with Sam (Member) on Find with the Thames search (Room, Tue 24/11/2026 15:00–16:00 London time, 6 people, Screen), and GET /api/resources/<thames id> and GET /api/resources both held at the sink",
+      "when": "He clicks 'Book Thames' in the results region at 1440 and at 390, and the held resource read has been sent",
+      "then": "The page-header region's h1 reads 'Thames', its fit reads '6 / 8 people / seats', its meta reads 'Room · London office · L4 · Times are UK time.', the booking-form region still shows its loading state, and parity `book · loading · 1440` and `book · loading · 390` pass",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-1.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "Book created for /book?resourceId=<thames id>&start=2026-11-24T15:00:00.000Z&end=2026-11-24T16:00:00.000Z&attendees=6, with ResourcesService.get not yet answered",
+      "when": "It is opened (a) with navigation state carrying Find's Thames resource, (b) with state carrying Kew's resource, (c) with no state, and then the GET answers with the API's Thames",
+      "then": "(a) the h1 reads 'Thames' before the answer; (b) and (c) the h1 reads 'Book' before the answer; in every case exactly one GET /api/resources/<thames id> is sent, and after the answer the header shows the API's name and meta",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "book",
+    "find",
+    "page-header",
+    "parity",
+    "loading-state",
+    "regions-in-scope",
+    "app-shell"
+  ],
+  "lesson": "When a node adds a region to regions_in_scope, run every existing parity state of the listed screens in red and name each newly checked fixture field the app cannot yet show, such as a page header that is only filled once a held read answers."
+}
