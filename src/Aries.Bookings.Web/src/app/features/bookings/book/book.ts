@@ -37,6 +37,8 @@ export class Book {
   private readonly summaryEl = viewChild<ElementRef<HTMLElement>>('summaryBox');
   private readonly actions = new Map<string, WriteAction<Booking>>();
   private loadNumber = 0;
+  /** Find's result for the slot, handed over as navigation state: names the header while the one read is held. */
+  private seed: unknown = this.router.currentNavigation()?.extras.state?.['resource'];
 
   /** Query parameter: the resource to book. */
   readonly resourceId = input('');
@@ -274,6 +276,7 @@ export class Book {
 
   private load(id: string): void {
     const thisLoad = ++this.loadNumber;
+    this.seedHeader(id);
     this.isLoading.set(true);
     this.loadProblem.set(null);
     this.resources.get(id).subscribe({
@@ -288,6 +291,13 @@ export class Book {
         this.isLoading.set(false);
       },
     });
+  }
+
+  /** Shows Find's resource for this id until the API's own answer replaces it; any other state is ignored. */
+  private seedHeader(id: string): void {
+    const seed = this.seed as Resource | undefined;
+    this.seed = undefined;
+    if (seed && typeof seed === 'object' && seed.id === id) this.resource.set(seed);
   }
 
   private focusSummary(): void {

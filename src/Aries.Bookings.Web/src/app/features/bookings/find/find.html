@@ -186,7 +186,8 @@
                     @if (slot) {
                       <div class="k-resource-card__actions">
                         <a class="k-button" routerLink="/book"
-                          [queryParams]="{ resourceId: result.resource.id, start: slot.start, end: slot.end, attendees: slot.people }">Book {{ result.resource.name }}, {{ result.resource.seats }} seats</a>
+                          [queryParams]="{ resourceId: result.resource.id, start: slot.start, end: slot.end, attendees: slot.people }"
+                          [state]="{ resource: result.resource }">Book {{ result.resource.name }}, {{ result.resource.seats }} seats</a>
                       </div>
                     }
                   </article>
