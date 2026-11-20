@@ -24,6 +24,8 @@ services.AddScoped<IDemoAccountService, DemoAccountService>();
 services.AddScoped<IUserService, UserService>();
 services.AddScoped<IResourceService, ResourceService>();
 services.AddScoped<IBookingService, BookingService>();
+services.AddScoped<IConstraintService, ConstraintService>();
+services.AddScoped<ICateringService, CateringService>();
 
 services.AddDemoAndSeedOptions();
 services.AddAuth();

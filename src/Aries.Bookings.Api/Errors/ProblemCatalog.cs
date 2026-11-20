@@ -11,6 +11,8 @@ internal static class ProblemCatalog
 {
     public const string MediaType = "application/problem+json";
 
+    private const string AlternativesKey = "alternatives";
+
     public const string UnauthenticatedType = "/problems/unauthenticated";
     public const string RateLimitedType = "/problems/rate-limited";
     public const string ConcurrencyType = "/problems/concurrency";
@@ -21,7 +23,12 @@ internal static class ProblemCatalog
     {
         [RuleIds.Book1] = "Resource already booked",
         [RuleIds.Con1] = "Booking too long",
+        [RuleIds.Con2] = "Too little notice",
+        [RuleIds.Con3] = "Too far ahead",
         [RuleIds.Con4] = "Outside booking hours",
+        [RuleIds.Con5] = "Too many people",
+        [RuleIds.Con6] = "Drivers only",
+        [RuleIds.Con8] = "Booking limit reached",
     };
 
     /// <summary>C2.8: these titles belong to the 409 only, so the same rule's 404 or 422 keeps its kind's title.</summary>
@@ -86,15 +93,22 @@ internal static class ProblemCatalog
             problem.Extensions["violations"] = violations.Select(violation => new { ruleId = violation.RuleId, detail = violation.Message }).ToList();
         }
 
-        if (violations.Count == 1 && first.Extensions is not null)
+        foreach (var (name, value) in ExtensionsOnTheBody(violations))
         {
-            foreach (var (name, value) in first.Extensions)
-            {
-                problem.Extensions[name] = BookingContractMapper.ToWire(value);
-            }
+            problem.Extensions[name] = BookingContractMapper.ToWire(value);
         }
 
         return problem;
+    }
+
+    /// <summary>
+    /// A single violation's extensions sit on the body (C2.4). Several violations share one list of BOOK-9 alternatives
+    /// (C2.5), so that is the one extension a 422 listing them carries.
+    /// </summary>
+    private static IEnumerable<KeyValuePair<string, object?>> ExtensionsOnTheBody(IReadOnlyList<RuleViolation> violations)
+    {
+        IEnumerable<KeyValuePair<string, object?>> extensions = violations[0].Extensions is { } own ? own : [];
+        return violations.Count == 1 ? extensions : extensions.Where(extension => extension.Key == AlternativesKey);
     }
 
     public static ProblemDetails Unauthenticated(string detail) => RuleProblem(

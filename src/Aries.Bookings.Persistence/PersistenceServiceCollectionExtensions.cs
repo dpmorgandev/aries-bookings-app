@@ -19,6 +19,9 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<IDemoAccountRepository, DemoAccountRepository>();
         services.AddScoped<IResourceRepository, ResourceRepository>();
         services.AddScoped<IBookingRepository, BookingRepository>();
+        services.AddScoped<IConstraintRepository, ConstraintRepository>();
+        services.AddScoped<ICateringItemRepository, CateringItemRepository>();
+        services.AddScoped<ICateringOrderRepository, CateringOrderRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();

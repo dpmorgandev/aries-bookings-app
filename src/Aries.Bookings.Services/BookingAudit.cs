@@ -14,9 +14,18 @@ internal static class BookingAudit
         ? new AuditTarget($"block.{verb}", "Block", booking.Id, booking.ResourceId)
         : new AuditTarget($"booking.{verb}", "Booking", booking.Id, booking.ResourceId);
 
+    /// <summary><c>catering.&lt;verb&gt;</c> (RES-4): the order's own entry, against the room it is for.</summary>
+    public static AuditTarget CateringTarget(string verb, CateringOrder order, Guid resourceId) =>
+        new($"catering.{verb}", "CateringOrder", order.Id, resourceId);
+
     public static IReadOnlyList<FieldChange> Created(Booking booking) => AuditEntries.Diff(NoFields, Fields(booking));
 
     public static IReadOnlyList<FieldChange> Changed(Booking before, Booking after) => AuditEntries.Diff(Fields(before), Fields(after));
+
+    public static IReadOnlyList<FieldChange> CateringOrdered(CateringOrder order) => AuditEntries.Diff(NoFields, Fields(order));
+
+    public static IReadOnlyList<FieldChange> CateringChanged(CateringOrder before, CateringOrder after) =>
+        AuditEntries.Diff(Fields(before), Fields(after));
 
     private static Dictionary<string, string?> Fields(Booking booking) => new()
     {
@@ -29,5 +38,16 @@ internal static class BookingAudit
         ["cancelledAt"] = booking.CancelledAt is { } at ? AuditEntries.Text(at) : null,
         ["cancelledBy"] = booking.CancelledByUserId?.ToString(),
         ["cancellationReason"] = booking.CancellationReason,
+        ["decidedAt"] = booking.DecidedAt is { } decided ? AuditEntries.Text(decided) : null,
+        ["decidedBy"] = booking.DecidedByUserId?.ToString(),
+    };
+
+    private static Dictionary<string, string?> Fields(CateringOrder order) => new()
+    {
+        ["item"] = order.CateringItemId.ToString(),
+        ["headcount"] = order.Headcount.ToString(CultureInfo.InvariantCulture),
+        ["notes"] = order.Notes,
+        ["status"] = order.Status.ToString(),
+        ["cancelledAt"] = order.CancelledAt is { } at ? AuditEntries.Text(at) : null,
     };
 }

@@ -17,6 +17,8 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
 {
     private static readonly string[] ActiveStatuses = [nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed)];
 
+    private static readonly string Active = nameof(CateringOrderStatus.Active);
+
     private sealed class BookingRow
     {
         public required BookingRecord Booking { get; init; }
@@ -50,7 +52,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
     public async Task<BookingView?> GetByIdAsync(Guid id, CancellationToken ct)
     {
         var row = await Rows().SingleOrDefaultAsync(row => row.Booking.Id == id, ct);
-        return row is null ? null : ToView(row);
+        return row is null ? null : (await ToViewsAsync([row], ct))[0];
     }
 
     public async Task<Page<BookingView>> ListAsync(BookingQuery query, CancellationToken ct)
@@ -76,7 +78,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             ? matching.OrderByDescending(row => row.Booking.StartsAt).ThenBy(row => row.Booking.Id)
             : matching.OrderBy(row => row.Booking.StartsAt).ThenBy(row => row.Booking.Id);
         var rows = await ordered.Skip((query.PageNumber - 1) * query.PageSize).Take(query.PageSize).ToListAsync(ct);
-        return new Page<BookingView>([.. rows.Select(ToView)], query.PageNumber, query.PageSize, totalCount);
+        return new Page<BookingView>(await ToViewsAsync(rows, ct), query.PageNumber, query.PageSize, totalCount);
     }
 
     /// <summary>Tracked: RES-5 cancels the rows it returns, through <see cref="Update"/>.</summary>
@@ -88,7 +90,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             .Where(row => row.Booking.StartsAt < to && row.Booking.OccupiedUntil > from)
             .OrderBy(row => row.Booking.StartsAt)
             .ToListAsync(ct);
-        return [.. rows.Select(ToView)];
+        return await ToViewsAsync(rows, ct);
     }
 
     public async Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct)
@@ -98,18 +100,48 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             .Where(row => ActiveStatuses.Contains(row.Booking.Status) && row.Booking.ResourceId == resourceId && row.Booking.StartsAt > now)
             .OrderBy(row => row.Booking.StartsAt)
             .ToListAsync(ct);
-        return [.. rows.Select(ToView)];
+        return await ToViewsAsync(rows, ct);
     }
 
-    public Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(
-        Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct) => throw new NotImplementedException();
+    /// <summary>CON-8's count: served by <c>ix_bookings_for_user_starts_at</c>, run after the for user's row is locked.</summary>
+    public async Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(
+        Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct)
+    {
+        var records = await (
+            from booking in db.Set<BookingRecord>().AsNoTracking()
+            join resource in db.Set<ResourceRecord>() on booking.ResourceId equals resource.Id
+            where booking.ForUserId == userId && resource.TypeCode == typeCode
+                && ActiveStatuses.Contains(booking.Status) && booking.StartsAt > now
+            orderby booking.StartsAt
+            select booking).ToListAsync(ct);
+        return [.. records.Select(BookingMapper.ToDomain)];
+    }
 
     public void Add(Booking booking) => db.Set<BookingRecord>().Add(BookingMapper.ToRecord(booking));
 
     public void Update(Booking booking) =>
         BookingMapper.Apply(booking, db.Set<BookingRecord>().Local.Single(record => record.Id == booking.Id));
 
-    private static BookingView ToView(BookingRow row)
+    /// <summary>The views of these rows, their catering orders read in one more query however many bookings there are.</summary>
+    private async Task<IReadOnlyList<BookingView>> ToViewsAsync(IReadOnlyList<BookingRow> rows, CancellationToken ct)
+    {
+        var bookingIds = rows.Select(row => row.Booking.Id).ToList();
+        var orders = await (
+            from order in db.Set<CateringOrderRecord>().AsNoTracking()
+            join item in db.Set<CateringItemRecord>() on order.CateringItemId equals item.Id
+            where bookingIds.Contains(order.BookingId)
+            select new { Order = order, ItemName = item.Name }).ToListAsync(ct);
+        var shown = orders
+            .GroupBy(entry => entry.Order.BookingId)
+            .ToDictionary(
+                group => group.Key,
+                group => group.OrderByDescending(entry => entry.Order.Status == Active).ThenByDescending(entry => entry.Order.CreatedAt).First());
+        return [.. rows.Select(row => ToView(row, shown.GetValueOrDefault(row.Booking.Id) is { } entry
+            ? new CateringView(CateringMapper.ToDomain(entry.Order), entry.ItemName)
+            : null))];
+    }
+
+    private static BookingView ToView(BookingRow row, CateringView? catering)
     {
         var booking = BookingMapper.ToDomain(row.Booking);
         return new BookingView(
@@ -117,6 +149,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             ResourceMapper.ToDomain(row.Resource),
             booking.ForUserId is { } forUserId ? new UserSummary(forUserId, row.ForUserName!) : null,
             new UserSummary(booking.MadeByUserId, row.MadeByName),
-            booking.CancelledByUserId is { } cancelledBy ? new UserSummary(cancelledBy, row.CancelledByName!) : null);
+            booking.CancelledByUserId is { } cancelledBy ? new UserSummary(cancelledBy, row.CancelledByName!) : null,
+            catering);
     }
 }

@@ -21,6 +21,21 @@ public static class OfficeTime
     public static DateTimeOffset StartOfDay(DateOnly date) =>
         new(TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(TimeOnly.MinValue), Zone), TimeSpan.Zero);
 
+    /// <summary>
+    /// The UTC instant of London's wall clock <paramref name="time"/> on <paramref name="date"/>. A time the spring clock
+    /// change skips is read an hour on, as the clock itself does.
+    /// </summary>
+    public static DateTimeOffset ToUtc(DateOnly date, TimeOnly time)
+    {
+        var local = date.ToDateTime(time);
+        if (Zone.IsInvalidTime(local))
+        {
+            local = local.AddHours(1);
+        }
+
+        return new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(local, Zone), TimeSpan.Zero);
+    }
+
     /// <summary>BOOK-2: on a quarter of an hour exactly, seconds included.</summary>
     public static bool IsOnGrid(DateTimeOffset instant) => ToLocal(instant).TimeOfDay.Ticks % Grid.Ticks == 0;
 

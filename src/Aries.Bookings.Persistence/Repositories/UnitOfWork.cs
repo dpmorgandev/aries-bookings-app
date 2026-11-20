@@ -17,7 +17,11 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
 
     public async Task BeginAsync(CancellationToken ct) => transaction ??= await db.Database.BeginTransactionAsync(ct);
 
-    /// <summary>Architecture C5: a unique index's or the exclusion constraint's refusal, or a stale <c>xmin</c> becomes a <see cref="PersistenceConflictException"/>.</summary>
+    /// <summary>
+    /// Architecture C5: a unique index's or the exclusion constraint's refusal, or a stale <c>xmin</c> becomes a
+    /// <see cref="PersistenceConflictException"/>. A transaction a failed save leaves is rolled back first, because
+    /// Postgres refuses every statement after one in an aborted transaction and the use case reads again to answer.
+    /// </summary>
     public async Task SaveChangesAsync(CancellationToken ct)
     {
         try
@@ -26,10 +30,12 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
         }
         catch (DbUpdateConcurrencyException exception)
         {
+            await RollbackAsync(ct);
             throw new PersistenceConflictException(ConflictReason.Concurrency, exception);
         }
         catch (DbUpdateException exception) when (UniqueConflictOf(exception) is { } reason)
         {
+            await RollbackAsync(ct);
             throw new PersistenceConflictException(reason, exception);
         }
 
@@ -41,12 +47,24 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
         }
     }
 
+    public async Task RollbackAsync(CancellationToken ct)
+    {
+        if (transaction is null)
+        {
+            return;
+        }
+
+        await transaction.RollbackAsync(ct);
+        await transaction.DisposeAsync();
+        transaction = null;
+    }
+
     private static ConflictReason? UniqueConflictOf(DbUpdateException exception) => exception.InnerException switch
     {
         PostgresException { SqlState: UniqueViolation } violation => violation.ConstraintName switch
         {
             "ux_users_email" => ConflictReason.DuplicateEmail,
-            "ux_resources_type_name" => ConflictReason.DuplicateName,
+            "ux_resources_type_name" or "ux_catering_items_name_key" => ConflictReason.DuplicateName,
             _ => null,
         },
         PostgresException { SqlState: ExclusionViolation, ConstraintName: "ex_bookings_no_overlap" } => ConflictReason.Overlap,

@@ -58,3 +58,8 @@
 2026-11-20T17:34:46Z · red-web · npm run build (node@24) · exit 0 · HEAD d518196
 2026-11-20T17:34:59Z · red-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD d518196
 2026-11-20T17:35:04Z · red-web · npm run lint (node@24) · exit 0 · HEAD d518196
+2026-11-20T17:57:59Z · green-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 092ece7
+2026-11-20T17:58:04Z · green-api · dotnet run --project tests/Aries.Bookings.Domain.Tests · exit 0 · HEAD 092ece7 (  failed: 0  succeeded: 222 )
+2026-11-20T17:58:07Z · green-api · dotnet run --project tests/Aries.Bookings.Services.Tests · exit 0 · HEAD 092ece7 (  failed: 0  succeeded: 218 )
+2026-11-20T17:58:27Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests · exit 0 · HEAD 092ece7 (  failed: 0  succeeded: 473 )
+2026-11-20T17:58:31Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests · exit 0 · HEAD 092ece7 (  failed: 0  succeeded: 37 )
