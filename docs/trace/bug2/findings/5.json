@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "id": "bug2/5",
+  "node": "bug2",
+  "k": 5,
+  "rules": [
+    "USER-2"
+  ],
+  "status": "waiting",
+  "source": "gate",
+  "source_ref": "g4 (QA step 2 full suite, HEAD 7e03eb6, gates line 2026-11-20T00:21:52Z), findings/4-evidence.md incl. 'Trace network timings'; raw trace text under artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/*/trace-text/. Round 2 of the finding 4 investigation; it replaces bug2/4's cause (the hook refused k=4, already written).",
+  "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 185 of 185, as it did at 5adf411 with the same code. It passed 183 and exited 1. Two journeys hit the 30 s test timeout: 'RES-5 · an admin blocks Board Room …' (journeys/admin-block.spec.ts:26, worker 4) and 'RES-2 · saving Pool Car 1 unchanged …' (journeys/admin-resource-save.spec.ts:10, worker 5). They started 11 ms apart at 00:20:51.94 UTC. Both stuck in page.goto('/sign-in') (support/app.ts:37), whose load event never fired. Kestrel answered GET /sign-in in about 12 ms. Then main-3RCZTPOI.js and styles-GU2LGW4T.css took 10 to 20 s, and the font and GET /api/demo-accounts got no answer before the timeout. The reported error is the finally block at support/app.ts:44.",
+  "root_cause": "This replaces bug2/4's cause (kind test, the /api path stalled). The stall was on the machine, not in the API's code, the test code or the output pipe. It held traffic between separate processes and let it go in steps on one shared 10.0 s clock. The evidence names no single component. (1) The releases land on one 10 s grid in three separate processes. RES-2's main.js and styles both finished at 00:21:02.33 (RES-2 3-trace.network:2-3). RES-5's main.js and styles finished at 00:21:12.34 to 00:21:12.36 (RES-5 3-trace.network:2-3). Then each worker's Worker Cleanup closed its own Chromium. That close never touches the API, yet it took 10.1 s in both workers. Both closes began at about 00:21:22.24 and ended at about 00:21:32.37 (RES-5 test.trace:49-51, mono 157774.96 to 167893.02; RES-2 test.trace:49-51, mono 157763.61 to 167896.38; wall = mono + 1795133924475 ms from test.trace:1). The close that began 11 ms later ended 3 ms earlier. That is a common release instant, not two separate 10 s timeouts. The steps fall at 02.33, 12.34 and 32.37, 10.0 s apart within 40 ms. Two Chromium processes and the API process were released together, so the clock that released them is outside all three. (2) The API process was not frozen as a whole, and the delay was not in reading the published files. Kestrel stamps the Date header from its heartbeat, which runs on its own thread every 1 s. Its values show work going on inside the window. RES-2's main.js carries Date 00:20:51 (RES-2 3-trace.network:3), so Kestrel had opened the file and started the response at about 00:20:52.3, yet the browser's first byte came at 00:21:02.33. RES-2's styles carries Date 00:21:01 and RES-5's main.js carries Date 00:21:01 (RES-5 3-trace.network:2), so the heartbeat ticked during the stall. So a GC pause or a suspended process does not fit. An antivirus holding the open of the files in wwwroot does not fit either. Those files were built at 00:18:33 and served about 180 times before. index.html was served in 12 ms at the start of the window. The Chromium close reads no published file. (3) The pipe added at 9c06c32 is ruled out. e2e.mjs drains both pipes with 'data' listeners (tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:118-123), and its event loop stays free because the tests run through spawn and are awaited, not spawnSync (e2e.mjs:53-59, :184-191). The API wrote only 8 start-up lines in the whole run (findings/4-evidence/api.stdout.log:1-8), and stderr is empty. Logging is at Warning for Microsoft.AspNetCore and EF Core (src/Aries.Bookings.Api/appsettings.json:5-6), so nothing during the run could fill a pipe. A full pipe would also not delay Chromium's close. The stall also started before 9c06c32. bug2/1's two 30 s stalls ran at 11625b7 (findings/1-evidence.md:8-21), when the API inherited the console. bug2 did not touch e2e.mjs then (1-evidence.md:47-49), so it matched main's form, which spawns with stdio inherit. F4's kit-run stalls came earlier still (1-evidence.md:53-57). Those runs kept no traces, so whether they followed the same 10 s grid is unproven. (4) The rest of the API is ruled out. Static files are served at src/Aries.Bookings.Api/Program.cs:73-74, before the rate limiter, auth and controllers (:75-79), so the stalled static requests touched no database, Npgsql or MVC. bug2/4's lead (the /api path, EF Core, Postgres) does not hold. No blocking waits on tasks exist in src (no .Result on a Task, .Wait(), GetAwaiter().GetResult() or Thread.Sleep). A thread-pool stall in the API also could not delay two Chromium closes. (5) Workers are ruled out as a cause. playwright.config.ts:20 sets workers: 2, so in the window no other test ran: the 183 passes were before and after it, not alongside. The window began just as the journeys project started (playwright.config.ts:61). Playwright had closed the two parity workers' browsers and launched two new worker processes and two Chromiums (test.trace:4-5, launched 00:20:51.97 to 00:20:52.08). That process churn on the machine is a lead, not a proof. (6) What is still unknown: which part of the machine holds the traffic. Candidates the evidence allows are a security product or firewall inspecting loopback HTTP, or another host-level filter. Kind is environment: the cited trace lines show the stall in several processes on the host, and no line in the repo causes it. Also, a smaller issue that belongs to this finding: the stalled step at support/app.ts:37 (goto with load, no limit of its own; playwright.config.ts:37-50 sets no navigation or action timeout) reads as an anonymous 'Test timeout of 30000ms exceeded'. Naming the stalled request took unpacking the traces by hand.",
+  "root_cause_kind": "environment",
+  "root_cause_key": "e2e-host-cross-process-stall-on-10s-grid-not-api-code",
+  "layer": "tests",
+  "files": [
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-resource-sa-04b7a-and-shows-Saved-Pool-Car-1--journeys/trace-text/3-trace.network:2",
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-resource-sa-04b7a-and-shows-Saved-Pool-Car-1--journeys/trace-text/3-trace.network:3",
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-block-RES-5-65617-e-room-is-no-longer-offered-journeys/trace-text/3-trace.network:2",
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-block-RES-5-65617-e-room-is-no-longer-offered-journeys/trace-text/3-trace.network:3",
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-block-RES-5-65617-e-room-is-no-longer-offered-journeys/trace-text/test.trace:49",
+    "artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/journeys-admin-resource-sa-04b7a-and-shows-Saved-Pool-Car-1--journeys/trace-text/test.trace:49",
+    "docs/trace/bug2/findings/4-evidence/api.stdout.log:1",
+    "docs/trace/bug2/findings/1-evidence.md:8",
+    "docs/trace/bug2/findings/1-evidence.md:53",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:118",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:184",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:20",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:37",
+    "src/Aries.Bookings.Api/Program.cs:73",
+    "src/Aries.Bookings.Api/appsettings.json:5"
+  ],
+  "proposed_fix": "This replaces bug2/4's proposed fix. Drop its Postgres statement log and its request logging; the evidence clears the database and the /api path. No production code change, and no change to the pipe in e2e.mjs; neither caused this. Do not raise the test timeout, add retries or mark the journeys flaky. That would hide a machine stall that will come back. Step 0, orchestrator: add to findings/4-evidence.md, redacted as before, the Date header of each response in the network table and both Worker Cleanup browser-close timings (start, end, duration), so the 10 s grid argument is in the committed evidence. Step 1, the cheapest check of the machine, for David since it is his host: on this Windows host, list the installed security products (the Security Center antivirus list), whether Defender real-time and network protection are on, and any third-party web or HTTP shield, firewall or VPN client. Then read the Defender operational and System event logs for 2026-11-20 00:20:45 to 00:21:40 UTC. A scan, an update, a network-filter event or a power or throttling event in that minute would name the part. Step 2, in the UiCheck runner only (tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs, no package): from the moment /health first answers until the API is stopped, probe two targets every 500 ms and write one line per probe to probe.log in the run's folder. One target is the API's GET /health. The other is a tiny HTTP server that e2e.mjs itself starts on 127.0.0.1 and that shares nothing with the API. Each line has the UTC time, the target, the status or 'no answer' and the elapsed ms, with a 15 s cap per probe. When the Playwright exit code is non-zero, print each target's longest gap and when it was. If both targets stall together during a failed test, the stall is on the host's loopback path and the next step is the product found in step 1. If only the API stalls, the API becomes the suspect again and a new finding is opened with that run. Step 3, support/app.ts signInThroughPicker: give the goto('/sign-in') load and the demo-picker button each a limit of their own, about 10 s, inside the 30 s test. Past it, throw one error that names the role, the page URL and each same-origin request still waiting with its path and how long it waited. The error then reads like 'GET /main-….js sent, no answer after 10 s' and not 'Test timeout of 30000ms exceeded'. The F3/2 session wait at app.ts:40 stays as it is.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug2-5.1",
+      "rule_id": "USER-2",
+      "effect": "adds",
+      "given": "npm run e2e -- --ignore-snapshots run against the seeded app on the local Docker Postgres path",
+      "when": "the run ends, passed or failed, and the run's folder artifacts/e2e-runs/<UTC timestamp>/ is read",
+      "then": "it holds probe.log, with lines spaced at most about 500 ms apart from the first 200 from /health until the API was stopped, for two targets: the API's GET /health and a loopback HTTP server that e2e.mjs started itself, not the API. Each line has a UTC time, the target, a status or 'no answer', and the elapsed ms. No line holds a token, the seed password, the signing key or a connection string. When a test failed, the console output names each target's longest gap with its UTC start",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug2-5.2",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "a worker that has not signed in yet, whose new sign-in context's request for the main bundle (or, in a second case, GET /api/demo-accounts) is sent to a sink that never answers, as hold() does",
+      "when": "signedInAs(page, 'Admin') runs, so signInThroughPicker opens /sign-in and looks for 'Sign in as Admin'",
+      "then": "it fails in about 10 s, well under the 30 s test timeout, with one error that names Admin, the /sign-in URL and the waiting request's path (the main bundle in the first case, /api/demo-accounts in the second) as sent and not answered. In neither case is the failure 'Test timeout of 30000ms exceeded'",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "environment",
+    "windows-host",
+    "loopback",
+    "sign-in",
+    "timeout",
+    "flaky",
+    "evidence",
+    "parallel-workers"
+  ],
+  "lesson": "When an e2e stall spans several processes, line up the response Date headers and teardown times across them before blaming the API, and keep a probe of the host's loopback path in every run folder."
+}

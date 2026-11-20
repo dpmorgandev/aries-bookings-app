@@ -81,3 +81,4 @@
 2026-11-20T00:18:01Z · g2 · npm test -- --reporters=json (node@24) ( Tests  306 passed (306) ) · exit 0 · HEAD 7e03eb6
 2026-11-20T00:18:23Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 7e03eb6
 2026-11-20T00:21:52Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 183 passed (2.9m) ) · exit 1 · HEAD 7e03eb6
+2026-11-20T00:38:00Z · note · finding bug2/5 (investigation round 2 of the g4 stall) is kind environment and replaces bug2/4's cause (kind test, superseded); both waiting for David on their criteria (bug2-5.1 adds a loopback probe, bug2-5.2 named sign-in limits). FAIL-1 environment route: g4 retried once next · exit 0 · HEAD a2fa77b
