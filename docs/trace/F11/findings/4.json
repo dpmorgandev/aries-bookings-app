@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "id": "F11/4",
+  "node": "F11",
+  "k": 4,
+  "rules": [
+    "A11Y-1"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1 (P1) in docs/trace/F11/verdicts/1-reviewer.json, review round 1, head_sha d49785b; P2s R2 and R3 are answered in notes",
+  "what_failed": "Each signed screen's content should sit directly inside the shell's main.k-app-shell__main, as on the signed shell pages. All eight F11 screens instead render a div.s-page with id main-<screen> as their root, inside that main. The 75rem frame and its gutters are applied twice: 24+24 px at 48rem and up, 16+16 px below. The content is narrower and further in than the signed pages under the new header. The node's QA shots would record a content layout change that David's baseline rulings do not cover, because those rulings cover the shell's header only.",
+  "root_cause": "The cause is the brief. The builder did what 02-web-builder.md item 4 told it. docs/trace/F11/prompts/02-web-builder.md:65-66 says 'Change each root to a non-landmark element that keeps its `s-page` class and its regions, so parity's region and class checks still match.' That reason is false. Parity reads only [data-region] presence and order, data-req, [data-comp], visibility and text (tests/Aries.Bookings.Web.UiCheck/parity.ts:108-173). No test reads s-page or a main-<screen> id: grep over tests/ and src/app/**/*.ts finds none. The kit says s-page is the frame of a page drawn without app-shell, on that page's own main (src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:92-106, 119-123). That frame is identical to .k-app-shell__main: max-width 75rem, margin auto, padding sp-5 sp-5 sp-7, and sp-4 sp-4 sp-6 below 48rem (data-assistant.css:290-297, 345-347). The shell now draws that main (src/Aries.Bookings.Web/src/app/shell/shell.html:18), so the frame nests inside itself. Every signed shell page of the eight screens puts div.s-stack-loose straight inside main.k-app-shell__main, for example docs/design/screens/my-bookings/ready.html:29-30. not-found puts div.s-stack-loose s-measure there (docs/design/screens/not-found/empty.html:29-30). Only sign-in uses main.s-page (docs/design/screens/sign-in/ready.html:12). The doubled wrapper is at find.html:14, book.html:24, booking.html:23, my-bookings.html:39, not-found.html:1, admin-resource.html:49, admin-resources.html:11 and admin-users.html:26 (all under src/Aries.Bookings.Web/src/app/features/). In every file the next line is already the signed page's s-stack-loose div. The contract (docs/contracts/design-system.md:102) says only that 'a screen's own root is not a main'; it does not say what the root becomes. The brief filled that gap with the wrong answer instead of the signed pages' structure. It was probably led there by the designer preamble's W1 line '`<main>` carries `s-page`' (docs/design/screens/_preamble.md:357), which only holds for a page with no shell. R1 is confirmed as written, including its numbers.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "brief-kept-s-page-frame-on-screen-root-inside-shell-main",
+  "layer": "web",
+  "files": [
+    "docs/trace/F11/prompts/02-web-builder.md:65",
+    "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html:14",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:24",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:23",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:39",
+    "src/Aries.Bookings.Web/src/app/features/not-found/not-found/not-found.html:1",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:49",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html:11",
+    "src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html:26",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:92",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:99",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:290",
+    "src/Aries.Bookings.Web/src/app/shell/shell.html:18",
+    "docs/design/screens/my-bookings/ready.html:29",
+    "docs/design/screens/not-found/empty.html:29",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:121",
+    "docs/contracts/design-system.md:102",
+    "docs/design/screens/_preamble.md:357"
+  ],
+  "proposed_fix": "In each of the eight screen templates (find, book, booking, my-bookings, not-found, admin-resource, admin-resources, admin-users), remove the outer div.s-page wrapper with id main-<screen> and its closing tag. The div that is already the next line becomes the template's root element: div.s-stack-loose, or div.s-stack-loose s-measure for not-found. Nothing inside it changes, only its indent. The main-<screen> ids go with the wrapper. The skip link targets the shell's main-member or main-admin, and no code or test refers to a screen id. Do not move s-page or any frame onto the component host, and add no component styles. sign-in.html:8 and kit-sink.html:3 keep their own main.s-page with id main-sign-in or main-kit, because they draw no shell. Existing tests need no change. Parity reads regions, data-req, data-comp and text, all inside s-stack-loose, which stays. The three page.locator('main') checks (parity/admin-resource.spec.ts:144, admin-resources.spec.ts:163, booking.spec.ts:149) still see one main. The app-shell journeys (one main, skip link focus to main, the next Tab into booking-list) and app.spec.ts:47-57 (page-header inside the shell's main) hold as they are. No snapshot PNG changes, because none was taken for F11; QA takes them. By the CSS, after the fix the content frame is the one main's s-page had before F11, so the only change in the QA shots is the shell's header, which is what David's rulings cover. For the re-dispatch, item 4 of the builder brief should read: 'Remove each screen's div.s-page root and its main-<screen> id; the s-stack-loose div (not-found: s-stack-loose s-measure) becomes the root, straight inside the shell's main, as on the signed shell pages.'",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F11-4.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "The seeded e2e app at 1440 and at 390. Sam (Member) is on /find, /bookings, /bookings/<one of his booking ids>, the Book page for Thames reached from Find, and /no-such-page. Priya (Admin) is on /admin/users, /admin/resources and /admin/resources/<Board Room id>",
+      "when": "Each page has loaded",
+      "then": "The document has no element with class s-page. It has no element with id main-find, main-book, main-booking, main-my-bookings, main-not-found, main-admin-users, main-admin-resources or main-admin-resource. The routed screen's first element inside main.k-app-shell__main (through its component host) is a div whose classes are exactly 's-stack-loose', or 's-stack-loose s-measure' on not-found. There is exactly one main, with id main-member or main-admin. /sign-in and /kit still have exactly one main, which carries s-page and the id main-sign-in or main-kit, and no app-shell",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-4.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "Sam on /bookings ready and Priya on /admin/resources ready, at 1440 and at 390",
+      "when": "The page-header region's box and main.k-app-shell__main's box and computed padding are measured",
+      "then": "The page-header region's left edge equals main's left edge plus main's padding-left: 24 px at 1440 and 16 px at 390, within 0.5 px. Its right edge equals main's right edge minus main's padding-right, within 0.5 px. Today both offsets are doubled, 48 px and 32 px, so the check fails on HEAD",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F11/prompts/02-web-builder.md",
+    "what_was_missing": "Item 4 (lines 63-68) told the builder to keep the s-page class on each screen's new non-landmark root, 'so parity's region and class checks still match'. Parity checks no class on the root (parity.ts:108-173). s-page is the kit's frame for a page with no shell (data-assistant.css:92-106), and it is identical to k-app-shell__main (:290-297), so keeping it nests the frame inside the shell's own frame. The brief should have named the signed shell pages' structure: the s-stack-loose div (s-stack-loose s-measure on not-found) straight inside main.k-app-shell__main, with s-page and the main-<screen> ids removed. It should also have said that s-page stays only on sign-in and kit, which keep their own main. Before stating what a test checks, the brief should cite the check's line."
+  },
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "app-shell",
+    "layout",
+    "s-page",
+    "parity",
+    "design-system-c7",
+    "screens-c3",
+    "brief",
+    "qa-baselines"
+  ],
+  "lesson": "When a screen moves inside the app-shell's main, copy the signed shell page's structure (s-stack-loose straight inside main.k-app-shell__main) and drop the page's own frame and id; never tell a builder to keep a class for a test without citing the line of the test that reads it.",
+  "notes": [
+    "R3 (kit selectors) changes what the QA shots show, but not in the way the reviewer put it. Every shell page is affected; the margin itself is not new. body:has(> .s-page) (data-assistant.css:96) never matched on main either, because the screens' main.s-page sat inside app-root. So the 8 px user-agent body margin is already in every existing baseline, sign-in's included. With the shell, that same margin now insets the header bar 8 px from the top and both sides of the viewport. The signed pages draw the bar edge to edge, because there body:has(> .k-app-shell) matches (data-assistant.css:130-132). The missing min-height (data-assistant.css:133-135) shows nothing: :root paints --c-bg (tokens.css:79), the same colour as .k-app-shell's background (data-assistant.css:142). Recommendation: dispatch the designer for R3 before the F11 QA shots, because the eight screens are shot at QA anyway. Tell David first that a fix goes beyond 'the shell's header only': with body margin 0, every page sits 8 px higher, and at 390 the content gets 16 px wider. If the selector at :96 is fixed in the same change, sign-in moves too. He would need to widen his rulings, or accept the inset bar and leave R3 for later. Either way it must be decided before QA, or the shots record an unruled change.",
+    "R2 (router options): no acceptance line needs them. F4-6.4 goes Sign out, then /sign-in (shell.ts:58), then /bookings, a new URL at each step, so the default router runs authGuard on /bookings without either option. Only app.spec.ts:59-72 needs them: it navigates /find to /find after clearing the session. web-architecture C5 names the router setup as provideRouter(routes, withComponentInputBinding()) (docs/contracts/web-architecture.md:88). I suggest removing withRouterConfig({ onSameUrlNavigation: 'reload' }) at app.config.ts:14 and runGuardsAndResolvers: 'always' at app.routes.ts:28-35. app.spec.ts:59-72, F11's own unmerged red test, would then go to a different guarded URL after clearing the session, for example /bookings, and expect /sign-in?returnUrl=%2Fbookings with no shell. That is a separate cause (a test shape that drove the config) and a P2, so it is not one of this finding's criteria. The orchestrator can fold it into the same round.",
+    "Designer cleanup, not blocking F11: two lines in designer-owned files say the opposite of the signed shell pages and should be reworded by the designer. _preamble.md:357 says '`<main>` carries `s-page`' without saying this applies only to pages with no shell. The kit comment at data-assistant.css:92 lists not-found as a page drawn without app-shell, but not-found's signed pages draw the shell (not-found/empty.html:12)."
+  ]
+}
