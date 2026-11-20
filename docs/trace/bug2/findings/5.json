@@ -6,7 +6,7 @@
   "rules": [
     "USER-2"
   ],
-  "status": "waiting",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 (QA step 2 full suite, HEAD 7e03eb6, gates line 2026-11-20T00:21:52Z), findings/4-evidence.md incl. 'Trace network timings'; raw trace text under artifacts/bug2-evidence/4-raw/2026-11-20T00-18-37-572Z/test-results/*/trace-text/. Round 2 of the finding 4 investigation; it replaces bug2/4's cause (the hook refused k=4, already written).",
   "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 185 of 185, as it did at 5adf411 with the same code. It passed 183 and exited 1. Two journeys hit the 30 s test timeout: 'RES-5 · an admin blocks Board Room …' (journeys/admin-block.spec.ts:26, worker 4) and 'RES-2 · saving Pool Car 1 unchanged …' (journeys/admin-resource-save.spec.ts:10, worker 5). They started 11 ms apart at 00:20:51.94 UTC. Both stuck in page.goto('/sign-in') (support/app.ts:37), whose load event never fired. Kestrel answered GET /sign-in in about 12 ms. Then main-3RCZTPOI.js and styles-GU2LGW4T.css took 10 to 20 s, and the font and GET /api/demo-accounts got no answer before the timeout. The reported error is the finally block at support/app.ts:44.",

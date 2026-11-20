@@ -7,7 +7,7 @@
     "USER-2",
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4 (gates.log line 2026-11-20T02:31:57Z, HEAD 514bfea), findings/2-evidence.md incl. the host filter table, 2-evidence/e2e.log, both error contexts, api.stdout.log, api.stderr.log",
   "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 195 of 195 after green for F11/1. It passed 177, failed 2 and did not run 16, then exited 1. Both failures hit the 30 s test timeout and were the first test on each of the run's first two workers (e2e.log:44-45). Test 2, 'admin-resources · ready · 1440', was still on /sign-in showing 'Loading the demo accounts' with an empty list (admin-resources error-context.md:27-28). The error it reported was the finally block, 'browserContext.close: Target page, context or browser has been closed' at support/app.ts:44 (e2e.log:243-256). Test 1, 'admin-resource · ready · 1440', did get through sign-in, but it was still drawing Board Room ready when its 30 s ran out (admin-resource error-context.md:60-61). The same pair failed once in green round 1's first full run and passed in later runs.",

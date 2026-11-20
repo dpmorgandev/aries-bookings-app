@@ -1,6 +1,6 @@
 # Review packet 3 · F11 · App shell
 
-HEAD 1f04b0424a694bed4fd3c7bd37a93ca2482eefa3 · main 3213c73 · merge-base 3213c73
+HEAD 7f374fdd38dc2fc689b94da46fb27d1ec9e63c85 · main 3213c73 · merge-base 3213c73
 
 ## Rule rows
 
@@ -60,7 +60,7 @@ F11 owns no rule; it touches A11Y-1 and USER-2. It builds the `app-shell` layout
 ## Findings in this node
 
 - F11/1 · code · fixed · book-loading-header-has-no-resource-until-held-read-answers · criteria F11-1.1 (tightens), F11-1.2 (tightens) · docs/trace/F11/findings/1.json
-- F11/2 · environment · open · e2e-host-cross-process-stall-on-10s-grid-not-api-code · criteria F11-2.1 (tightens), F11-2.2 (adds), F11-2.3 (tightens) · docs/trace/F11/findings/2.json
+- F11/2 · environment · fixed · e2e-host-cross-process-stall-on-10s-grid-not-api-code · criteria F11-2.1 (tightens), F11-2.2 (adds), F11-2.3 (tightens) · docs/trace/F11/findings/2.json
 - F11/3 · test · fixed · journey-reach-counts-shared-list-against-seed-total-on-shared-db · criteria F11-3.1 (tightens), F11-3.2 (tightens), F11-3.3 (tightens) · docs/trace/F11/findings/3.json
 - F11/4 · brief · fixed · brief-kept-s-page-frame-on-screen-root-inside-shell-main · criteria F11-4.1 (tightens), F11-4.2 (tightens) · docs/trace/F11/findings/4.json
 
@@ -80,6 +80,12 @@ F11 owns no rule; it touches A11Y-1 and USER-2. It builds the `app-shell` layout
 ## Commits
 
 ```text
+7f374fd review(F11): packet 3
+Node: F11
+Step: work
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01VoLTmojqSGUwWoUpupbR2H
+
 1f04b04 build(F11): g1-g6 pass at 0bca990 (e2e 203/203, scripts 3/3; ratchet USER-2 131)
 Node: F11
 Step: work
@@ -546,28 +552,29 @@ Claude-Session: https://claude.ai/code/session_01VoLTmojqSGUwWoUpupbR2H
  docs/trace/F11/findings/1-evidence/api.stderr.log                                                                             |    0
  docs/trace/F11/findings/1-evidence/api.stdout.log                                                                             |    8 +
  docs/trace/F11/findings/1-evidence/e2e.log                                                                                    |  287 +++
- "docs/trace/F11/findings/1-evidence/parity-book-book-\302\267-loading-\302\267-1440-1440.error-context.md"                    |  242 +++
- "docs/trace/F11/findings/1-evidence/parity-book-book-\302\267-loading-\302\267-390-390.error-context.md"                      |  242 +++
+ "docs/trace/F11/findings/1-evidence/parity-book-book-\302\267-loading-\302\267-1440-1440.error-context.md"                    |  242 ++
+ "docs/trace/F11/findings/1-evidence/parity-book-book-\302\267-loading-\302\267-390-390.error-context.md"                      |  242 ++
  docs/trace/F11/findings/1.json                                                                                                |   71 +
  docs/trace/F11/findings/2-evidence.md                                                                                         |   44 +
  docs/trace/F11/findings/2-evidence/api.stderr.log                                                                             |    0
  docs/trace/F11/findings/2-evidence/api.stdout.log                                                                             |    8 +
  docs/trace/F11/findings/2-evidence/e2e.log                                                                                    |  274 +++
- "docs/trace/F11/findings/2-evidence/parity-admin-resource-admin-resource-\302\267-ready-\302\267-1440-1440.error-context.md"  |  122 ++
+ "docs/trace/F11/findings/2-evidence/parity-admin-resource-admin-resource-\302\267-ready-\302\267-1440-1440.error-context.md"  |  122 +
  .../trace/F11/findings/2-evidence/parity-admin-resources-admin-resources-\302\267-ready-\302\267-1440-1440.error-context.md"  |   39 +
  docs/trace/F11/findings/2.json                                                                                                |   90 +
  docs/trace/F11/findings/3-evidence.md                                                                                         |   31 +
  docs/trace/F11/findings/3-evidence/api.stderr.log                                                                             |    0
  docs/trace/F11/findings/3-evidence/api.stdout.log                                                                             |    8 +
- docs/trace/F11/findings/3-evidence/e2e.log                                                                                    |  319 ++++
+ docs/trace/F11/findings/3-evidence/e2e.log                                                                                    |  319 +++
  docs/trace/F11/findings/3-evidence/journeys-app-shell-A11Y-1--c612d-irst-control-not-a-nav-link-journeys.error-context.md     |  395 ++++
  docs/trace/F11/findings/3-evidence/journeys-app-shell-USER-2--9b795-th-no-GET-api-bookings-sent-journeys.error-context.md     |  404 ++++
  docs/trace/F11/findings/3.json                                                                                                |   86 +
  docs/trace/F11/findings/4-evidence.md                                                                                         |   37 +
  docs/trace/F11/findings/4.json                                                                                                |   83 +
- docs/trace/F11/gates.log                                                                                                      |  107 ++
- docs/trace/F11/packet-1.md                                                                                                    | 2688 ++++++++++++++++++++++++++
- docs/trace/F11/packet-2.md                                                                                                    | 6666 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/trace/F11/gates.log                                                                                                      |  107 +
+ docs/trace/F11/packet-1.md                                                                                                    | 2688 ++++++++++++++++++++++
+ docs/trace/F11/packet-2.md                                                                                                    | 6666 +++++++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/trace/F11/packet-3.md                                                                                                    | 8125 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
  docs/trace/F11/prompts/01-web-tester.md                                                                                       |   86 +
  docs/trace/F11/prompts/02-web-builder.md                                                                                      |   94 +
  docs/trace/F11/prompts/03-investigator.md                                                                                     |   56 +
@@ -598,21 +605,21 @@ Claude-Session: https://claude.ai/code/session_01VoLTmojqSGUwWoUpupbR2H
  src/Aries.Bookings.Web/src/app/features/bookings/book/book.html                                                               |  396 ++--
  src/Aries.Bookings.Web/src/app/features/bookings/book/book.spec.ts                                                            |   95 +-
  src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts                                                                 |   10 +
- src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html                                                         |  602 +++---
- src/Aries.Bookings.Web/src/app/features/bookings/find/find.html                                                               |  345 ++--
+ src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html                                                         |  602 +++--
+ src/Aries.Bookings.Web/src/app/features/bookings/find/find.html                                                               |  345 ++-
  src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html                                                 |  134 +-
  src/Aries.Bookings.Web/src/app/features/not-found/not-found/not-found.html                                                    |   48 +-
- src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html                                          |  692 ++++---
- src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html                                        |  422 +++--
+ src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html                                          |  692 +++---
+ src/Aries.Bookings.Web/src/app/features/resources/admin-resources/admin-resources.html                                        |  422 ++--
  src/Aries.Bookings.Web/src/app/features/users/admin-users/admin-users.html                                                    |  408 ++--
  src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css                                                                     |   19 +-
  src/Aries.Bookings.Web/src/app/shell/shell.html                                                                               |   20 +
- src/Aries.Bookings.Web/src/app/shell/shell.spec.ts                                                                            |  230 +++
+ src/Aries.Bookings.Web/src/app/shell/shell.spec.ts                                                                            |  230 ++
  src/Aries.Bookings.Web/src/app/shell/shell.ts                                                                                 |   60 +
- tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts                                                                   |  476 +++++
+ tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts                                                                   |  476 ++++
  tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts                                                                          |   26 +
  tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts                                                                   |   16 +-
- tests/Aries.Bookings.Web.UiCheck/runner/sign-in-hold.spec.ts                                                                  |  220 +++
+ tests/Aries.Bookings.Web.UiCheck/runner/sign-in-hold.spec.ts                                                                  |  220 ++
  tests/Aries.Bookings.Web.UiCheck/scripts/e2e-probe.test.mjs                                                                   |  161 ++
  tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs                                                                              |   45 +-
  tests/Aries.Bookings.Web.UiCheck/scripts/probe-worker.mjs                                                                     |   51 +
@@ -620,7 +627,7 @@ Claude-Session: https://claude.ai/code/session_01VoLTmojqSGUwWoUpupbR2H
  tests/Aries.Bookings.Web.UiCheck/support/app.ts                                                                               |  121 +-
  tests/ratchet.rulings.txt                                                                                                     |   10 +
  tests/rule-counts.json                                                                                                        |    4 +-
- 85 files changed, 16867 insertions(+), 1584 deletions(-)
+ 86 files changed, 24992 insertions(+), 1584 deletions(-)
 ```
 
 ## Diff (git diff main...HEAD, excluding docs/specs, requirements.md, review packets and the findings/<k>-evidence/ folders (copied run logs; read them in place))
