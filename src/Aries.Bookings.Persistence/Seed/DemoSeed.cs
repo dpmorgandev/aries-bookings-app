@@ -122,7 +122,7 @@ internal static class DemoSeed
 
     private static CateringItemRecord ToRecord(int number, string name, string description) => new()
     {
-        Id = SeedId(6, number),
+        Id = SeedId(3, number),
         Name = name,
         NameKey = CateringItem.NormaliseName(name),
         Description = description,

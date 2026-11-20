@@ -14,8 +14,7 @@ internal sealed class CateringItemRepository(BookingsDbContext db) : ICateringIt
         var records = await db.Set<CateringItemRecord>()
             .AsNoTracking()
             .Where(item => includeRetired || !item.IsRetired)
-            .OrderBy(item => item.Name)
-            .ThenBy(item => item.Id)
+            .OrderBy(item => item.Id)
             .ToListAsync(ct);
         return [.. records.Select(CateringMapper.ToDomain)];
     }
