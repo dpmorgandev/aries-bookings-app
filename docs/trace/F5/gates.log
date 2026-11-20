@@ -120,3 +120,9 @@
 2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-05-14-229Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 10 ms ) · exit 0 · HEAD 49e7b38
 2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-10-18-027Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 9 ms ) · exit 0 · HEAD 49e7b38
 2026-11-20T20:17:19Z · g4 · probe server max wait in artifacts/e2e-runs/2026-11-20T20-13-31-338Z/probe.log (F5-1.1: ≤ 1000 ms; the one 'no answer' is /health at shutdown) ( max 10 ms ) · exit 0 · HEAD 49e7b38
+2026-11-20T20:20:50Z · refactor-api · roles check api-builder: G1 names tests/rule-counts.json, written by the orchestrator's g5 ratchet at 20:08:23 before this dispatch (left for the QA commit, qa step 9); the builder's files are src/Aries.Bookings.Services/{BookingService,BookingWrites}.cs · exit 0 · HEAD 0994133
+2026-11-20T20:20:52Z · green-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 0994133
+2026-11-20T20:20:54Z · green-api · dotnet run --project tests/Aries.Bookings.Domain.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 222 )
+2026-11-20T20:20:57Z · green-api · dotnet run --project tests/Aries.Bookings.Services.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 218 )
+2026-11-20T20:21:16Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 473 )
+2026-11-20T20:21:20Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 37 )
