@@ -73,3 +73,5 @@
 2026-11-20T18:50:27Z · green-api · dotnet run --project tests/Aries.Bookings.Services.Tests · exit 0 · HEAD 02c9f34 (  failed: 0  succeeded: 218 )
 2026-11-20T18:50:47Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests · exit 0 · HEAD 02c9f34 (  failed: 0  succeeded: 473 )
 2026-11-20T18:50:51Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests · exit 0 · HEAD 02c9f34 (  failed: 0  succeeded: 37 )
+2026-11-20T18:51:38Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 71a10b8
+2026-11-20T18:51:54Z · g1 · dotnet format --verify-no-changes · exit 2 · HEAD 71a10b8
