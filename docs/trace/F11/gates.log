@@ -43,3 +43,15 @@
 2026-11-20T02:53:30Z · red-F11-3-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree) · exit 0 · HEAD 0747107
 2026-11-20T02:53:30Z · red-F11-3-e2e · npm run e2e -- --project=journeys --no-deps --ignore-snapshots under npx -p node@24, fresh build (4 Sam app-shell journeys fail: expected 9 cards, received 10; other journeys pass). Tester's REQUEST for Node 24 not raised to David: gates already run under npx -y -p node@24 · exit 1 · HEAD 0747107
 2026-11-20T02:58:15Z · fix-F11-3-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree); no toHaveCount(9) left · exit 0 · HEAD bdd4cd5
+2026-11-20T02:58:27Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD cea34de
+2026-11-20T02:58:40Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD cea34de
+2026-11-20T02:58:45Z · g1 · npm run lint (node@24) · exit 0 · HEAD cea34de
+2026-11-20T02:58:51Z · g1 · npm run build (node@24) · exit 0 · HEAD cea34de
+2026-11-20T02:58:54Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD cea34de
+2026-11-20T02:58:58Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD cea34de
+2026-11-20T02:59:02Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD cea34de
+2026-11-20T02:59:14Z · g2 · npm test -- --reporters=json (node@24) ( Tests  326 passed (326) ) · exit 0 · HEAD cea34de
+2026-11-20T02:59:31Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD cea34de
+2026-11-20T03:01:54Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 195 passed (1.9m) ) · exit 0 · HEAD cea34de
+2026-11-20T03:01:54Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD cea34de
+2026-11-20T03:01:55Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD cea34de
