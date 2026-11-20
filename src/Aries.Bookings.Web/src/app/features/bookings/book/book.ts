@@ -14,6 +14,9 @@ import { FieldIssue, fieldIssues, goTo, isBookingClash } from '../../../core/pro
 import { formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { WriteAction, writeAction } from '../../../core/write/write-action';
 import { AlternativeCard, AlternativeState, BookingCard, DateField, TimeField } from '../../../kit';
+import { BookCatering } from './book-catering/book-catering';
+import { BookRules } from './book-rules/book-rules';
+import { describedBy, errorId } from './field-ids';
 import { BookingField, fieldOfViolation } from './violation-fields';
 
 const NO_PEOPLE = 'Enter the number of people, 1 or more';
@@ -35,7 +38,7 @@ const FIELD_ORDER: readonly BookingField[] = ['date', 'start', 'end', 'people', 
  * bookings (BOOK-1, BOOK-9). Every rule is the API's: the screen sends the request and shows what comes back. */
 @Component({
   selector: 'app-book',
-  imports: [AlternativeCard, BookingCard, DateField, NgTemplateOutlet, RouterLink, TimeField],
+  imports: [AlternativeCard, BookCatering, BookingCard, BookRules, DateField, NgTemplateOutlet, RouterLink, TimeField],
   templateUrl: './book.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -63,6 +66,8 @@ export class Book {
   readonly attendees = input('');
 
   protected readonly goTo = goTo;
+  protected readonly errorId = errorId;
+  protected readonly describedBy = describedBy;
   protected readonly formatTime = formatTime;
   protected readonly formatWeekdayDate = formatWeekdayDate;
   protected readonly today = toLondonParts(new Date()).date;
@@ -177,20 +182,6 @@ export class Book {
     return { count, words: count === 1 ? 'field to fix' : 'fields to fix' };
   });
 
-  /** CON-10 panel lines, each marked when the refusal names its rule. */
-  protected readonly panelRules = computed(() => {
-    const failing = new Set(this.refusedRules()?.violations.map((violation) => violation.ruleId));
-    return (this.rules() ?? []).map((rule) => ({ ...rule, fails: failing.has(rule.ruleId) }));
-  });
-  protected readonly panelCount = computed(() => {
-    const [applying, failing] = [this.panelRules().length, this.panelRules().filter((rule) => rule.fails).length];
-    const applies = applying === 1 ? '1 rule applies' : `${applying} rules apply`;
-    return failing > 0 ? `${applies} · ${failing} fail` : applies;
-  });
-  /** The rules the catering add-on answers to (CON-2's notice, CON-5's seats), in the API's words and order. */
-  protected readonly cateringRules = computed(() =>
-    (this.rules() ?? []).filter((rule) => rule.ruleId === 'CON-2' || rule.ruleId === 'CON-5').map((rule) => rule.text).join(' · '));
-
   constructor() {
     effect(() => {
       const id = this.resourceId();
@@ -216,21 +207,10 @@ export class Book {
     return own === null ? [...issues] : [own, ...issues];
   }
 
-  /** The id of the `index`th message under the field `base` (`bk-end-error`, `bk-end-error-2`, and so on). */
-  protected errorId(base: string, index: number): string {
-    return index === 0 ? `${base}-error` : `${base}-error-${index + 1}`;
-  }
-
   /** The kit state of a field: held while the rules are unknown, invalid with messages, else default. */
   protected fieldState(messages: readonly string[]): 'disabled' | 'invalid' | 'default' {
     if (this.locked()) return 'disabled';
     return messages.length > 0 ? 'invalid' : 'default';
-  }
-
-  /** The `aria-describedby` of a field: its hint, if any, then each of its messages. */
-  protected describedBy(base: string, messages: readonly unknown[], hint?: string): string | null {
-    const ids = [...(hint ? [hint] : []), ...messages.map((_, index) => this.errorId(base, index))];
-    return ids.length > 0 ? ids.join(' ') : null;
   }
 
   protected typePeople(event: Event): void {
@@ -239,18 +219,6 @@ export class Book {
 
   protected typeTitle(event: Event): void {
     this.title.set((event.target as HTMLInputElement).value);
-  }
-
-  protected pickCateringItem(event: Event): void {
-    this.cateringItem.set((event.target as HTMLSelectElement).value);
-  }
-
-  protected typeHeadcount(event: Event): void {
-    this.headcount.set((event.target as HTMLInputElement).value);
-  }
-
-  protected typeNotes(event: Event): void {
-    this.notes.set((event.target as HTMLTextAreaElement).value);
   }
 
   protected pickForUser(event: Event): void {

@@ -126,3 +126,6 @@
 2026-11-20T20:20:57Z · green-api · dotnet run --project tests/Aries.Bookings.Services.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 218 )
 2026-11-20T20:21:16Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 473 )
 2026-11-20T20:21:20Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests · exit 0 · HEAD 0994133 (  failed: 0  succeeded: 37 )
+2026-11-20T20:25:07Z · refactor-web · npm run build (node@24) · exit 0 · HEAD d1ec94f
+2026-11-20T20:25:19Z · refactor-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD d1ec94f
+2026-11-20T20:25:26Z · refactor-web · npm run lint (node@24) · exit 0 · HEAD d1ec94f

@@ -10,9 +10,6 @@
 <ng-template #crossIcon>
   <span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg></span>
 </ng-template>
-<ng-template #utensilsIcon>
-  <span class="k-icon" data-icon="utensils" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" /></svg></span>
-</ng-template>
 <ng-template #chevronIcon>
   <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
 </ng-template>
@@ -179,27 +176,7 @@
 
     @if (resource(); as current) {
       @if (!locked()) {
-        <section class="k-form-with-aside__aside">
-          <div class="s-stack" data-region="rules-panel" data-req="CON-10 CON-6 CON-7 CON-8" [attr.aria-busy]="rules() === null ? 'true' : null">
-            @if (rules() === null) {
-              <div class="k-skeleton" data-comp="skeleton · primitive · default">
-                <span class="k-skeleton__label">Loading the rules for {{ current.name }}</span>
-                <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
-              </div>
-            } @else {
-              <section class="k-rules-preview" aria-labelledby="bk-rules"
-                [attr.data-comp]="refusedRules() !== null ? 'rules-preview · pattern · violated' : 'rules-preview · pattern · default'">
-                <h2 class="k-rules-preview__title" id="bk-rules" tabindex="-1">Rules for {{ current.name }}</h2>
-                <p class="k-rules-preview__count k-num">{{ panelCount() }}</p>
-                <ul class="k-rules-preview__list">
-                  @for (rule of panelRules(); track rule.ruleId) {
-                    <li class="k-rules-preview__item"><span class="k-rules-preview__text">@if (rule.fails) {<span class="k-rules-preview__fails"><ng-container *ngTemplateOutlet="crossIcon" />Fails</span>&ngsp;}{{ rule.text }}</span>&ngsp;<span class="k-rule-chip" [class.k-rule-chip--violated]="rule.fails">{{ rule.ruleId }}</span></li>
-                  }
-                </ul>
-              </section>
-            }
-          </div>
-        </section>
+        <app-book-rules [resource]="current" [rules]="rules()" [refused]="refusedRules()" />
       }
     }
 
@@ -274,49 +251,9 @@
 
     @if (resource(); as current) {
       @if (booked() === null) {
-        <section data-region="catering" data-req="RES-4 CON-2 CON-5" aria-label="Catering">
-          <fieldset class="k-catering-addon" [disabled]="!isRoom()"
-            [attr.data-comp]="'catering-addon · pattern · ' + (!isRoom() ? 'disabled' : itemViolations().length > 0 ? 'invalid' : 'default')"
-            [attr.aria-describedby]="itemViolations().length > 0 ? describedBy('bk-cat', itemViolations()) : null">
-            <legend class="k-catering-addon__legend"><ng-container *ngTemplateOutlet="utensilsIcon" />Catering</legend>
-            <p class="k-catering-addon__rules">{{ isRoom() ? cateringRules() : 'Catering is for room bookings.' }}</p>
-            @for (violation of itemViolations(); track $index) {
-              <p class="k-catering-addon__error" [id]="errorId('bk-cat', $index)"><ng-container *ngTemplateOutlet="alertIcon" /><span>{{ violation.message }}</span>&ngsp;<ng-container *ngTemplateOutlet="violatedChip; context: { ruleId: violation.ruleId }" /></p>
-            }
-            @if (menuProblem(); as failed) {
-              <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
-                <ng-container *ngTemplateOutlet="alertIcon" />
-                <div class="k-inline-alert__body">
-                  <p class="k-inline-alert__title">The catering menu didn’t load.</p>
-                  <p class="k-inline-alert__text">Reload the page to try again; if it fails again, quote the trace ID.</p>
-                  @if (failed.traceId) {
-                    <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
-                  }
-                </div>
-              </div>
-            }
-            <div class="k-catering-addon__grid">
-              <div class="k-field">
-                <label class="k-field__label" for="bk-cat-item">Item</label>
-                <div class="k-select"><select class="k-select__input" id="bk-cat-item" name="cateringItem" form="bk-form"
-                  [attr.aria-invalid]="itemViolations().length > 0 ? 'true' : null" [attr.aria-describedby]="itemViolations().length > 0 ? describedBy('bk-cat', itemViolations()) : null"
-                  (change)="pickCateringItem($event)"><option value="" [selected]="cateringItem() === ''">No catering</option>@for (item of menu(); track item.id) {<option [value]="item.id" [disabled]="item.retired" [selected]="cateringItem() === item.id">{{ item.name }}</option>}</select><ng-container *ngTemplateOutlet="chevronIcon" /></div>
-              </div>
-              <div class="k-field">
-                <label class="k-field__label" for="bk-cat-head">Headcount</label>
-                <input class="k-number-field" id="bk-cat-head" name="headcount" type="number" min="1" step="1" form="bk-form" [value]="headcount()"
-                  [attr.aria-invalid]="headcountMessages().length > 0 ? 'true' : null" [attr.aria-describedby]="describedBy('bk-cat-head', headcountMessages(), 'bk-cat-seats')"
-                  (input)="typeHeadcount($event)">
-                <p class="k-field__hint k-num" id="bk-cat-seats">{{ current.name }} seats {{ current.seats }}</p>
-                <ng-container *ngTemplateOutlet="fieldErrors; context: { base: 'bk-cat-head', list: headcountMessages() }" />
-              </div>
-              <div class="k-field k-catering-addon__notes">
-                <label class="k-field__label" for="bk-cat-notes">Notes</label>
-                <textarea class="k-textarea" id="bk-cat-notes" name="notes" rows="2" form="bk-form" [value]="notes()" (input)="typeNotes($event)"></textarea>
-              </div>
-            </div>
-          </fieldset>
-        </section>
+        <app-book-catering [resource]="current" [isRoom]="isRoom()" [rules]="rules()" [menu]="menu()" [menuProblem]="menuProblem()"
+          [item]="cateringItem()" [headcount]="headcount()" [notes]="notes()" [itemViolations]="itemViolations()" [headcountMessages]="headcountMessages()"
+          (itemPicked)="cateringItem.set($event)" (headcountTyped)="headcount.set($event)" (notesTyped)="notes.set($event)" />
       }
     }
 
