@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F11",
+  "round": 1,
+  "head_sha": "d49785b3e88a5646932eef97d0e50269e9a18136",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "A11Y-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html",
+      "line": 39,
+      "what": "The eight screens' roots are now div.s-page (id main-<screen>) inside the shell's main. No signed shell page has this, and it applies the frame's padding and max-width twice.",
+      "why": "The kit says s-page is the frame for a page drawn without the app-shell, the same frame as k-app-shell__main (kit/css/data-assistant.css:92-106, 290-297). Every signed shell page puts s-stack-loose straight inside main.k-app-shell__main; only sign-in uses s-page. That is screens C3 composition and design-system C7. The same wrapper is at find.html:14, book.html:24, booking.html:23, not-found.html:1, admin-resource.html:49, admin-resources.html:11 and admin-users.html:26. The gutters double (24+24 px at 1440, 16+16 px at 390) and the content gets narrower below the header. David's baseline rulings (tests/ratchet.rulings.txt:3-10) say they cover the shell's header only, so the QA shots would record a layout change he has not ruled on. The leftover main-<screen> ids on non-landmark divs are misleading. Root cause is the brief: 02-web-builder.md item 4 told the builder to keep s-page."
+    },
+    {
+      "id": "R2",
+      "rule_id": "USER-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/app.config.ts",
+      "line": 14,
+      "what": "onSameUrlNavigation 'reload' (app-wide) and runGuardsAndResolvers 'always' (each guarded route) were added. No acceptance line needs them; only app.spec's /find-to-/find case does.",
+      "why": "Slop item 4, invented requirement. web-architecture C5 names the router setup as provideRouter(routes, withComponentInputBinding()). F4-6.4 goes from Sign out to /sign-in and then to /bookings, a new URL each time, so the default router would re-run authGuard anyway. The change makes guards re-run on every query-param change and every same-URL click across the app (app.routes.ts:28-35). No bug found, so P2. It should be a stated decision, not a side effect of how a test was written."
+    },
+    {
+      "id": "R3",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css",
+      "line": 130,
+      "what": "The kit rules body:has(> .k-app-shell) and body > .k-app-shell never match, as the shell sits inside app-root. The body keeps its default margin and the shell has no min-height.",
+      "why": "The signed pages have the shell as a direct child of body (e.g. docs/design/screens/my-bookings/ready.html:11-12), so the built shell does not render the way the signed app-shell snippet does (design-system C7). The kit is the designer's file and the builder was rightly barred from it. The fix belongs to the designer, and it should be dispatched before the QA baselines are shot, or the shots will record the margin."
+    }
+  ],
+  "notes": [
+    "Orchestrator point 1 (refactor skipped): accepted. The kit has no icon component (kit/index.ts exports only AlternativeCard, BookingCard, DateField and TimeField), so pasting the snippet's SVG matches what the screens already do. Moving the nav arrays to core would be speculative. No refactor commit exists, so no refactor commit changed a test.",
+    "Orchestrator point 2 (roles check on the whole tree): accepted as at least as strict as a --since check, because every dispatch was committed before the next one, so the dirty set was that dispatch's own work. The missing --since baseline is a harness gap for David, not an F11 defect.",
+    "Orchestrator point 3 (F11-1.1 meta amended): accepted. The app may only show the API's words. The API has no floor field, and the ready state has shown 'L4, 8 seats' since F4, so the loading header now matches ready. Inventing 'L4' from seed.json would break the rule that screens show only API data. The gap between the signed page and the API stays an open decision for David, recorded in findings/1.json orchestrator_notes. The amendment came before red (f1ced7a precedes c5c1c2d), so no red test was loosened.",
+    "Orchestrator point 4 (pathless parent route): the structure is sound. sign-in and kit sit outside the shell, every guarded screen is a child, and the shell's main holds the outlet. The '**' route inside the shell has no authGuard, as on main, so a signed-out user on an unknown path gets the shell's main with no header. The two router options are R2.",
+    "Orchestrator point 5 (kit selectors): R3. The s-page doubling (R1) is a separate problem, in F11's own templates.",
+    "Book's seeded header stays when the resource read fails. That matches the signed book error page, which still draws Thames, 6 / 8 and its meta (docs/design/screens/book/error.html:36-40), so it is consistent with lesson F3/7.",
+    "TDD order: red 278bc2e before green 9d5973f; red c5c1c2d before green 514bfea; red bdd4cd5 before cea34de. Every red and green commit carries Node, Step and Rule, plus Finding where it belongs. cea34de is labelled Step: green but changes only a test file. It is the fix for a test-kind finding, and finding F11/3 (criteria F11-3.1 to 3.3) authorised the change. Its new checks (both reads answer 200, then the 838 and 774 seed anchors) replace a count that depended on file order, so I do not count it as a weakened test.",
+    "I had no git access, so I could not inspect each commit's diff to confirm that red 278bc2e's Shell stub was empty or threw. At HEAD there is no NotImplemented or stub text in src/.",
+    "Acceptance F4-6.5's 'When the e2e suite runs with baselines' has not run yet: every g4 used --ignore-snapshots and no snapshot PNG changed in the branch. By e2e C1 that happens at the node's QA. R1 and R3 should be settled before then.",
+    "At HEAD, findings/1.json and findings/3.json still say status 'open' although the branch fixes them, and F11/2 is 'waiting' on David for F11-2.2. The node cannot close while F11/2 waits.",
+    "Lessons: F11/3 applied (no card total; a booking for Sam is written first, found by its id and with a fixed Idempotency-Key). F11/1 applied (04-web-tester.md ordered the page-header sweep). F4/6 applied (F11 owns the shell). F4/3 applied (the tests' main locators were named in the brief and still hold with one main). F3/7 applied (book loading and error headers match their signed pages). F3/5 applied (app-shell.spec.ts:201-209 resets focus before the Tab check)."
+  ]
+}
