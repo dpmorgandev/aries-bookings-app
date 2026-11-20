@@ -56,18 +56,20 @@ describe('App', () => {
       expect(main?.querySelector('[data-region="page-header"]'), 'the Find screen’s page-header inside it').not.toBeNull();
     });
 
-    it('USER-2 · when the session ends the app stops drawing the app-shell: /find then lands on /sign-in with none', async () => {
+    // Review round 1, R2: after the session ends the app goes to a different guarded URL, as a person does (F4-6.4:
+    // Sign out, then /bookings), so the default router runs authGuard; no same-URL reload is needed for this.
+    it('USER-2 · when the session ends the app stops drawing the app-shell: /find, then /bookings lands on /sign-in with none', async () => {
       TestBed.inject(SessionStore).set(sam);
       const fixture = await at('/find');
       expect(fixture.debugElement.query(By.directive(Shell)), 'the app-shell while signed in').not.toBeNull();
 
       TestBed.inject(SessionStore).clear();
-      await TestBed.inject(Router).navigateByUrl('/find');
+      await TestBed.inject(Router).navigateByUrl('/bookings');
       fixture.detectChanges();
       await fixture.whenStable();
       fixture.detectChanges();
 
-      expect(TestBed.inject(Router).url).toBe('/sign-in?returnUrl=%2Ffind');
+      expect(TestBed.inject(Router).url).toBe('/sign-in?returnUrl=%2Fbookings');
       expect(fixture.debugElement.query(By.directive(Shell)), 'the app-shell after the session ended').toBeNull();
     });
   });

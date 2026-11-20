@@ -1,8 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page, Response, expect, test } from '@playwright/test';
-import { SESSION_KEY, preparePage, signedInAs, waitForStoredSession } from '../support/app';
-import { apiGet, priya, requestsTo, sam, seedBooking } from '../support/bookings';
-import { resource } from '../support/fixture';
+import { SESSION_KEY, WIDTHS, Width, preparePage, signedInAs, waitForStoredSession } from '../support/app';
+import {
+  THAMES_FREE_SEARCH, apiGet, bookLink, boardRoom, openBookFromResults, openFind, priya, requestsTo, sam, seedBooking, thames,
+} from '../support/bookings';
+import { resource, user } from '../support/fixture';
 
 // F11, the app-shell (design-system C7, C10; web-architecture C5, C6), on the seeded app (criteria F4-6.2, F4-6.3,
 // F4-6.4). Sam Okafor (the demo Member) on /bookings, Priya Shah (the demo Admin) on /admin/resources, both signed in
@@ -257,4 +259,218 @@ test('USER-2 · app-shell · Sam signs out from /bookings: sessionStorage holds 
   await expect(page, '/bookings after Sign out').toHaveURL('/sign-in?returnUrl=%2Fbookings');
   await expect(page.locator('[data-region="demo-picker"]'), 'the sign-in screen’s demo picker').toBeVisible();
   expect(reads.map((r) => r.url()), 'GET /api/bookings sent after Sign out').toEqual([]);
+});
+
+// F11/4 (criteria F11-4.1, F11-4.2; design-system C7): a screen inside the app-shell draws no frame of its own. Every
+// signed shell page puts the screen's div.s-stack-loose (div.s-stack-loose s-measure on not-found) straight inside
+// main.k-app-shell__main (docs/design/screens/my-bookings/ready.html:29-30, not-found/empty.html:29-30); s-page, the
+// same 75rem frame with the same gutters (kit data-assistant.css:99-106, :290-297), is only for a page with no shell,
+// on that page's own main (sign-in, kit). Each width is loaded fresh (journeys run at 1440; 390 is set here). Nothing
+// here writes: Sam's booking is the one this file's beforeAll made, found by its id; the rest are seed rows.
+const VIEWPORTS: Record<Width, { width: number; height: number }> = { 1440: { width: 1440, height: 900 }, 390: { width: 390, height: 844 } };
+/** main.k-app-shell__main's padding-left and padding-right at each width: --sp-5 at 48rem and up, --sp-4 below. */
+const SHELL_GUTTER: Record<Width, number> = { 1440: 24, 390: 16 };
+/** The ids the eight screens' own s-page roots carried before F11/4; none may be in the document. */
+const SCREEN_MAIN_IDS = [
+  'main-find', 'main-book', 'main-booking', 'main-my-bookings', 'main-not-found', 'main-admin-users', 'main-admin-resources', 'main-admin-resource',
+];
+const NOT_FOUND_PATH = '/no-such-page';
+const ben = user('ben-carter');
+const STACK = ['s-stack-loose'];
+const NARROW_STACK = ['s-stack-loose', 's-measure'];
+
+/**
+ * F11-4.1 on the page as it stands: no s-page anywhere, no screen main id, exactly one main (`mainId`), and the routed
+ * screen's first element inside main.k-app-shell__main (through its component host, the one child that is not the
+ * router-outlet) a div whose classes are exactly `rootClasses`. Returns one line per problem, prefixed with `where`.
+ */
+async function shellFrameProblems(page: Page, where: string, mainId: string, rootClasses: string[]): Promise<string[]> {
+  const found = await page.evaluate(({ mainId, rootClasses, screenIds }) => {
+    const describe = (el: Element) => {
+      const id = el.id ? `#${el.id}` : '';
+      const cls = (el.getAttribute('class') ?? '').trim().split(/\s+/).filter(Boolean).map((c) => `.${c}`).join('');
+      return `${el.tagName.toLowerCase()}${id}${cls}`;
+    };
+    const problems: string[] = [];
+    const framed = [...document.querySelectorAll('.s-page')];
+    if (framed.length) problems.push(`elements with class s-page: ${framed.map(describe).join(', ')}`);
+    const ids = screenIds.filter((id) => document.getElementById(id) !== null);
+    if (ids.length) problems.push(`elements with a screen's own main id: ${ids.map((id) => describe(document.getElementById(id) as Element)).join(', ')}`);
+    const mains = [...document.querySelectorAll('main')];
+    if (mains.length !== 1) problems.push(`${mains.length} main elements (${mains.map(describe).join(', ')}), not 1`);
+    else if (mains[0].id !== mainId) problems.push(`the one main is ${describe(mains[0])}, not id ${mainId}`);
+    const shellMain = document.querySelector('main.k-app-shell__main');
+    if (!shellMain) {
+      problems.push('no main.k-app-shell__main');
+      return problems;
+    }
+    const hosts = [...shellMain.children].filter((el) => el.tagName !== 'ROUTER-OUTLET');
+    if (hosts.length !== 1) {
+      problems.push(`main.k-app-shell__main holds ${hosts.length} screen hosts (${hosts.map(describe).join(', ')}), not 1`);
+      return problems;
+    }
+    const root = hosts[0].firstElementChild;
+    const want = [...rootClasses].sort().join(' ');
+    const got = root ? (root.getAttribute('class') ?? '').trim().split(/\s+/).filter(Boolean).sort().join(' ') : '';
+    if (!root || root.tagName !== 'DIV' || got !== want) {
+      problems.push(`the screen's first element inside main.k-app-shell__main (through ${describe(hosts[0])}) is ${root ? describe(root) : 'nothing'}, not a div whose classes are exactly "${rootClasses.join(' ')}"`);
+    }
+    return problems;
+  }, { mainId, rootClasses, screenIds: SCREEN_MAIN_IDS });
+  return found.map((p) => `${where} · ${p}`);
+}
+
+/** F11-4.1 on a page with no shell (sign-in, kit): one main, carrying s-page and `mainId`, and no app-shell at all. */
+async function ownFrameProblems(page: Page, where: string, mainId: string): Promise<string[]> {
+  const found = await page.evaluate((mainId) => {
+    const problems: string[] = [];
+    const mains = [...document.querySelectorAll('main')];
+    if (mains.length !== 1) problems.push(`${mains.length} main elements, not 1`);
+    else {
+      if (mains[0].id !== mainId) problems.push(`the one main has id "${mains[0].id}", not ${mainId}`);
+      if (!mains[0].classList.contains('s-page')) problems.push(`the one main has classes "${mains[0].getAttribute('class') ?? ''}", without s-page`);
+    }
+    const shell = [...document.querySelectorAll('app-shell, .k-app-shell, .k-app-shell__main, .k-app-shell__bar, [data-comp^="app-shell"]')];
+    if (shell.length) problems.push(`app-shell elements: ${shell.map((el) => `${el.tagName.toLowerCase()}.${(el.getAttribute('class') ?? '').trim().replace(/\s+/g, '.')}`).join(', ')}`);
+    return problems;
+  }, mainId);
+  return found.map((p) => `${where} · ${p}`);
+}
+
+test('A11Y-1 · app-shell frame · Sam at 1440 and 390 on /find, /bookings, /bookings/<his id>, Book Thames from Find and /no-such-page: no s-page, no main-<screen> id, the screen’s root inside main.k-app-shell__main is div.s-stack-loose (s-stack-loose s-measure on not-found), one main#main-member', async ({ page }) => {
+  test.setTimeout(180_000);
+  await preparePage(page);
+  await signedInAs(page, 'Member');
+  const problems: string[] = [];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize(VIEWPORTS[width]);
+
+    await page.goto('/find');
+    await expect(page.locator('[data-region="search-form"]'), `/find at ${width}: the search form`).toBeVisible({ timeout: READ_LIMIT });
+    problems.push(...await shellFrameProblems(page, `/find at ${width}`, 'main-member', STACK));
+
+    await openSamsBookings(page);
+    problems.push(...await shellFrameProblems(page, `/bookings at ${width}`, 'main-member', STACK));
+
+    await page.goto(`/bookings/${ownBookingId}`);
+    await expect(page.locator('[data-region="booking-detail"]'), `/bookings/${ownBookingId} at ${width}: GET /api/bookings/${ownBookingId} answered with Sam’s Hampstead booking`)
+      .toContainText(OWN_BOOKING.body.title, { timeout: READ_LIMIT });
+    problems.push(...await shellFrameProblems(page, `/bookings/<Sam’s Hampstead id> at ${width}`, 'main-member', STACK));
+
+    await openFind(page, THAMES_FREE_SEARCH);
+    await expect(bookLink(page, thames.name), `/find at ${width}: the search for 24/11/2026 15:00–16:00 answered with Thames’s Book link`)
+      .toBeVisible({ timeout: READ_LIMIT });
+    await openBookFromResults(page, thames.name);
+    problems.push(...await shellFrameProblems(page, `Book Thames from Find at ${width}`, 'main-member', STACK));
+
+    await page.goto(NOT_FOUND_PATH);
+    await expect(page.locator('[data-region="message"]'), `${NOT_FOUND_PATH} at ${width}: the not-found message naming the path`)
+      .toContainText(NOT_FOUND_PATH, { timeout: READ_LIMIT });
+    problems.push(...await shellFrameProblems(page, `${NOT_FOUND_PATH} at ${width}`, 'main-member', NARROW_STACK));
+  }
+
+  expect(problems, 'F11-4.1: Sam’s screens draw no frame of their own inside the shell’s main').toEqual([]);
+});
+
+test('A11Y-1 · app-shell frame · Priya at 1440 and 390 on /admin/users, /admin/resources and /admin/resources/<Board Room id>: no s-page, no main-<screen> id, the screen’s root inside main.k-app-shell__main is div.s-stack-loose, one main#main-admin', async ({ page }) => {
+  test.setTimeout(120_000);
+  await preparePage(page);
+  await signedInAs(page, 'Admin');
+  const problems: string[] = [];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize(VIEWPORTS[width]);
+
+    await page.goto('/admin/users');
+    await expect(page.locator('[data-region="user-table"]'), `/admin/users at ${width}: GET /api/users answered with the seed’s Ben Carter, by his email`)
+      .toContainText(ben.email, { timeout: READ_LIMIT });
+    problems.push(...await shellFrameProblems(page, `/admin/users at ${width}`, 'main-admin', STACK));
+
+    await priyaOnResources(page);
+    problems.push(...await shellFrameProblems(page, `/admin/resources at ${width}`, 'main-admin', STACK));
+
+    await page.goto(`/admin/resources/${boardRoom.id}`);
+    await expect(page.locator('[data-region="resource-form"]').getByLabel('Name'), `/admin/resources/${boardRoom.id} at ${width}: GET /api/resources/${boardRoom.id} answered with Board Room`)
+      .toHaveValue(boardRoom.name, { timeout: READ_LIMIT });
+    problems.push(...await shellFrameProblems(page, `/admin/resources/<Board Room id> at ${width}`, 'main-admin', STACK));
+  }
+
+  expect(problems, 'F11-4.1: Priya’s screens draw no frame of their own inside the shell’s main').toEqual([]);
+});
+
+test('A11Y-1 · app-shell frame · /sign-in and /kit at 1440 and 390 keep their own frame: one main with s-page and id main-sign-in or main-kit, and no app-shell', async ({ page }) => {
+  await preparePage(page);
+  const problems: string[] = [];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize(VIEWPORTS[width]);
+
+    await page.goto('/sign-in');
+    await expect(page.locator('[data-region="demo-picker"]'), `/sign-in at ${width}: the demo picker`).toBeVisible({ timeout: READ_LIMIT });
+    problems.push(...await ownFrameProblems(page, `/sign-in at ${width}`, 'main-sign-in'));
+
+    await page.goto('/kit');
+    await expect(page.locator('main'), `/kit at ${width}: the kit sink’s main`).toBeVisible({ timeout: READ_LIMIT });
+    problems.push(...await ownFrameProblems(page, `/kit at ${width}`, 'main-kit'));
+  }
+
+  expect(problems, 'F11-4.1: the pages with no shell keep their own s-page main').toEqual([]);
+});
+
+/**
+ * F11-4.2 on the page as it stands: main.k-app-shell__main's padding is `gutter` on both sides, the page-header
+ * region's left edge is main's left edge plus its padding-left, and its right edge main's right edge minus its
+ * padding-right, each within 0.5 px. Returns one line per problem, prefixed with `where`.
+ */
+async function headerInsetProblems(page: Page, where: string, gutter: number): Promise<string[]> {
+  const m = await page.evaluate(() => {
+    const main = document.querySelector('main.k-app-shell__main');
+    const headers = [...document.querySelectorAll('[data-region="page-header"]')];
+    if (!main || headers.length !== 1) return { main: !!main, headers: headers.length };
+    const mb = main.getBoundingClientRect();
+    const hb = headers[0].getBoundingClientRect();
+    const style = getComputedStyle(main);
+    return {
+      main: true, headers: 1, mainLeft: mb.left, mainRight: mb.right, padLeft: parseFloat(style.paddingLeft), padRight: parseFloat(style.paddingRight),
+      headerLeft: hb.left, headerRight: hb.right,
+    };
+  });
+  if (!m.main) return [`${where} · no main.k-app-shell__main`];
+  if (m.mainLeft === undefined || m.mainRight === undefined || m.padLeft === undefined || m.padRight === undefined
+    || m.headerLeft === undefined || m.headerRight === undefined) return [`${where} · ${m.headers} page-header regions, not 1`];
+  const problems: string[] = [];
+  if (m.padLeft !== gutter || m.padRight !== gutter) problems.push(`main.k-app-shell__main's padding is ${m.padLeft} px left and ${m.padRight} px right, not ${gutter} px`);
+  const leftInset = m.headerLeft - m.mainLeft;
+  const rightInset = m.mainRight - m.headerRight;
+  if (Math.abs(leftInset - m.padLeft) > 0.5) problems.push(`the page-header region's left edge is ${leftInset.toFixed(1)} px inside main's left edge, not main's padding-left (${m.padLeft} px)`);
+  if (Math.abs(rightInset - m.padRight) > 0.5) problems.push(`the page-header region's right edge is ${rightInset.toFixed(1)} px inside main's right edge, not main's padding-right (${m.padRight} px)`);
+  return problems.map((p) => `${where} · ${p}`);
+}
+
+test('A11Y-1 · app-shell frame · Sam on /bookings ready at 1440 and 390: the page-header region is inset from main.k-app-shell__main by main’s padding only (24 px, then 16 px), on both sides', async ({ page }) => {
+  await preparePage(page);
+  await signedInAs(page, 'Member');
+  const problems: string[] = [];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize(VIEWPORTS[width]);
+    await openSamsBookings(page);
+    problems.push(...await headerInsetProblems(page, `/bookings at ${width}`, SHELL_GUTTER[width]));
+  }
+
+  expect(problems, 'F11-4.2: the page header sits on the shell’s one frame').toEqual([]);
+});
+
+test('A11Y-1 · app-shell frame · Priya on /admin/resources ready at 1440 and 390: the page-header region is inset from main.k-app-shell__main by main’s padding only (24 px, then 16 px), on both sides', async ({ page }) => {
+  await preparePage(page);
+  const problems: string[] = [];
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize(VIEWPORTS[width]);
+    await priyaOnResources(page);
+    problems.push(...await headerInsetProblems(page, `/admin/resources at ${width}`, SHELL_GUTTER[width]));
+  }
+
+  expect(problems, 'F11-4.2: the page header sits on the shell’s one frame').toEqual([]);
 });

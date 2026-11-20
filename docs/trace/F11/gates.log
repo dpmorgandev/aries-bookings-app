@@ -56,3 +56,5 @@
 2026-11-20T03:01:54Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD cea34de
 2026-11-20T03:01:55Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD cea34de
 2026-11-20T03:10:19Z · review-1 · verdicts/1-reviewer.json FAIL (P1 R1 doubled s-page frame inside the shell's main; P2 R2 router options, R3 kit selectors) · verdicts/1-security.json PASS · head_sha d49785b · patch-id 357ca7add3a169015af0b098f6380ca40ae7365e · exit 1 · HEAD d49785b
+2026-11-20T03:28:57Z · red-F11-4-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree; first run flagged tests/rule-counts.json, the orchestrator's g5 floor, committed as 872ef66 before this check) · exit 0 · HEAD 872ef66
+2026-11-20T03:28:57Z · red-F11-4-e2e · npm run e2e -- --ignore-snapshots --project=journeys --no-deps -g 'app-shell frame' (4 failed: s-page roots, main-<screen> ids, header inset 48/32 px not 24/16; the /sign-in and /kit guard passes); npm test 326/326 (app.spec R2 case passes at HEAD) · exit 1 · HEAD 872ef66
