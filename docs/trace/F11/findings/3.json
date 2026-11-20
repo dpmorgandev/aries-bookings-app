@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "id": "F11/3",
+  "node": "F11",
+  "k": 3,
+  "rules": [
+    "A11Y-1",
+    "USER-2"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4 retry at HEAD 0bd42ea (code as 514bfea), run artifacts/e2e-runs/2026-11-20T02-38-19-883Z: 193 passed, 2 failed, journeys/app-shell.spec.ts:98 and :133 (docs/trace/F11/findings/3-evidence.md)",
+  "what_failed": "Two F11 journeys failed on the same reach step, before checking anything they exist to check. These were app-shell.spec.ts:98 (A11Y-1, the skip link and the Tab at 390, F4-6.3) and :133 (USER-2, Sign out, F4-6.4). The step expects exactly 9 cards matching [data-region=\"booking-list\"] [data-comp^=\"booking-card\"] on Sam's /bookings and saw 10 for the whole 15 s READ_LIMIT (3-evidence/e2e.log:243-261, 281-299). The same file's 1440 tests at :66 and :80 passed in the same run, and so did every parity test. The web builder saw :133 fail the same way once in green round 2, then pass.",
+  "root_cause": "This is a test defect. The F11 journeys count every card in Sam's My bookings and expect the seed's total. But the journeys project shares one database, and other journeys book for Sam on it. samOnMyBookings (app-shell.spec.ts:24-30) and the sign-out test (app-shell.spec.ts:141-142) both wait with toHaveCount(9) on the bookingCards locator (app-shell.spec.ts:19). That locator matches the cards in both lists, upcoming and past. My bookings reads each list with pageSize 5 (src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts:12, :91, :97). The seed gives Sam 4 upcoming and 111 past bookings, so the screen draws 4 + 5 = 9 cards only while nobody has booked for Sam. Every booking any journey adds for him in the future fills the upcoming page, and the count stops at 5 + 5 = 10. The extra bookings come from two other journeys on the same server. e2e C1 says one server and one fresh database serve the whole run (docs/contracts/e2e.md:44). First, clash-alternative's BOOK-9 test books Thames for Sam, Tue 24/11/2026 13:00-14:00 London, and gets a 201 (clash-alternative.spec.ts:53-60). Second, member-books books Focus Pod 2 for him, moves it and cancels it (member-books.spec.ts:57-74, :108-139). That booking stays in his upcoming list with the status Cancelled. The two failure snapshots show both. In the :98 failure, 'Upcoming · 5' (error-context A11Y-1...md:63) includes the new Thames card /bookings/01a207d9-2100-7c45-a35b-3831602d1503 'Team workshop' (:91-97). In the :133 failure, 'Upcoming · 6' and '1-5 of 6 upcoming bookings' (USER-2...md:63, :153) also include the cancelled Focus Pod 2 'Pairing session' (:108-117). That pushes the seed's 832 onto page 2, and the card count is again 10. The order explains why only these two tests failed. playwright.config.ts:20-22 sets workers 2 and fullyParallel false, so whole files go to two workers. The app-shell file ran on one worker and the writing journeys on the other (e2e.log:225-238). The tests at :66 (#182) and :80 (#186) read the list before clash-alternative's BOOK-9 test (#185) had booked. The test at :98 (#188) read it after #185, and the test at :133 (#195) read it after member-books had finished (#189-193). The config comment says this directly: the journeys share the database with each other in no fixed order, and each must find its own writes by id (playwright.config.ts:54-57). The tester's own header comment says app-shell writes nothing but a sign-in (app-shell.spec.ts:11). That is true, but it ignores what the other journeys write. The config's own proof, a --workers=1 run, cannot catch this. One worker runs the files alphabetically, so app-shell always runs before clash-alternative and member-books and passes. The brief is not the cause. 01-web-tester.md:24-34 never asks for a count, and the tester picked 9. The brief did leave out F4/7's lesson (01-web-tester.md:73-84 lists F4/6 and F4/3 but not F4/7). The shared-database rule was still in the config the tester runs. Code, environment and harness are ruled out: the run had no stall, and every card shown is a real, correct booking.",
+  "root_cause_kind": "test",
+  "root_cause_key": "journey-reach-counts-shared-list-against-seed-total-on-shared-db",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:11",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:19",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:28",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:29",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:141",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:142",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/clash-alternative.spec.ts:53",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/member-books.spec.ts:57",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/member-books.spec.ts:124",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:20",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:54",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts:12",
+    "docs/contracts/e2e.md:44",
+    "docs/trace/F11/findings/3-evidence/journeys-app-shell-A11Y-1--c612d-irst-control-not-a-nav-link-journeys.error-context.md:63",
+    "docs/trace/F11/findings/3-evidence/journeys-app-shell-USER-2--9b795-th-no-GET-api-bookings-sent-journeys.error-context.md:153"
+  ],
+  "proposed_fix": "Send this to the web-tester. Only app-shell.spec.ts changes; no production code changes. This finding is the leave to change that test after its red commit. Replace the exact count of 9 in samOnMyBookings and in the sign-out test's own reach. The new reach should wait for things no other journey can change. (1) Both GET /api/bookings reads answer 200 within READ_LIMIT, each with its own named error. Upcoming is from=2026-11-23 sort=start; past is to=2026-11-22 sort=-start. (2) The upcoming list's first card links to the seed's /bookings/00000000-0000-4000-8000-400000000838 (Focus Pod 1, Mon 23/11/2026 10:15-11:15, 'Interview prep'). (3) The past list's first card links to the seed's /bookings/00000000-0000-4000-8000-400000000774 (Kew, Fri 20/11/2026 17:30-18:30). These anchors hold because every journey books on or after 24/11/2026 and none writes a past booking. They prove the screen is ready and is Sam's. If a lower bound is wanted, check at least one card in each list, never an exact total. Keep every later assertion as it is: the one main holding every data-region, the banner and the Primary nav, axe with no landmark-* violation (F4-6.2), and the Tab after the skip link landing on the booking list's first control, which with this reach is the 838 card's link (F4-6.3). Also keep the sign-out checks unchanged: no session in sessionStorage, no shell on /sign-in, the redirect to /sign-in?returnUrl=%2Fbookings, and no GET /api/bookings (F4-6.4). Correct the header comment at app-shell.spec.ts:7-11 to say that other journeys write to Sam's list while this file runs. Prove the fix two ways. First, run the full npm run e2e -- --ignore-snapshots with 2 workers. Second, do one red-proof run in which a booking for Sam is written through the API before the app-shell tests read /bookings. A --workers=1 run cannot be the proof, because alphabetical order always puts app-shell before clash-alternative and member-books.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F11-3.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "The seeded e2e app (Clock:FixedNow 2026-11-23T10:00:00Z). Sam Okafor already has a booking beyond the seed's: Thames, Tue 24/11/2026 13:00-14:00 London, Active, written through POST /api/bookings before the app-shell journey reads /bookings, as clash-alternative's BOOK-9 test does. 'Upcoming · 5' therefore draws 5 upcoming cards and 5 past cards.",
+      "when": "app-shell.spec.ts:98 runs at 390: Sam signs in through the demo picker, opens /bookings, Tab from the top, Enter on the skip link, then Tab",
+      "then": "The reach step passes without counting cards: both GET /api/bookings reads answered 200, the first upcoming card links to /bookings/00000000-0000-4000-8000-400000000838, and the first past card links to /bookings/00000000-0000-4000-8000-400000000774. The first Tab focuses 'Skip to main content'. Enter moves focus to the shell's main. The next Tab focuses the booking list's first control (the 838 card's link), not a link in the nav named Primary.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-3.2",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "The same seeded app. Sam's upcoming list holds 6 bookings: the seed's 4, the Thames 24/11/2026 13:00-14:00 booking, and Focus Pod 2 24/11/2026 15:00-16:00 cancelled by Sam ('1-5 of 6 upcoming bookings'), as after clash-alternative and member-books.",
+      "when": "app-shell.spec.ts:133 runs: Sam signs in on /sign-in through the demo picker, opens /bookings, clicks Sign out, then opens /bookings again",
+      "then": "The reach step passes on the same order-proof anchors (both reads answered 200, 838 first in upcoming, 774 first in past) whatever earlier journeys booked. After Sign out, sessionStorage has no aries.session. /sign-in draws the demo picker with no banner, no Primary nav, no skip link and no Sign out. /bookings redirects to /sign-in?returnUrl=%2Fbookings with no GET /api/bookings sent.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F11-3.3",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the full UiCheck run, npm run e2e -- --ignore-snapshots (workers 2, the journeys project after both parity projects, either file order across the two workers)",
+      "when": "the app-shell journeys at :66, :80, :98 and :133 read Sam's /bookings before, between, or after clash-alternative and member-books write for him",
+      "then": "none of the four app-shell journeys has an exact total of booking cards in its reach, and all four pass; the run ends with 195 passed and 0 failed",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "uicheck",
+    "e2e",
+    "journeys",
+    "shared-database",
+    "test-isolation",
+    "order-dependence",
+    "pagination",
+    "app-shell",
+    "a11y-1",
+    "user-2"
+  ],
+  "lesson": "Never wait on an exact total of cards in a list that other journeys on the shared seeded database also write to; wait for the reads to answer and for seed anchors no journey can move, and prove it with a run where another write lands first, since --workers=1 runs files alphabetically."
+}
