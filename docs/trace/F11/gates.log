@@ -123,3 +123,16 @@
 2026-11-20T12:55:50Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 6d62080
 2026-11-20T12:56:04Z · gD-carry · no change under src/Aries.Bookings.Web/src/app/kit or docs/design between 768b86e and 6d62080 (git diff --stat empty), so gD at 768b86e stands; F11/5 criterion F11-5.1 met · exit 0 · HEAD 6d62080
 2026-11-20T13:00:08Z · review-4 · verdicts/4-reviewer.json PASS (P2 R1: refactor 6d62080 adds E2E_LATEST_REPORT with no test of its own) · verdicts/4-security.json PASS · head_sha 9974182 · patch-id f8acd5bf4fa3ac3fc3736de56fe58d06a4244a49 · exit 0 · HEAD 9974182
+2026-11-20T13:00:33Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD f861f7f
+2026-11-20T13:00:46Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD f861f7f
+2026-11-20T13:00:51Z · g1 · npm run lint (node@24) · exit 0 · HEAD f861f7f
+2026-11-20T13:00:57Z · g1 · npm run build (node@24) · exit 0 · HEAD f861f7f
+2026-11-20T13:01:00Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 116 ) · exit 0 · HEAD f861f7f
+2026-11-20T13:01:04Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 152 ) · exit 0 · HEAD f861f7f
+2026-11-20T13:01:08Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD f861f7f
+2026-11-20T13:01:19Z · g2 · npm test -- --reporters=json (node@24) ( Tests  326 passed (326) ) · exit 0 · HEAD f861f7f
+2026-11-20T13:01:37Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD f861f7f
+2026-11-20T13:04:13Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 203 passed (2.1m) ) · exit 0 · HEAD f861f7f
+2026-11-20T13:04:14Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD f861f7f
+2026-11-20T13:04:14Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD f861f7f
+2026-11-20T13:06:03Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD f861f7f
