@@ -40,3 +40,5 @@
 2026-11-20T02:37:52Z · g2 · npm test -- --reporters=json (node@24) ( Tests  326 passed (326) ) · exit 0 · HEAD 0bd42ea
 2026-11-20T02:38:10Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 378 ) · exit 0 · HEAD 0bd42ea
 2026-11-20T02:41:10Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 193 passed (2.5m) ) · exit 1 · HEAD 0bd42ea
+2026-11-20T02:53:30Z · red-F11-3-scope · node .claude/hooks/lib/roles.mjs check web-tester (whole tree) · exit 0 · HEAD 0747107
+2026-11-20T02:53:30Z · red-F11-3-e2e · npm run e2e -- --project=journeys --no-deps --ignore-snapshots under npx -p node@24, fresh build (4 Sam app-shell journeys fail: expected 9 cards, received 10; other journeys pass). Tester's REQUEST for Node 24 not raised to David: gates already run under npx -y -p node@24 · exit 1 · HEAD 0747107

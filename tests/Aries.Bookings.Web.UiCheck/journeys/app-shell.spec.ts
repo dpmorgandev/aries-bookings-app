@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page, expect, test } from '@playwright/test';
 import { SESSION_KEY, preparePage, signedInAs, waitForStoredSession } from '../support/app';
-import { priya, requestsTo, sam } from '../support/bookings';
+import { apiGet, priya, requestsTo, sam } from '../support/bookings';
 import { resource } from '../support/fixture';
 
 // F11, the app-shell (design-system C7, C10; web-architecture C5, C6), on the seeded app (criteria F4-6.2, F4-6.3,
@@ -20,6 +20,60 @@ const bookingCards = (page: Page) => page.locator('[data-region="booking-list"] 
 
 // bug2/4: every wait on a real API read has its own limit and names the read, so a stall reads as that read.
 const READ_LIMIT = 15_000;
+
+// F11/3: the journeys share one database with each other, in no fixed file order (playwright.config.ts, F4/7), and
+// clash-alternative and member-books both book for Sam. So before any test here reads /bookings, this file writes one
+// booking of its own for Sam through the API, and every read below meets a list another journey has already written
+// to, whichever file ran first. Hampstead, Thu 26/11/2026 16:00–17:00 London (GMT, so 16:00Z), for 2: a slot no
+// other journey or parity test uses (Hampstead's seed rows are 819 on 25/11 and 830 on 27/11), after 24/11/2026 so
+// the seed's 838 stays first in upcoming, and in the future so 774 stays first in past. The write has a fixed
+// Idempotency-Key (api-contract C11), so the beforeAll a restarted worker runs again replays the first 201, the same
+// id, and writes nothing twice. It is found by that id, never by its slot or title (playwright.config.ts :54-57); the
+// title is its own all the same.
+const hampstead = resource('hampstead');
+const OWN_BOOKING = {
+  key: 'f11-app-shell-sam-hampstead-2026-11-26-1600',
+  body: { resourceId: hampstead.id, start: '2026-11-26T16:00:00.000Z', end: '2026-11-26T17:00:00.000Z', attendees: 2, title: 'App-shell order check' },
+};
+let ownBookingId = '';
+
+test.beforeAll(async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: process.env['BASE_URL'], locale: 'en-US', timezoneId: 'America/New_York', colorScheme: 'dark' });
+  try {
+    const page = await context.newPage();
+    await preparePage(page);
+    await signedInAs(page, 'Member');
+    await page.goto('/sign-in');
+    const made = await page.evaluate(async ({ key, body, limit }) => {
+      const stored = sessionStorage.getItem('aries.session');
+      const token = stored ? (JSON.parse(stored) as { accessToken?: string }).accessToken : undefined;
+      if (!token) return { status: -1, text: 'no stored session for Sam to write with' };
+      try {
+        const response = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'X-Client': 'web', 'Content-Type': 'application/json', 'Idempotency-Key': key },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(limit),
+        });
+        return { status: response.status, text: await response.text() };
+      } catch (e) {
+        return { status: 0, text: `POST /api/bookings did not answer within ${limit / 1000} s (${String(e)})` };
+      }
+    }, { key: OWN_BOOKING.key, body: OWN_BOOKING.body, limit: READ_LIMIT });
+    expect(made.status, `POST /api/bookings for Sam, Hampstead 26/11/2026 16:00–17:00, answered ${made.text}`).toBe(201);
+    ownBookingId = String((JSON.parse(made.text) as { id?: string }).id ?? '');
+    expect(ownBookingId, 'the id of Sam’s Hampstead booking from the 201').not.toBe('');
+
+    const held = await apiGet(page, `/api/bookings/${ownBookingId}`);
+    expect(held.status, `GET /api/bookings/${ownBookingId} (Sam’s Hampstead booking) answered`).toBe(200);
+    expect((held.body['resource'] as { id?: string } | undefined)?.id, 'Sam’s own booking, found by its id, is on Hampstead').toBe(hampstead.id);
+    expect((held.body['bookedFor'] as { id?: string } | undefined)?.id, 'Sam’s own booking, found by its id, is for Sam').toBe(sam.id);
+    expect(held.body['status'], 'Sam’s own booking, found by its id, holds its slot').toBe('Active');
+    expect(new Date(String(held.body['start'])).toISOString(), 'Sam’s own booking, found by its id, starts 26/11/2026 16:00').toBe(OWN_BOOKING.body.start);
+  } finally {
+    await context.close();
+  }
+});
 
 /** Sam on /bookings, ready: GET /api/bookings (upcoming and past) answered, his nine cards drawn. */
 async function samOnMyBookings(page: Page) {
