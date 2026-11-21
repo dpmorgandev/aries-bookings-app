@@ -6,9 +6,9 @@ namespace Aries.Bookings.Domain.Tests.Utilisation;
 
 /// <summary>
 /// UTIL-4's right-size nudge (data-model C9 step 5, api-contract C8.4): when a booking leaves most seats empty, the free
-/// resource of the same type with the fewest seats that still seats everyone and has every feature asked. 5 in 12 is
-/// just inside and 7 in 12 just outside; 6 in 12 is where the two contracts differ ("&lt; 0.5" against "≤ 50%"), so it
-/// is not pinned here.
+/// resource of the same type with the fewest seats that still seats everyone and has every feature asked. The edge is
+/// decided: C8.4 and C9 step 5 agree on "attendees ÷ seats &lt; 0.5", so exactly half gets no nudge. 5 in 12 is just
+/// inside, 6 in 12 (and 2 in 4) sits on the edge and 7 in 12 is just outside; all three are pinned here.
 /// </summary>
 public sealed class RightSizeNudgeTests
 {
@@ -78,6 +78,24 @@ public sealed class RightSizeNudgeTests
     public void Seven_people_in_12_seats_fill_most_seats_and_get_no_nudge()
     {
         var offered = UtilisationCalculator.SmallerAlternative(Board, 7, NoFeatures, Free());
+
+        Assert.Null(offered);
+    }
+
+    [Fact]
+    [Trait("Rule", "UTIL-4")]
+    public void F6_7_1_Six_people_in_12_seats_fill_exactly_half_and_get_no_nudge()
+    {
+        var offered = UtilisationCalculator.SmallerAlternative(Board, 6, NoFeatures, Free());
+
+        Assert.Null(offered);
+    }
+
+    [Fact]
+    [Trait("Rule", "UTIL-4")]
+    public void F6_7_2_Two_people_in_the_4_seat_room_fill_exactly_half_and_are_not_offered_the_2_seat_pod()
+    {
+        var offered = UtilisationCalculator.SmallerAlternative(Hampstead, 2, NoFeatures, [Hampstead, Pod]);
 
         Assert.Null(offered);
     }

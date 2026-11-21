@@ -6,7 +6,7 @@
   "rules": [
     "UTIL-4"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected: the right-size nudge edge decided once and pinned by a test, so GET /api/availability sets smallerAlternative by one agreed rule. Actual: when attendees fill exactly half the seats (2 of 4, 3 of 6, 4 of 8, 6 of 12), smallerAlternative is null. api-contract C8.4 says it should be set at that point. No test sits on the edge.",

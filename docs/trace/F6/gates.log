@@ -189,3 +189,8 @@
 2026-11-21T13:23:51Z · green-F6/6-8 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 33992b2
 2026-11-21T13:23:56Z · green-F6/6-8 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 33992b2
 2026-11-21T13:24:11Z · green-F6/6-8 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 505 passed 505 failed 0 ) · exit 0 · HEAD 33992b2
+2026-11-21T13:26:33Z · guard-F6/7 · roles.mjs check api-tester (no baseline; changed paths: RightSizeNudgeTests.cs, RightSizeNudgeEndpointTests.cs) ok · exit 0 · HEAD 6e1bd03
+2026-11-21T13:26:36Z · guard-F6/7 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 6e1bd03
+2026-11-21T13:26:41Z · guard-F6/7 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class RightSizeNudgeTests ( total: 10 succeeded: 10 ) · exit 0 · HEAD 6e1bd03
+2026-11-21T13:26:51Z · guard-F6/7 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class RightSizeNudgeEndpointTests ( total: 6 succeeded: 6 ) · exit 0 · HEAD 6e1bd03
+2026-11-21T13:27:03Z · ruling · F6/7: the spec fix made api-contract C8.4 match the code (< 0.5), so F6-7.1 to F6-7.3 pass at HEAD by design (edge guards, no green step); finding 7 fixed · exit 0 · HEAD 6e1bd03

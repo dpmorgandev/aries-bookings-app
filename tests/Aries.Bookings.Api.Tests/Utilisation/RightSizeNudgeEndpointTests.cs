@@ -9,7 +9,8 @@ namespace Aries.Bookings.Api.Tests.Utilisation;
 /// UTIL-4's right-size nudge on <c>GET /api/availability</c> (api-contract C8.4, data-model C9 step 5): each result's
 /// <c>smallerAlternative</c> is a <c>ResourceSummary</c> of the free, allowed resource of the same type with the fewest
 /// seats that still seats everyone and has every feature asked, when most of the result's seats would be empty; else
-/// null. The 6-in-12 edge is where api-contract ("≤ 50%") and data-model ("&lt; 0.5") differ, so no test sits on it.
+/// null. The edge is decided: api-contract C8.4 and data-model C9 step 5 agree on "attendees ÷ seats &lt; 0.5", so a
+/// result exactly half full gets null; 4 people in the 8-seat room pin it.
 /// The class's resources carry no constraints, so every free one is allowed. Slots are Wed 25 and Thu 26 Nov 2026.
 /// </summary>
 public sealed class RightSizeNudgeEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
@@ -120,6 +121,19 @@ public sealed class RightSizeNudgeEndpointTests(ApiFactory factory) : IClassFixt
 
         AssertSummary(Smaller(results, w.Big), w.Mid);
         Assert.Equal(JsonValueKind.Null, Smaller(results, w.Mid).ValueKind);
+    }
+
+    [Fact]
+    [Trait("Rule", "UTIL-4")]
+    public async Task F6_7_3_Four_people_fill_the_8_seat_room_exactly_half_and_get_no_nudge_while_12_seats_nudge_to_4()
+    {
+        var w = await WorldAsync();
+
+        var results = await SearchAsync($"type=Room&{Wednesday}&attendees=4&features=Screen,Whiteboard");
+
+        Assert.Equal(JsonValueKind.Null, Smaller(results, w.Mid).ValueKind);
+        AssertSummary(Smaller(results, w.Big), w.Small);
+        Assert.Equal(JsonValueKind.Null, Smaller(results, w.Small).ValueKind);
     }
 
     [Fact]
