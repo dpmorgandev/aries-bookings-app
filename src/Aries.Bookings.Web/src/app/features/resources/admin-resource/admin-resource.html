@@ -436,5 +436,9 @@
         </form>
       </section>
     }
+
+    @if (!loadProblem()) {
+      <app-resource-use [resourceId]="id()" [resource]="resource()" />
+    }
   }
 </div>

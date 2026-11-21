@@ -3,9 +3,9 @@ import {
   ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Booking, BookingInput, BookingsService } from '../../../core/api/bookings.service';
+import { Booking, BookingInput, BookingsService, ResourceSummary } from '../../../core/api/bookings.service';
 import { ConstraintsService } from '../../../core/api/constraints.service';
-import { CateringItem, Resource, ResourcesService, RuleText } from '../../../core/api/resources.service';
+import { AvailabilityQuery, CateringItem, Resource, ResourcesService, RuleText } from '../../../core/api/resources.service';
 import { UsersService } from '../../../core/api/users.service';
 import { SessionStore, User } from '../../../core/auth/session.store';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
@@ -28,6 +28,14 @@ interface SummaryLine {
   field: string;
   message: string;
   ruleId?: string;
+}
+
+/** UTIL-4: the right-size suggestion the API made for the slot the screen was opened with (api-contract C8.4). */
+interface Nudge {
+  own: { name: string; seats: number | null };
+  smaller: ResourceSummary;
+  people: number;
+  slot: string;
 }
 
 /** The form fields in the order the summary lists them. */
@@ -53,6 +61,7 @@ export class Book {
   private readonly summaryEl = viewChild<ElementRef<HTMLElement>>('summaryBox');
   private readonly actions = new Map<string, WriteAction<Booking>>();
   private loadNumber = 0;
+  private nudgeLoad = 0;
   /** Find's result for the slot, handed over as navigation state: names the header while the one read is held. */
   private seed: unknown = this.router.currentNavigation()?.extras.state?.['resource'];
 
@@ -111,6 +120,21 @@ export class Book {
 
   /** UX-2: one write at a time, the main Book or one alternative's. */
   protected readonly isWriting = computed(() => this.isBooking() || this.pendingAlternative() !== null);
+
+  /** UTIL-4: the smaller free resource the API named for this one, until it is kept or the booking is made. */
+  protected readonly nudge = signal<Nudge | null>(null);
+  protected readonly nudgeProblem = signal<ApiProblem | null>(null);
+  protected readonly nudgeKept = signal(false);
+  /** The availability read the nudge comes from, as one string so a change to the resource that leaves it the same
+   * reads nothing again. The type is the resource's own; until the resource is known the slot is asked for as a Room. */
+  private readonly nudgeAsk = computed(() => {
+    const type = this.resource()?.type ?? 'Room';
+    const [start, end, people] = [this.start(), this.end(), Number(this.attendees())];
+    const known = this.resourceId() !== '' && !Number.isNaN(Date.parse(start)) && !Number.isNaN(Date.parse(end));
+    if (!known || type === 'Catering' || !Number.isInteger(people) || people < 1) return '';
+    return JSON.stringify({ type, start, end, attendees: people, features: [] } satisfies AvailabilityQuery);
+  });
+  protected readonly isNudging = computed(() => this.nudge() !== null && !this.nudgeKept() && this.booked() === null);
 
   protected readonly clash = computed(() => {
     const problem = this.problem();
@@ -190,6 +214,10 @@ export class Book {
     effect(() => {
       const [start, end, people] = [this.start(), this.end(), this.attendees()];
       untracked(() => this.openWith(start, end, people));
+    });
+    effect(() => {
+      const ask = this.nudgeAsk();
+      untracked(() => this.loadNudge(ask));
     });
     this.loadMenu();
     if (this.isAdmin()) this.loadUsers();
@@ -398,6 +426,43 @@ export class Book {
         this.isLoading.set(false);
       },
     });
+  }
+
+  /** UTIL-4: the API's `smallerAlternative` for this resource in the slot's availability; nothing is worked out here. */
+  private loadNudge(ask: string): void {
+    const thisLoad = ++this.nudgeLoad;
+    this.nudge.set(null);
+    this.nudgeProblem.set(null);
+    this.nudgeKept.set(false);
+    if (ask === '') return;
+    const query = JSON.parse(ask) as AvailabilityQuery;
+    this.resources.availability(query).subscribe({
+      next: (results) => {
+        if (thisLoad !== this.nudgeLoad) return;
+        const own = results.find((result) => result.resource.id === this.resourceId());
+        if (!own?.smallerAlternative) return;
+        const slot = `${formatTime(query.start)}–${formatTime(query.end)}`;
+        this.nudge.set({ own: { name: own.resource.name, seats: own.resource.seats }, smaller: own.smallerAlternative, people: query.attendees, slot });
+      },
+      error: (problem: ApiProblem) => {
+        if (thisLoad === this.nudgeLoad) this.nudgeProblem.set(problem);
+      },
+    });
+  }
+
+  protected keepResource(): void {
+    this.nudgeKept.set(true);
+  }
+
+  /** Switch moves the screen to the smaller resource with the slot and people it was opened with; nothing is booked. */
+  protected switchResource(smaller: ResourceSummary): void {
+    void this.router.navigate(['/book'], {
+      queryParams: { resourceId: smaller.id, start: this.start(), end: this.end(), attendees: this.attendees() },
+    });
+  }
+
+  protected boxes(count: number): number[] {
+    return Array.from({ length: Math.max(0, count) }, (_, i) => i);
   }
 
   /** CON-10: the rules in the API's words, through the session cache (UX-3). A failure holds the form (`locked`). */

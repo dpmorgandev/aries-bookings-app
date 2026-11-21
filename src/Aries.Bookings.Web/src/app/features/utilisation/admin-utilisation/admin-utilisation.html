@@ -1,1 +1,216 @@
-<!-- Red shell (F6): the web-builder builds the signed admin-utilisation screen here. -->
+<ng-template #alertIcon>
+  <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+</ng-template>
+<ng-template #calendarIcon>
+  <span class="k-icon" data-icon="calendar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span>
+</ng-template>
+<ng-template #rankingList let-id="id" let-title="title" let-note="note" let-list="list">
+  <section class="k-ranking-list" [attr.aria-labelledby]="'au-rk-' + id + '-title'" data-comp="ranking-list · pattern · default">
+    <h3 class="k-ranking-list__title" [id]="'au-rk-' + id + '-title'">{{ title }}</h3>
+    <p class="k-ranking-list__note k-num">{{ note }} · <span class="k-num">{{ period().from | londonDate }}–{{ period().to | londonDate }}</span>@if (list.length === 0) { · nothing booked }</p>
+    <ol class="k-ranking-list__list">
+      @for (row of list; track row.resourceId; let n = $index) {
+        <li class="k-ranking-list__item">
+          <span class="k-ranking-list__rank">{{ n + 1 }}</span>
+          <span class="k-ranking-list__name">{{ row.resourceName }}</span>
+          <span class="k-ranking-list__figure">{{ percent(row.utilisation) }} <span class="k-ranking-list__unit">booked</span></span>
+          <span class="k-ranking-list__hours">{{ row.bookedHours }} / {{ row.availableHours }} h</span>
+          <span class="k-ranking-list__seats">{{ percent(row.seatUtilisation) }} <span class="k-ranking-list__unit">seats used</span></span>
+        </li>
+      }
+    </ol>
+  </section>
+</ng-template>
+
+<div class="s-stack-loose">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">Utilisation</h1>
+        </div>
+      </div>
+      <p class="k-page-header__meta k-num">{{ period().from | londonDate }}–{{ period().to | londonDate }} · Times are UK time.</p>
+    </header>
+  </div>
+
+  <section class="s-stack" data-region="period-filter" data-req="UTIL-1 UX-1">
+    <form class="k-filter-bar" role="search" aria-label="Choose the period" (submit)="changePeriod($event)" novalidate data-comp="filter-bar · pattern · default">
+      <div class="k-filter-bar__fields">
+        <div class="k-field">
+          <label class="k-field__label" for="au-from">From</label>
+          <ab-date-field inputId="au-from" name="from" [value]="fromDay()" [invalid]="fromError() !== null"
+            [describedBy]="fromError() ? 'au-from-hint au-from-error' : 'au-from-hint'"
+            (valueChange)="setFrom($event)" (errorChange)="fromError.set($event)" />
+          <p class="k-field__hint" id="au-from-hint">dd/mm/yyyy</p>
+          @if (fromError(); as words) {
+            <p class="k-field__error" id="au-from-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+          }
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="au-to">To</label>
+          <ab-date-field inputId="au-to" name="to" [value]="toDay()" [invalid]="toError() !== null"
+            [describedBy]="toError() ? 'au-to-hint au-to-error' : 'au-to-hint'"
+            (valueChange)="setTo($event)" (errorChange)="toError.set($event)" />
+          <p class="k-field__hint" id="au-to-hint">dd/mm/yyyy</p>
+          @if (toError(); as words) {
+            <p class="k-field__error" id="au-to-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ words }}</p>
+          }
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="au-type">Type</label>
+          <div class="k-select">
+            <select class="k-select__input" id="au-type" name="type" (change)="chooseType($event)">
+              <option value="" [selected]="typeChoice() === ''">Any type</option>
+              <option value="Room" [selected]="typeChoice() === 'Room'">Room</option>
+              <option value="Car" [selected]="typeChoice() === 'Car'">Car</option>
+            </select>
+            <span class="k-icon" data-icon="chevron-down" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+          </div>
+        </div>
+        <div class="k-filter-bar__actions">
+          <button type="submit" class="k-button"><span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></span>Change period</button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="s-stack" data-region="utilisation-table" data-req="UTIL-1 UTIL-4" [attr.aria-busy]="rows() === null && !tableProblem() ? 'true' : null">
+    @if (tableProblem(); as problem) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="alertIcon" />
+        <div class="k-inline-alert__body">
+          <p class="k-inline-alert__title">The utilisation figures didn’t load.</p>
+          <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+          @if (problem.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
+          }
+        </div>
+        <button type="button" class="k-button k-inline-alert__action" (click)="reload()">Load utilisation again</button>
+      </div>
+    } @else if (rows() !== null && nothingBooked()) {
+      <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="au-empty-title">
+        <h2 class="k-empty-state__title" id="au-empty-title">No bookings in this period. Choose another period.</h2>
+        <button type="button" class="k-button k-empty-state__action" (click)="showLastFourWeeks()"><ng-container *ngTemplateOutlet="calendarIcon" />Show the last 4 weeks</button>
+      </section>
+    } @else {
+      <div class="k-data-table" role="region" aria-labelledby="au-table-cap" tabindex="0"
+        [attr.aria-busy]="rows() === null ? 'true' : null"
+        [attr.data-comp]="rows() === null ? 'data-table · pattern · loading' : 'data-table · pattern · default'">
+        <table class="k-data-table__table">
+          <caption class="k-data-table__caption" id="au-table-cap">
+            <strong>Utilisation by resource</strong> · <span class="k-num">{{ period().from | londonDate }}–{{ period().to | londonDate }}</span>
+            @if (rows() === null) {
+              <span class="s-sr-only"> · Loading</span>
+            } @else {
+              · booked hours against open hours ({{ roomHours() ? 'rooms ' + roomHours() + ', ' : '' }}cars {{ carHours() }}), and seats used
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Resource</th>
+              <th scope="col">Type</th>
+              <th scope="col" class="k-data-table__num">Seats</th>
+              <th scope="col" class="k-data-table__num">Booked h</th>
+              <th scope="col" class="k-data-table__num">Open h</th>
+              <th scope="col" class="k-data-table__num">Booked</th>
+              <th scope="col" class="k-data-table__num">Seats used</th>
+              <th scope="col" class="k-data-table__num">Bookings</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (rows() === null) {
+              @for (n of skeletonRows; track n) {
+                <tr>
+                  <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                </tr>
+              }
+            } @else {
+              @for (row of rows(); track row.resourceId) {
+                <tr>
+                  <th scope="row"><a class="k-link" [routerLink]="['/admin/resources', row.resourceId]">{{ row.resourceName }}</a></th>
+                  <td class="k-data-table__muted">{{ row.type }}</td>
+                  <td class="k-data-table__num">{{ seatsOf(row) }}</td>
+                  <td class="k-data-table__num">{{ row.bookedHours }}</td>
+                  <td class="k-data-table__num">{{ row.availableHours }}</td>
+                  <td class="k-data-table__num"><strong>{{ percent(row.utilisation) }}</strong></td>
+                  <td class="k-data-table__num"><strong>{{ percent(row.seatUtilisation) }}</strong></td>
+                  <td class="k-data-table__num">{{ row.bookingCount }}</td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (!tableProblem()) {
+    <section class="s-stack-loose" data-region="insights" data-req="UTIL-3 UTIL-4" aria-labelledby="au-insights-title"
+      [attr.aria-busy]="insights() === null && !insightsProblem() ? 'true' : null">
+      <h2 class="s-section-title" id="au-insights-title">{{ insightsType() }} insights</h2>
+      @if (insightsProblem(); as problem) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The insights didn’t load.</p>
+            <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+            @if (problem.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
+            }
+          </div>
+          <button type="button" class="k-button k-inline-alert__action" (click)="loadInsights()">Load insights again</button>
+        </div>
+      } @else if (insights(); as shown) {
+        @if (shown.halfEmpty.length > 0) {
+          <div class="s-measure">
+            <ng-container *ngTemplateOutlet="rankingList; context: { id: 'half', title: 'Booked, half empty', note: 'Booked half their open hours or more, with under half the seats used', list: shown.halfEmpty }" />
+          </div>
+        }
+        <div class="s-columns">
+          <ng-container *ngTemplateOutlet="rankingList; context: { id: 'most', title: 'Most used', note: 'Booked hours ÷ open hours', list: shown.mostUsed }" />
+          <ng-container *ngTemplateOutlet="rankingList; context: { id: 'least', title: 'Least used', note: 'Booked hours ÷ open hours', list: shown.leastUsed }" />
+        </div>
+        @if (shown.peakHours.length > 0) {
+          <div class="k-hour-bars" role="region" aria-labelledby="au-hb-cap" tabindex="0" data-comp="hour-bars · pattern · default">
+            <table class="k-hour-bars__table">
+              <caption class="k-hour-bars__caption" id="au-hb-cap"><strong>Booked {{ insightsType() | lowercase }} hours by hour and weekday</strong> · <span class="k-num">{{ period().from | londonDate }}–{{ period().to | londonDate }}</span></caption>
+              <thead>
+                <tr>
+                  <th scope="col">Hour</th>
+                  @for (day of weekdays(); track day.iso) {
+                    <th scope="col">{{ day.name }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (hourRow of hourRows(); track hourRow.label) {
+                  <tr>
+                    <th scope="row">{{ hourRow.label }}</th>
+                    @for (cell of hourRow.cells; track $index) {
+                      <td><span class="k-hour-bars__cell"><span class="k-hour-bars__bar" aria-hidden="true">@for (unit of cell.whole; track unit) {<span class="k-hour-bars__unit"></span>}@if (cell.part) {<span class="k-hour-bars__unit k-hour-bars__unit--part"></span>}</span><span class="k-hour-bars__value">{{ cell.hours }}</span></span></td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else {
+        <div class="k-skeleton" data-comp="skeleton · primitive · default">
+          <span class="k-skeleton__label">Loading</span>
+          @for (line of skeletonLines; track line) {
+            <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -128,16 +128,13 @@ export class BookingsService {
     return this.http.post<Booking>(`/api/bookings/${id}/cancellation`, reason ? { reason } : {});
   }
 
-  /** `POST /api/bookings/{id}/approval` (CON-9, Admin). Red shell (F6): not built yet. */
+  /** `POST /api/bookings/{id}/approval` `{}` (CON-9, Admin). */
   approve(id: string): Observable<Booking> {
-    void id;
-    throw new Error('BookingsService.approve is not built yet (F6 red)');
+    return this.http.post<Booking>(`/api/bookings/${id}/approval`, {});
   }
 
-  /** `POST /api/bookings/{id}/rejection` `{reason}` (CON-9, Admin). Red shell (F6): not built yet. */
+  /** `POST /api/bookings/{id}/rejection` `{reason}` (CON-9, Admin). */
   reject(id: string, reason: string): Observable<Booking> {
-    void id;
-    void reason;
-    throw new Error('BookingsService.reject is not built yet (F6 red)');
+    return this.http.post<Booking>(`/api/bookings/${id}/rejection`, { reason });
   }
 }

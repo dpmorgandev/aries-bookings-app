@@ -249,6 +249,35 @@
       </div>
     }
 
+    @if (isNudging() && nudge(); as hint) {
+      <div class="s-stack" data-region="nudge" data-req="UTIL-4">
+        <section class="k-nudge" data-comp="nudge · pattern · default" aria-labelledby="bk-nudge-title">
+          <h2 class="k-nudge__title" id="bk-nudge-title"><span class="k-icon" data-icon="users" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>{{ hint.smaller.name }} fits your {{ hint.people }} and is free <span class="k-num">{{ hint.slot }}</span></h2>
+          <ul class="k-nudge__rows">
+            <li class="k-nudge__row"><span class="k-nudge__name">{{ hint.own.name }}</span><span class="k-nudge__boxes" aria-hidden="true">@for (box of boxes(hint.people); track box) {<span class="k-nudge__person"></span>}@for (box of boxes((hint.own.seats ?? 0) - hint.people); track box) {<span class="k-nudge__seat"></span>}</span><span class="k-nudge__fit k-num"><span class="k-nudge__people">{{ hint.people }}</span><span class="k-nudge__of">/ {{ hint.own.seats }}</span></span><span class="k-nudge__note">your choice</span></li>
+            <li class="k-nudge__row"><span class="k-nudge__name">{{ hint.smaller.name }}</span><span class="k-nudge__boxes" aria-hidden="true">@for (box of boxes(hint.people); track box) {<span class="k-nudge__person"></span>}@for (box of boxes((hint.smaller.seats ?? 0) - hint.people); track box) {<span class="k-nudge__seat"></span>}</span><span class="k-nudge__fit k-num"><span class="k-nudge__people">{{ hint.people }}</span><span class="k-nudge__of">/ {{ hint.smaller.seats }}</span></span><span class="k-nudge__note">free <span class="k-num">{{ hint.slot }}</span></span></li>
+          </ul>
+          <div class="k-nudge__actions">
+            <button type="button" class="k-button" [disabled]="isWriting()" (click)="switchResource(hint.smaller)">Switch to {{ hint.smaller.name }}</button>
+            <button type="button" class="k-button k-button--quiet" (click)="keepResource()">Keep {{ hint.own.name }}</button>
+          </div>
+        </section>
+      </div>
+    } @else if (nudgeProblem(); as failed) {
+      <div class="s-stack" data-region="nudge" data-req="UTIL-4">
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">The check for a smaller room or car didn’t load.</p>
+            <p class="k-inline-alert__text">You can still book as asked. If it keeps failing, quote the trace ID.</p>
+            @if (failed.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
     @if (resource(); as current) {
       @if (booked() === null) {
         <app-book-catering [resource]="current" [isRoom]="isRoom()" [rules]="rules()" [menu]="menu()" [menuProblem]="menuProblem()"

@@ -1,9 +1,9 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import type { ResourceType } from './resources.service';
 
-// api-contract C8.7 (UTIL-1, UTIL-3, UTIL-4), Admin only. Utilisation is never cached (UX-3). Red shell (F6): every
-// method throws until the web-builder writes it.
+// api-contract C8.7 (UTIL-1, UTIL-3, UTIL-4), Admin only. Utilisation is never cached (UX-3).
 
 /** One row of `GET /api/utilisation`: ratios are 0–1 to 3 dp; `seatUtilisation` is null with no bookings, and
  * `utilisation` is null when the resource had no open hours. */
@@ -41,17 +41,25 @@ export interface UtilisationQuery {
   resourceId?: string;
 }
 
+function paramsOf(query: UtilisationQuery): HttpParams {
+  let params = new HttpParams();
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined) params = params.set(name, value);
+  }
+  return params;
+}
+
 @Injectable({ providedIn: 'root' })
 export class UtilisationService {
+  private readonly http = inject(HttpClient);
+
   /** `GET /api/utilisation?from=&to=&type=&resourceId=`, fresh every call. */
   list(query: UtilisationQuery): Observable<UtilisationRow[]> {
-    void query;
-    throw new Error('UtilisationService.list is not built yet (F6 red)');
+    return this.http.get<UtilisationRow[]>('/api/utilisation', { params: paramsOf(query) });
   }
 
   /** `GET /api/utilisation/insights?from=&to=&type=`, fresh every call. */
   insights(query: UtilisationQuery): Observable<UtilisationInsights> {
-    void query;
-    throw new Error('UtilisationService.insights is not built yet (F6 red)');
+    return this.http.get<UtilisationInsights>('/api/utilisation/insights', { params: paramsOf(query) });
   }
 }

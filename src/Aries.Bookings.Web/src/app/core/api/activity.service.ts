@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Page } from './page';
 
 // api-contract C8.8 (AUDIT-2, API-4). Members get their own entries only (the API decides). Activity is never cached
-// (UX-3). Red shell (F6): the method throws until the web-builder writes it.
+// (UX-3).
 
 export type Channel = 'Ui' | 'Api' | 'Assistant' | 'System';
 
@@ -48,9 +49,14 @@ export interface ActivityQuery {
 
 @Injectable({ providedIn: 'root' })
 export class ActivityService {
+  private readonly http = inject(HttpClient);
+
   /** `GET /api/activity-entries?…`, newest first, fresh every call. */
   list(query: ActivityQuery): Observable<Page<ActivityEntry>> {
-    void query;
-    throw new Error('ActivityService.list is not built yet (F6 red)');
+    let params = new HttpParams();
+    for (const [name, value] of Object.entries(query)) {
+      if (value !== undefined) params = params.set(name, String(value));
+    }
+    return this.http.get<Page<ActivityEntry>>('/api/activity-entries', { params });
   }
 }
