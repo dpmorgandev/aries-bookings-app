@@ -9,7 +9,7 @@ import { User } from '../../../core/auth/session.store';
 import { Pager, pagerOf } from '../../../core/format/pagination';
 import { ApiProblem } from '../../../core/problem/problem';
 import { LondonTimePipe } from '../../../core/time/london-time.pipe';
-import { formatDate, formatWeekdayDate } from '../../../core/time/london-time';
+import { formatDate, formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { writeAction } from '../../../core/write/write-action';
 import { DateField } from '../../../kit';
 
@@ -41,6 +41,9 @@ function pageSizeOf(text: string | null): number {
   const size = Number(text);
   return Number.isInteger(size) && size >= 1 && size <= LARGEST_PAGE_SIZE ? size : DEFAULT_PAGE_SIZE;
 }
+
+/** `Mon` for an instant: the short weekday `formatWeekdayDate` leads with. */
+const weekdayOf = (instant: string): string => formatWeekdayDate(instant).split(' ')[0] ?? '';
 
 /** The admin bookings screen (docs/design/screens/admin-bookings): every booking filtered and paged (UTIL-2, API-4),
  * an admin's cancellation with a reason (BOOK-4) and the pending bookings waiting for an approval (CON-9). Rules are the
@@ -207,11 +210,29 @@ export class AdminBookings {
   // --- naming a booking -------------------------------------------------------------------------------------------
 
   protected whoFor(booking: Booking): string {
+    if (booking.kind === 'Block') return '—';
     return (booking.bookedFor ?? booking.bookedBy)?.name ?? '—';
   }
 
   protected seatsOf(booking: Booking): string {
+    if (booking.kind === 'Block') return '—';
     return `${booking.attendees ?? '—'} / ${booking.resource.seats ?? '—'}`;
+  }
+
+  private spansDays(booking: Booking): boolean {
+    return toLondonParts(booking.start).date !== toLondonParts(booking.end).date;
+  }
+
+  /** `Mon 30/11/2026`, or both ends in full when the booking ends on another London day. */
+  protected dateWords(booking: Booking): string {
+    const start = formatWeekdayDate(booking.start);
+    return this.spansDays(booking) ? `${start}–${formatWeekdayDate(booking.end)}` : start;
+  }
+
+  /** `08:00–19:00`, or `08:00 Mon–19:00 Wed` when the booking ends on another London day. */
+  protected timeWords(booking: Booking): string {
+    if (!this.spansDays(booking)) return `${formatTime(booking.start)}–${formatTime(booking.end)}`;
+    return `${formatTime(booking.start)} ${weekdayOf(booking.start)}–${formatTime(booking.end)} ${weekdayOf(booking.end)}`;
   }
 
   protected isCancellable(booking: Booking): boolean {

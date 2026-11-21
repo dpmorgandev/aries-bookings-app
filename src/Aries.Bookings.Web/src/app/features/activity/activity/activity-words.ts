@@ -1,5 +1,5 @@
 import type { ActivityChange, ActivityEntry, Channel, EntityType } from '../../../core/api/activity.service';
-import { formatDate, formatDateTime, formatTime } from '../../../core/time/london-time';
+import { formatDate, formatDateTime, formatIfInstant, formatTime } from '../../../core/time/london-time';
 
 // The words of one activity entry (AUDIT-1, AUDIT-4): what the API sent, set out as a sentence, with every instant in
 // London time (UX-1). Nothing here decides what happened; it only names it.
@@ -30,7 +30,6 @@ const VERBS: Readonly<Record<string, string>> = {
 };
 
 const SYSTEM = 'System';
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
 export interface Sentence {
   actor: string;
@@ -76,7 +75,7 @@ export function fieldWords(field: string): string {
 export function valueWords(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   const text = String(value);
-  return INSTANT.test(text) ? formatDateTime(text) : text;
+  return formatIfInstant(text);
 }
 
 export const CHANNEL_WORDS: Readonly<Record<Channel, string>> = { Ui: 'UI', Api: 'API', Assistant: 'Assistant', System: SYSTEM };

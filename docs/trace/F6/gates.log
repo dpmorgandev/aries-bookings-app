@@ -87,3 +87,7 @@
 2026-11-21T08:08:21Z · red-F6/2-3 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 8e2f815
 2026-11-21T08:08:35Z · red-F6/2-3 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 491 passed 479 failed 12 ) · exit 1 · HEAD 8e2f815
 2026-11-21T08:08:42Z · ruling · F6-2.3: 8 valueWords tests pass at HEAD (HEAD's output is already right; the criterion is where the check lives) and are kept as regression pins; F6-2.3's red is formatIfInstant's 8 failing tests, the no-offset valueWords test and F6-2.4's UiCheck guard. F6-3.1/3.3 are reach edits, run at g4 with the guard off · exit 0 · HEAD 8e2f815
+2026-11-21T08:11:03Z · green-F6/2 · roles.mjs check web-builder (no baseline for the dispatch; changed paths: 4 files under src/Aries.Bookings.Web/src/app, no test files) · exit 2 · HEAD 2bc8764
+2026-11-21T08:11:11Z · green-F6/2 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 2bc8764
+2026-11-21T08:11:16Z · green-F6/2 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 2bc8764
+2026-11-21T08:11:29Z · green-F6/2 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 491 passed 491 failed 0 ) · exit 0 · HEAD 2bc8764
