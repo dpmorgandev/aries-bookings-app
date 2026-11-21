@@ -152,3 +152,8 @@
 2026-11-21T12:27:04Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD d96f6cd
 2026-11-21T12:27:27Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 572 ) · exit 0 · HEAD d96f6cd
 2026-11-21T12:31:28Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 317 passed (3.4m) ) · exit 1 · HEAD d96f6cd
+2026-11-21T12:44:40Z · red-F6/5 · roles.mjs check web-tester (no baseline; changed paths: my-bookings.spec.ts, journeys/app-shell.spec.ts one test appended) ok · exit 0 · HEAD d751bac
+2026-11-21T12:44:48Z · red-F6/5 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD d751bac
+2026-11-21T12:44:55Z · red-F6/5 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD d751bac
+2026-11-21T12:45:11Z · red-F6/5 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 497 passed 496 failed 1 ) · exit 1 · HEAD d751bac
+2026-11-21T12:45:28Z · ruling · red-F6/5: F6-5.2 passes at HEAD by design (guards the signed one-pager state); F6-5.3 (UiCheck journey) red is deferred to g4 with the guard off, as for F6/3 · exit 0 · HEAD d751bac
