@@ -143,3 +143,7 @@ Date: 2026-11-19.
   and the shell gets its own review, QA and trail.
 - Spec: design-system C7 says the shell is "built in app/shell/" but no node is named and the one-main rule is
   implicit. Amendment below.
+
+## Backlog
+
+- 2026-11-21 · from F5 review (security S1-S3, reviewer R4) · David: "Backlog it (Recommended)" · Input upper bounds: constraint values (minutes, days, quota) and free text (CON-6 flag, catering notes, titles, reasons) have no upper limit, and a start or end at the DateTimeOffset limits throws in the CON-4 walk, so a huge admin value or a year-0001/9999 request answers a generic 500, not 400/422. Admin-only or harmless; nothing leaks. Return through /plan-bug or /plan-feature.
