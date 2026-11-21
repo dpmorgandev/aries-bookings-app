@@ -95,7 +95,8 @@ internal static class DemoSeed
         db.Set<ResourceRecord>().AddRange(Resources.Select(resource => ToRecord(resource, now)));
         db.Set<ConstraintRecord>().AddRange(ConstraintRows(now));
         db.Set<CateringItemRecord>().AddRange(CateringItems.Select((item, index) => ToRecord(index + 1, item.Name, item.Description)));
-        var (bookings, catering, audit) = SeedBookings.Build(now);
+        var (bookings, catering, audit, messages) = SeedBookings.Build(now);
+        db.Set<AssistantMessageRecord>().AddRange(messages);
         db.Set<BookingRecord>().AddRange(bookings);
         db.Set<CateringOrderRecord>().AddRange(catering);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

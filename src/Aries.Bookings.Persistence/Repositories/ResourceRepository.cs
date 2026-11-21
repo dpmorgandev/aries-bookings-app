@@ -11,11 +11,13 @@ internal sealed class ResourceRepository(BookingsDbContext db, TimeProvider cloc
 {
     public async Task<Page<Resource>> ListAsync(ResourceQuery query, CancellationToken ct)
     {
+        var nameKey = query.Name is { Length: > 0 } name ? Resource.NormaliseName(name) : null;
         var matching = db.Set<ResourceRecord>()
             .AsNoTracking()
             .Where(resource => query.IncludeRetired || !resource.IsRetired)
             .Where(resource => query.TypeCode == null || resource.TypeCode == query.TypeCode)
-            .Where(resource => query.Location == null || resource.Location == query.Location);
+            .Where(resource => query.Location == null || resource.Location == query.Location)
+            .Where(resource => nameKey == null || resource.NameKey.Contains(nameKey));
 
         var totalCount = await matching.CountAsync(ct);
         var records = await matching

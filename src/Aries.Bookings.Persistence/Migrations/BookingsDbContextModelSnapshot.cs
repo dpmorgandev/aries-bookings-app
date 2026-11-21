@@ -22,6 +22,42 @@ namespace Aries.Bookings.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.AssistantMessageRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConversationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conversation_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_assistant_messages");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_assistant_messages_created_at");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_assistant_messages_user_created_at");
+
+                    b.ToTable("assistant_messages", (string)null);
+                });
+
             modelBuilder.Entity("Aries.Bookings.Persistence.Records.AuditEntryRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -85,6 +121,9 @@ namespace Aries.Bookings.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_audit_entries");
+
+                    b.HasIndex("AssistantMessageId")
+                        .HasDatabaseName("ix_audit_entries_assistant_message_id");
 
                     b.HasIndex("OccurredAt")
                         .IsDescending()
@@ -402,7 +441,7 @@ namespace Aries.Bookings.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_constraints_scope", "(resource_type_code IS NULL) <> (resource_id IS NULL)");
 
-                            t.HasCheckConstraint("ck_constraints_values", "(kind IN ('MaxDuration', 'MinNotice', 'Buffer') AND minutes > 0)\nOR (kind = 'Horizon' AND days > 0)\nOR (kind = 'Quota' AND count > 0)\nOR (kind = 'AvailabilityWindow' AND window_days IS NOT NULL AND cardinality(window_days) > 0\n    AND window_opens IS NOT NULL AND window_closes IS NOT NULL)\nOR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))\nOR kind = 'RequiresApproval'");
+                            t.HasCheckConstraint("ck_constraints_values", "(kind IN ('MaxDuration', 'MinNotice', 'Buffer') AND minutes > 0)\r\nOR (kind = 'Horizon' AND days > 0)\r\nOR (kind = 'Quota' AND count > 0)\r\nOR (kind = 'AvailabilityWindow' AND window_days IS NOT NULL AND cardinality(window_days) > 0\r\n    AND window_opens IS NOT NULL AND window_closes IS NOT NULL)\r\nOR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))\r\nOR kind = 'RequiresApproval'");
                         });
                 });
 
@@ -668,6 +707,16 @@ namespace Aries.Bookings.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.AssistantMessageRecord", b =>
+                {
+                    b.HasOne("Aries.Bookings.Persistence.Records.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_assistant_messages_user");
+                });
+
             modelBuilder.Entity("Aries.Bookings.Persistence.Records.AuditEntryRecord", b =>
                 {
                     b.HasOne("Aries.Bookings.Persistence.Records.UserRecord", null)
@@ -675,6 +724,12 @@ namespace Aries.Bookings.Persistence.Migrations
                         .HasForeignKey("ActorUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_audit_entries_actor");
+
+                    b.HasOne("Aries.Bookings.Persistence.Records.AssistantMessageRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AssistantMessageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_audit_entries_assistant_message");
 
                     b.HasOne("Aries.Bookings.Persistence.Records.UserRecord", null)
                         .WithMany()

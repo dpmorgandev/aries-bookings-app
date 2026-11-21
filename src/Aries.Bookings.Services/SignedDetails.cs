@@ -10,6 +10,9 @@ internal static class SignedDetails
     public const string DeactivatedActor =
         "Your account is deactivated, so it can't make changes. Sign in with an active account to continue.";
 
+    /// <summary>403 USER-2, an admin-only read used by a Member (assistant C2.2): the words the REST route's role check gives, from the use case.</summary>
+    public const string AdminOnly = "Your role can't use this. Sign in as an Admin to continue.";
+
     /// <summary>409 USER-1: <paramref name="requestEmail"/> is the request's email, trimmed, its case kept.</summary>
     public static string EmailAlreadyUsed(string requestEmail) =>
         $"{requestEmail.Trim()} is already used by another user. Enter a different email.";

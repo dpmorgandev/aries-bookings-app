@@ -18,6 +18,9 @@ internal static class ProblemCatalog
     public const string ConcurrencyType = "/problems/concurrency";
     public const string IdempotencyKeyReusedType = "/problems/idempotency-key-reused";
     public const string IdempotencyKeyInProgressType = "/problems/idempotency-key-in-progress";
+    public const string AssistantUnavailableType = "/problems/assistant-unavailable";
+    public const string AssistantTurnLimitType = "/problems/assistant-turn-limit";
+    public const string AssistantDailyCapType = "/problems/assistant-daily-cap";
 
     private static readonly Dictionary<string, string> RuleTitles = new(StringComparer.Ordinal)
     {
@@ -124,6 +127,38 @@ internal static class ProblemCatalog
     {
         Type = RateLimitedType,
         Title = "Too many requests",
+        Status = StatusCodes.Status429TooManyRequests,
+        Detail = detail,
+    };
+
+    /// <summary>Assistant C8.2, C8.3: no key, or OpenAI failed; carries <c>ruleId</c> AGENT-6.</summary>
+    public static ProblemDetails AssistantUnavailable(string detail)
+    {
+        var problem = new ProblemDetails
+        {
+            Type = AssistantUnavailableType,
+            Title = "Assistant unavailable",
+            Status = StatusCodes.Status503ServiceUnavailable,
+            Detail = detail,
+        };
+        problem.Extensions["ruleId"] = RuleIds.Agent6;
+        return problem;
+    }
+
+    /// <summary>Assistant C9: 20 user turns in one conversation. Spend protection, not a rule: no <c>ruleId</c>.</summary>
+    public static ProblemDetails AssistantTurnLimit(string detail) => new()
+    {
+        Type = AssistantTurnLimitType,
+        Title = "Conversation limit reached",
+        Status = StatusCodes.Status409Conflict,
+        Detail = detail,
+    };
+
+    /// <summary>Assistant C9: a daily cap of messages, per user or for everyone. Spend protection, not a rule: no <c>ruleId</c>.</summary>
+    public static ProblemDetails AssistantDailyCap(string detail) => new()
+    {
+        Type = AssistantDailyCapType,
+        Title = "Daily assistant limit reached",
         Status = StatusCodes.Status429TooManyRequests,
         Detail = detail,
     };

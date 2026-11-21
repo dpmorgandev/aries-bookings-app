@@ -42,8 +42,19 @@ internal sealed class ActivityRepository(BookingsDbContext db) : IActivityReposi
             .ToListAsync(ct);
         var people = await PeopleAsync(records, ct);
         var labels = await EntityLabels.ReadAsync(db, records, ct);
+        var prompts = await PromptsAsync(records, ct);
         return new Page<ActivityEntryView>(
-            [.. records.Select(record => ToView(record, people, labels))], query.PageNumber, query.PageSize, totalCount);
+            [.. records.Select(record => ToView(record, people, labels, prompts))], query.PageNumber, query.PageSize, totalCount);
+    }
+
+    /// <summary>The text of the message behind each assistant entry of the page (AUDIT-4, assistant C11), in one query.</summary>
+    private async Task<Dictionary<Guid, string>> PromptsAsync(IReadOnlyList<AuditEntryRecord> records, CancellationToken ct)
+    {
+        var ids = records.Select(record => record.AssistantMessageId).OfType<Guid>().Distinct().ToList();
+        return await db.Set<AssistantMessageRecord>()
+            .AsNoTracking()
+            .Where(message => ids.Contains(message.Id))
+            .ToDictionaryAsync(message => message.Id, message => message.Text, ct);
     }
 
     private async Task<Dictionary<Guid, UserSummary>> PeopleAsync(IReadOnlyList<AuditEntryRecord> records, CancellationToken ct)
@@ -59,9 +70,11 @@ internal sealed class ActivityRepository(BookingsDbContext db) : IActivityReposi
             .ToDictionaryAsync(user => user.Id, user => new UserSummary(user.Id, user.Name), ct);
     }
 
-    /// <summary>The assistant's prompt behind an entry (AUDIT-4) is read with the assistant's own node (F7), so it is null here.</summary>
     private static ActivityEntryView ToView(
-        AuditEntryRecord record, IReadOnlyDictionary<Guid, UserSummary> people, IReadOnlyDictionary<long, string> labels) =>
+        AuditEntryRecord record,
+        IReadOnlyDictionary<Guid, UserSummary> people,
+        IReadOnlyDictionary<long, string> labels,
+        IReadOnlyDictionary<Guid, string> prompts) =>
         new(
             record.Id,
             new AuditEntry(
@@ -80,7 +93,7 @@ internal sealed class ActivityRepository(BookingsDbContext db) : IActivityReposi
             record.ActorUserId is { } actor ? people.GetValueOrDefault(actor) : null,
             record.OnBehalfOfUserId is { } onBehalfOf ? people.GetValueOrDefault(onBehalfOf) : null,
             labels.GetValueOrDefault(record.Id),
-            null);
+            record.AssistantMessageId is { } messageId ? prompts.GetValueOrDefault(messageId) : null);
 
     private static IReadOnlyList<FieldChange> Changes(string json) =>
     [

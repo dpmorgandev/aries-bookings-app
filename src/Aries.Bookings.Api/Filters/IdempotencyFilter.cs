@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Aries.Bookings.Api.Auth;
@@ -26,6 +27,12 @@ public sealed partial class IdempotencyFilter(
     public const string ReplayedHeader = "Idempotent-Replayed";
 
     private const int InProgressRetryAfterSeconds = 2;
+
+    /// <summary>The stored body is written the way the MVC formatter writes the first response (relaxed escaping), so a replay is the same text, "·" and "–" included.</summary>
+    private readonly JsonSerializerOptions bodyOptions = new(json.Value.JsonSerializerOptions)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
 
     [GeneratedRegex("^[A-Za-z0-9-]{1,64}$")]
     private static partial Regex KeyShape();
@@ -65,7 +72,7 @@ public sealed partial class IdempotencyFilter(
         // The key's bookkeeping must outlive a client that hangs up after the write committed, so it ignores RequestAborted.
         if (executed.Exception is null && executed.Result is ObjectResult { StatusCode: >= 200 and < 300 or null } created)
         {
-            var body = JsonSerializer.Serialize(created.Value, json.Value.JsonSerializerOptions);
+            var body = JsonSerializer.Serialize(created.Value, bodyOptions);
             var location = (created as CreatedResult)?.Location;
             await idempotency.CompleteAsync(actor, key, created.StatusCode ?? StatusCodes.Status200OK, location, body, CancellationToken.None);
             return;

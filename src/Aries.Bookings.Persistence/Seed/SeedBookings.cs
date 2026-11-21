@@ -17,16 +17,21 @@ internal static partial class SeedBookings
     private const int ColumnCount = 17;
     private const int CateringColumnCount = 8;
     private const int ActivityColumnCount = 11;
+    private const int AssistantMessageColumnCount = 5;
     private static readonly DateTimeOffset SeedNow = new(2026, 11, 23, 10, 0, 0, TimeSpan.Zero);
 
-    public static (IReadOnlyList<BookingRecord> Bookings, IReadOnlyList<CateringOrderRecord> Catering, IReadOnlyList<AuditEntryRecord> Audit)
-        Build(DateTimeOffset now)
+    public static (
+        IReadOnlyList<BookingRecord> Bookings,
+        IReadOnlyList<CateringOrderRecord> Catering,
+        IReadOnlyList<AuditEntryRecord> Audit,
+        IReadOnlyList<AssistantMessageRecord> Messages) Build(DateTimeOffset now)
     {
         var shiftDays = WholeWeeksFromSeedNow(now) * 7;
         var bookings = Columns(SeedBookingData.Rows).Select(columns => ToRecord(columns, shiftDays)).ToList();
         var catering = Columns(SeedBookingData.CateringRows).Select(columns => ToCateringRecord(columns, shiftDays)).ToList();
         var audit = Columns(SeedBookingData.ActivityRows).Select(columns => ToAuditRecord(columns, shiftDays)).ToList();
-        return (bookings, catering, audit);
+        var messages = Columns(SeedBookingData.AssistantMessageRows).Select(columns => ToMessageRecord(columns, shiftDays)).ToList();
+        return (bookings, catering, audit, messages);
     }
 
     private static IEnumerable<string[]> Columns(string rows) => rows
@@ -75,6 +80,20 @@ internal static partial class SeedBookings
             Status = columns[5],
             CreatedAt = Instant(columns[6], shiftDays),
             CancelledAt = OptionalInstant(columns[7], shiftDays),
+        };
+    }
+
+    /// <summary>The prompt behind the seed's assistant entry (AUDIT-4); it moves with the week like the entry does.</summary>
+    private static AssistantMessageRecord ToMessageRecord(string[] columns, int shiftDays)
+    {
+        RequireColumns(columns, AssistantMessageColumnCount, "assistant message");
+        return new AssistantMessageRecord
+        {
+            Id = DemoSeed.SeedId(7, Number(columns[0])),
+            UserId = DemoSeed.SeedId(1, Number(columns[1])),
+            ConversationId = DemoSeed.SeedId(7, Number(columns[2])),
+            CreatedAt = Instant(columns[3], shiftDays),
+            Text = columns[4],
         };
     }
 

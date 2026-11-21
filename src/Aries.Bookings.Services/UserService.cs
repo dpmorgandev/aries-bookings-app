@@ -15,7 +15,9 @@ public sealed class UserService(IUserRepository users, IAuditLog auditLog, IUnit
     }
 
     public async Task<Result<Page<User>>> ListAsync(Actor actor, UserQuery query, CancellationToken ct) =>
-        Result<Page<User>>.Success(await users.ListAsync(query, ct));
+        actor.ForbiddenAdminRead() is { } forbidden
+            ? Result<Page<User>>.Failure(forbidden)
+            : Result<Page<User>>.Success(await users.ListAsync(query, ct));
 
     public async Task<Result<User>> GetAsync(Actor actor, Guid id, CancellationToken ct)
     {
