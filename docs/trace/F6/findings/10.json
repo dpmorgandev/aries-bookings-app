@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "id": "F6/10",
+  "node": "F6",
+  "k": 10,
+  "rules": [
+    "UTIL-4"
+  ],
+  "status": "open",
+  "source": "qa",
+  "source_ref": "qa row \"UI check · changed baselines\" (/qa F6 step 6, run artifacts/e2e-runs/2026-11-21T14-00-49-319Z, HEAD 18f28e5)",
+  "what_failed": "Expected the 24 pre-F6 baselines on admin-resource, book and booking to change only where F6's regions are drawn as their signed screen.json says. What happened: 24 toHaveScreenshot diffs. Two kinds. (a) Expected change, 22 shots. admin-resource (12): the utilisation-summary ('Use 26/10/2026–22/11/2026', meter, 'x of y open hours · z% of seats used · n bookings') and the history-link ('See every change to <resource> in Activity') are added below the block section. Nothing above them moves (+197/198 px at 1440, +218/219 at 390). admin-resource · loading · 390 is the same size because the summary's heading and skeleton fill blank viewport space, as signed loading.html:56-64 draws them. booking (10): 'See this booking's history' is added at the foot of the page (+56 px, +19 at success 1440, +2 at cancelled 390). booking · confirm · 390 and booking · already-cancelled · 390 are the same size because the link sits in blank viewport space. In admin-resource busy/success/violation/preview/confirm and booking busy/clash/success/confirm, these regions appear in states their screen.json does not list. That follows the persistent-section pattern David already baselined for block in admin-resource · violation/confirm (tests/ratchet.rulings.txt:1). (b) Not expected, 2 shots: book · violation at 1440 (+232 px) and 390 (+306 px). The UTIL-4 nudge region ('Van fits your 2 and is free 09:00–13:00', rows Pool Car 2 2/5 and Van 2/3, buttons 'Switch to Van' and 'Keep Pool Car 2') is drawn between violation-list and catering, and it pushes catering down. The error context confirms it (10-evidence/error-context-parity-book-book-·-violation-·-1440-1440.md:139-156). The signed book screen draws the nudge only in the nudge state.",
+  "root_cause": "The book page shows the nudge whenever the availability read named a smallerAlternative, even while a refused booking is on screen. src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:137 defines isNudging as nudge() !== null && !nudgeKept() && booked() === null. It never looks at problem() (refusedRules at book.ts:148-151, clash at :139-142, issues at :143-146). The template at book.html:252 renders data-region=\"nudge\" on isNudging() alone. loadNudge (book.ts:432-446) runs on opening the page for Pool Car 2, Tue 24/11/2026 09:00–13:00 London, 2 people, and 2/5 < 0.5 gives Van as smallerAlternative. After the 422 CON-6 answer the nudge stays. Against the signed screen: docs/design/screens/book/screen.json:152-163 lists the nudge region only in state 'nudge', and its violation state (screen.json:499-617) is drawn for that same Pool Car 2 with 2 people, which would trigger the nudge, and shows no nudge (docs/design/screens/book/violation.html has no nudge). So the code is wrong, not the reach. The reach (tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:192-198) follows the signed data. Why g4 passed: expectParity checks only that the regions listed for a state are present (tests/Aries.Bookings.Web.UiCheck/parity.ts:165,173). Nothing checks that a region is absent in states the screen does not list. Only the screenshot caught it. No F6 brief said when the nudge must not show (docs/trace/F6/prompts/04-web-builder.md:61-63 says only 'Keep puts it away; Switch moves'), so this is close to a brief gap. But the signed screen.json, which both agents were told to follow (02-web-tester.md:40-41), is explicit, so the kind is code. The 22 admin-resource and booking shots are not a defect. They need David's 'baseline: admin-resource' and 'baseline: booking'.",
+  "root_cause_kind": "code",
+  "root_cause_key": "f6-web-book-nudge-shown-beside-a-refusal-outside-its-signed-state",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:137",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html:252",
+    "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts:432",
+    "docs/design/screens/book/screen.json:152",
+    "tests/Aries.Bookings.Web.UiCheck/parity/book.spec.ts:192",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:165"
+  ],
+  "proposed_fix": "In book.ts, make isNudging false while the last booking attempt's refusal is on screen: a 422 with violations (refusedRules), a 409 clash, a 400 with field issues, or any other refusal banner. The nudge then appears only in the signed nudge state (before a refused or successful submit, not kept). It still hides on Keep and on success as now. Change nothing in the availability read or in Switch/Keep. The web-tester adds an explicit absence check for the nudge region in book · violation (with the Pool Car 2, 2-of-5 data that triggers it) and a Vitest spec for the same rule on 422 and 409. They do not add a general 'unlisted regions absent' rule to parity.ts, because persistent sections such as block, catering, utilisation-summary and history-link legitimately show in states their screen.json omits and David has baselined that. After the fix, book · violation must match its existing baseline unchanged, and no book baseline ruling is needed beyond the book · nudge shots already written as new. Separately, the orchestrator puts the 22 admin-resource and booking shots to David for 'baseline: admin-resource' and 'baseline: booking'. It should name that utilisation-summary and history-link appear in states their screen.json does not list, appended below the last section with nothing above moved, as block did when he ruled F4.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-10.1",
+      "rule_id": "UTIL-4",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member) opens /book from find for Pool Car 2 (5 seats), Tue 24/11/2026 09:00–13:00 London, 2 people, title 'Client visit'. The real GET /api/availability names Van (3 seats) as Pool Car 2's smallerAlternative, so the nudge region is shown before booking.",
+      "when": "Book Pool Car 2 is pressed and POST /api/bookings answers 422 with the single CON-6 violation (driversOnly, as the book · violation reach does)",
+      "then": "[data-region=\"nudge\"] has count 0, while error-summary, rules-panel, violation-list and catering are each present once, at 1440 and at 390. The book · violation · 1440 and · 390 screenshots match their existing pre-F6 baselines with no baseline written or changed.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-10.2",
+      "rule_id": "UTIL-4",
+      "effect": "tightens",
+      "given": "the book component for Board Room (12 seats), Tue 24/11/2026 10:00–11:00 London, 2 people, with an availability response that names Focus Pod 2 as Board Room's smallerAlternative, so the nudge region is rendered",
+      "when": "the POST /api/bookings is answered (a) with a 422 carrying one or more violations, or (b) with a 409 BOOK-1 clash carrying alternatives",
+      "then": "in both cases no [data-region=\"nudge\"] element is rendered and the 422's violation-list or the 409's clash-panel is shown. Before any submit, the same component still renders the nudge with 'Switch to Focus Pod 2' and 'Keep Board Room'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "book",
+    "nudge",
+    "util-4",
+    "parity",
+    "baselines",
+    "region-states"
+  ],
+  "lesson": "Show a conditional region (nudge, banner, hint) only in the states its signed screen.json lists, and test its absence in every other signed state reached with data that would trigger it."
+}
