@@ -134,7 +134,8 @@ export class Book {
     if (!known || type === 'Catering' || !Number.isInteger(people) || people < 1) return '';
     return JSON.stringify({ type, start, end, attendees: people, features: [] } satisfies AvailabilityQuery);
   });
-  protected readonly isNudging = computed(() => this.nudge() !== null && !this.nudgeKept() && this.booked() === null);
+  /** The signed book screen lists the nudge region only in its nudge state: never beside a refusal (F6/10). */
+  protected readonly isNudging = computed(() => this.nudge() !== null && !this.nudgeKept() && this.booked() === null && this.problem() === null);
 
   protected readonly clash = computed(() => {
     const problem = this.problem();

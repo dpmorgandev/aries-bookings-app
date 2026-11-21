@@ -232,3 +232,7 @@
 2026-11-21T14:22:15Z · red-F6/10 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD c1c7b70
 2026-11-21T14:22:30Z · red-F6/10 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 508 passed 506 failed 2 ) · exit 1 · HEAD c1c7b70
 2026-11-21T14:22:38Z · red-F6/10 · ruling: F6-10.1 (UiCheck, 1440 and 390) is not run red here; it needs the e2e with David's web guard off and runs first at g4 after green, as F6-5.3 did · exit 0 · HEAD c1c7b70
+2026-11-21T14:24:19Z · green-F6/10 · roles check web-builder: changed book.ts only (G1 lists only the untracked QA baseline PNGs, orchestrator-written) · exit 0 · HEAD 93f352a
+2026-11-21T14:24:26Z · green-F6/10 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 93f352a
+2026-11-21T14:24:32Z · green-F6/10 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 93f352a
+2026-11-21T14:24:47Z · green-F6/10 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 508 passed 508 failed 0 ) · exit 0 · HEAD 93f352a
