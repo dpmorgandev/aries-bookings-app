@@ -56,3 +56,14 @@
 2026-11-21T04:33:34Z · green-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 471 passed 471 failed 0 ) · exit 0 · HEAD 08e2e09
 2026-11-21T04:36:36Z · refactor-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 65b5438
 2026-11-21T04:36:37Z · refactor-api · dotnet run --project tests/Aries.Bookings.Services.Tests ( total: 240 failed: 0 succeeded: 240 ) · exit 0 · HEAD 65b5438
+2026-11-21T04:36:55Z · ruling · web refactor not dispatched: the green-web candidates (icon template x3, pagination x2, filter bar x2) are kit components, the designer's call (design-system C12), and change the DOM that parity cannot check with the host web guard on; to the Backlog · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:11Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:27Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:33Z · g1 · npm run lint (node@24) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:40Z · g1 · npm run build (node@24) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:43Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 271 ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:47Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 240 ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:37:51Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:38:04Z · g2 · npm test -- --reporters=json (node@24) ( Tests  471 passed (471) ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:38:04Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T04:38:25Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 564 ) · exit 0 · HEAD 2dc1cbd
