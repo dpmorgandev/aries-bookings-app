@@ -125,4 +125,15 @@ public static class BookingRows
         command.Parameters.AddWithValue("id", id);
         return await command.ExecuteScalarAsync(ct) as string;
     }
+
+    /// <summary>The row's stored CON-7 buffer and <c>occupied_until</c> (data-model C4), or null when there is no such row.</summary>
+    public static async Task<(int BufferMinutes, DateTimeOffset OccupiedUntil)?> BufferAsync(ApiFactory factory, Guid id, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("bookings", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT buffer_minutes, occupied_until FROM bookings WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", id);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct) ? (reader.GetInt32(0), reader.GetFieldValue<DateTimeOffset>(1)) : null;
+    }
 }

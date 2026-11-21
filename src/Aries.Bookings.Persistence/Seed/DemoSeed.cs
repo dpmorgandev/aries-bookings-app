@@ -1,5 +1,8 @@
+using Aries.Bookings.Domain.Bookings;
+using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
+using Aries.Bookings.Persistence.Mappers;
 using Aries.Bookings.Persistence.Records;
 using Aries.Bookings.Services.Ports;
 using Microsoft.EntityFrameworkCore;
@@ -45,6 +48,40 @@ internal static class DemoSeed
         new(9, "Car", "Van", "3 seats", 3, [], "AR73 VAN"),
     ];
 
+    private static readonly IReadOnlySet<DayOfWeek> Weekdays =
+        new HashSet<DayOfWeek> { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+
+    /// <summary>Data-model C10's type defaults: rooms 4 h, 60 days, Mon–Fri 08:00–19:00; cars 3 days, 60 days, drivers, 30 min, 2; catering 24 h.</summary>
+    private static readonly (string Type, Constraint Constraint)[] TypeDefaults =
+    [
+        (ResourceTypeCodes.Room, new MaxDuration(240)),
+        (ResourceTypeCodes.Room, new Horizon(60)),
+        (ResourceTypeCodes.Room, new AvailabilityWindow(Weekdays, new TimeOnly(8, 0), new TimeOnly(19, 0))),
+        (ResourceTypeCodes.Car, new MaxDuration(4320)),
+        (ResourceTypeCodes.Car, new Horizon(60)),
+        (ResourceTypeCodes.Car, new WhoMayBook(null, User.DriverFlag)),
+        (ResourceTypeCodes.Car, new BookingBuffer(30)),
+        (ResourceTypeCodes.Car, new Quota(2)),
+        (ResourceTypeCodes.Catering, new MinNotice(1440)),
+    ];
+
+    /// <summary>The Focus Pods override CON-1 to 120 min; the Board Room needs an admin's approval (CON-9).</summary>
+    private static readonly (int Resource, Constraint Constraint)[] ResourceOverrides =
+    [
+        (5, new MaxDuration(120)),
+        (6, new MaxDuration(120)),
+        (1, new RequiresApproval()),
+    ];
+
+    private static readonly (string Name, string Description)[] CateringItems =
+    [
+        ("Coffee and tea", "Fresh coffee and a selection of teas"),
+        ("Breakfast pastries", "Mixed croissants and pastries"),
+        ("Sandwich platter", "Mixed sandwiches on a platter"),
+        ("Fruit bowl", "Seasonal fruit"),
+        ("Vegan lunch box", "A vegan lunch box each"),
+    ];
+
     public static async Task RunAsync(
         BookingsDbContext db, string demoPassword, IPasswordHasher hasher, DateTimeOffset now, CancellationToken ct)
     {
@@ -56,6 +93,8 @@ internal static class DemoSeed
         var passwordHash = hasher.Hash(demoPassword);
         db.Set<UserRecord>().AddRange(Users.Select(user => ToRecord(user, passwordHash, now)));
         db.Set<ResourceRecord>().AddRange(Resources.Select(resource => ToRecord(resource, now)));
+        db.Set<ConstraintRecord>().AddRange(ConstraintRows(now));
+        db.Set<CateringItemRecord>().AddRange(CateringItems.Select((item, index) => ToRecord(index + 1, item.Name, item.Description)));
         var (bookings, audit) = SeedBookings.Build(now);
         db.Set<BookingRecord>().AddRange(bookings);
         db.Set<AuditEntryRecord>().AddRange(audit);
@@ -64,6 +103,31 @@ internal static class DemoSeed
 
     /// <summary>Fixed ids, so every fresh database looks the same and the design fixtures line up.</summary>
     internal static Guid SeedId(int kind, int number) => new($"00000000-0000-4000-8000-{kind}{number:D11}");
+
+    private static IEnumerable<ConstraintRecord> ConstraintRows(DateTimeOffset now)
+    {
+        var typeRows = TypeDefaults.Select((row, index) => ToRecord(
+            SeedId(5, index + 1), row.Constraint, now, typeCode: row.Type, resourceId: null));
+        var resourceRows = ResourceOverrides.Select((row, index) => ToRecord(
+            SeedId(5, TypeDefaults.Length + index + 1), row.Constraint, now, typeCode: null, resourceId: SeedId(2, row.Resource)));
+        return [.. typeRows, .. resourceRows];
+    }
+
+    private static ConstraintRecord ToRecord(Guid id, Constraint constraint, DateTimeOffset now, string? typeCode, Guid? resourceId)
+    {
+        var record = new ConstraintRecord { Id = id, ResourceTypeCode = typeCode, ResourceId = resourceId, UpdatedAt = now };
+        ConstraintMapper.Apply(constraint, record);
+        return record;
+    }
+
+    private static CateringItemRecord ToRecord(int number, string name, string description) => new()
+    {
+        Id = SeedId(3, number),
+        Name = name,
+        NameKey = CateringItem.NormaliseName(name),
+        Description = description,
+        IsRetired = false,
+    };
 
     private static UserRecord ToRecord(SeedUser user, string passwordHash, DateTimeOffset now) => new()
     {

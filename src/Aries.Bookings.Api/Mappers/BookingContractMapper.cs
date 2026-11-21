@@ -27,7 +27,7 @@ internal static class BookingContractMapper
             booking.End,
             booking.Attendees,
             booking.Title,
-            null,
+            ToCatering(view.Catering),
             ToPerson(view.BookedFor),
             ToPerson(view.BookedBy)!,
             booking.CancelledAt,
@@ -44,17 +44,25 @@ internal static class BookingContractMapper
 
     public static AvailabilityResultResponse ToResponse(AvailableResource available) => new(
         ContractMapper.ToResponse(available.Resource),
-        [],
+        ConstraintContractMapper.ToResponse(available.Rules ?? []),
         available.SmallerAlternative is { } smaller ? ToSummary(smaller) : null);
 
     public static ResourceSummaryResponse ToSummary(Resource resource) =>
         new(resource.Id, resource.Name, resource.TypeCode, resource.Seats, resource.Plate);
 
     public static BookingDetails ToDetails(CreateBookingRequest request) =>
-        new(request.Start!.Value, request.End!.Value, request.Attendees, request.Title);
+        new(request.Start!.Value, request.End!.Value, request.Attendees, request.Title, ToDetails(request.Catering), request.ForUserId);
 
     public static BookingDetails ToDetails(ChangeBookingRequest request) =>
-        new(request.Start!.Value, request.End!.Value, request.Attendees, request.Title);
+        new(request.Start!.Value, request.End!.Value, request.Attendees, request.Title, ToDetails(request.Catering));
+
+    private static CateringDetails? ToDetails(CateringRequest? request) =>
+        request is null ? null : new CateringDetails(request.ItemId!.Value, request.Headcount!.Value, request.Notes);
+
+    private static CateringResponse? ToCatering(CateringView? catering) => catering is null
+        ? null
+        : new CateringResponse(
+            catering.Order.CateringItemId, catering.ItemName, catering.Order.Headcount, catering.Order.Notes, catering.Order.Status.ToString());
 
     public static BlockDetails ToDetails(CreateBlockRequest request) =>
         new(request.Start!.Value, request.End!.Value, request.Reason, request.CancelClashes);

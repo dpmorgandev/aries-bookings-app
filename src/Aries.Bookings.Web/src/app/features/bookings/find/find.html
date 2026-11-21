@@ -4,6 +4,12 @@
 <ng-template #checkIcon>
   <span class="k-icon" data-icon="check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span>
 </ng-template>
+<ng-template #infoIcon>
+  <span class="k-icon" data-icon="info" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+</ng-template>
+<ng-template #clockIcon>
+  <span class="k-icon" data-icon="clock" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg></span>
+</ng-template>
 <ng-template #searchIcon>
   <span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></span>
 </ng-template>
@@ -156,7 +162,43 @@
       }
       @case ('done') {
         @let slot = asked();
-        @if (results().length === 0 && slot) {
+        @if (results().length === 0 && slot && outOfHours(); as hours) {
+          <div class="k-inline-alert k-inline-alert--info" role="status" data-comp="inline-alert · pattern · info">
+            <ng-container *ngTemplateOutlet="infoIcon" />
+            <div class="k-inline-alert__body">
+              <p class="k-inline-alert__title">No {{ singular() }} can be booked {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}.</p>
+              <p class="k-inline-alert__text">{{ nounCapitalised() }} can be booked {{ hours.words }}; {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} runs outside it. Move it inside those hours. <span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-4</span></p>
+            </div>
+          </div>
+          <div class="k-availability-strip k-availability-strip--out-of-hours" data-comp="availability-strip · pattern · out-of-hours">
+            @if (hours.hours) {
+              <div class="k-availability-strip__bar" aria-hidden="true">
+                @for (hour of strip(); track hour.tick) {
+                  <span class="k-availability-strip__hour">@for (quarter of hour.quarters; track $index) {<span [class]="'k-availability-strip__' + quarter"></span>}<span class="k-availability-strip__tick k-num">{{ hour.tick }}</span></span>
+                }
+              </div>
+            }
+            <p class="k-availability-strip__status"><ng-container *ngTemplateOutlet="clockIcon" /><span class="k-availability-strip__word">Outside hours</span> <span class="k-num">{{ formatTime(slot.start) }}–{{ formatTime(slot.end) }}</span></p>
+            <p class="k-availability-strip__sub k-num">{{ formatWeekdayDate(slot.start) }}@if (hours.hours; as open) { · {{ noun() }} open {{ open.opens }}–{{ open.closes }}}</p>
+          </div>
+        } @else if (results().length === 0 && slot) {
+          @let rulesFailed = rulesProblem();
+          @if (rulesFailed) {
+            <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+              <ng-container *ngTemplateOutlet="alertIcon" />
+              <div class="k-inline-alert__body">
+                <p class="k-inline-alert__title">The opening hours didn’t load.</p>
+                @if (rulesFailed.status === 0 || rulesFailed.status >= 500) {
+                  <p class="k-inline-alert__text">The server didn’t answer. If it fails again, quote the trace ID.</p>
+                } @else {
+                  <p class="k-inline-alert__text">{{ rulesFailed.detail ?? rulesFailed.title }}</p>
+                }
+                @if (rulesFailed.traceId) {
+                  <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ rulesFailed.traceId }}</span></p>
+                }
+              </div>
+            </div>
+          }
           <section class="k-empty-state" data-comp="empty-state · pattern · default" aria-labelledby="find-empty-title">
             <h2 class="k-empty-state__title" id="find-empty-title">No {{ singular() }}{{ featureWords().length > 0 ? ' with ' + featureWords().join(' and ') : '' }} is free {{ formatTime(slot.start) }}–{{ formatTime(slot.end) }} for {{ slot.people }}. {{ withoutLastLabel() !== null ? 'Untick ' + withoutLastLabel() + ' or try another time.' : 'Try another time.' }}</h2>
             @if (withoutLastLabel(); as last) {

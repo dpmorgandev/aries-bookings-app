@@ -1,0 +1,23 @@
+<ng-template #crossIcon>
+  <span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg></span>
+</ng-template>
+
+<div class="s-stack" data-region="rules-panel" data-req="CON-10 CON-6 CON-7 CON-8" [attr.aria-busy]="rules() === null ? 'true' : null">
+  @if (rules() === null) {
+    <div class="k-skeleton" data-comp="skeleton · primitive · default">
+      <span class="k-skeleton__label">Loading the rules for {{ resource().name }}</span>
+      <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+    </div>
+  } @else {
+    <section class="k-rules-preview" aria-labelledby="bk-rules"
+      [attr.data-comp]="refused() !== null ? 'rules-preview · pattern · violated' : 'rules-preview · pattern · default'">
+      <h2 class="k-rules-preview__title" id="bk-rules" tabindex="-1">Rules for {{ resource().name }}</h2>
+      <p class="k-rules-preview__count k-num">{{ panelCount() }}</p>
+      <ul class="k-rules-preview__list">
+        @for (rule of panelRules(); track rule.ruleId) {
+          <li class="k-rules-preview__item"><span class="k-rules-preview__text">@if (rule.fails) {<span class="k-rules-preview__fails"><ng-container *ngTemplateOutlet="crossIcon" />Fails</span>&ngsp;}{{ rule.text }}</span>&ngsp;<span class="k-rule-chip" [class.k-rule-chip--violated]="rule.fails">{{ rule.ruleId }}</span></li>
+        }
+      </ul>
+    </section>
+  }
+</div>

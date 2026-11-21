@@ -73,6 +73,20 @@ public sealed class FakeBookingRepository(FakeUserRepository users, FakeResource
                 .Select(View),
         ]);
 
+    /// <summary>CON-8's count, as the database's query would answer it; recorded on the unit of work as <c>count:&lt;user&gt;</c>.</summary>
+    public Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(
+        Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct)
+    {
+        UnitOfWork.Events.Add($"count:{userId}");
+        return Task.FromResult<IReadOnlyList<Booking>>(
+        [
+            .. Visible()
+                .Where(booking => booking.IsActive && booking.ForUserId == userId && booking.Start > now)
+                .Where(booking => ResourceOf(booking).TypeCode == typeCode)
+                .OrderBy(booking => booking.Start),
+        ]);
+    }
+
     public void Add(Booking booking) => UnitOfWork.Stage(() => bookings.Add(booking));
 
     public void Update(Booking booking) =>

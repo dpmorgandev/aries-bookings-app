@@ -1,6 +1,8 @@
-import { Page, expect, test } from '@playwright/test';
+import { Page, Response, expect, test } from '@playwright/test';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
 import { READY_SEARCH, fillSearch, kew, openFind, results } from '../support/bookings';
+import { typeRulesResponse } from '../support/constraints';
+import { webAppSources } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
 // docs/design/screens/find, F4 regions: search-form, results (RES-3, UX-1). The search is the signed ready state's
@@ -17,6 +19,23 @@ async function openSignedIn(page: Page) {
   await preparePage(page);
   await signedInAs(page, 'Member');
 }
+
+const OUT_OF_HOURS_SEARCH = { ...READY_SEARCH, start: '18:00', end: '20:00' };
+/** OUT_OF_HOURS_SEARCH as UTC instants: Tue 24/11/2026 18:00–20:00 London is GMT, so 18:00Z–20:00Z. */
+const OUT_OF_HOURS_SLOT = { start: '2026-11-24T18:00:00.000Z', end: '2026-11-24T20:00:00.000Z' };
+
+/** The `start` and `end` a GET /api/resource-types/{type}/rules read carried (api-contract C8.5 `?start=&end=`, finding
+ * F5/4), as UTC ISO instants; null where the query has none. */
+function slotOf(response: Response): { start: string | null; end: string | null } {
+  const query = new URL(response.url()).searchParams;
+  const iso = (value: string | null) => (value === null || Number.isNaN(Date.parse(value)) ? value : new Date(value).toISOString());
+  return { start: iso(query.get('start')), end: iso(query.get('end')) };
+}
+
+/** The CON-4 item of a type-rules answer for a slot: the words, and the API's verdict and that day's hours (F5/4). */
+interface Con4Item { ruleId: string; text: string; outside?: boolean; opens?: string | null; closes?: string | null }
+
+const OVERFLOW_SEARCH = { date: '24/11/2026', start: '08:00', end: '09:00', people: 2, features: [] };
 
 const states: Record<string, Reach> = {
   ready: async (page) => {
@@ -45,6 +64,31 @@ const states: Record<string, Reach> = {
     await answer(page, api('GET', '/api/availability'), 500, problem(500, 'Something went wrong'));
     await fillSearch(page, READY_SEARCH);
     await expect(results(page).locator('[data-comp^="inline-alert"]')).toBeVisible();
+  },
+
+  // F5 (CON-4, CON-10). out-of-hours: Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen (variant find-out-of-hours),
+  // past the rooms' 19:00 close, so the real API offers none; the line's window words are the real
+  // GET /api/resource-types/Room/rules answer (api-contract C8.5, F5 David 2026-11-20), so the state is reached once
+  // that read has answered. overflow: Room, Tue 24/11/2026 08:00–09:00 for 2 with no features: all six rooms are free
+  // and allowed, each with its rules. Left: nudge (UTIL-4, F6), proposal (AGENT-4, F7).
+  // Finding F5/4 (F5-4.8): the read carries the asked start and end, so the API's CON-4 item answers for this slot.
+  'out-of-hours': async (page) => {
+    await openSignedIn(page);
+    const typeRules = typeRulesResponse(page, 'Room');
+    await openFind(page, OUT_OF_HOURS_SEARCH);
+    const response = await typeRules;
+    expect(response.status(), 'GET /api/resource-types/Room/rules').toBe(200);
+    expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
+    await expect(results(page)).toContainText('No room can be booked 18:00–20:00.');
+  },
+
+  // The signed overflow cards carry each room's rules; Board Room's include CON-9's words (derived.json, the API's
+  // RuleText for seed constraint 012), so the state is reached once they are on its card.
+  overflow: async (page) => {
+    await openSignedIn(page);
+    await openFind(page, OVERFLOW_SEARCH);
+    await expect(resultCards(page)).toHaveCount(6);
+    await expect(resultCards(page).filter({ hasText: 'Board Room' }).locator('.k-resource-card__rules')).toContainText('Needs an admin’s approval');
   },
 };
 
@@ -169,4 +213,82 @@ test('RES-3 · Finding F4/11 · find · empty · a 60-character action label wra
   expect(g.lines, 'the 60-character label wraps onto more than one line').toBeGreaterThan(1);
   expectInsideTheEmptyState(g);
   expect(g.scrollWidth, 'no sideways scroll').toBeLessThanOrEqual(390);
+});
+
+// --- F5 -----------------------------------------------------------------------------------------------------------------
+
+// CON-10 on the real API: each card's rules are the words its `AvailabilityResult.rules` carried, in the API's order,
+// joined as the signed card joins them, and no words of the screen's own.
+test('CON-10 · find · Room 24/11/2026 08:00–09:00 for 2: each of the six cards shows the rules the availability answer sent for it, in order', async ({ page }) => {
+  await openSignedIn(page);
+  const read = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/availability');
+  await openFind(page, OVERFLOW_SEARCH);
+  const answered = (await (await read).json()) as { resource: { name: string }; rules: { ruleId: string; text: string }[] }[];
+
+  expect(answered.map((r) => r.resource.name).sort(), 'the six rooms the API offers').toEqual(
+    ['Board Room', 'Focus Pod 1', 'Focus Pod 2', 'Hampstead', 'Kew', 'Thames']);
+  await expect(resultCards(page)).toHaveCount(answered.length);
+  for (const result of answered) {
+    expect(result.rules.length, `the API sends ${result.resource.name}’s rules`).toBeGreaterThan(0);
+    const card = resultCards(page).filter({ hasText: result.resource.name });
+    await expect(card.locator('.k-resource-card__rules')).toHaveText(`Rules ${result.rules.map((r) => r.text).join(' · ')}`);
+  }
+});
+
+// CON-4: a search outside the rooms' hours offers nothing, and says why in the signed words.
+test('CON-4 · find · Room 24/11/2026 18:00–20:00 offers no room and says rooms can be booked Mon–Fri 08:00–19:00, naming CON-4', async ({ page }) => {
+  await states['out-of-hours'](page);
+
+  await expect(results(page)).toContainText('Rooms can be booked Mon–Fri 08:00–19:00; 18:00–20:00 runs outside it. Move it inside those hours.');
+  await expect(results(page)).toContainText('CON-4');
+  await expect(resultCards(page)).toHaveCount(0);
+});
+
+// CON-10 on the real API: the out-of-hours line's window is the CON-4 text GET /api/resource-types/Room/rules sent
+// (api-contract C8.5, F5 David 2026-11-20), never a window of the screen's own.
+test('CON-10 · find · out-of-hours words its window with the CON-4 text GET /api/resource-types/Room/rules sent', async ({ page }) => {
+  await openSignedIn(page);
+  const typeRules = typeRulesResponse(page, 'Room');
+  await openFind(page, OUT_OF_HOURS_SEARCH);
+  const response = await typeRules;
+  expect(response.status(), `GET /api/resource-types/Room/rules answered ${await response.text()}`).toBe(200);
+  expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
+  const con4 = ((await response.json()) as { ruleId: string; text: string }[]).find((r) => r.ruleId === 'CON-4');
+  expect(con4, 'the Room defaults carry CON-4').toBeTruthy();
+
+  await expect(results(page)).toContainText(`Rooms can be booked ${con4?.text}; 18:00–20:00 runs outside it. Move it inside those hours.`);
+  await expect(resultCards(page)).toHaveCount(0);
+});
+
+// Finding F5/4, F5-4.8 (api-contract C8.5 as changed by David, 2026-11-20): the strip's sub-line names the hours the
+// API's CON-4 item sent in `opens` and `closes` for the asked day, never times read out of its words.
+test('CON-10 · F5-4.8 · find · out-of-hours: the rules read carries 18:00Z–20:00Z, CON-4 answers outside, and the strip’s sub-line reads Tue 24/11/2026 · rooms open 08:00–19:00 from its opens and closes', async ({ page }) => {
+  await openSignedIn(page);
+  const typeRules = typeRulesResponse(page, 'Room');
+  await openFind(page, OUT_OF_HOURS_SEARCH);
+  const response = await typeRules;
+  expect(response.status(), `GET /api/resource-types/Room/rules answered ${await response.text()}`).toBe(200);
+  expect(slotOf(response), 'the rules read carries the asked start and end').toEqual(OUT_OF_HOURS_SLOT);
+  const con4 = ((await response.json()) as Con4Item[]).find((r) => r.ruleId === 'CON-4');
+  expect(con4, 'the API’s CON-4 verdict and hours for Tue 24/11/2026 18:00–20:00')
+    .toEqual({ ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00', outside: true, opens: '08:00', closes: '19:00' });
+
+  const strip = results(page).locator('[data-comp="availability-strip · pattern · out-of-hours"]');
+  await expect(strip.locator('.k-availability-strip__sub')).toHaveText(`Tue 24/11/2026 · rooms open ${con4?.opens}–${con4?.closes}`);
+});
+
+// Finding F5/4, F5-4.8 (web-architecture C4.3): the web reads no CON-4 window out of the rule words. No source file of
+// the app defines openHoursOf or runsOutside, and none outside core/time and the kit (UX-1's parsers of what a person
+// types) holds a regular expression for a clock time.
+test('CON-10 · F5-4.8 · find · src/Aries.Bookings.Web/src/app holds no regex over CON-4 words: no openHoursOf, no runsOutside, no clock-time pattern outside core/time and the kit', () => {
+  const sources = webAppSources();
+  expect(sources.map((s) => s.file), 'the web app sources are read').toContain('features/bookings/find/find.ts');
+
+  const deciders = sources.filter((s) => /\b(openHoursOf|runsOutside)\b/.test(s.text)).map((s) => s.file);
+  expect(deciders, 'files that define or call openHoursOf or runsOutside').toEqual([]);
+
+  const clockPattern = /\\d\{[12](,2)?\}\)?:/;
+  const outsideParsers = (file: string) => !file.startsWith('core/time/') && !file.startsWith('kit/');
+  const timeRegexes = sources.filter((s) => outsideParsers(s.file) && clockPattern.test(s.text)).map((s) => s.file);
+  expect(timeRegexes, 'files outside core/time and the kit with a clock-time regular expression').toEqual([]);
 });

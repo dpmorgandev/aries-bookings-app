@@ -2,7 +2,7 @@ namespace Aries.Bookings.Api.Contracts;
 
 /// <summary>
 /// A booking or a block (api-contract C9, amendment AC). <c>Status</c> is <c>Active</c>, <c>Pending</c> or
-/// <c>Cancelled</c>; a block has no <c>BookedFor</c>, attendees or title. <c>Catering</c> is null until RES-4.
+/// <c>Cancelled</c>; a block has no <c>BookedFor</c>, attendees or title. <c>Catering</c> is RES-4's order, null when the booking has none.
 /// </summary>
 public sealed record BookingResponse(
     Guid Id,

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "F5/1",
+  "node": "F5",
+  "k": 1,
+  "rules": [
+    "USER-2",
+    "UX-3",
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4 (gates.log 2026-11-20T19:00:40Z, HEAD e239e9a), findings/1-evidence.md, 1-evidence/e2e.log, 1-evidence/probe.log, 1-evidence/e2e.json, both error contexts, api.stdout.log, api.stderr.log",
+  "what_failed": "Expected the full UiCheck run (npm run e2e -- --ignore-snapshots) to pass 252 of 252 at e239e9a. It passed 223, failed 2 and did not run 27, then exited 1. The two failures were 'admin-resource · ready · 1440' and 'admin-resources · ready · 1440'. They were the first test on each of the run's two workers and started 2 ms apart at 18:57:33.523Z and 18:57:33.525Z (1-evidence.md:25). Both failed after 10.3 s in signInThroughPicker's own 10 s limit on page.goto('/sign-in') (e2e.log:44-45). The error named the held requests: 'GET /main-5TX63OOF.js · sent, no answer after 10.0 s' and 'GET /styles-6XMSCCLT.css · sent, no answer after 10.0 s' (e2e.log:273-275, admin-resource error-context.md:15-17). The 27 that did not run fit the journeys project, which depends on the 1440 and 390 projects (tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61).",
+  "root_cause": "The time was lost on the host's loopback path, not in F5's code, the tests or a brief. This is the same cause as bug2/5 (docs/trace/bug2/findings/5.json:13) and F11/2 (docs/trace/F11/findings/2.json:14). This run gives the proof those findings said was missing. (1) A server that shares nothing with the API stalled in the same window. The probe's own loopback server runs on a worker thread inside e2e.mjs's node process (tests/Aries.Bookings.Web.UiCheck/scripts/probe.mjs:11-14, scripts/probe-worker.mjs:9,16). It answered in 7 ms at 18:57:33.522Z (probe.log:15). The next ask, sent at 18:57:34.033Z, took 9835 ms (probe.log:35). The API's /health followed the same pattern: 7 ms at 33.522 (probe.log:14), then 9826 ms for the ask sent at 34.033 (probe.log:16). Every ask on both targets came back together at about 18:57:43.86Z (probe.log:34, 36, 54-55). (2) The node process was not frozen. The probe's main thread kept sending an ask every 510 ms all through the hold (probe.log:16-34). (3) A third process was held at the same time. Chromium's requests for main.js and styles.css got no answer for 10.0 s from just after 33.523 (e2e.log:273-275). The failures landed at 10.3 s, about 40 ms before the release. So the hold covered Chromium to dotnet, node to dotnet and node to node at once. (4) No API code was on the held path. Static files are served by UseDefaultFiles and UseStaticFiles (src/Aries.Bookings.Api/Program.cs:75-76), which run before the rate limiter, auth and controllers (:77-79). F5's admin-resource changes run only after sign-in. The API logged only its start-up lines (1-evidence/api.stdout.log:1-8) and stderr is empty. (5) It happened again in the same run. Asks sent from 18:57:45.818Z waited until about 18:57:55.84Z, and the ones sent at 45.818 hit the 10 s probe cap ('no answer 10006 ms', probe.log:62-63, scripts/probe.mjs:20). The run's longest gaps were 10525 ms and 10530 ms, from 45.311 (e2e.log:340-341). Tests 3 and 4 ran through that hold, took 10.8 s and passed (e2e.log:46-47), so the content of a test does not decide whether it fails. One difference from the earlier findings: here each hold lasts about 10 s, but the two releases (43.86 and 55.84) are 12.0 s apart, not on one fixed 10 s grid. I reuse the key because the cause is the same: the host holds loopback across processes for about 10 s. A limit of the probe: both probe targets are asked from one worker thread, so a socket call blocking that thread would slow both (probe.mjs:12-13). That alone could not delay Chromium, which is a separate process. Routing (B3): the key is the same as bug2/5 and F11/2 but is new in F5, so it is not a repeat in this node and different_approach is null. Across nodes it is the third time. The test-side fixes from those findings held and worked as designed this time: the 10 s sign-in limits naming the held requests (tests/Aries.Bookings.Web.UiCheck/support/app.ts:111-113) and the probe. The only open part is the host step F11-2.3, recorded as 'run, inconclusive' (docs/context/20261120-122723-f11-finding-5.md:21). There is nothing for a tester or builder to build, so this goes to David, not to a red/green round. Not a cause, noted for the orchestrator: the F5 build's initial bundle is 664.63 kB against the 650 kB warning budget (e2e.log:19, src/Aries.Bookings.Web/angular.json:39). It is a warning only (maximumError 1MB, :40) and did not cause this failure, because the probe server stalled too.",
+  "root_cause_kind": "environment",
+  "root_cause_key": "e2e-host-cross-process-stall-on-10s-grid-not-api-code",
+  "layer": "tests",
+  "files": [
+    "docs/trace/F5/findings/1-evidence/probe.log:14",
+    "docs/trace/F5/findings/1-evidence/probe.log:16",
+    "docs/trace/F5/findings/1-evidence/probe.log:35",
+    "docs/trace/F5/findings/1-evidence/probe.log:55",
+    "docs/trace/F5/findings/1-evidence/probe.log:62",
+    "docs/trace/F5/findings/1-evidence/probe.log:101",
+    "docs/trace/F5/findings/1-evidence/e2e.log:44",
+    "docs/trace/F5/findings/1-evidence/e2e.log:46",
+    "docs/trace/F5/findings/1-evidence/e2e.log:273",
+    "docs/trace/F5/findings/1-evidence/e2e.log:340",
+    "docs/trace/F5/findings/1-evidence/api.stdout.log:1",
+    "docs/trace/F5/findings/1-evidence/error-context-parity-admin-resource-admin-resource---ready---1440-1440.md:15",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/probe.mjs:11",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/probe.mjs:20",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/probe-worker.mjs:9",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:111",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61",
+    "src/Aries.Bookings.Api/Program.cs:75",
+    "docs/trace/F11/findings/2.json:14",
+    "docs/trace/bug2/findings/5.json:13",
+    "docs/context/20261120-122723-f11-finding-5.md:21"
+  ],
+  "proposed_fix": "No change to F5's production code, the UiCheck tests, the probe or any brief. Do not raise the 10 s sign-in limits or the 30 s test timeout, add retries or mark the two parity tests flaky. That would hide a host hold that comes back on every node. Step 1, orchestrator: the investigator says environment, so g4 may now be run again at the same HEAD (e239e9a), keeping each run's folder and probe.log. A pass then counts only if its probe.log has no hold over 1 s on the probe's own server while a test ran. Step 2, for David, since it is his host: F11-2.3 is still open (run once, inconclusive). Take the e2e processes (dotnet for the API, node, and Playwright's Chromium) out of the host network filter's traffic interception, not only its scanning, or turn the filter off for a g4 run. Then run g4 three times at the same HEAD. If the probe's own server still stalls with the filter out of the path, the next finding names a different host part, with that run's probe.log as evidence. Separate from this finding: the 664.63 kB initial bundle is over David's 650 kB warning budget (angular.json:39). The orchestrator may want to raise it at review or QA.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F5-1.1",
+      "rule_id": "USER-2",
+      "effect": "tightens",
+      "given": "David's host with the e2e processes (the API's dotnet, node and Playwright's Chromium) taken out of the network filter's traffic interception, not only its scanning, at HEAD e239e9a or the next F5 HEAD with the same sign-in and probe code",
+      "when": "g4 (npm run e2e -- --ignore-snapshots) runs three times in a row",
+      "then": "each run passes 252 of 252, including 'admin-resource · ready · 1440' and 'admin-resources · ready · 1440' as the first tests on the two workers, and none of the journeys is left not run. Each run's probe.log shows no ask to the probe's own loopback server (127.0.0.1:<probe port>/probe) taking over 1000 ms while the API was up",
+      "testable": false,
+      "untestable_reason": "The cause is the host's network filter configuration, which lives outside the repo. Only reruns of the gate on David's machine after he changes it can show it. A tester cannot write a failing test for it against HEAD, and the test-side criteria (bounded sign-in naming held requests, probe.log per run) already exist and passed under F11/2."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "e2e",
+    "uicheck",
+    "environment",
+    "windows-host",
+    "loopback",
+    "network-filter",
+    "sign-in",
+    "demo-picker",
+    "probe",
+    "parallel-workers",
+    "admin-resource"
+  ],
+  "lesson": "When an e2e sign-in names held static files and probe.log shows the probe's own loopback server stalling in the same window, call it environment, not code, and route it to David's host step rather than to a tester or builder."
+}

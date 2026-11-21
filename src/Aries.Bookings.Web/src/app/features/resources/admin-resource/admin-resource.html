@@ -219,6 +219,10 @@
       }
     </section>
 
+    @if (!loadProblem()) {
+      <app-resource-rules [resourceId]="id()" [resource]="resource()" [held]="save.busy()" />
+    }
+
     @if (resource(); as current) {
       @if (retireStep() !== 'none') {
         <section class="s-stack" data-region="retire" data-req="RES-2" aria-labelledby="rs-retire-title" [attr.aria-busy]="retireStep() === 'preview' && !future() && !futureProblem() ? 'true' : null">

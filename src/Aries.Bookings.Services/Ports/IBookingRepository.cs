@@ -21,6 +21,12 @@ public interface IBookingRepository
     /// <summary>RES-2: the active bookings on the resource that start after <paramref name="now"/>.</summary>
     Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct);
 
+    /// <summary>
+    /// CON-8: the bookings for <paramref name="userId"/> on resources of <paramref name="typeCode"/> that are active and
+    /// start after <paramref name="now"/> (index <c>(for_user_id, starts_at)</c>, data-model C6).
+    /// </summary>
+    Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct);
+
     /// <summary>Stages the insert; the use case's one <c>IUnitOfWork.SaveChangesAsync</c> writes it.</summary>
     void Add(Booking booking);
 

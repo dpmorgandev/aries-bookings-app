@@ -154,6 +154,19 @@ alternatives are worth offering.
    | 422 BOOK-2, one violation each | `Rule not met` | `The start {at} has already passed. Choose a start from now on.` · `The booking ends at {end}, which is not after its start at {start}. Choose an end after the start.` (a block: `The block ends at …`) · `The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.` · the same for `The end {at}` ({at} = London `24/11/2026 14:10`) |
    | 422 RES-2, a booking or block on a retired resource | `Rule not met` | `{name} is retired, so it can't be booked. Pick a resource that is still active.` |
    | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
+   | 422 CON-1, `POST`/`PUT /api/bookings` (F5, David 2026-11-20) | `Booking too long` | `{asked} h asked; {resource} allows at most {most} h. Shorten the booking or pick another room.` |
+   | 422 CON-2, a booking's own notice | `Too little notice` | `{resource} needs {notice} h notice; this starts in {in} h. Pick a later start.` |
+   | 422 CON-2, catering notice (RES-4) | `Too little notice` | `Catering needs {notice} h notice; this meeting starts in {in} h. Remove the catering or move the meeting.` |
+   | 422 CON-3 | `Too far ahead` | `{resource} can be booked up to {days} days ahead; {date} is further. Pick an earlier date.` |
+   | 422 CON-4 | `Outside booking hours` | `{resource} can be booked {window}; {slot} ends outside it. Move it inside those hours.` ({window} as CON-10 words it; {slot} in London time. Fixture `overflow`'s "runs outside it" is a known difference) |
+   | 422 CON-5, attendees or catering headcount | `Too many people` | `{n} people asked; {resource} seats {seats}. Pick a larger room or invite fewer people.` |
+   | 422 CON-6 | `Drivers only` | `{resource} can be booked by drivers only, and {user} is not marked as a driver. Ask an admin to mark you as a driver, or book a room.` ({user} = the for user's name) |
+   | 422 CON-8 | `Booking limit reached` | `{user} already has {count} future {type} bookings, the most allowed. Cancel one, or pick another day.` |
+   | 422 RES-4, a retired catering item | `Rule not met` | `{item} is no longer on the menu. Pick another item.` |
+   | 422 RES-4, catering on a booking that is not a room | `Rule not met` | `Catering goes with a room booking, not a {type}. Remove the catering.` |
+   | 409 CON-9, approval or rejection of a booking that is not pending | `Conflict` | `This booking is {status}, so it can't be approved or rejected. Only a pending booking can.` |
+   | 409 RES-4, `POST /api/catering-items/{id}/retirement` twice | `Conflict` | `{item} is already retired, so nothing changed.` |
+   | CON-11 preview violations | — | the same rows' details, with the proposed values. A single violation's top-level `detail` is its own message (C2.4); fixture `car-422`'s "1 rule failed." is a known difference. Fixture `overflow`'s BOOK-2 "ends on another day" has no rule behind it and is dropped from that state |
 
 **409 example** (BOOK-1):
 ```json
@@ -211,9 +224,9 @@ No `alternatives` here: CON-1 is not in C2.5's list, because another slot or res
 | 401 / 403 | C3 |
 | 404 | unknown id |
 | 403 (ownership) | a Member acting on, or reading, another user's booking (`Forbidden`, BOOK-4 / USER-2) |
-| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired, RES-5 changing a block (F4/8); an `Idempotency-Key` still in progress (C11) |
+| 409 | state conflicts: USER-1 duplicate email, RES-1 duplicate name, BOOK-1 overlap, BOOK-4 already cancelled, USER-3 already deactivated, RES-2 already retired, RES-5 changing a block (F4/8), CON-9 approving or rejecting a booking that is not pending, RES-4 retiring a catering item already retired (F5, David 2026-11-20); an `Idempotency-Key` still in progress (C11) |
 | 413 / 429 / 500 | C1.6, C3.8, C2.7 |
-| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, CON-9, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
+| 422 | every other numbered rule, all at once: BOOK-2, BOOK-3 (CON-1..8), BOOK-4 missing admin reason, RES-2 booking a retired resource, RES-4 catering rules, USER-3 own deactivation and USER-1 own demotion (C8.2) (USER-3 on a write is 403, C3.5); an `Idempotency-Key` reused with a different body (C11) |
 | 503 | assistant without a key or OpenAI unreachable (assistant.spec) |
 
 Order per request (each step returns on failure; architecture C4): 400 shape → 401 → 403 role → idempotency on
@@ -277,7 +290,7 @@ Roles: **Anon**, **Any** (signed in), **Admin**, **Owner/Admin** (the booker, or
 | `POST /api/resources/{id}/retirement` `{reason}` | Admin | 200 `{resource, affectedBookings: Booking[]}`; 409 RES-2 |
 | `POST /api/resources/{id}/blocks` `{start, end, reason, cancelClashes}` (`Idempotency-Key`, C11) | Admin | `cancelClashes: false` (default) with clashes: 409 BOOK-1 listing `clashingBookings[]`, nothing written. `true`: 201 `{block: Booking, clashingBookings: Booking[]}`, those bookings cancelled with the block's reason in the same transaction (RES-5, data-model C5); 422 BOOK-2 |
 | `GET /api/catering-items` | Any | 200 `CateringItem[]` (active only for members) |
-| `POST /api/catering-items`, `PUT /api/catering-items/{id}`, `POST /api/catering-items/{id}/retirement` | Admin | 201 / 200 |
+| `POST /api/catering-items`, `PUT /api/catering-items/{id}`, `POST /api/catering-items/{id}/retirement` | Admin | 201 / 200; the retirement body is `{reason?}`, reason optional (the signed catering-items region has no reason field; F5, David 2026-11-20) |
 
 A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/bookings/{id}/cancellation` and is never changed. `PUT /api/bookings/{id}` on a block, active or not, is 409 `ruleId: "RES-5"`, title `Conflict`, detail `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` ({resource} = the block's resource name). It is checked after 404 and 403 ownership and before any other 409 or 422, with no `alternatives`, nothing written and no audit entry (F4/8).
 
@@ -296,6 +309,8 @@ resources free for `[start, end)` and allowed for this user (every CON rule pass
 | `PUT /api/resources/{id}/constraints` | Admin | 200 `ConstraintSet`; 422 on an invalid value |
 | `GET`/`PUT /api/resource-types/{type}/constraints` | Admin | the type defaults, same shapes |
 | `POST /api/resources/{id}/constraint-previews` body `ConstraintSet` | Admin | 200 `{brokenBookings: [{booking, violations: [{ruleId, detail}]}]}`, nothing saved (CON-11) |
+| `POST /api/resource-types/{type}/constraint-previews` body `ConstraintSet` | Admin | 200, the same shape: every resource of the type whose effective set takes the type default for a kind, checked with the proposed set (CON-11; F5, David 2026-11-20) |
+| `GET /api/resource-types/{type}/rules?start=&end=` | Any | 200 `RuleText[]` of the type defaults (CON-10). `start` and `end` are optional. Send both or neither: one alone is 400 naming the missing one, and both are validated as C8.4's are. With no slot every item is `{ruleId, text}`. With a slot, the CON-4 item also carries `outside` (bool): the domain's own CON-4 check of `[start, end)` against the type's default window (open days, Europe/London, a midnight close joins the next open day). It also carries `opens` and `closes` (`HH:mm` London) of that window on the start's London day, both null when that day is closed. A type with no CON-4 default has no CON-4 item. Find's out-of-hours line shows only when the availability search is empty and this item says `outside: true`. It draws its strip from `opens` and `closes` and never reads times out of `text` (web-architecture C4.3; F5/4) |
 
 `ConstraintSet` fields are owned by data-model (one optional field per CON rule).
 

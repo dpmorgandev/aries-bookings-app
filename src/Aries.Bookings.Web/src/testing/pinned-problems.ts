@@ -155,4 +155,35 @@ export const PINNED_PROBLEMS = {
   /** 422 RES-2, booking Thames once it is retired. */
   resourceRetired: oneViolation('RES-2', "Thames is retired, so it can't be booked. Pick a resource that is still active.",
     '/api/bookings', '00-c2-8-res-2-422'),
+
+  // --- F5 (api-contract C2.8, commit c4004e0; the red API pins them in SignedWords.cs, commit 936cd2e). ----------
+
+  /** 422 CON-1 and CON-4 at once (fixture violations-422): Thames, Wed 25/11/2026 16:00–21:00 for 6. Two violations,
+   * so the top-level detail is "2 rules failed." and the title is the first rule's (C2.4); CON-1 is not in C2.5's
+   * list, so no `alternatives`. */
+  twoRulesBroken: {
+    type: '/problems/con-1', title: 'Booking too long', status: 422, detail: '2 rules failed.', instance: '/api/bookings',
+    ruleId: 'CON-1', traceId: '00-c2-8-con-1-con-4-422',
+    violations: [
+      { ruleId: 'CON-1', detail: '5 h asked; Thames allows at most 4 h. Shorten the booking or pick another room.' },
+      { ruleId: 'CON-4', detail: 'Thames can be booked Mon–Fri 08:00–19:00; 16:00–21:00 ends outside it. Move it inside those hours.' },
+    ],
+  },
+  /** 422 CON-6 alone (fixture car-422): Pool Car 2 for Jordan Lee, who is not a driver. One violation, so the
+   * top-level detail is its own message (C2.4; the fixture's "1 rule failed." is the known difference C2.8 names).
+   * Every violation is CON-6, so `alternatives` is present (C2.5); no car is allowed for a non-driver, so it is empty. */
+  driversOnly: {
+    type: '/problems/con-6', title: 'Drivers only', status: 422,
+    detail: 'Pool Car 2 can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room.',
+    instance: '/api/bookings', ruleId: 'CON-6', traceId: '00-c2-8-con-6-422',
+    violations: [
+      { ruleId: 'CON-6', detail: 'Pool Car 2 can be booked by drivers only, and Jordan Lee is not marked as a driver. Ask an admin to mark you as a driver, or book a room.' },
+    ],
+    alternatives: [],
+  },
+  /** 409 RES-4, seed Fruit bowl retired a second time. */
+  cateringItemAlreadyRetired: {
+    type: '/problems/res-4', title: 'Conflict', status: 409, detail: 'Fruit bowl is already retired, so nothing changed.',
+    instance: '/api/catering-items/00000000-0000-4000-8000-300000000004/retirement', ruleId: 'RES-4', traceId: '00-c2-8-res-4-409',
+  },
 } as const;

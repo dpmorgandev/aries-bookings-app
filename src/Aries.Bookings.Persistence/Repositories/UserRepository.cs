@@ -43,6 +43,10 @@ internal sealed class UserRepository(BookingsDbContext db, TimeProvider clock) :
         return new Page<User>([.. records.Select(UserMapper.ToDomain)], query.PageNumber, query.PageSize, totalCount);
     }
 
+    /// <summary>CON-8 (Q14): the row lock inside the transaction <c>BeginAsync</c> opened; the commit releases it.</summary>
+    public async Task LockAsync(Guid id, CancellationToken ct) =>
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM users WHERE id = {id} FOR UPDATE", ct);
+
     public void Add(User user)
     {
         var record = UserMapper.ToRecord(user);

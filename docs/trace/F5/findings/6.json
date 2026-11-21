@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": "F5/6",
+  "node": "F5",
+  "k": 6,
+  "rules": [
+    "AUDIT-1"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R2, R10 (docs/trace/F5/verdicts/2-reviewer.json:41-48, :113-120); round 1 R7, R8 and S5; the Also in findings/3.json",
+  "what_failed": "Expected: every constraint write gets an AUDIT-1 entry whose 'what' names the entity that changed (AUDIT-1: 'what (action, entity, and the fields before → after)'). Found: PUT /api/resource-types/{type}/constraints writes a constraint.set or constraint.removed entry with a fresh random entity_id that matches no row, and resource_id null. Nothing in the entry names the type. Take an entry with changes {CON-2: 1440 min → 1441 min}: it could belong to the Room, Car or Catering defaults. The same write also reads the clock a second time and makes the constraint row ids in Persistence (R10).",
+  "root_cause": "The contracts do not decide what entity_id names for a Constraint entry, and they give a type-default entry nowhere to name its type. The code filled that gap with a random value. Here is what the contract says. data-model C8 (docs/contracts/data-model.md:123-124) reads 'entity_type text (User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem), entity_id uuid,' and 'resource_id uuid null (the resource the change concerns, for AUDIT-2's filter)'. It names the column's type and nothing else. No line says which uuid fills it for a Constraint entry. A type's key is text: resource_types has 'PK code' (data-model.md:95). The only uuid nearby is the constraints row's id (data-model.md:97: 'constraints | id uuid, resource_type_code text null, resource_id uuid null, kind text, ...'). C8 never ties entity_id to it, and C8 has no column for a type. There is also a conflict that leaves even constraints.id undecided for a removed kind. C6 says 'Nothing is ever deleted, apart from expired idempotency_keys rows' (data-model.md:105). Yet a removed kind's row is deleted (src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:48), so a constraint.removed entry keyed by that row's id would point at a row that is gone. With nothing decided, the code improvised. SetForTypeAsync audits under new AuditTarget(\"constraint\", \"Constraint\", Guid.CreateVersion7(now)) with no resource id (src/Aries.Bookings.Services/ConstraintService.cs:83), and Stage copies that into every entry (:224). The resource path uses the resource's id as the Constraint entity_id (:47). That is a resources uuid under entity_type Constraint, which the contract does not decide either. Services could not have used the row id even if it wanted to. Domain constraints carry no id (src/Aries.Bookings.Domain/Constraints/Constraint.cs:10). The port takes only the set (src/Aries.Bookings.Services/Ports/IConstraintRepository.cs:21, :24). The repository has its own TimeProvider (ConstraintRepository.cs:14), reads it a second time (:46), makes new row ids there (:54) and stamps updated_at with that second now (:60). That breaks architecture Time, which says 'reads var now = clock.GetUtcNow(); once' and new ids are 'Guid.CreateVersion7(now), made in Services' (docs/contracts/architecture.md:98, :102). The tests worked around the missing id rather than pinning it. tests/Aries.Bookings.Api.Tests/Support/ActivityRows.cs:6 finds F5's entries 'by what they did rather than by entity id, for F5's writes whose entity id the API does not return'. The brief is not the cause. Prompt 05 says only that 'each kind changed writes one constraint.set or constraint.removed entry' (docs/trace/F5/prompts/05-api-builder.md:78-79). It could not pass on a decision the contract never makes. The reviewer says the contract already gives constraints.id to use. That fits the pattern of the other entity types, but no line states it. It also leaves the type unnamed once a removed row is gone. So David must decide before a tester can pin it.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "constraint-audit-entity-id-undecided-type-scope-unnamed-ids-made-in-persistence",
+  "layer": "services",
+  "files": [
+    "docs/contracts/data-model.md:95",
+    "docs/contracts/data-model.md:97",
+    "docs/contracts/data-model.md:105",
+    "docs/contracts/data-model.md:123",
+    "docs/contracts/data-model.md:124",
+    "docs/contracts/architecture.md:98",
+    "docs/contracts/architecture.md:102",
+    "src/Aries.Bookings.Services/ConstraintService.cs:47",
+    "src/Aries.Bookings.Services/ConstraintService.cs:83",
+    "src/Aries.Bookings.Services/ConstraintService.cs:224",
+    "src/Aries.Bookings.Services/AuditTarget.cs:4",
+    "src/Aries.Bookings.Services/Ports/IConstraintRepository.cs:21",
+    "src/Aries.Bookings.Services/Ports/IConstraintRepository.cs:24",
+    "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:14",
+    "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:46",
+    "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:48",
+    "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:54",
+    "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs:60",
+    "src/Aries.Bookings.Domain/Constraints/Constraint.cs:10",
+    "tests/Aries.Bookings.Api.Tests/Support/ActivityRows.cs:6",
+    "docs/trace/F5/prompts/05-api-builder.md:78"
+  ],
+  "proposed_fix": "First David decides the spec_fix wording (the orchestrator maps it to the data-model spec and re-extracts the contracts). Then the code follows it. 1. Migration: add audit_entries.resource_type_code text null. 2. Port: SetForResource and SetForType take now. They also get each kind's row id, chosen in Services: the existing row's id when that (scope, kind) row exists, else Guid.CreateVersion7(now) made in ConstraintService. To get the existing ids, the scope read returns each kind's row id beside its value. The domain Constraint records stay free of ids, for example through a small Services-side type that pairs kind and row id. 3. ConstraintRepository drops its TimeProvider. It stamps updated_at with the now it is given and uses the ids it is given, so it never calls GetUtcNow or CreateVersion7. 4. Stage builds one target per changed kind. entity_id is that kind's row id: the written row for set, the row that held the value for removed. resource_id is the resource on the resource path and null on the type path. resource_type_code is the type on the type path and null on the resource path. Extend AuditTarget, the audit mapper and the record to carry the type code. Keep one entry per changed kind and one SaveChangesAsync. Do not take on F5/5's CON-6 work here. One trade-off for David: if he wants a resource page's activity link (api-contract C8.8, 'links here with entityId set') to keep finding its constraint changes by entityId, the alternative is to keep entity_id as the resource's id on the resource path. Only the type path would then use the row id, with resource_type_code. The recommended wording instead uses the row id on both paths and leaves 'concerns this resource' to resource_id, which C8 already says is 'for AUDIT-2's filter'.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F5-6.1",
+      "rule_id": "AUDIT-1",
+      "effect": "adds",
+      "given": "Api.Tests on real Postgres with data-model C10's type defaults inserted, so Catering has a MinNotice row of 1440 minutes. Its constraints.id X is read from the table. A signed-in Admin. The count of constraint.set entries is taken",
+      "when": "The Admin sends PUT /api/resource-types/Catering/constraints with {\"minNoticeMinutes\":1441}",
+      "then": "The response is 200. The Catering MinNotice row still has id X and now holds 1441. Exactly one new constraint.set entry exists. It has entity_type Constraint, entity_id X, resource_id null and resource_type_code 'Catering', and its CON-2 change reads before 1440 and after 1441. At HEAD its entity_id matches no constraints row and no column names Catering",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-6.2",
+      "rule_id": "AUDIT-1",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres with the type defaults inserted. The Room type has no Buffer row. A signed-in Admin",
+      "when": "The Admin sends PUT /api/resource-types/Room/constraints with Room's current CON-1, CON-3 and CON-4 values unchanged plus {\"bufferMinutes\":15}",
+      "then": "The response is 200. A new constraints row with resource_type_code 'Room' and kind 'Buffer' exists, with id Y. Exactly one new constraint.set entry exists, with entity_id Y, resource_id null and resource_type_code 'Room'. Row Y's updated_at equals that entry's occurred_at exactly, which shows a single now for the use case. Y is a version-7 uuid whose timestamp is that same instant to the millisecond. At HEAD the entry's entity_id is not Y, and updated_at comes from a second clock read",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-6.3",
+      "rule_id": "AUDIT-1",
+      "effect": "adds",
+      "given": "Api.Tests on real Postgres with the type defaults inserted. The Room type has a Horizon (CON-3) row whose id Z is read from the table. A signed-in Admin",
+      "when": "The Admin sends PUT /api/resource-types/Room/constraints with Room's current CON-1 and CON-4 values and horizonDays null",
+      "then": "The response is 200 and no Room Horizon row remains. Exactly one new constraint.removed entry exists, with entity_id Z, resource_id null and resource_type_code 'Room'. Its CON-3 change has after null. No constraint.set entry is written for CON-1 or CON-4",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-6.4",
+      "rule_id": "AUDIT-1",
+      "effect": "changes",
+      "given": "Api.Tests on real Postgres. Room Larch has its own MaxDuration row of 100 minutes, and that row's id W is read from the table. A signed-in Admin",
+      "when": "The Admin sends PUT /api/resources/{Larch}/constraints with {\"maxDurationMinutes\":102}",
+      "then": "The response is 200. Exactly one new constraint.set entry exists, with entity_type Constraint, entity_id W, resource_id Larch's id and resource_type_code null. At HEAD its entity_id is Larch's resource id, not W",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/data-model.md",
+    "quote": "entity_type text (User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem), entity_id uuid,",
+    "new_wording": "entity_type text (User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem), entity_id uuid (the id of the changed row in its own table; for Constraint, the constraints.id of the (scope, kind) row), resource_type_code text null (set only on a type-default Constraint entry: the type whose default changed). Add this bullet after the action list: '- constraint.set|removed: one entry per changed kind. entity_id is that kind's constraints.id: the row written for set, the row that held the value for removed. A resource's own constraint sets resource_id to the resource and resource_type_code null. A type default sets resource_id null and resource_type_code to the type (Room, Car or Catering). Services makes a new row's id with Guid.CreateVersion7(now) and passes the row ids and now to the repository, so the entry and the row share one id and one instant.' Also amend C6 (data-model.md:105), 'Nothing is ever deleted, apart from expired idempotency_keys rows', to add: 'and a constraints row whose kind a PUT removes; its constraint.removed entry keeps the row's id and scope'"
+  },
+  "tags": [
+    "services",
+    "persistence",
+    "audit-1",
+    "constraints",
+    "type-defaults",
+    "entity-id",
+    "time",
+    "ids-in-services",
+    "spec-gap",
+    "data-model-c8"
+  ],
+  "lesson": "Before auditing a write to something with no uuid of its own, have the contract say what entity_id names and how the entry names its scope. Make row ids and now once in Services and pass them to the repository."
+}

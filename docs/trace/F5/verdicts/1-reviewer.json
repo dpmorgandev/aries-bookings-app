@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F5",
+  "round": 1,
+  "head_sha": "5ece15e7a56864ced06acfb5e970e01fa1f6bcc6",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "CON-1",
+    "CON-2",
+    "CON-3",
+    "CON-4",
+    "CON-5",
+    "CON-6",
+    "CON-7",
+    "CON-8",
+    "CON-10",
+    "BOOK-3",
+    "RES-4",
+    "CON-9",
+    "CON-11",
+    "BOOK-10",
+    "RES-3",
+    "BOOK-1",
+    "BOOK-5",
+    "AUDIT-1",
+    "UX-3"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "CON-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 48,
+      "what": "PUT saves only if a kind's CON-10 words change. Hours() rounds to one decimal, so 100 to 102 min or 1440 to 1441 min writes nothing, yet the PUT answers 200 with the unsaved value.",
+      "why": "api-contract C8.5 says PUT replaces the scope's set and answers 200 ConstraintSet, and data-model C3 enforces the stored minutes. The API reports a CON-1/CON-2 value it never stored, while bookings are still checked against the old one. AUDIT-1 records lossy words, not the values. Same at line 84 for type defaults. The tests only use whole-hour values, so they miss it."
+    },
+    {
+      "id": "R2",
+      "rule_id": "CON-4",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts",
+      "line": 166,
+      "what": "Find decides 'outside hours' in the browser by parsing HH:mm–HH:mm from the CON-4 words (open-hours.ts:32). It ignores the open days and is wrong across midnight (18:00–01:00) and for a 00:00 close.",
+      "why": "web-architecture C4.3: the UI never checks constraints and shows only what the API returns. This is a CON-4 check, and a wrong one. The cause may be the contract: the type-rules route gives words, not a verdict on the asked slot."
+    },
+    {
+      "id": "R3",
+      "rule_id": "CON-10",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.ts",
+      "line": 168,
+      "what": "A failed GET /api/resource-types/{type}/rules is swallowed (error: () => undefined). The user sees the plain empty state with no sign the rules read failed.",
+      "why": "Lesson F3/11 and code-quality Errors: problems reach the user (C7). No empty error handler may hide a problem."
+    },
+    {
+      "id": "R4",
+      "rule_id": "BOOK-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingService.cs",
+      "line": 39,
+      "what": "The F4 6-argument constructor, NoConstraintsOrCatering (a production fake that throws on writes) and Booking's old bufferMinutes Create/Change overloads remain only for pre-F5 tests.",
+      "why": "code-quality (dead code, speculative generality) and dotnet-api (no implementation kept for testing). Prompt 05 told the builder to drop the old constructor. If a port registration is ever missing, DI silently falls back to a service that enforces no constraints. The fix belongs on the test side: move the old tests to the new constructor without weakening them."
+    },
+    {
+      "id": "R5",
+      "rule_id": "CON-8",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/Ports/IUnitOfWork.cs",
+      "line": 15,
+      "what": "RollbackAsync is a default interface method that does nothing. It exists so FakeUnitOfWork compiles, and no Services test checks that a refused create or change lets the CON-8 lock go.",
+      "why": "code-quality speculative generality: a silent default on a port with no second user. An implementer that forgets it compiles and keeps the transaction open. dotnet-api: interfaces only at real seams."
+    },
+    {
+      "id": "R6",
+      "rule_id": "CON-11",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 166,
+      "what": "The preview runs a user read and a per-user bookings query inside the loop over future bookings (HeldByAsync). The type preview also runs ListFutureActiveAsync once per resource (line 145).",
+      "why": "dotnet-api EF Core: no N+1, never a query inside a loop over results. Review checklist section 7."
+    },
+    {
+      "id": "R7",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 83,
+      "what": "A type-default constraint change is logged with a fresh random UUID as its entity id. The id names nothing, so the type's constraint history can't be found by entityId.",
+      "why": "data-model C8: entity_id identifies the changed entity. AUDIT-1 'what' and AUDIT-2's entityId filter both depend on it."
+    },
+    {
+      "id": "R8",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs",
+      "line": 46,
+      "what": "Replace reads the clock again for updated_at and makes new constraint row ids in Persistence. This is a second GetUtcNow in the PUT use case.",
+      "why": "architecture Time: each use case reads now once and passes it down, and new ids are Guid.CreateVersion7(now) made in Services."
+    },
+    {
+      "id": "R9",
+      "rule_id": "CON-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Constraints/ConstraintsEndpointTests.cs",
+      "line": 136,
+      "what": "None of F5's nine new body routes is tested with a raw empty body or a literal null for a 400 keyed exactly $. The routes are constraints, previews, catering items, approval and rejection.",
+      "why": "Lesson F3/14 (in the prompt) is not applied: test 400 keys with a raw empty body and a literal null as well as with objects. The nine routes: PUT constraints (resource, type), POST previews (resource, type), POST/PUT catering-items, catering retirement, approval, rejection."
+    },
+    {
+      "id": "R10",
+      "rule_id": "UX-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/angular.json",
+      "line": 39,
+      "what": "The initial web bundle is 669 kB, over the 650 kB maximumWarning budget. The build passes only because the error limit is 1 MB.",
+      "why": "The project's own bundle budget. It doesn't fail g1, so this is polish to collect for F8."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 5f7b9da (the packet commit), but the hook names HEAD 5ece15e (the round-1 prompt commit, which touches docs/trace only), so this verdict uses 5ece15e. The findings were judged on the code at 5f7b9da, which is the same code.",
+    "Orchestrator point 1: R4. Point 2: R5. Both are P2: no current defect, but each leaves a silent fail-open path in production code.",
+    "Point 3: the Board Room's RequiresApproval seed row matches data-model C10 ('Board Room carries CON-9 only if CON-9 ships'). CON-9 is built here and nothing is cut, so it is in order.",
+    "Point 4: ParityOptions.ruledLines (tests/Aries.Bookings.Web.UiCheck/parity.ts:190-243) is scoped per state. It fails if a ruled line is no longer on the signed page, compares the contract's words exactly, and asserts a dropped line is absent. This is C2.8's recorded ruling, not a weakening of check 7, though it goes beyond prompt 07's five items. The rule-chip change compares the element's text exactly and is not a weakening either.",
+    "Point 5: R2 (P1) and R3 (P2).",
+    "Point 6: after the refactor commits, g1-g5 ran again at 7643397 (gates.log 20:26-21:15, g4 252/252, ratchet exit 0). This is sufficient.",
+    "Point 7: tests/rule-counts.json is uncommitted in the tree, as gates.log 20:20:50 says. No reviewer finding. Because every roles check fell back to the whole tree, the roles evidence is weaker than a --since baseline.",
+    "Point 8: R10.",
+    "Point 9: '{status}' in lower case matches C9's wire values (active, pending, cancelled; a Rejected row reads cancelled). '3.5 h' and '18:00–01:00' match prompt 05 and the C2.8 slot form. '{type}' is the wire value ('2 future Car bookings', 'not a Car'), consistent with RES-1's 'A Room needs…'. But it reads differently from CON-10's lower-case 'future car bookings'. A voice nit, not a finding.",
+    "I have no git tool in this dispatch, so I could not read per-commit diffs. The TDD checks rest on the Step trailers (red 63bbdeb before green 9c6e9b9; red web 916f328 and 79ce5a1 before green web e619f6f), the prompts and gates.log. I could not confirm that the refactor commits 236f07c and 7643397 touch no test, or that the post-red test commits (152e6d9 web fixes, e239e9a format) weakened nothing. The orchestrator should diff those against their red parents.",
+    "Every red-api gate line (gates.log 15:57-16:00 and 17:17-17:19) records exit 0 with no failed count. gates.log alone doesn't show that the .NET red tests failed on assertions at red.",
+    "No NotImplementedException, innerHTML, bypassSecurityTrust, banned clock call or catch-all exists in src at HEAD. Only the new migration and the model snapshot changed under Migrations/. The CON-8 lock is taken after begin and before the count, and is proven on real Postgres (QuotaConcurrencyTests). The 422 collects every CON violation before BOOK-1's overlap check (ConstrainedBookingEndpointTests 'A_taken_slot_outside_the_window_is_422_CON_4_not_409')."
+  ]
+}

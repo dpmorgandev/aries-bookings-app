@@ -23,8 +23,8 @@ when that role's token is missing or expires within a minute, because the API al
 
 A refused sign-in is never stored as a token. On a 429 the script waits for `Retry-After` and tries once more; if that
 is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
-again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2, `F10 skeleton live` 2,
-the whole collection 4. No password or key is stored in these files.
+again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2,
+`F5 constraints and catering` 2, `F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
 
@@ -49,6 +49,16 @@ adds a room named with the run's timestamp and books it three weeks ahead on a w
 BOOK-1's 409 and its alternatives, books an offered time, moves and cancels a booking, blocks the room (RES-5, the
 clash cancelled with the block's reason, the same Idempotency-Key replayed), lifts the block, and ends by cancelling
 its last booking and retiring the room, so it can run again against the same database.
+
+`F5 constraints and catering` runs in order and runs as Admin or Member through `X-Sign-In-As`, one sign-in each. It
+needs the demo seed's type defaults (rooms 4 h, Mon-Fri 08:00-19:00). It writes: each run adds a room and a menu item
+named with the run's timestamp, reads the room's rules (CON-10), previews a limit that saves nothing (CON-11), reads
+the Room type's rules and previews a tighter Room default that saves nothing either (CON-10, CON-11), sets
+the room's own limit and meets one 422 listing CON-1 and CON-4 (BOOK-3), CON-4 and CON-5 alone, books lunch with
+catering and cancels it (RES-4, the order cancelled with it), makes the room need approval and approves a Pending
+booking (CON-9), then clears the room's own constraints, cancels every booking, retires the item and retires the room,
+so it can run again against the same database. Its times are UTC with `Z` and sit inside (or outside) 08:00-19:00
+London in winter and summer time alike.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its

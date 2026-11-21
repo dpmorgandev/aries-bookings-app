@@ -23,6 +23,7 @@ public static class BookingAlternatives
     /// <param name="bookings">Bookings and blocks on <paramref name="resource"/> and the candidates around that day.</param>
     /// <param name="ignoreBookingId">The booking being changed (BOOK-5), which never blocks its own alternatives.</param>
     /// <param name="now">The use case's one reading of the clock.</param>
+    /// <param name="context">With constraints: the user and each resource's effective set an offer must also pass (CON-1..8, CON-7's buffer).</param>
     public static IReadOnlyList<Alternative> Find(
         Resource resource,
         DateTimeOffset start,
@@ -32,18 +33,33 @@ public static class BookingAlternatives
         IReadOnlyList<Resource> candidates,
         IReadOnlyList<Booking> bookings,
         Guid? ignoreBookingId,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        AlternativeContext? context = null)
     {
         var holding = bookings.Where(booking => booking.IsActive && booking.Id != ignoreBookingId).ToList();
+        var offer = new Offer(attendees, ignoreBookingId ?? Guid.Empty, now, holding, context);
         return
         [
-            .. SameResourceOtherTimes(resource, start, end, holding, now),
-            .. OtherResourcesSameTime(resource, start, end, attendees, features, candidates, holding, now),
+            .. SameResourceOtherTimes(resource, start, end, offer),
+            .. OtherResourcesSameTime(resource, start, end, features, candidates, offer),
         ];
     }
 
-    private static IEnumerable<Alternative> SameResourceOtherTimes(
-        Resource resource, DateTimeOffset start, DateTimeOffset end, List<Booking> holding, DateTimeOffset now)
+    /// <summary>What every offer is checked against: the bookings holding time, and the constraints (when there are any).</summary>
+    private sealed record Offer(int? Attendees, Guid BookingId, DateTimeOffset Now, List<Booking> Holding, AlternativeContext? Context)
+    {
+        public bool IsValid(Resource resource, DateTimeOffset from, DateTimeOffset to) =>
+            IsFree(resource, from, to) && (Context?.Allows(resource, BookingId, from, to, Attendees, Now) ?? true);
+
+        /// <summary>Free when nothing held overlaps <c>[from, to + the resource's buffer)</c> (CON-7 trails the end).</summary>
+        private bool IsFree(Resource resource, DateTimeOffset from, DateTimeOffset to)
+        {
+            var until = to.AddMinutes(Context?.BufferOf(resource) ?? 0);
+            return !Holding.Any(booking => booking.ResourceId == resource.Id && booking.Start < until && booking.OccupiedUntil > from);
+        }
+    }
+
+    private static IEnumerable<Alternative> SameResourceOtherTimes(Resource resource, DateTimeOffset start, DateTimeOffset end, Offer offer)
     {
         var length = end - start;
         if (resource.IsRetired || length <= TimeSpan.Zero)
@@ -57,7 +73,7 @@ public static class BookingAlternatives
         var slotCount = (int)((dayEnd - dayStart - length) / OfficeTime.Grid) + 1;
         return Enumerable.Range(0, Math.Max(slotCount, 0))
             .Select(step => dayStart + (step * OfficeTime.Grid))
-            .Where(slotStart => slotStart != start && slotStart >= now && IsFree(resource.Id, slotStart, slotStart + length, holding))
+            .Where(slotStart => slotStart != start && slotStart >= offer.Now && offer.IsValid(resource, slotStart, slotStart + length))
             .OrderBy(slotStart => (slotStart - start).Duration())
             .ThenBy(slotStart => slotStart)
             .Take(MaxPerKind)
@@ -69,23 +85,18 @@ public static class BookingAlternatives
         Resource resource,
         DateTimeOffset start,
         DateTimeOffset end,
-        int? attendees,
         IReadOnlySet<RoomFeature> features,
         IReadOnlyList<Resource> candidates,
-        List<Booking> holding,
-        DateTimeOffset now) =>
-        start < now
+        Offer offer) =>
+        start < offer.Now
             ? []
             : candidates
                 .Where(candidate => candidate.Id != resource.Id && candidate.TypeCode == resource.TypeCode && !candidate.IsRetired)
-                .Where(candidate => (candidate.Seats ?? 0) >= (attendees ?? 0) && features.IsSubsetOf(candidate.Features))
-                .Where(candidate => IsFree(candidate.Id, start, end, holding))
+                .Where(candidate => (candidate.Seats ?? 0) >= (offer.Attendees ?? 0) && features.IsSubsetOf(candidate.Features))
+                .Where(candidate => offer.IsValid(candidate, start, end))
                 .OrderBy(candidate => candidate.Seats)
                 .ThenBy(candidate => candidate.Name, StringComparer.Ordinal)
                 .Take(MaxPerKind)
                 .Select(candidate => new Alternative(
                     AlternativeKind.OtherResourceSameTime, candidate.Id, candidate.Name, start, end, candidate.Seats));
-
-    private static bool IsFree(Guid resourceId, DateTimeOffset from, DateTimeOffset to, List<Booking> holding) =>
-        !holding.Any(booking => booking.ResourceId == resourceId && booking.Start < to && booking.OccupiedUntil > from);
 }

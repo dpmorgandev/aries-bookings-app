@@ -6,6 +6,7 @@ using Aries.Bookings.Api.Filters;
 using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -106,6 +107,36 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
     public async Task<IActionResult> Cancel(Guid id, CancelBookingRequest request, CancellationToken ct)
     {
         var result = await bookings.CancelAsync(actors.Current, id, request.Reason, ct);
+        return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
+    }
+
+    /// <summary>CON-9: an admin approves a pending booking, which becomes Active.</summary>
+    [HttpPost("{id:guid}/approval")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType<BookingResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemCatalog.MediaType)]
+    public async Task<IActionResult> Approve(Guid id, ApprovalRequest request, CancellationToken ct)
+    {
+        var result = await bookings.ApproveAsync(actors.Current, id, request.Reason, ct);
+        return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
+    }
+
+    /// <summary>CON-9: an admin rejects a pending booking with a reason; it frees its slot and reads as Cancelled.</summary>
+    [HttpPost("{id:guid}/rejection")]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType<BookingResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemCatalog.MediaType)]
+    public async Task<IActionResult> Reject(Guid id, RejectionRequest request, CancellationToken ct)
+    {
+        var result = await bookings.RejectAsync(actors.Current, id, request.Reason, ct);
         return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
     }
 }

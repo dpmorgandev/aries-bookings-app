@@ -16,6 +16,7 @@ import { ApiProblem } from '../../../core/problem/problem';
 import { FieldIssue, fieldIssues, goTo, isBookingClash, shapeIssues } from '../../../core/problem/problem-issues';
 import { WriteAction, writeAction } from '../../../core/write/write-action';
 import { DateField, TimeField } from '../../../kit';
+import { ResourceRules } from './resource-rules/resource-rules';
 
 // The name and seats lines are the signed words of docs/design/screens/admin-resource/violation.html:51-52 (F3/10).
 const SHAPE_MESSAGES = {
@@ -33,11 +34,11 @@ type BlockStep = 'form' | 'preview' | 'done';
 
 const NO_REASON = 'Enter a reason';
 
-/** One resource for an admin (docs/design/screens/admin-resource): edit, retire and block (RES-1, RES-2, RES-5). The
- * constraints, utilisation and history regions belong to later nodes. */
+/** One resource for an admin (docs/design/screens/admin-resource): edit, rules, retire and block (RES-1, RES-2, RES-5,
+ * CON-1..11). The utilisation and history regions belong to later nodes. */
 @Component({
   selector: 'app-admin-resource',
-  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet, LondonDatePipe, LondonTimePipe, DateField, TimeField],
+  imports: [ReactiveFormsModule, RouterLink, NgTemplateOutlet, LondonDatePipe, LondonTimePipe, DateField, TimeField, ResourceRules],
   templateUrl: './admin-resource.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

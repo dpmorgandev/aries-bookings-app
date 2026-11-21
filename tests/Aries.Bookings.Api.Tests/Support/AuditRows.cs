@@ -40,18 +40,22 @@ public sealed record AuditRow(
 /// <summary>AUDIT-1 reads straight from the database, so the tests check what was committed, not what the API says.</summary>
 public static class AuditRows
 {
+    /// <summary>The columns <see cref="ReadAsync"/> reads, in <see cref="AuditRow"/>'s order.</summary>
+    public const string Columns =
+        "id, occurred_at, actor_user_id, on_behalf_of_user_id, channel, action, entity_type, entity_id, resource_id, changes::text, reason";
+
     public static async Task<IReadOnlyList<AuditRow>> ForEntityAsync(ApiFactory factory, Guid entityId, CancellationToken ct)
     {
         await factory.AssertTableExistsAsync("audit_entries", ct);
         await using var connection = await factory.OpenDatabaseAsync(ct);
-        await using var command = new NpgsqlCommand(
-            """
-            SELECT id, occurred_at, actor_user_id, on_behalf_of_user_id, channel, action, entity_type, entity_id,
-                   resource_id, changes::text, reason
-            FROM audit_entries WHERE entity_id = @id ORDER BY id
-            """,
-            connection);
+        await using var command = new NpgsqlCommand($"SELECT {Columns} FROM audit_entries WHERE entity_id = @id ORDER BY id", connection);
         command.Parameters.AddWithValue("id", entityId);
+        return await ReadAsync(command, ct);
+    }
+
+    /// <summary>Reads every row of a <c>SELECT {<see cref="Columns"/>} FROM audit_entries …</c> command as <see cref="AuditRow"/>s.</summary>
+    public static async Task<IReadOnlyList<AuditRow>> ReadAsync(NpgsqlCommand command, CancellationToken ct)
+    {
         var rows = new List<AuditRow>();
         await using var reader = await command.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))

@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { cacheInterceptor } from '../cache/cache.interceptor';
 import { IDEMPOTENCY_KEY, idempotencyInterceptor } from '../write/idempotency.interceptor';
 import { writeAction } from '../write/write-action';
+import { PINNED_PROBLEMS as PINNED } from '../../../testing/pinned-problems';
 import { Resource, ResourceInput, ResourcesService } from './resources.service';
 
 // api-contract C8.3 and C11, web-architecture C5a, testing C9. Rows are seed resources; the new room is variant
@@ -204,5 +205,98 @@ describe('ResourcesService · F4', () => {
     expect(reads[0].request.params.get('resourceId')).toBe(hampstead);
     expect(reads[0].request.params.get('startsAfterNow')).toBe('true');
     expect(reads[0].request.params.has('from'), 'the preview sends no from').toBe(false);
+  });
+});
+
+// F5: the catering menu (RES-4, api-contract C8.3, C9 amendment AC `CateringItem`), reference data through the session
+// cache under `catering-items` (UX-3, web-architecture C5a). Items are seed.json's; the retirement is variant
+// catering-retire's (Fruit bowl). The create and rename bodies are the red API tests' (CateringItemsEndpointTests:
+// `{name, description}`), compared with exact equality (F3/8). The retirement body is `{}`: api-contract C8.3's
+// `{reason?}` makes the reason optional and the signed catering-items region has no reason field (F5, David
+// 2026-11-20). The fixture has no row for an added item, so the red API tests' own values stand in. The refused
+// retirement is C2.8's 409 RES-4 row, word for word. A catering-item write is not one of api-contract C11.1's
+// creates: no Idempotency-Key.
+describe('ResourcesService · F5 catering menu', () => {
+  let resources: ResourcesService;
+  let backend: HttpTestingController;
+  const quietly = { error: () => undefined };
+  const fruitBowl = { id: '00000000-0000-4000-8000-300000000004', name: 'Fruit bowl', description: 'Fruit bowl', retired: false };
+  const coffee = { id: '00000000-0000-4000-8000-300000000001', name: 'Coffee and tea', description: 'Coffee and tea', retired: false };
+  const cheeseBoard = { id: '00000000-0000-4000-8000-3000000f5001', name: 'Cheese board', description: 'Cheese board', retired: false };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor])), provideHttpClientTesting()],
+    });
+    resources = TestBed.inject(ResourcesService);
+    backend = TestBed.inject(HttpTestingController);
+  });
+
+  const menuReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/catering-items');
+
+  it('RES-4 · cateringItems reads GET /api/catering-items and gives the API’s items as sent', () => {
+    let got: unknown;
+    resources.cateringItems().subscribe((items) => (got = items));
+
+    const reads = menuReads();
+    expect(reads.length, 'GET /api/catering-items requests').toBe(1);
+    reads[0].flush([coffee, fruitBowl]);
+    expect(got).toStrictEqual([coffee, fruitBowl]);
+  });
+
+  it('UX-3 · the catering menu is read once per session: a second read sends no request', () => {
+    resources.cateringItems().subscribe(quietly);
+    menuReads().forEach((r) => r.flush([coffee, fruitBowl]));
+    let again: unknown;
+    resources.cateringItems().subscribe((items) => (again = items));
+
+    expect(menuReads().length, 'GET /api/catering-items on the second read').toBe(0);
+    expect(again).toStrictEqual([coffee, fruitBowl]);
+  });
+
+  it('UX-3 · after an item is added (201) the next menu read is fetched fresh', () => {
+    resources.cateringItems().subscribe(quietly);
+    menuReads().forEach((r) => r.flush([coffee, fruitBowl]));
+    resources.addCateringItem({ name: 'Cheese board', description: 'Cheese board' }).subscribe(quietly);
+    backend.expectOne((r) => r.method === 'POST' && r.url === '/api/catering-items').flush(cheeseBoard, { status: 201, statusText: 'Created' });
+    resources.cateringItems().subscribe(quietly);
+
+    expect(menuReads().length, 'GET /api/catering-items after the add').toBe(1);
+  });
+
+  it('UX-3 · a refused retirement (409 RES-4) keeps the cached menu', () => {
+    resources.cateringItems().subscribe(quietly);
+    menuReads().forEach((r) => r.flush([coffee, fruitBowl]));
+    resources.retireCateringItem(fruitBowl.id).subscribe(quietly);
+    backend.expectOne((r) => r.method === 'POST' && r.url === `/api/catering-items/${fruitBowl.id}/retirement`)
+      .flush(PINNED.cateringItemAlreadyRetired, { status: 409, statusText: 'Conflict' });
+    resources.cateringItems().subscribe(quietly);
+
+    expect(menuReads().length, 'GET /api/catering-items after the refused retirement').toBe(0);
+  });
+
+  it('RES-4 · addCateringItem posts exactly {name, description} to /api/catering-items, with no Idempotency-Key', () => {
+    resources.addCateringItem({ name: 'Cheese board', description: 'Cheese board' }).subscribe(quietly);
+
+    const post = backend.expectOne((r) => r.method === 'POST' && r.url === '/api/catering-items');
+    expect(post.request.body).toStrictEqual({ name: 'Cheese board', description: 'Cheese board' });
+    expect(post.request.headers.has('Idempotency-Key'), 'not an api-contract C11.1 create').toBe(false);
+  });
+
+  it('RES-4 · renameCateringItem puts exactly {name, description} to /api/catering-items/{id}', () => {
+    resources.renameCateringItem(fruitBowl.id, { name: 'Deli wraps', description: 'Mixed deli wraps' }).subscribe(quietly);
+
+    const put = backend.expectOne((r) => r.method === 'PUT' && r.url === `/api/catering-items/${fruitBowl.id}`);
+    expect(put.request.body).toStrictEqual({ name: 'Deli wraps', description: 'Mixed deli wraps' });
+  });
+
+  it('RES-4 · retireCateringItem posts exactly {} to /api/catering-items/{id}/retirement (C8.3: the reason is optional, the signed region asks none) and gives the retired item', () => {
+    let got: unknown;
+    resources.retireCateringItem(fruitBowl.id).subscribe((item) => (got = item));
+
+    const post = backend.expectOne((r) => r.method === 'POST' && r.url === `/api/catering-items/${fruitBowl.id}/retirement`);
+    expect(post.request.body).toStrictEqual({});
+    post.flush({ ...fruitBowl, retired: true });
+    expect(got).toStrictEqual({ ...fruitBowl, retired: true });
   });
 });

@@ -7,4 +7,10 @@ public interface IUnitOfWork
     Task BeginAsync(CancellationToken ct);
 
     Task SaveChangesAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Lets go of a transaction <see cref="BeginAsync"/> opened that no save committed, so a refused use case does not
+    /// keep its row locks or swallow the bookkeeping that follows it. Nothing to do when there is none.
+    /// </summary>
+    Task RollbackAsync(CancellationToken ct) => Task.CompletedTask;
 }

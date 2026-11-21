@@ -27,6 +27,11 @@ export class UsersService {
     return this.http.get<Page<User>>('/api/users', { params: { pageSize: LARGEST_PAGE } });
   }
 
+  /** `GET /api/users?active=true`: the active users alone, filtered by the API (BOOK-10's Book for). */
+  listActive(): Observable<Page<User>> {
+    return this.http.get<Page<User>>('/api/users', { params: { pageSize: LARGEST_PAGE, active: true } });
+  }
+
   /** `POST /api/users` with `key` on the request's IDEMPOTENCY_KEY context (API-5). */
   create(body: UserInput, key: string): Observable<User> {
     return this.http.post<User>('/api/users', body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });

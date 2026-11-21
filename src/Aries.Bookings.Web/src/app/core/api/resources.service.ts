@@ -83,6 +83,11 @@ export interface AvailabilityQuery {
 export interface RuleText {
   ruleId: string;
   text: string;
+  /** CON-4 on a type-rules read that carried a slot: the API's verdict that the slot is outside the window. */
+  outside?: boolean;
+  /** CON-4 with a slot: that day's opening and closing London `HH:mm`; both null on a closed day. */
+  opens?: string | null;
+  closes?: string | null;
 }
 
 /** api-contract C8.4 `AvailabilityResult`. */
@@ -104,6 +109,20 @@ export interface BlockInput {
 export interface BlockResult {
   block: Booking;
   clashingBookings: Booking[];
+}
+
+/** api-contract C9 amendment AC `CateringItem` (RES-4): an item of the catering menu. */
+export interface CateringItem {
+  id: string;
+  name: string;
+  description: string;
+  retired: boolean;
+}
+
+/** `POST /api/catering-items` and `PUT /api/catering-items/{id}` body (RES-4). */
+export interface CateringItemInput {
+  name: string;
+  description: string;
 }
 
 /** api-contract C4 (API-4): the largest page, so one read shows every resource the office has. */
@@ -164,5 +183,28 @@ export class ResourcesService {
   /** `POST /api/resources/{id}/blocks` with `key` on the request's IDEMPOTENCY_KEY context (RES-5, API-5). */
   block(id: string, body: BlockInput, key: string): Observable<BlockResult> {
     return this.http.post<BlockResult>(`/api/resources/${id}/blocks`, body, { context: new HttpContext().set(IDEMPOTENCY_KEY, key) });
+  }
+
+  // --- RES-4, the catering menu (api-contract C8.3). ---------------------------------------------------------------
+
+  /** `GET /api/catering-items` through the session cache, key `catering-items` (UX-3). */
+  cateringItems(): Observable<CateringItem[]> {
+    return this.cache.get('catering-items', () => this.http.get<CateringItem[]>('/api/catering-items'));
+  }
+
+  /** `POST /api/catering-items` `{name, description}` (Admin). */
+  addCateringItem(body: CateringItemInput): Observable<CateringItem> {
+    return this.http.post<CateringItem>('/api/catering-items', body);
+  }
+
+  /** `PUT /api/catering-items/{id}` `{name, description}` (Admin). */
+  renameCateringItem(id: string, body: CateringItemInput): Observable<CateringItem> {
+    return this.http.put<CateringItem>(`/api/catering-items/${id}`, body);
+  }
+
+  /** `POST /api/catering-items/{id}/retirement` `{}` (Admin). api-contract C8.3's body is `{reason?}`, the reason
+   * optional; the signed catering-items region has no reason field, so none is sent (F5, David 2026-11-20). */
+  retireCateringItem(id: string): Observable<CateringItem> {
+    return this.http.post<CateringItem>(`/api/catering-items/${id}/retirement`, {});
   }
 }

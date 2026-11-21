@@ -79,6 +79,10 @@ namespace Aries.Bookings.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("resource_id");
 
+                    b.Property<string>("ResourceTypeCode")
+                        .HasColumnType("text")
+                        .HasColumnName("resource_type_code");
+
                     b.HasKey("Id")
                         .HasName("pk_audit_entries");
 
@@ -231,6 +235,174 @@ namespace Aries.Bookings.Persistence.Migrations
                             t.HasCheckConstraint("ck_bookings_kind", "kind IN ('Booking', 'Block')");
 
                             t.HasCheckConstraint("ck_bookings_status", "status IN ('Pending', 'Confirmed', 'Cancelled', 'Rejected', 'Released')");
+                        });
+                });
+
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.CateringItemRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsRetired")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_retired");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_key");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catering_items");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_catering_items_name_key");
+
+                    b.ToTable("catering_items", (string)null);
+                });
+
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.CateringOrderRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<Guid>("CateringItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("catering_item_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Headcount")
+                        .HasColumnType("integer")
+                        .HasColumnName("headcount");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_catering_orders");
+
+                    b.HasIndex("BookingId")
+                        .HasDatabaseName("ix_catering_orders_booking_id");
+
+                    b.HasIndex("CateringItemId")
+                        .HasDatabaseName("ix_catering_orders_catering_item_id");
+
+                    b.ToTable("catering_orders", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_catering_orders_headcount", "headcount > 0");
+
+                            t.HasCheckConstraint("ck_catering_orders_status", "status IN ('Active', 'Cancelled')");
+                        });
+                });
+
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.ConstraintRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<string[]>("AllowedRoles")
+                        .HasColumnType("text[]")
+                        .HasColumnName("allowed_roles");
+
+                    b.Property<int?>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<int?>("Days")
+                        .HasColumnType("integer")
+                        .HasColumnName("days");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int?>("Minutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutes");
+
+                    b.Property<string>("RequiredFlag")
+                        .HasColumnType("text")
+                        .HasColumnName("required_flag");
+
+                    b.Property<Guid?>("ResourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("resource_id");
+
+                    b.Property<string>("ResourceTypeCode")
+                        .HasColumnType("text")
+                        .HasColumnName("resource_type_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<TimeOnly?>("WindowCloses")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("window_closes");
+
+                    b.PrimitiveCollection<int[]>("WindowDays")
+                        .HasColumnType("integer[]")
+                        .HasColumnName("window_days");
+
+                    b.Property<TimeOnly?>("WindowOpens")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("window_opens");
+
+                    b.HasKey("Id")
+                        .HasName("pk_constraints");
+
+                    b.HasIndex("ResourceId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ux_constraints_resource_kind")
+                        .HasFilter("resource_type_code IS NULL");
+
+                    b.HasIndex("ResourceTypeCode", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ux_constraints_type_kind")
+                        .HasFilter("resource_id IS NULL");
+
+                    b.ToTable("constraints", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_constraints_kind", "kind IN ('MaxDuration', 'MinNotice', 'Horizon', 'AvailabilityWindow', 'WhoMayBook', 'Buffer', 'Quota', 'RequiresApproval')");
+
+                            t.HasCheckConstraint("ck_constraints_scope", "(resource_type_code IS NULL) <> (resource_id IS NULL)");
+
+                            t.HasCheckConstraint("ck_constraints_values", "(kind IN ('MaxDuration', 'MinNotice', 'Buffer') AND minutes > 0)\nOR (kind = 'Horizon' AND days > 0)\nOR (kind = 'Quota' AND count > 0)\nOR (kind = 'AvailabilityWindow' AND window_days IS NOT NULL AND cardinality(window_days) > 0\n    AND window_opens IS NOT NULL AND window_closes IS NOT NULL)\nOR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))\nOR kind = 'RequiresApproval'");
                         });
                 });
 
@@ -544,6 +716,38 @@ namespace Aries.Bookings.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_bookings_resource");
+                });
+
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.CateringOrderRecord", b =>
+                {
+                    b.HasOne("Aries.Bookings.Persistence.Records.BookingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_catering_orders_booking");
+
+                    b.HasOne("Aries.Bookings.Persistence.Records.CateringItemRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CateringItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_catering_orders_item");
+                });
+
+            modelBuilder.Entity("Aries.Bookings.Persistence.Records.ConstraintRecord", b =>
+                {
+                    b.HasOne("Aries.Bookings.Persistence.Records.ResourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_constraints_resource");
+
+                    b.HasOne("Aries.Bookings.Persistence.Records.ResourceTypeRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ResourceTypeCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_constraints_type");
                 });
 
             modelBuilder.Entity("Aries.Bookings.Persistence.Records.IdempotencyKeyRecord", b =>

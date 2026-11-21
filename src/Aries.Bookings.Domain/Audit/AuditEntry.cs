@@ -10,6 +10,7 @@ public sealed record AuditEntry(
     string EntityType,
     Guid EntityId,
     Guid? ResourceId,
+    string? ResourceTypeCode,
     IReadOnlyList<FieldChange> Changes,
     string? Reason,
     Guid? AssistantMessageId);

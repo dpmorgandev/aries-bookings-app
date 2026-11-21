@@ -6,6 +6,7 @@ import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
 import * as f4 from '../../../../testing/f4-bookings';
+import * as f5 from '../../../../testing/f5-constraints';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf } from '../../../../testing/screen-harness';
 import { AdminResource } from './admin-resource';
@@ -657,5 +658,428 @@ describe('AdminResource · block (RES-5)', () => {
     expect(from.getAttribute('aria-invalid')).toBe('true');
     expect(s.describedBy(from)).toContain('Enter a date as dd/mm/yyyy');
     expect(blocks().length, 'POST …/blocks requests').toBe(0);
+  });
+});
+
+// F5 (CON-1..9, CON-10, CON-11, UX-2, UX-3): the constraints region of Board Room ("Rules", docs/design/screens/
+// admin-resource ready and preview). The form shows the set as read: Board Room's own set
+// (GET /api/resources/{id}/constraints: only CON-9's approval, seed constraint 012) over the Room defaults
+// (GET /api/resource-types/Room/constraints: 4 h, 60 days, Mon–Fri 08:00–19:00). "Save the rules" first previews the
+// change (POST …/constraint-previews, CON-11), which saves nothing; with broken bookings it lists them and waits for
+// "Save the rules anyway" or "Cancel the change"; with none it saves at once. The save PUTs Board Room's own set back
+// with only what the admin changed: a value shown from the Room default and left alone stays null in the set (it was
+// not Board Room's own). Hours and days in the form are minutes and days on the wire. Bodies are compared with exact
+// equality (F3/8) against the red API tests' ConstraintSet wire. The preview rows are variant preview-con11's Board
+// Room rows (822, 826) in api-contract C2.8's CON-1 words with the proposed values (C2.8 "CON-11 preview
+// violations"; the fixture's "rooms would allow" is the known difference). "Every room" (the Room defaults, the signed
+// preview state) previews with POST /api/resource-types/Room/constraint-previews and saves with PUT
+// /api/resource-types/Room/constraints (api-contract C8.5, F5 David 2026-11-20): the describe after this one.
+describe('AdminResource · constraints and the preview (CON-1..11)', () => {
+  asAnEnUsBrowserInNewYork();
+
+  const boardRoom = f4.resources.boardRoom;
+  const constraintsUrl = `/api/resources/${boardRoom.id}/constraints`;
+  const previewUrl = `/api/resources/${boardRoom.id}/constraint-previews`;
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<AdminResource>>;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', boardRoom.id);
+    s = screenOf(fixture);
+    await s.settle();
+  });
+
+  const ownReads = () => backend.match((r) => r.method === 'GET' && r.url === constraintsUrl);
+  const defaultReads = () => backend.match((r) => r.method === 'GET' && r.url === '/api/resource-types/Room/constraints');
+  const ruleReads = () => backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}/rules`);
+  const previews = () => backend.match((r) => r.method === 'POST' && r.url === previewUrl);
+  const puts = () => backend.match((r) => r.method === 'PUT' && r.url === constraintsUrl);
+
+  /** Answers Board Room, its own set, the Room defaults and its rules. */
+  async function answerReads(ruleList = f5.rules.boardRoom) {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}`)) read.flush(boardRoom);
+    for (const read of ownReads()) read.flush(f5.boardRoomOwn);
+    for (const read of defaultReads()) read.flush(f5.roomDefaults);
+    for (const read of ruleReads()) read.flush(ruleList);
+    await s.settle();
+  }
+
+  const rules = () => s.mustFind(s.region('constraints'), 'the constraints region');
+  const preview = () => s.region('constraint-preview');
+  const field = (label: string) => s.control(rules(), label);
+  const chosen = (label: string) => {
+    const el = field(label) as unknown as HTMLSelectElement;
+    return words(el.options[el.selectedIndex]);
+  };
+  function choose(label: string, text: string) {
+    const el = field(label) as unknown as HTMLSelectElement;
+    const option = s.mustFind([...el.options].find((o) => words(o) === text), `the option "${text}" of ${label}`);
+    el.value = option.value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const saveButton = () => s.button(rules(), /^(Save the rules|Saving…|Checking…)$/);
+  const anywayButton = () => s.button(preview(), /^(Save the rules anyway|Saving…)$/);
+
+  /** Opens Board Room, lets `change` edit the form, presses Save the rules; returns the preview POSTs sent. */
+  async function saveWith(change: () => void) {
+    await answerReads();
+    change();
+    await s.settle();
+    saveButton().click();
+    await s.settle();
+    return previews();
+  }
+
+  const twoHours = { ...f5.boardRoomOwn, maxDurationMinutes: 120 };
+
+  it('CON-1 · the rules form shows Board Room’s set as read: 4 h, no notice, 60 days, Mon–Fri 08:00–19:00, everyone, no gap, no quota, approval on', async () => {
+    expect(ownReads().map((r) => r.flush(f5.boardRoomOwn)).length, `GET ${constraintsUrl} requests`).toBe(1);
+    expect(defaultReads().map((r) => r.flush(f5.roomDefaults)).length, 'GET /api/resource-types/Room/constraints requests').toBe(1);
+    await answerReads();
+
+    expect(chosen('Rules for')).toBe('Board Room only');
+    expect(field('Max duration (h)').value).toBe('4');
+    expect(field('Book at least (h ahead)').value).toBe('');
+    expect(field('Book up to (days ahead)').value).toBe('60');
+    expect(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => field(d).checked)).toEqual([true, true, true, true, true, false, false]);
+    expect(field('Opens').value).toBe('08:00');
+    expect(field('Closes').value).toBe('19:00');
+    expect(chosen('Who may book')).toBe('Everyone');
+    expect(field('Gap after each booking (min)').value).toBe('');
+    expect(field('Future bookings per person').value).toBe('');
+    expect(field('Needs an admin’s approval').checked).toBe(true);
+  });
+
+  it('CON-10 · the form says what members see for Board Room in the API’s words, joined with " · "', async () => {
+    expect(ruleReads().map((r) => r.flush(f5.rules.boardRoom)).length, 'GET …/rules requests').toBe(1);
+    await answerReads();
+
+    expect(words(rules())).toContain(`Members see, for Board Room: ${f5.rules.boardRoom.map((r) => r.text).join(' · ')}`);
+  });
+
+  it('CON-11 · Save the rules with Max duration 2 h first previews: one POST …/constraint-previews with exactly Board Room’s set and 120 min, and no PUT', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+
+    expect(sent.length, 'POST …/constraint-previews requests').toBe(1);
+    expect(sent[0].request.body).toStrictEqual({
+      maxDurationMinutes: 120, minNoticeMinutes: null, horizonDays: null, availabilityWindow: null, whoMayBook: null,
+      bufferMinutes: null, quota: null, requiresApproval: true,
+    });
+    expect(puts().length, 'PUT requests before the preview answers').toBe(0);
+  });
+
+  it('CON-11 · the preview lists each booking the change would break, with its day, time, booker and the API’s detail and rule ID, and saves nothing', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+    s.mustFind(sent[0], 'the preview POST').flush(f5.previewOfTwoHours);
+    await s.settle();
+
+    const region = s.mustFind(preview(), 'the constraint-preview region');
+    expect(words(region)).toContain('2 future bookings would break this rule');
+    const rows = [...region.querySelectorAll('tbody tr')].map((tr) => words(tr));
+    expect(rows.length, 'one row per broken booking').toBe(2);
+    expect(rows[0]).toContain('27/11/2026');
+    expect(rows[0]).toContain('09:00–12:30');
+    expect(rows[0]).toContain('Tom Hughes');
+    expect(rows[0]).toContain('3.5 h asked; Board Room allows at most 2 h. Shorten the booking or pick another room. CON-1');
+    expect(rows[1]).toContain('24/11/2026');
+    expect(rows[1]).toContain('13:00–16:00');
+    expect(rows[1]).toContain('Priya Shah');
+    expect(rows[1]).toContain('3 h asked; Board Room allows at most 2 h. Shorten the booking or pick another room. CON-1');
+    expect(puts().length, 'PUT requests while the preview is shown').toBe(0);
+  });
+
+  it('CON-11 · Save the rules anyway PUTs exactly the previewed set; after the 200 the preview closes and the form reads 2', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+    s.mustFind(sent[0], 'the preview POST').flush(f5.previewOfTwoHours);
+    await s.settle();
+    anywayButton().click();
+    await s.settle();
+
+    const saved = puts();
+    expect(saved.length, `PUT ${constraintsUrl} requests`).toBe(1);
+    expect(saved[0].request.body).toStrictEqual(twoHours);
+    saved[0].flush(twoHours);
+    await s.settle();
+    expect(preview(), 'the preview closes after the save').toBeNull();
+    expect(field('Max duration (h)').value).toBe('2');
+  });
+
+  it('CON-11 · Cancel the change sends no PUT, closes the preview and puts the 4 h read back', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+    s.mustFind(sent[0], 'the preview POST').flush(f5.previewOfTwoHours);
+    await s.settle();
+    s.button(preview(), /^Cancel the change$/).click();
+    await s.settle();
+
+    expect(puts().length, 'PUT requests after Cancel the change').toBe(0);
+    expect(preview(), 'the preview closes').toBeNull();
+    expect(field('Max duration (h)').value).toBe('4');
+  });
+
+  it('CON-11 · a preview that breaks nothing saves at once, with the same set', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '3'));
+    s.mustFind(sent[0], 'the preview POST').flush({ brokenBookings: [] });
+    await s.settle();
+
+    const saved = puts();
+    expect(saved.length, `PUT ${constraintsUrl} requests`).toBe(1);
+    expect(saved[0].request.body).toStrictEqual({ ...f5.boardRoomOwn, maxDurationMinutes: 180 });
+  });
+
+  it('CON-2 · Book at least 24 h ahead is sent as minNoticeMinutes 1440', async () => {
+    const sent = await saveWith(() => s.type(field('Book at least (h ahead)'), '24'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({ ...f5.boardRoomOwn, minNoticeMinutes: 1440 });
+  });
+
+  it('CON-3 · Book up to 30 days ahead is sent as horizonDays 30', async () => {
+    const sent = await saveWith(() => s.type(field('Book up to (days ahead)'), '30'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({ ...f5.boardRoomOwn, horizonDays: 30 });
+  });
+
+  it('CON-4 · Friday unticked and Closes 18:00 are sent as the whole window: days 1–4, 08:00, 18:00', async () => {
+    const sent = await saveWith(() => {
+      field('Fri').click();
+      s.type(field('Closes'), '18:00');
+    });
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({
+      ...f5.boardRoomOwn, availabilityWindow: { days: [1, 2, 3, 4], opens: '08:00', closes: '18:00' },
+    });
+  });
+
+  it('CON-6 · Who may book Drivers only is sent as whoMayBook {allowedRoles: null, requiredFlag: driver}', async () => {
+    const sent = await saveWith(() => choose('Who may book', 'Drivers only'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({
+      ...f5.boardRoomOwn, whoMayBook: { allowedRoles: null, requiredFlag: 'driver' },
+    });
+  });
+
+  it('CON-6 · Who may book Admins only is sent as whoMayBook {allowedRoles: [Admin], requiredFlag: null}', async () => {
+    const sent = await saveWith(() => choose('Who may book', 'Admins only'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({
+      ...f5.boardRoomOwn, whoMayBook: { allowedRoles: ['Admin'], requiredFlag: null },
+    });
+  });
+
+  it('CON-7 · a 30 min gap after each booking is sent as bufferMinutes 30', async () => {
+    const sent = await saveWith(() => s.type(field('Gap after each booking (min)'), '30'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({ ...f5.boardRoomOwn, bufferMinutes: 30 });
+  });
+
+  it('CON-8 · 2 future bookings per person is sent as quota 2', async () => {
+    const sent = await saveWith(() => s.type(field('Future bookings per person'), '2'));
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({ ...f5.boardRoomOwn, quota: 2 });
+  });
+
+  it('CON-9 · approval unticked is sent as requiresApproval false', async () => {
+    const sent = await saveWith(() => field('Needs an admin’s approval').click());
+    expect(s.mustFind(sent[0], 'the preview POST').request.body).toStrictEqual({ ...f5.boardRoomOwn, requiresApproval: false });
+  });
+
+  it('UX-2 · Save the rules is disabled and aria-busy while the preview is in flight, and a double click sends one preview', async () => {
+    await answerReads();
+    s.type(field('Max duration (h)'), '2');
+    await s.settle();
+    saveButton().click();
+    saveButton().click();
+    await s.settle();
+
+    expect(previews().length, 'POST …/constraint-previews requests for a double click').toBe(1);
+    expect(saveButton().disabled).toBe(true);
+    expect(saveButton().getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('UX-2 · Save the rules anyway is disabled and aria-busy while the PUT is in flight, and a double click sends one PUT', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+    s.mustFind(sent[0], 'the preview POST').flush(f5.previewOfTwoHours);
+    await s.settle();
+    anywayButton().click();
+    anywayButton().click();
+    await s.settle();
+
+    expect(puts().length, 'PUT requests for a double click').toBe(1);
+    expect(anywayButton().disabled).toBe(true);
+    expect(anywayButton().getAttribute('aria-busy')).toBe('true');
+  });
+
+  it('UX-3 · after the rules are saved, what members see is read again from the API and shows its new words', async () => {
+    const sent = await saveWith(() => s.type(field('Max duration (h)'), '2'));
+    s.mustFind(sent[0], 'the preview POST').flush(f5.previewOfTwoHours);
+    await s.settle();
+    anywayButton().click();
+    await s.settle();
+    s.mustFind(puts()[0], 'the PUT').flush(twoHours);
+    await s.settle();
+    const fresh = [{ ruleId: 'CON-1', text: 'Max 2 h' }, ...f5.rules.boardRoom.slice(1)];
+    const reads = ruleReads();
+    expect(reads.length, 'GET …/rules requests after the save').toBe(1);
+    reads[0].flush(fresh);
+    await s.settle();
+
+    expect(words(rules())).toContain(`Members see, for Board Room: ${fresh.map((r) => r.text).join(' · ')}`);
+  });
+});
+
+// F5, "Every room" (CON-11, CON-1; api-contract C8.5's type-level routes, F5 David 2026-11-20): the signed preview
+// state, docs/design/screens/admin-resource/preview.html. On Board Room's page the admin chooses Rules for: Every room;
+// the form then shows the Room defaults as GET /api/resource-types/Room/constraints read them (seed constraints
+// 001–003), and Save the rules previews the proposed defaults with POST /api/resource-types/Room/constraint-previews,
+// never Board Room's own preview route, and saves with PUT /api/resource-types/Room/constraints. The preview rows are
+// variant preview-con11's three (822, 826 on Board Room; 831 on Thames), each in C2.8's CON-1 words naming its own
+// resource. Bodies are compared with exact equality (F3/8).
+describe('AdminResource · Every room: the Room defaults and their preview (CON-11)', () => {
+  asAnEnUsBrowserInNewYork();
+
+  const boardRoom = f4.resources.boardRoom;
+  const typePreviewUrl = '/api/resource-types/Room/constraint-previews';
+  const typeConstraintsUrl = '/api/resource-types/Room/constraints';
+  const roomDefaultsAtTwoHours = {
+    maxDurationMinutes: 120, minNoticeMinutes: null, horizonDays: 60,
+    availabilityWindow: { days: [1, 2, 3, 4, 5], opens: '08:00', closes: '19:00' }, whoMayBook: null,
+    bufferMinutes: null, quota: null, requiresApproval: false,
+  };
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<AdminResource>>;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', boardRoom.id);
+    s = screenOf(fixture);
+    await s.settle();
+  });
+
+  const typeDefaultReads = () => backend.match((r) => r.method === 'GET' && r.url === typeConstraintsUrl);
+  const typePreviews = () => backend.match((r) => r.method === 'POST' && r.url === typePreviewUrl);
+  const typePuts = () => backend.match((r) => r.method === 'PUT' && r.url === typeConstraintsUrl);
+  const boardRoomWrites = () => backend.match((r) => r.method !== 'GET' && r.url.startsWith(`/api/resources/${boardRoom.id}/constraint`));
+
+  /** Answers Board Room, its own set, the Room defaults (each time they are read) and its rules. */
+  async function answerReads() {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}`)) read.flush(boardRoom);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}/constraints`)) read.flush(f5.boardRoomOwn);
+    for (const read of typeDefaultReads()) read.flush(f5.roomDefaults);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}/rules`)) read.flush(f5.rules.boardRoom);
+    await s.settle();
+  }
+
+  const rules = () => s.mustFind(s.region('constraints'), 'the constraints region');
+  const preview = () => s.region('constraint-preview');
+  const field = (label: string) => s.control(rules(), label);
+  const chosen = (label: string) => {
+    const el = field(label) as unknown as HTMLSelectElement;
+    return words(el.options[el.selectedIndex]);
+  };
+  function choose(label: string, text: string) {
+    const el = field(label) as unknown as HTMLSelectElement;
+    const option = s.mustFind([...el.options].find((o) => words(o) === text), `the option "${text}" of ${label}`);
+    el.value = option.value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  const saveButton = () => s.button(rules(), /^(Save the rules|Saving…|Checking…)$/);
+  const anywayButton = () => s.button(preview(), /^(Save the rules anyway|Saving…)$/);
+
+  /** Board Room's page, Rules for: Every room, the Room defaults answered. */
+  async function everyRoom() {
+    await answerReads();
+    choose('Rules for', 'Every room');
+    await s.settle();
+    await answerReads();
+  }
+
+  /** … Max duration 2 h, Save the rules pressed; returns the type preview POSTs sent. */
+  async function previewTwoHoursForEveryRoom() {
+    await everyRoom();
+    s.type(field('Max duration (h)'), '2');
+    await s.settle();
+    saveButton().click();
+    await s.settle();
+    return typePreviews();
+  }
+
+  it('CON-11 · Rules for Every room shows the Room defaults as read: 4 h, no notice, 60 days, Mon–Fri 08:00–19:00, Everyone, no gap, no quota, approval unticked', async () => {
+    await everyRoom();
+
+    expect(chosen('Rules for')).toBe('Every room');
+    expect(field('Max duration (h)').value).toBe('4');
+    expect(field('Book at least (h ahead)').value).toBe('');
+    expect(field('Book up to (days ahead)').value).toBe('60');
+    expect(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => field(d).checked)).toEqual([true, true, true, true, true, false, false]);
+    expect(field('Opens').value).toBe('08:00');
+    expect(field('Closes').value).toBe('19:00');
+    expect(chosen('Who may book')).toBe('Everyone');
+    expect(field('Gap after each booking (min)').value).toBe('');
+    expect(field('Future bookings per person').value).toBe('');
+    expect(field('Needs an admin’s approval').checked, 'the Room defaults need no approval').toBe(false);
+  });
+
+  it('CON-11 · Every room at Max 2 h: Save the rules sends one POST /api/resource-types/Room/constraint-previews with exactly the Room defaults at 120 min, and nothing to Board Room’s preview or save', async () => {
+    const sent = await previewTwoHoursForEveryRoom();
+
+    expect(sent.length, `POST ${typePreviewUrl} requests`).toBe(1);
+    expect(sent[0].request.body).toStrictEqual(roomDefaultsAtTwoHours);
+    expect(sent[0].request.headers.has('Idempotency-Key'), 'a preview is not a create (api-contract C11.1)').toBe(false);
+    expect(boardRoomWrites().map((r) => `${r.request.method} ${r.request.url}`), 'Board Room’s own constraint routes').toEqual([]);
+    expect(typePuts().length, 'PUT requests before the preview answers').toBe(0);
+  });
+
+  it('CON-11 · the Every room preview lists 822, 826 and 831, each with its day, time, resource, booker and the API’s detail and rule ID, and saves nothing', async () => {
+    const sent = await previewTwoHoursForEveryRoom();
+    s.mustFind(sent[0], 'the type preview POST').flush(f5.previewOfTwoHoursForEveryRoom);
+    await s.settle();
+
+    const region = s.mustFind(preview(), 'the constraint-preview region');
+    expect(words(region)).toContain('3 future bookings would break this rule');
+    const rows = [...region.querySelectorAll('tbody tr')].map((tr) => words(tr));
+    expect(rows.length, 'one row per broken booking').toBe(3);
+    const expected = [
+      ['27/11/2026', '09:00–12:30', 'Board Room', 'Tom Hughes'],
+      ['24/11/2026', '13:00–16:00', 'Board Room', 'Priya Shah'],
+      ['30/11/2026', '10:00–14:00', 'Thames', 'Aisha Rahman'],
+    ];
+    for (const [n, row] of f5.previewOfTwoHoursForEveryRoom.brokenBookings.entries()) {
+      for (const part of expected[n]) expect(rows[n], `row ${n + 1}`).toContain(part);
+      for (const v of row.violations) expect(rows[n], `row ${n + 1}`).toContain(`${v.detail} ${v.ruleId}`);
+    }
+    expect(rows[2]).toContain('4 h asked; Thames allows at most 2 h. Shorten the booking or pick another room. CON-1');
+    expect(typePuts().length, 'PUT requests while the preview is shown').toBe(0);
+  });
+
+  it('CON-11 · Save the rules anyway for Every room PUTs exactly the previewed defaults to /api/resource-types/Room/constraints, and nothing to Board Room’s', async () => {
+    const sent = await previewTwoHoursForEveryRoom();
+    s.mustFind(sent[0], 'the type preview POST').flush(f5.previewOfTwoHoursForEveryRoom);
+    await s.settle();
+    anywayButton().click();
+    await s.settle();
+
+    const saved = typePuts();
+    expect(saved.length, `PUT ${typeConstraintsUrl} requests`).toBe(1);
+    expect(saved[0].request.body).toStrictEqual(roomDefaultsAtTwoHours);
+    expect(boardRoomWrites().map((r) => `${r.request.method} ${r.request.url}`), 'Board Room’s own constraint routes').toEqual([]);
+    saved[0].flush(roomDefaultsAtTwoHours);
+    await s.settle();
+    expect(preview(), 'the preview closes after the save').toBeNull();
+    expect(field('Max duration (h)').value).toBe('2');
   });
 });

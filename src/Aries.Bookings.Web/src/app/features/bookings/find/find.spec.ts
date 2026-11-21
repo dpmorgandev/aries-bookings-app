@@ -197,4 +197,107 @@ describe('Find', () => {
     expect(s.button(alert, /^Search again$/)).toBeTruthy();
     expect(results()?.querySelector('[data-comp^="empty-state"]')).toBeNull();
   });
+
+  // F5 (CON-4, CON-10): the signed out-of-hours state (docs/design/screens/find/out-of-hours.html, variant
+  // find-out-of-hours: Room, Tue 24/11/2026 18:00–20:00 for 6 with Screen, no result). Its window words are the API's:
+  // GET /api/resource-types/Room/rules, the Room defaults in words (api-contract C8.5, F5 David 2026-11-20), here the
+  // red API's words for the seed's Room defaults (TypeRulesAndPreviewEndpointTests). The screen holds no window of its
+  // own (CON-10: never words of the web's own).
+  // Finding F5/4 (api-contract C8.5 as changed by David, 2026-11-20): the read carries the asked `start` and `end`, and
+  // its CON-4 item answers whether that slot is outside the window (`outside`) and that day's `opens` and `closes`
+  // (London HH:mm, null on a closed day). The screen decides nothing from the words (web-architecture C4.3).
+  interface Con4Verdict { outside: boolean; opens: string | null; closes: string | null }
+  const roomTypeRules = (verdict: Con4Verdict) => [
+    { ruleId: 'CON-1', text: 'Max 4 h' }, { ruleId: 'CON-3', text: 'Book up to 60 days ahead' },
+    { ruleId: 'CON-4', text: 'Mon–Fri 08:00–19:00', ...verdict },
+  ];
+  const TYPE_RULES_PATH = '/api/resource-types/Room/rules';
+  /** Every GET of the Room type rules, with or without a query (in HttpParams or in the URL itself). */
+  const typeRuleReads = () => backend.match((r) => r.method === 'GET' && new URL(r.urlWithParams, 'http://localhost/').pathname === TYPE_RULES_PATH);
+  /** The query a type-rules read carried, its instants as UTC ISO strings. */
+  const queryOf = (read: { request: { urlWithParams: string } }) => {
+    const query = new URL(read.request.urlWithParams, 'http://localhost/').searchParams;
+    return { start: instant(query.get('start')), end: instant(query.get('end')) };
+  };
+  /** The type-rules reads that carry the asked slot (api-contract C8.5 `?start=&end=`). */
+  const typeRuleReadsFor = (start: string, end: string) =>
+    typeRuleReads().filter((read) => queryOf(read).start === start && queryOf(read).end === end);
+  const outOfHoursStrip = () => results()?.querySelector('[data-comp="availability-strip · pattern · out-of-hours"]') ?? null;
+
+  it('CON-10 · no room 18:00–20:00 reads GET /api/resource-types/Room/rules and words the out-of-hours line with the CON-4 text the API sent, naming CON-4', async () => {
+    await search({ ...tomorrowAt2, start: '18:00', end: '20:00' });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    const reads = typeRuleReadsFor('2026-11-24T18:00:00.000Z', '2026-11-24T20:00:00.000Z');
+    expect(reads.length, 'GET /api/resource-types/Room/rules?start=2026-11-24T18:00:00.000Z&end=2026-11-24T20:00:00.000Z requests').toBe(1);
+    expect(words(results()), 'no window words before the API sent them').not.toContain('Mon–Fri 08:00–19:00');
+    reads[0].flush(roomTypeRules({ outside: true, opens: '08:00', closes: '19:00' }));
+    await s.settle();
+
+    expect(words(results())).toContain('No room can be booked 18:00–20:00.');
+    expect(words(results())).toContain('Rooms can be booked Mon–Fri 08:00–19:00; 18:00–20:00 runs outside it. Move it inside those hours.');
+    expect(words(results())).toContain('CON-4');
+    expect(cards().length, 'resource cards').toBe(0);
+  });
+
+  // F5-4.6: a closed day. Saturday 28/11/2026 10:00–11:00 sits inside 08:00–19:00 by the clock, so only the API's
+  // verdict can say it is outside. With opens and closes null there are no hours to draw: no strip bar, no sub-line.
+  it('CON-4 · F5-4.6 · Saturday 28/11/2026 10:00–11:00 sends the asked instants on the rules read and, with CON-4 outside, shows the out-of-hours line naming CON-4 and no strip bar', async () => {
+    await search({ ...tomorrowAt2, date: '28/11/2026', start: '10:00', end: '11:00' });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    const read = s.mustFind(typeRuleReads()[0], 'the GET /api/resource-types/Room/rules read');
+    const query = queryOf(read);
+    read.flush(roomTypeRules({ outside: true, opens: null, closes: null }));
+    await s.settle();
+
+    expect(query, 'the rules read carries the asked slot as UTC instants').toEqual({ start: '2026-11-28T10:00:00.000Z', end: '2026-11-28T11:00:00.000Z' });
+    expect(words(results())).toContain('No room can be booked 10:00–11:00.');
+    expect(words(results())).toContain('Rooms can be booked Mon–Fri 08:00–19:00; 10:00–11:00 runs outside it. Move it inside those hours.');
+    expect(words(results())).toContain('CON-4');
+    expect(results()?.querySelector('.k-availability-strip__bar'), 'the strip bar on a closed day').toBeNull();
+    expect(words(results()), 'opening hours on a closed day').not.toContain('rooms open');
+    expect(results()?.querySelector('[data-comp^="empty-state"]'), 'the plain empty state').toBeNull();
+    expect(cards().length, 'resource cards').toBe(0);
+  });
+
+  // F5-4.7: the words alone never decide. 18:00–20:00 reads as past 19:00 by the words, but the API says it is not
+  // outside, so the screen shows the plain empty state and no out-of-hours line.
+  it('CON-4 · F5-4.7 · Tuesday 24/11/2026 18:00–20:00 with CON-4 outside false shows the plain empty state and no out-of-hours line or strip', async () => {
+    await search({ ...tomorrowAt2, start: '18:00', end: '20:00' });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    s.mustFind(typeRuleReads()[0], 'the GET /api/resource-types/Room/rules read')
+      .flush(roomTypeRules({ outside: false, opens: '08:00', closes: '19:00' }));
+    await s.settle();
+
+    const empty = s.mustFind(results()?.querySelector('[data-comp^="empty-state"]'), 'the plain empty state');
+    expect(words(empty.querySelector('.k-empty-state__title')), 'the empty-state heading')
+      .toBe('No room with Screen is free 18:00–20:00 for 6. Untick Screen or try another time.');
+    expect(words(results()), 'the out-of-hours line').not.toContain('can be booked');
+    expect(words(results()), 'the out-of-hours line').not.toContain('runs outside it');
+    expect(outOfHoursStrip(), 'the out-of-hours strip').toBeNull();
+  });
+
+  // Reviewer R3 (docs/trace/F5/verdicts/1-reviewer.json; web-architecture C7; lesson F3/11): a failed rules read is
+  // shown as failed, with the API's trace ID, never swallowed into the plain empty state as if nothing were wrong. No
+  // signed screen words this failure's title, so only the C7 treatment (an error alert carrying the trace ID) is
+  // checked, not its words.
+  it('CON-10 · F5/R3 · a failed GET /api/resource-types/Room/rules shows an error alert with the trace ID, not only the plain empty state', async () => {
+    await search({ ...tomorrowAt2, start: '18:00', end: '20:00' });
+    s.mustFind(searches()[0], 'the search').flush([]);
+    await s.settle();
+
+    s.mustFind(typeRuleReads()[0], 'the GET /api/resource-types/Room/rules read')
+      .flush(serverError('00-f5-type-rules-500'), { status: 500, statusText: 'Server Error' });
+    await s.settle();
+
+    const alert = s.mustFind(results()?.querySelector('[data-comp="inline-alert · pattern · error"]'), 'the error alert');
+    expect(alert.getAttribute('role'), 'the alert is announced').toBe('alert');
+    expect(words(alert)).toContain('Trace ID 00-f5-type-rules-500');
+    expect(outOfHoursStrip(), 'the out-of-hours strip').toBeNull();
+  });
 });

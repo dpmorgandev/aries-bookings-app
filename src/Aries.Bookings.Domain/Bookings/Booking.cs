@@ -1,4 +1,5 @@
 using Aries.Bookings.Domain.Common;
+using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
 
@@ -123,34 +124,41 @@ public sealed class Booking
         DateTimeOffset now)
     {
         var violations = RuleViolations(resource, start, end, now);
+        return violations.Length > 0
+            ? Result<Booking>.Failure(violations)
+            : Result<Booking>.Success(Opened(id, resource, forUserId, madeByUserId, start, end, attendees, title, bufferMinutes, BookingStatus.Confirmed, now));
+    }
+
+    /// <summary>
+    /// A new booking for <paramref name="forUser"/> (BOOK-10: made by <paramref name="madeByUserId"/>), created at
+    /// <paramref name="now"/> under the resource's effective <paramref name="rules"/>. Every 422 rule is collected
+    /// together (architecture C4, BOOK-3): BOOK-2, RES-2 and CON-1..8 (<see cref="ConstraintSet.Check"/>, with
+    /// <paramref name="forUserBookingsOfType"/> for CON-8). On success it holds its slot to
+    /// <c>End + rules.BufferMinutes</c> (CON-7) and starts <c>Pending</c> when the rules need approval (CON-9), else
+    /// <c>Confirmed</c>.
+    /// </summary>
+    public static Result<Booking> Create(
+        Guid id,
+        Resource resource,
+        User forUser,
+        Guid madeByUserId,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        string? title,
+        ConstraintSet rules,
+        IReadOnlyList<Booking> forUserBookingsOfType,
+        DateTimeOffset now)
+    {
+        var violations = ViolationsUnder(id, resource, forUser, start, end, attendees, rules, forUserBookingsOfType, now);
         if (violations.Length > 0)
         {
             return Result<Booking>.Failure(violations);
         }
 
-        var utcEnd = end.ToUniversalTime();
-        return Result<Booking>.Success(new Booking(
-            id,
-            BookingKind.Booking,
-            resource.Id,
-            start.ToUniversalTime(),
-            utcEnd,
-            bufferMinutes,
-            utcEnd.AddMinutes(bufferMinutes),
-            BookingStatus.Confirmed,
-            forUserId,
-            madeByUserId,
-            attendees,
-            resource.Seats,
-            title,
-            reason: null,
-            now,
-            cancelledAt: null,
-            cancelledByUserId: null,
-            cancellationReason: null,
-            decidedAt: null,
-            decidedByUserId: null,
-            checkedInAt: null));
+        var status = rules.NeedsApproval ? BookingStatus.Pending : BookingStatus.Confirmed;
+        return Result<Booking>.Success(
+            Opened(id, resource, forUser.Id, madeByUserId, start, end, attendees, title, rules.BufferMinutes, status, now));
     }
 
     /// <summary>RES-5: a confirmed block with its reason, buffer 0, for nobody; BOOK-2's interval and grid checked as for a booking.</summary>
@@ -208,52 +216,55 @@ public sealed class Booking
         int bufferMinutes,
         DateTimeOffset now)
     {
-        if (Kind == BookingKind.Block)
+        if (UnchangeableBecause(resource) is { } refusal)
         {
-            return Result<Booking>.Failure(new RuleViolation(
-                RuleIds.Res5,
-                ViolationKind.Conflict,
-                $"This is a block on {resource.Name}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period."));
-        }
-
-        if (!IsActive)
-        {
-            return Result<Booking>.Failure(new RuleViolation(
-                RuleIds.Book5,
-                ViolationKind.Conflict,
-                $"This booking is {Status.ToString().ToLowerInvariant()}, so it can't be changed. Make a new booking instead."));
+            return Result<Booking>.Failure(refusal);
         }
 
         var violations = RuleViolations(resource, start, end, now);
-        if (violations.Length > 0)
+        return violations.Length > 0
+            ? Result<Booking>.Failure(violations)
+            : Result<Booking>.Success(Rescheduled(start, end, attendees, title, bufferMinutes));
+    }
+
+    /// <summary>
+    /// BOOK-5 under the effective <paramref name="rules"/>: every rule re-checked as if new (BOOK-2, RES-2, CON-1..8),
+    /// this booking never counting against itself (CON-8); the slot is held to <c>End + rules.BufferMinutes</c> (CON-7).
+    /// A block or a booking that no longer holds its slot is refused as by the other <c>Change</c>.
+    /// </summary>
+    public Result<Booking> Change(
+        Resource resource,
+        User forUser,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        string? title,
+        ConstraintSet rules,
+        IReadOnlyList<Booking> forUserBookingsOfType,
+        DateTimeOffset now)
+    {
+        if (UnchangeableBecause(resource) is { } refusal)
         {
-            return Result<Booking>.Failure(violations);
+            return Result<Booking>.Failure(refusal);
         }
 
-        var utcEnd = end.ToUniversalTime();
-        return Result<Booking>.Success(new Booking(
-            Id,
-            Kind,
-            ResourceId,
-            start.ToUniversalTime(),
-            utcEnd,
-            bufferMinutes,
-            utcEnd.AddMinutes(bufferMinutes),
-            Status,
-            ForUserId,
-            MadeByUserId,
-            attendees,
-            SeatsAtBooking,
-            title,
-            Reason,
-            CreatedAt,
-            CancelledAt,
-            CancelledByUserId,
-            CancellationReason,
-            DecidedAt,
-            DecidedByUserId,
-            CheckedInAt));
+        var violations = ViolationsUnder(Id, resource, forUser, start, end, attendees, rules, forUserBookingsOfType, now);
+        return violations.Length > 0
+            ? Result<Booking>.Failure(violations)
+            : Result<Booking>.Success(Rescheduled(start, end, attendees, title, rules.BufferMinutes));
     }
+
+    /// <summary>
+    /// CON-9: an admin approves a <c>Pending</c> booking, so it becomes <c>Confirmed</c> with <c>DecidedAt</c> and
+    /// <c>DecidedByUserId</c> set. Any other status is a 409 CON-9 conflict.
+    /// </summary>
+    public Result<Booking> Approve(Guid adminId, DateTimeOffset now) => Decided(BookingStatus.Confirmed, adminId, now);
+
+    /// <summary>
+    /// CON-9: an admin rejects a <c>Pending</c> booking, so it becomes <c>Rejected</c> and frees its slot, with
+    /// <c>DecidedAt</c> and <c>DecidedByUserId</c> set. Any other status is a 409 CON-9 conflict.
+    /// </summary>
+    public Result<Booking> Reject(Guid adminId, DateTimeOffset now) => Decided(BookingStatus.Rejected, adminId, now);
 
     /// <summary>
     /// BOOK-4, in api-contract C4's order: someone else's booking cancelled by a Member is <c>Forbidden</c>; an
@@ -356,6 +367,147 @@ public sealed class Booking
             decidedAt,
             decidedByUserId,
             checkedInAt);
+
+    private static Booking Opened(
+        Guid id,
+        Resource resource,
+        Guid forUserId,
+        Guid madeByUserId,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        string? title,
+        int bufferMinutes,
+        BookingStatus status,
+        DateTimeOffset now)
+    {
+        var utcEnd = end.ToUniversalTime();
+        return new Booking(
+            id,
+            BookingKind.Booking,
+            resource.Id,
+            start.ToUniversalTime(),
+            utcEnd,
+            bufferMinutes,
+            utcEnd.AddMinutes(bufferMinutes),
+            status,
+            forUserId,
+            madeByUserId,
+            attendees,
+            resource.Seats,
+            title,
+            reason: null,
+            now,
+            cancelledAt: null,
+            cancelledByUserId: null,
+            cancellationReason: null,
+            decidedAt: null,
+            decidedByUserId: null,
+            checkedInAt: null);
+    }
+
+    /// <summary>BOOK-2, RES-2 and CON-1..8 together (architecture C4), the booking <paramref name="id"/> never counting against itself.</summary>
+    private static RuleViolation[] ViolationsUnder(
+        Guid id,
+        Resource resource,
+        User forUser,
+        DateTimeOffset start,
+        DateTimeOffset end,
+        int? attendees,
+        ConstraintSet rules,
+        IReadOnlyList<Booking> forUserBookingsOfType,
+        DateTimeOffset now) =>
+        [.. RuleViolations(resource, start, end, now)
+            .Concat(rules.Check(new BookingRequest(id, resource, forUser, start, end, attendees, forUserBookingsOfType, now)))];
+
+    /// <summary>A block is never changed (RES-5) and a booking that no longer holds its slot can't be (BOOK-5); otherwise null.</summary>
+    private RuleViolation? UnchangeableBecause(Resource resource)
+    {
+        if (Kind == BookingKind.Block)
+        {
+            return new RuleViolation(
+                RuleIds.Res5,
+                ViolationKind.Conflict,
+                $"This is a block on {resource.Name}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.");
+        }
+
+        return IsActive
+            ? null
+            : new RuleViolation(
+                RuleIds.Book5,
+                ViolationKind.Conflict,
+                $"This booking is {Status.ToString().ToLowerInvariant()}, so it can't be changed. Make a new booking instead.");
+    }
+
+    private Booking Rescheduled(DateTimeOffset start, DateTimeOffset end, int? attendees, string? title, int bufferMinutes)
+    {
+        var utcEnd = end.ToUniversalTime();
+        return new Booking(
+            Id,
+            Kind,
+            ResourceId,
+            start.ToUniversalTime(),
+            utcEnd,
+            bufferMinutes,
+            utcEnd.AddMinutes(bufferMinutes),
+            Status,
+            ForUserId,
+            MadeByUserId,
+            attendees,
+            SeatsAtBooking,
+            title,
+            Reason,
+            CreatedAt,
+            CancelledAt,
+            CancelledByUserId,
+            CancellationReason,
+            DecidedAt,
+            DecidedByUserId,
+            CheckedInAt);
+    }
+
+    /// <summary>CON-9: only a pending booking is decided; anything else is a conflict naming its status as the wire shows it (api-contract C2.8).</summary>
+    private Result<Booking> Decided(BookingStatus decision, Guid adminId, DateTimeOffset now)
+    {
+        if (Status != BookingStatus.Pending)
+        {
+            return Result<Booking>.Failure(new RuleViolation(
+                RuleIds.Con9,
+                ViolationKind.Conflict,
+                $"This booking is {WireStatus(Status)}, so it can't be approved or rejected. Only a pending booking can."));
+        }
+
+        return Result<Booking>.Success(new Booking(
+            Id,
+            Kind,
+            ResourceId,
+            Start,
+            End,
+            BufferMinutes,
+            OccupiedUntil,
+            decision,
+            ForUserId,
+            MadeByUserId,
+            Attendees,
+            SeatsAtBooking,
+            Title,
+            Reason,
+            CreatedAt,
+            CancelledAt,
+            CancelledByUserId,
+            CancellationReason,
+            now,
+            adminId,
+            CheckedInAt));
+    }
+
+    /// <summary>The status as api-contract C9 writes it in lower case: <c>pending</c>, <c>active</c>, or <c>cancelled</c> for every row that gave up its slot.</summary>
+    private static string WireStatus(BookingStatus status) => status switch
+    {
+        BookingStatus.Pending => "pending",
+        BookingStatus.Confirmed => "active",
+        _ => "cancelled",
+    };
 
     private static Result<Booking> Refused(ViolationKind kind, string message) =>
         Result<Booking>.Failure(new RuleViolation(RuleIds.Book4, kind, message));

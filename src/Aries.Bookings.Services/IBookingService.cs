@@ -19,6 +19,12 @@ public interface IBookingService
     /// <summary>BOOK-4 (a block is lifted the same way); one <c>booking.cancelled</c> or <c>block.cancelled</c> entry.</summary>
     Task<Result<BookingView>> CancelAsync(Actor actor, Guid id, string? reason, CancellationToken ct);
 
+    /// <summary>CON-9: an admin approves a pending booking (200, now Active); one <c>booking.approved</c> entry.</summary>
+    Task<Result<BookingView>> ApproveAsync(Actor actor, Guid id, string? reason, CancellationToken ct);
+
+    /// <summary>CON-9: an admin rejects a pending booking with a reason, freeing its slot; one <c>booking.rejected</c> entry with the reason.</summary>
+    Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct);
+
     /// <summary>RES-3: only resources free and allowed for the slot, by seats ascending.</summary>
     Task<Result<IReadOnlyList<AvailableResource>>> SearchAvailabilityAsync(Actor actor, AvailabilityQuery query, CancellationToken ct);
 

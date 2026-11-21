@@ -7,16 +7,22 @@ namespace Aries.Bookings.Services;
 internal static class AuditEntries
 {
     public static AuditEntry For(
-        Actor actor, DateTimeOffset now, AuditTarget target, IReadOnlyList<FieldChange> changes, string? reason = null) =>
+        Actor actor,
+        DateTimeOffset now,
+        AuditTarget target,
+        IReadOnlyList<FieldChange> changes,
+        string? reason = null,
+        Guid? onBehalfOfUserId = null) =>
         new(
             now,
             actor.UserId,
-            OnBehalfOfUserId: null,
+            onBehalfOfUserId,
             actor.Channel,
             target.Action,
             target.EntityType,
             target.EntityId,
             target.ResourceId,
+            target.ResourceTypeCode,
             changes,
             reason,
             actor.AssistantMessageId);
