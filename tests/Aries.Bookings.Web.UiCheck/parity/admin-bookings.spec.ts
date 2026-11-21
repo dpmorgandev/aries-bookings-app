@@ -14,8 +14,9 @@ import { ApiPage, cancelVariant, van } from '../support/utilisation';
 //   as signed), cancelled with variant cancel-828's reason. Busy holds the cancellation at the sink (bug1); cancelled
 //   answers it with 828 as the API returns it cancelled, and the list read after it is the real API's with that one
 //   row as the answer says, so the shared database keeps 828 as seeded.
-// - pending (Status Pending: seed 821, Aisha Rahman's Board Room request, the only pending booking) and reject (its
-//   Reject, the dialog open; nothing is sent).
+// - pending: Status Pending, seed 821 (Aisha Rahman's Board Room request, the only pending booking), as signed.
+// - reject: the unfiltered last page (page 34 of 34, as signed: no filters region), then 821's Reject in approvals,
+//   the dialog open; nothing is sent (F6/3).
 const SCREEN = 'admin-bookings';
 const CANCEL_828 = 'Cancel Ben Carter’s Thames booking, Wed 25/11/2026';
 
@@ -129,7 +130,7 @@ const states: Record<string, Reach> = {
   pending,
 
   reject: async (page) => {
-    await pending(page);
+    await lastPage(page);
     await approvals(page).getByRole('button', { name: /^Reject Board Room booking$/ }).click();
     await expect(approvals(page).locator('[data-comp^="confirm-dialog"]')).toBeVisible();
   },

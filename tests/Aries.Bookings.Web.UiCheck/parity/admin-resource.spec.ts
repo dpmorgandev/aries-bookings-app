@@ -58,10 +58,13 @@ const confirmRetirement = (page: Page) => retire(page).locator('[data-comp^="con
 const states: Record<string, Reach> = {
   ready: (page) => openReady(page, boardRoom.id, boardRoom.name),
 
+  // F6/3: utilisation-summary (in scope from F6) has its own read, so the signed loading page holds it as well as the
+  // resource read; both are in flight.
   loading: async (page) => {
     const read = await hold(page, readOf(boardRoom.id));
+    const use = await hold(page, api('GET', '/api/utilisation', { resourceId: boardRoom.id }));
     await open(page, boardRoom.id);
-    await read.sent;
+    await Promise.all([read.sent, use.sent]);
   },
 
   error: async (page) => {

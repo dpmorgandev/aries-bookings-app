@@ -105,6 +105,12 @@ export function formatMonthHeading(day: string): string {
   return `${MONTHS[Number(match[2]) - 1] ?? ''} ${match[1]}`;
 }
 
+/** `24/11/2026 14:00` (Europe/London) when `text` is an instant as the API sends it (RFC 3339, with an offset);
+ * anything else (free text, a bare time, a number, a date-time with no offset) comes back unchanged. */
+export function formatIfInstant(text: string): string {
+  throw new Error(`Not implemented: formatIfInstant(${text})`);
+}
+
 /** The London date and time of an instant. */
 export function toLondonParts(instant: Instant): LondonParts {
   const f = londonFields(instant);

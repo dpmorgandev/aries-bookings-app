@@ -27,6 +27,26 @@ const benCancelled = { ...benSupplier, status: 'Cancelled', cancelledAt: '2026-1
 /** 821 as the API returns it once approved, and once rejected (Rejected reads as Cancelled on the wire, C8.6). */
 const aishaApproved = { ...aishaPending, status: 'Active' };
 const aishaRejected = { ...aishaPending, status: 'Cancelled', cancelledAt: '2026-11-23T10:00:00Z', cancelledBy: priya, cancelReason: REJECT_REASON };
+/** 818 as api-contract C9 shapes it: Priya Shah's block of Kew (Room, 6 seats), Mon 30/11/2026 08:00 – Wed 02/12/2026
+ * 19:00 London (GMT), stored Confirmed (wire Active, C8.6). A block has no attendees, title or "for" user (seed.json). */
+const kewBlock = {
+  id: '00000000-0000-4000-8000-400000000818',
+  kind: 'Block',
+  status: 'Active',
+  resource: { id: ids.kew, name: 'Kew', type: 'Room', seats: 6, plate: null },
+  start: '2026-11-30T08:00:00Z',
+  end: '2026-12-02T19:00:00Z',
+  attendees: null,
+  title: null,
+  catering: null,
+  bookedFor: null,
+  bookedBy: priya,
+  cancelledAt: null,
+  cancelledBy: null,
+  cancelReason: null,
+  createdAt: '2026-11-16T09:00:00Z',
+};
+const BLOCK_TAG = '[data-comp="status-tag · primitive · block"]';
 
 describe('AdminBookings', () => {
   asAnEnUsBrowserInNewYork();
@@ -150,6 +170,60 @@ describe('AdminBookings', () => {
 
     expect(cellOf(table(), row(aishaPending), 'Status')).toBe('Pending');
     expect(cellOf(table(), row(aishaPending), 'People / seats')).toBe('9 / 12');
+  });
+
+  // --- a block among the bookings (F6/2, F6-2.1: every row drawn from kind as well as status) -----------------------
+
+  const BLOCK_PAGE = pageOf([kewBlock, benSupplier, aishaPending]);
+
+  /** The cell under `column` in the row that links to `/bookings/{id}`. */
+  function cellElementOf(booking: { id: string }, column: string): HTMLElement | null {
+    const t = table();
+    if (!t) return null;
+    const at = [...t.querySelectorAll('thead th')].map((th) => words(th)).indexOf(column);
+    const tr = [...t.querySelectorAll('tbody tr')].find((r) =>
+      [...r.querySelectorAll('a')].some((a) => new URL(a.getAttribute('href') ?? '', 'http://localhost').pathname === `/bookings/${booking.id}`));
+    return at < 0 ? null : ((tr?.children.item(at) as HTMLElement | null) ?? null);
+  }
+
+  it('UTIL-2 · F6-2.1 · Kew’s block (818) shows the kit’s block tag, lock and Block, never Confirmed; Thames keeps Confirmed and Board Room Pending', async () => {
+    await open();
+    await answer(BLOCK_PAGE);
+
+    const status = s.mustFind(cellElementOf(kewBlock, 'Status'), 'Kew’s Status cell');
+    const tags = status.querySelectorAll<HTMLElement>(BLOCK_TAG);
+    expect(tags.length, 'status-tag · primitive · block in Kew’s Status cell').toBe(1);
+    const tag = s.mustFind(tags.item(0), 'the block tag');
+    expect(tag.classList.contains('k-status-tag--block'), 'the tag has k-status-tag--block').toBe(true);
+    expect(tag.querySelector('[data-icon="lock"]'), 'the tag’s lock icon').toBeTruthy();
+    expect(words(tag)).toBe('Block');
+    expect(words(status)).not.toContain('Confirmed');
+
+    const thames = s.mustFind(cellElementOf(benSupplier, 'Status'), 'Thames’s Status cell');
+    expect(words(thames.querySelector('.k-status-tag--confirmed'))).toBe('Confirmed');
+    expect(thames.querySelector(BLOCK_TAG), 'a block tag on Thames').toBeNull();
+    const board = s.mustFind(cellElementOf(aishaPending, 'Status'), 'Board Room’s Status cell');
+    expect(words(board.querySelector('.k-status-tag--pending'))).toBe('Pending');
+    expect(board.querySelector(BLOCK_TAG), 'a block tag on Board Room').toBeNull();
+  });
+
+  it('UTIL-2 · F6-2.1 · Kew’s block names no one and no seats: — in People / seats and in For, not Priya Shah, and its Action offers no Cancel', async () => {
+    await open();
+    await answer(BLOCK_PAGE);
+
+    expect(cellOf(table(), row(kewBlock), 'People / seats')).toBe('—');
+    expect(cellOf(table(), row(kewBlock), 'For')).toBe('—');
+    const action = s.mustFind(cellElementOf(kewBlock, 'Action'), 'Kew’s Action cell');
+    expect(controlNamed(action, /Cancel/), 'a Cancel on the block').toBeNull();
+    expect(words(action)).not.toContain('Cancel');
+  });
+
+  it('UTIL-2 · F6-2.1 · Kew’s block gives both ends in full: Date Mon 30/11/2026–Wed 02/12/2026, Time 08:00 Mon–19:00 Wed', async () => {
+    await open();
+    await answer(BLOCK_PAGE);
+
+    expect(cellOf(table(), row(kewBlock), 'Date')).toBe('Mon 30/11/2026–Wed 02/12/2026');
+    expect(cellOf(table(), row(kewBlock), 'Time')).toBe('08:00 Mon–19:00 Wed');
   });
 
   it('UTIL-2 · each row’s resource opens its booking, /bookings/{id}', async () => {
