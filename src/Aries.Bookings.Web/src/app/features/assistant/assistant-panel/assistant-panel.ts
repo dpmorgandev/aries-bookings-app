@@ -13,6 +13,7 @@ import { noticeOf } from '../message-notice';
 /** assistant C6: a message is 1 to 1,000 characters. */
 const MAX_MESSAGE = 1000;
 const MESSAGE_SHAPE = 'Enter a message of 1 to 1,000 characters';
+const NO_ANSWER_WORDS = 'The server didn’t answer. Try again; if it fails again, quote the trace ID.';
 const NO_KEY_WORDS = 'The assistant is off because no OpenAI key is set. Everything else works.';
 
 type ClashItem = Extract<LogItem, { kind: 'clash' }>;
@@ -49,6 +50,7 @@ export class AssistantPanel {
   protected readonly chat = inject(AssistantChat);
 
   protected readonly noKeyWords = NO_KEY_WORDS;
+  protected readonly noAnswerWords = NO_ANSWER_WORDS;
   protected readonly message = new FormControl('', { nonNullable: true });
   protected readonly messageError = signal<string | null>(null);
 

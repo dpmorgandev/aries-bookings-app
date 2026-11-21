@@ -94,3 +94,7 @@
 2026-11-21T19:23:50Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *AssistantArchitectureTests ( total 6 failed 0 ) · exit 0 · HEAD dc2d117
 2026-11-21T19:23:54Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *AssistantArchitectureTests ( total 6 failed 0 ) · exit 0 · HEAD dc2d117
 2026-11-21T19:24:04Z · refactor · note: the green-api lines at 19:2x above are the re-run after the api refactor (same counts as green); the arch guard line is doubled by the script · exit 0 · HEAD dc2d117
+2026-11-21T19:26:25Z · refactor · roles check web-builder: ok · exit 0 · HEAD c22a621
+2026-11-21T19:26:33Z · refactor · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD c22a621
+2026-11-21T19:26:39Z · refactor · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD c22a621
+2026-11-21T19:26:53Z · refactor · npm test --reporters=json (src/Aries.Bookings.Web) ( total 581 passed 581 failed 0 ) · exit 0 · HEAD c22a621
