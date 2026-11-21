@@ -28,10 +28,10 @@ public sealed class AssistantOrchestrator(
         var recorded = await messages.RecordAsync(caller.ActorFor(), conversation.Id, text, ct);
         if (!recorded.IsSuccess)
         {
+            conversation.ReleaseTurn();
             return Result<AssistantTurnResponse>.Failure([.. recorded.Violations]);
         }
 
-        conversation.UserTurns++;
         store.Touch(conversation);
         var notes = conversation.PendingNotes();
         var context = new ToolContext(caller.ActorFor(recorded.Value), conversation.Id, new TurnEffects());

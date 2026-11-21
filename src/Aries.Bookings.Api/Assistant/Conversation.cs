@@ -8,6 +8,7 @@ public sealed class Conversation(Guid id, Guid ownerUserId, DateTimeOffset expir
 {
     private readonly Lock gate = new();
     private readonly List<string> notes = [];
+    private int userTurns;
 
     public Guid Id { get; } = id;
 
@@ -18,8 +19,41 @@ public sealed class Conversation(Guid id, Guid ownerUserId, DateTimeOffset expir
 
     public string? LastResponseId { get; set; }
 
-    /// <summary>The user messages recorded in this conversation (C9: at most 20).</summary>
-    public int UserTurns { get; set; }
+    /// <summary>The user messages taken in this conversation (C9: at most 20).</summary>
+    public int UserTurns
+    {
+        get
+        {
+            lock (gate)
+            {
+                return userTurns;
+            }
+        }
+    }
+
+    /// <summary>Checks the turn limit and takes a turn as one step, so two simultaneous messages can't both take the last one.</summary>
+    public bool TryTakeTurn(int limit)
+    {
+        lock (gate)
+        {
+            if (userTurns >= limit)
+            {
+                return false;
+            }
+
+            userTurns++;
+            return true;
+        }
+    }
+
+    /// <summary>Gives back a turn taken for a message that was then not recorded.</summary>
+    public void ReleaseTurn()
+    {
+        lock (gate)
+        {
+            userTurns--;
+        }
+    }
 
     public void QueueNote(string note)
     {

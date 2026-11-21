@@ -9,5 +9,5 @@ public interface IAssistantMessagesService
     Task<Result<Guid>> RecordAsync(Actor actor, Guid conversationId, string text, CancellationToken ct);
 
     /// <summary>Assistant C9: the messages at or after <paramref name="since"/> (the start of the office day), the actor's and everyone's.</summary>
-    Task<Result<AssistantUsage>> CountSinceAsync(Actor actor, DateTimeOffset since, CancellationToken ct);
+    Task<AssistantUsage> CountSinceAsync(Actor actor, DateTimeOffset since, CancellationToken ct);
 }

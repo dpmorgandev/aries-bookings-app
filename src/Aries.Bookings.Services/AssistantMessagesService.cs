@@ -20,6 +20,6 @@ public sealed class AssistantMessagesService(
         return Result<Guid>.Success(id);
     }
 
-    public async Task<Result<AssistantUsage>> CountSinceAsync(Actor actor, DateTimeOffset since, CancellationToken ct) =>
-        Result<AssistantUsage>.Success(await messages.CountSinceAsync(actor.UserId, since, ct));
+    public Task<AssistantUsage> CountSinceAsync(Actor actor, DateTimeOffset since, CancellationToken ct) =>
+        messages.CountSinceAsync(actor.UserId, since, ct);
 }

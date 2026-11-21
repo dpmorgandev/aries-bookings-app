@@ -50,7 +50,7 @@ public sealed class AssistantToolbox(
         }
 
         context.Effects.UiActions.Add(UiActions.Search(query));
-        var items = result.Value.Take(MaxAvailabilityResults).Select(AvailabilityItem).ToList();
+        var items = result.Value.Take(MaxAvailabilityResults).Select(ToolItems.Availability).ToList();
         return ToolOutputs.Listing(items, result.Value.Count).Json;
     }
 
@@ -63,9 +63,7 @@ public sealed class AssistantToolbox(
             return ToolOutputs.Refused(result.Violations);
         }
 
-        var items = result.Value.Items
-            .Select(resource => ToolJson.Object(new { id = resource.Id, name = resource.Name, type = resource.TypeCode, seats = resource.Seats, location = resource.Location }))
-            .ToList();
+        var items = result.Value.Items.Select(ToolItems.Resource).ToList();
         return ToolOutputs.Listing(items, result.Value.TotalCount).Json;
     }
 
@@ -80,7 +78,7 @@ public sealed class AssistantToolbox(
             return ToolOutputs.Refused(result.Violations);
         }
 
-        var items = result.Value.Items.Select(view => BookingItem(BookingContractMapper.ToResponse(view))).ToList();
+        var items = result.Value.Items.Select(view => ToolItems.Booking(BookingContractMapper.ToResponse(view))).ToList();
         return ToolOutputs.Listing(items, result.Value.TotalCount).Json;
     }
 
@@ -147,31 +145,4 @@ public sealed class AssistantToolbox(
         context.Effects.UiActions.Add(command is CreateBookingAction ? UiActions.HighlightSlot(proposal) : UiActions.OpenBooking(booking.Id));
         return ToolOutputs.Proposed(proposal.Id, proposal.Summary);
     }
-
-    private static JsonObject AvailabilityItem(AvailableResource available)
-    {
-        var resource = available.Resource;
-        return ToolJson.Object(new
-        {
-            id = resource.Id,
-            name = resource.Name,
-            seats = resource.Seats,
-            features = resource.Features.Select(feature => feature.ToString()).Order(StringComparer.Ordinal),
-            rules = available.Rules?.Select(rule => new { ruleId = rule.RuleId, text = rule.Text }),
-            smallerAlternative = available.SmallerAlternative is { } smaller ? new { id = smaller.Id, name = smaller.Name, seats = smaller.Seats } : null,
-        });
-    }
-
-    private static JsonObject BookingItem(BookingResponse booking) => ToolJson.Object(new
-    {
-        id = booking.Id,
-        resourceId = booking.Resource.Id,
-        resource = booking.Resource.Name,
-        type = booking.Resource.Type,
-        startLocal = OfficeInstant.LocalText(booking.Start),
-        endLocal = OfficeInstant.LocalText(booking.End),
-        attendees = booking.Attendees,
-        title = booking.Title,
-        status = booking.Status,
-    });
 }

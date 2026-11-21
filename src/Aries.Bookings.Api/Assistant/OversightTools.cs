@@ -61,9 +61,7 @@ public sealed class OversightTools(
             return ToolOutputs.Refused(result.Violations);
         }
 
-        var items = result.Value.Items
-            .Select(user => ToolJson.Object(new { id = user.Id, name = user.Name, role = user.Role.ToString(), active = user.IsActive }))
-            .ToList();
+        var items = result.Value.Items.Select(ToolItems.User).ToList();
         return ToolOutputs.Listing(items, result.Value.TotalCount).Json;
     }
 

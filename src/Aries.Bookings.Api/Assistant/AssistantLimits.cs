@@ -19,10 +19,7 @@ public sealed class AssistantLimits(
     {
         if (conversation.UserTurns >= TurnsPerConversation)
         {
-            return new LimitRefusal(
-                ProblemCatalog.AssistantTurnLimit(
-                    $"This conversation has reached its {TurnsPerConversation} messages. Start a new conversation; the rest of the app works."),
-                null);
+            return TurnLimit();
         }
 
         if (rateLimiter.TryAcquire(actor.UserId) is { } wait)
@@ -33,15 +30,27 @@ public sealed class AssistantLimits(
                 seconds);
         }
 
-        return await DailyCapAsync(actor, ct);
+        if (await DailyCapAsync(actor, ct) is { } capped)
+        {
+            return capped;
+        }
+
+        // The checks above keep their order; this is the one that takes the turn, so a second message sent at the same
+        // moment sees the first one's turn and the conversation stays at 20.
+        return conversation.TryTakeTurn(TurnsPerConversation) ? null : TurnLimit();
     }
+
+    private static LimitRefusal TurnLimit() => new(
+        ProblemCatalog.AssistantTurnLimit(
+            $"This conversation has reached its {TurnsPerConversation} messages. Start a new conversation; the rest of the app works."),
+        null);
 
     private async Task<LimitRefusal?> DailyCapAsync(Actor actor, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         var today = OfficeTime.DateOf(now);
         var used = await messages.CountSinceAsync(actor, OfficeTime.StartOfDay(today), ct);
-        var detail = used.Value switch
+        var detail = used switch
         {
             { ByUser: var byUser } when byUser >= options.DailyCapPerUser =>
                 $"You've used today's {options.DailyCapPerUser} assistant messages. It resets at midnight; the rest of the app works.",
