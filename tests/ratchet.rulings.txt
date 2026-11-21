@@ -13,3 +13,4 @@ baseline:find,book,my-bookings,booking,admin-users,admin-resources,admin-resourc
 baseline:book-ready · David, 2026-11-21 · "baseline: book-ready" (F5 rules and catering regions; ruled before seeing the shots)
 baseline:book-busy · David, 2026-11-21 · "baseline: book-busy" (F5 rules and catering regions; ruled before seeing the shots)
 baseline:admin-resource-preview · David, 2026-11-21 · "baseline: admin-resource-preview" (F5 rules preview; ruled before seeing the shots)
+baseline:find,book,admin-resource,admin-resources · David, 2026-11-21 · "baseline: find,book,admin-resource,admin-resources" (F5 QA: 21 states taller from F5 regions; ruled after seeing the 1440 shots; covers the three earlier state rulings too)
