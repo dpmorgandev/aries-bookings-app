@@ -546,4 +546,82 @@ describe('AdminBookings', () => {
     expect(approvals()?.querySelector('[data-comp^="confirm-dialog"]'), 'a reject dialog').toBeFalsy();
     expect(backend.match((r: HttpRequest<unknown>) => r.method === 'POST').length, 'writes besides the one approval').toBe(1);
   });
+
+  // --- the dialogs' kit buttons (F6/4: each dialog button carries the data-comp its signed page gives it) -----------
+  // confirm.html:232 and reject.html:243 mark the Keep button 'button · primitive · default', busy.html:232 marks it
+  // 'button · primitive · disabled'; the danger button carries no data-comp on any of them.
+
+  const KIT_BUTTON = '[data-comp^="button ·"]';
+  const kitButtonsIn = (root: ParentNode | null | undefined) => [...(root?.querySelectorAll<HTMLElement>(KIT_BUTTON) ?? [])];
+
+  /** Asserts that `region`'s only kit button is the button `keep`, with data-comp `comp`, and returns it. */
+  function onlyKitButtonIs(region: HTMLElement | null, keep: RegExp, comp: string, where: string) {
+    const kit = kitButtonsIn(region);
+    expect(kit.map((b) => words(b)), `${where}: the elements whose data-comp starts button ·`).toEqual([expect.stringMatching(keep)]);
+    const button = s.button(region, keep);
+    expect(kit[0], `${where}: the kit button is the Keep button`).toBe(button);
+    expect(button.getAttribute('data-comp'), `${where}: the Keep button’s data-comp`).toBe(comp);
+    return button;
+  }
+
+  it('BOOK-4 · F6-4.1 · the open cancel-any dialog’s only kit button is Keep Ben Carter’s booking, button · primitive · default; the Cancel button carries no data-comp', async () => {
+    await open();
+    await answer();
+    const dialog = await askToCancelBen();
+
+    const keep = onlyKitButtonIs(cancelAny(), /^Keep Ben Carter’s booking$/, 'button · primitive · default', 'no write in flight');
+    expect(keep.disabled, 'Keep with no write in flight').toBe(false);
+    expect(confirmCancel(dialog).hasAttribute('data-comp'), 'a data-comp on Cancel Ben Carter’s booking').toBe(false);
+  });
+
+  it('BOOK-4 · F6-4.1 · while the cancellation of 828 is held, Keep Ben Carter’s booking is disabled with button · primitive · disabled; Cancelling… carries no data-comp', async () => {
+    await open();
+    await answer();
+    const dialog = await askToCancelBen();
+    s.type(s.control(dialog, 'Reason'), CANCEL_REASON);
+    await s.settle();
+    confirmCancel(dialog).click();
+    await s.settle();
+    expect(posts(cancellationOf(benSupplier.id)).length, 'POST …/cancellation requests held').toBe(1);
+
+    const keep = onlyKitButtonIs(cancelAny(), /^Keep Ben Carter’s booking$/, 'button · primitive · disabled', 'cancellation in flight');
+    expect(keep.disabled, 'Keep while the cancellation is in flight').toBe(true);
+    const busy = s.button(dialog, /^Cancelling…$/);
+    expect(busy.hasAttribute('data-comp'), 'a data-comp on Cancelling…').toBe(false);
+  });
+
+  /** Reject on the Board Room row of the approvals region, then its reject dialog. */
+  async function askToRejectAisha() {
+    await click(s.button(approvals(), /^Reject Board Room booking$/), 'Reject');
+    return s.mustFind(approvals()?.querySelector<HTMLElement>('[data-comp^="confirm-dialog"]'), 'the reject dialog');
+  }
+
+  it('CON-9 · F6-4.2 · the open reject dialog’s Keep Aisha Rahman’s booking pending is the approvals region’s only kit button, button · primitive · default; the row’s Approve and Reject are not drawn', async () => {
+    await open();
+    await answer();
+    const dialog = await askToRejectAisha();
+
+    const keep = onlyKitButtonIs(approvals(), /^Keep Aisha Rahman’s booking pending$/, 'button · primitive · default', 'no write in flight');
+    expect(keep.disabled, 'Keep with no write in flight').toBe(false);
+    expect(s.buttons(approvals(), /^Approve Board Room booking$/).length, 'Approve Board Room booking drawn').toBe(0);
+    expect(s.buttons(approvals(), /^Reject Board Room booking$/).length, 'Reject Board Room booking drawn').toBe(0);
+    expect(s.button(dialog, /^Reject Aisha Rahman’s booking$/).hasAttribute('data-comp'), 'a data-comp on Reject Aisha Rahman’s booking').toBe(false);
+  });
+
+  it('CON-9 · F6-4.2 · while the rejection of 821 is held, Keep Aisha Rahman’s booking pending is disabled with button · primitive · disabled and still the only kit button', async () => {
+    await open();
+    await answer();
+    const dialog = await askToRejectAisha();
+    s.type(s.control(dialog, 'Reason'), REJECT_REASON);
+    await s.settle();
+    s.button(dialog, /^Reject Aisha Rahman’s booking$/).click();
+    await s.settle();
+    expect(posts(`/api/bookings/${aishaPending.id}/rejection`).length, 'POST …/rejection requests held').toBe(1);
+
+    const keep = onlyKitButtonIs(approvals(), /^Keep Aisha Rahman’s booking pending$/, 'button · primitive · disabled', 'rejection in flight');
+    expect(keep.disabled, 'Keep while the rejection is in flight').toBe(true);
+    expect(s.buttons(approvals(), /^Approve Board Room booking$/).length, 'Approve Board Room booking drawn').toBe(0);
+    expect(s.buttons(approvals(), /^Reject Board Room booking$/).length, 'Reject Board Room booking drawn').toBe(0);
+    expect(s.button(dialog, /^Rejecting…$/).hasAttribute('data-comp'), 'a data-comp on Rejecting…').toBe(false);
+  });
 });
