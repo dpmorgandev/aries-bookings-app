@@ -6,7 +6,7 @@
   "rules": [
     "A11Y-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 at HEAD d96f6cd: journeys/app-shell.spec.ts:166 (Sam on /bookings at 1440) expected axe to report no landmark-* violation. Axe reported landmark-unique on section[aria-labelledby=\"mb-upcoming\"] > .k-pagination[aria-label=\"Pages\"]. The page drew two navigation landmarks, both named \"Pages\": one under Upcoming · 6 (1–5 of 6, page 1 of 2) and one under Past · 111 (1–5 of 111, page 1 of 23). 317 tests passed and this one failed.",

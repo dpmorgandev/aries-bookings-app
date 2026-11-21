@@ -7,7 +7,7 @@
     "BOOK-4",
     "CON-9"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD dd6adde) failed 6 tests, all on admin-bookings, at 1440 and 390. The confirm and busy states stopped at check 3 with 'cancel-any has a button component · Expected: 1 Received: 0' (parity.ts:210). The reject state stopped at check 3 with 'approvals has a button component · Expected: 1 Received: 0' (parity.ts:210). In each case the live dialog was open and drawn as signed. confirm showed 'Cancel Ben Carter’s booking?' with the buttons 'Cancel Ben Carter’s booking' and 'Keep Ben Carter’s booking' (error-context confirm-1440:362-371). busy showed the same dialog with a disabled 'Cancelling…', a disabled Keep, the reason 'Client postponed' disabled, and disabled Approve and Reject buttons (error-context busy-1440:362-388). reject showed 'Reject Aisha Rahman’s booking?' with 'Reject Aisha Rahman’s booking' and 'Keep Aisha Rahman’s booking pending', and the row's Approve and Reject buttons taken away (error-context reject-1440:361-383). None of these dialog buttons carried a data-comp.",

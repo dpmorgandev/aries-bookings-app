@@ -161,3 +161,19 @@
 2026-11-21T12:47:38Z · green-F6/5 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 0bdf524
 2026-11-21T12:47:45Z · green-F6/5 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 0bdf524
 2026-11-21T12:48:01Z · green-F6/5 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 497 passed 497 failed 0 ) · exit 0 · HEAD 0bdf524
+2026-11-21T12:48:13Z · guard · inside David's window ("guard is off for 1 hour", 12:07) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:48:24Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:48:43Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:48:50Z · g1 · npm run lint (node@24) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:48:58Z · g1 · npm run build (node@24) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:02Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 271 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:05Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 240 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:10Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:24Z · g2 · npm test -- --reporters=json (node@24) ( Tests  497 passed (497) ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:25Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:49:48Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 572 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:53:51Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 319 passed (3.5m) ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:53:52Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:53:52Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:55:38Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 9fcf6d8
+2026-11-21T12:55:56Z · ruling · F6-5.3 red not run on the red tree (139c03e); its cause is shown red by F6-5.1 (Vitest, 12:45:11) and by app-shell.spec.ts:166 at d96f6cd (12:31:28); it passes at 9fcf6d8. Findings F6/1-F6/5 fixed: every criterion passes at g2-g4 · exit 0 · HEAD 9fcf6d8

@@ -8,7 +8,7 @@
     "API-4",
     "UTIL-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers groups B-reject and C, four tests. (1) admin-bookings · reject at 1440 and 390 stopped at check 3 with 'booking-table has a pagination component · Expected: 1 Received: 0'. The live page showed the Status filter set to Pending, '1 bookings match', and one row (seed 821, Board Room, Aisha Rahman), with the reject dialog open (error-context reject-1440:113, :131, :156-170, :184). (2) admin-resource · loading at 1440 and 390 stopped at check 3 with 'utilisation-summary has a skeleton component · Expected: 1 Received: 0'. In the live page the resource-form showed 'Loading the resource', but utilisation-summary had already drawn its meter: 'Board Room · booked 56%', '122.5 of 220 open hours · 27% of seats used · 63 bookings' (error-context loading-1440:76-87).",

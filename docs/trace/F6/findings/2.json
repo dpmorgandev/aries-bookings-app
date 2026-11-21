@@ -8,7 +8,7 @@
     "AUDIT-2",
     "CON-10"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers groups B and D, seven tests. Group B is admin-bookings confirm, busy and cancelled at 1440 and 390, six tests. Each stopped at check 3 with 'booking-table has a status-tag component · Expected: 1 Received: 0'. On page 34 of 34, the live Kew row (/bookings/00000000-0000-4000-8000-400000000818) reads 'Mon 30/11/2026 · 08:00–19:00 · — / 6 · Priya Shah · Confirmed · — · —'. The signed row reads 'Mon 30/11/2026–Wed 02/12/2026 · 08:00 Mon–19:00 Wed · — · — · Block · — · Refit: new screen'. Group D is one test, CON-10 · F5-4.8 · find at 1440. Its static guard expected no file outside core/time and the kit to hold a clock-time regular expression, and got ['features/activity/activity/activity-words.ts'].",
