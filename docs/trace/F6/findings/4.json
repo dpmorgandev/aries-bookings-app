@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "id": "F6/4",
+  "node": "F6",
+  "k": 4,
+  "rules": [
+    "BOOK-4",
+    "CON-9"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD dd6adde) failed 6 tests, all on admin-bookings, at 1440 and 390. The confirm and busy states stopped at check 3 with 'cancel-any has a button component · Expected: 1 Received: 0' (parity.ts:210). The reject state stopped at check 3 with 'approvals has a button component · Expected: 1 Received: 0' (parity.ts:210). In each case the live dialog was open and drawn as signed. confirm showed 'Cancel Ben Carter’s booking?' with the buttons 'Cancel Ben Carter’s booking' and 'Keep Ben Carter’s booking' (error-context confirm-1440:362-371). busy showed the same dialog with a disabled 'Cancelling…', a disabled Keep, the reason 'Client postponed' disabled, and disabled Approve and Reject buttons (error-context busy-1440:362-388). reject showed 'Reject Aisha Rahman’s booking?' with 'Reject Aisha Rahman’s booking' and 'Keep Aisha Rahman’s booking pending', and the row's Approve and Reject buttons taken away (error-context reject-1440:361-383). None of these dialog buttons carried a data-comp.",
+  "root_cause": "The cause is the screen. It is one web code slip, and all three states share it. src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:336-345 (the cancel-any dialog) and :391-400 (the approvals reject dialog) draw their action buttons with the kit classes k-button and k-button--danger but give neither button a data-comp. The Keep buttons are :344 ('Keep {{ whoFor }}’s booking') and :399 ('Keep {{ whoFor }}’s booking pending'). The signed pages mark the dialog's Keep button as the kit button and leave the danger button unmarked: docs/design/screens/admin-bookings/confirm.html:232 'button · primitive · default', busy.html:232 'button · primitive · disabled' and reject.html:243 'button · primitive · default'. Check 3 builds its list from those signed pages. signedComponents (tests/Aries.Bookings.Web.UiCheck/parity.ts:74-84) finds 'button' in cancel-any for confirm and busy and in approvals for reject. screen.json lists button for both regions (docs/design/screens/admin-bookings/screen.json:90-94, :106-111). So the check asks for a [data-comp^='button ·'] in the region, and the app has none there. For approvals, the same file already marks the row's Approve and Reject buttons correctly, with isWriting() choosing default or disabled (admin-bookings.html:370-373). That is why busy passes approvals and only fails cancel-any. In reject, :368 hides those row buttons while rejecting() is set, as reject.html:224-230 also does, so the only buttons left in approvals are the unmarked dialog buttons at :392 and :399. It is not the test's reach: all three snapshots show the state as its signed page draws it, on the unfiltered page 34 of 34 with the dialog open (busy shows the held write as disabled controls), so F6/3's reach fix holds. It is not the signed screen.json either: screen.json and the three signed pages agree. Two things let the slip through. No Vitest spec in admin-bookings.spec.ts checks a button data-comp (no 'button · primitive' anywhere in the file). And the green-web brief barred the UiCheck run (docs/trace/F6/prompts/04-web-builder.md:41-44), as F6/2 already noted. Neither is the cause: the brief said to build each screen from its signed screen.json (04-web-builder.md:32). These checks first ran in this event because at F6/1's g4 these states stopped earlier, at status-tag and pagination. Looking ahead, the later checks for these regions should pass once the fix lands. Check 6's fields (Ben Carter and Thames in cancel-any; Needs an admin’s approval, Aisha Rahman and Board Room in approvals) all appear in the snapshots. Neither region signs a message line for check 7.",
+  "root_cause_kind": "code",
+  "root_cause_key": "f6-web-admin-bookings-dialog-keep-buttons-lack-kit-button-data-comp",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:344",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:399",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:370",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:368",
+    "docs/design/screens/admin-bookings/confirm.html:232",
+    "docs/design/screens/admin-bookings/busy.html:232",
+    "docs/design/screens/admin-bookings/reject.html:243",
+    "docs/design/screens/admin-bookings/screen.json:90",
+    "docs/design/screens/admin-bookings/screen.json:106",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:74",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:210",
+    "docs/trace/F6/prompts/04-web-builder.md:41"
+  ],
+  "proposed_fix": "Web side only, in admin-bookings.html. In the cancel-any dialog, give the Keep button ('Keep <who>’s booking', :344) the kit button data-comp. Use 'button · primitive · disabled' while any write is in flight (isWriting()) and 'button · primitive · default' otherwise, the same pattern as the approvals row buttons at :370-373. Do the same for the reject dialog's Keep button ('Keep <who>’s booking pending', :399). Leave the danger buttons (Cancel and Reject) without a data-comp, as the signed pages draw them. Change no reach, parity spec, screen.json, signed page or baseline. First, a web tester adds Vitest cases in admin-bookings.spec.ts for both dialogs' Keep buttons, each with its default and in-flight data-comp. Then the six g4 tests pass unchanged.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-4.1",
+      "rule_id": "BOOK-4",
+      "effect": "tightens",
+      "given": "The admin-bookings screen in Vitest, signed in as Priya Shah (Admin). Its GET /api/bookings page holds seed 828: Ben Carter, Thames, Wed 25/11/2026 15:00–17:00 London (GMT), 6 people, Active.",
+      "when": "The admin clicks Ben Carter’s Thames row Cancel and the cancel-any confirm dialog opens. Then they type 'Client postponed' and click 'Cancel Ben Carter’s booking', and the POST cancellation is held unanswered.",
+      "then": "While the dialog is open and no write is in flight, the cancel-any region holds exactly one element whose data-comp starts with 'button ·': the 'Keep Ben Carter’s booking' button, with data-comp 'button · primitive · default'. While the cancellation is held, that button is disabled and its data-comp is 'button · primitive · disabled'. The 'Cancel Ben Carter’s booking' / 'Cancelling…' button carries no data-comp.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-4.2",
+      "rule_id": "CON-9",
+      "effect": "tightens",
+      "given": "The admin-bookings screen in Vitest, signed in as Priya Shah (Admin). Its list page holds seed 821: Aisha Rahman, Board Room, Thu 26/11/2026 14:00–16:00 London, 9 people, Pending.",
+      "when": "The admin clicks 'Reject Board Room booking' in the approvals region and the reject dialog opens. Then they type a reason and click 'Reject Aisha Rahman’s booking', and the POST rejection is held unanswered.",
+      "then": "With the dialog open and no write in flight, the approvals region's only element whose data-comp starts with 'button ·' is the 'Keep Aisha Rahman’s booking pending' button, with data-comp 'button · primitive · default'. The row's Approve and Reject buttons are not drawn. While the rejection is held, the Keep button is disabled with data-comp 'button · primitive · disabled'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-4.3",
+      "rule_id": "BOOK-4",
+      "effect": "tightens",
+      "given": "The seeded e2e app with Clock:FixedNow at the design now, the web guard off, and HEAD's tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts and parity.ts unchanged.",
+      "when": "npm run e2e -- --ignore-snapshots runs admin-bookings · confirm, busy and reject at 1440 and 390.",
+      "then": "All six pass every parity check. confirm and busy pass 'cancel-any has a button component' and reject passes 'approvals has a button component'. busy's approvals region still shows the disabled 'Approve Board Room booking' and 'Reject Board Room booking' buttons with data-comp 'button · primitive · disabled'. The journeys project then runs.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "admin-bookings",
+    "confirm-dialog",
+    "button",
+    "data-comp",
+    "parity",
+    "e2e",
+    "book-4",
+    "con-9",
+    "f4-9"
+  ],
+  "lesson": "Give every kit button inside a confirm dialog the data-comp its signed page gives it, default or disabled from the write state, and test each dialog button's data-comp in Vitest."
+}
