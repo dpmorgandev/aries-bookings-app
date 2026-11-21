@@ -1,0 +1,16 @@
+2026-11-21T03:22:09Z · red-api · roles.mjs check api-tester (no baseline for the dispatch; changed paths: tests/, Postman, throwing stubs in src Domain/Utilisation, Services utilisation and activity, IBookingRepository and BookingRepository stub) · exit 2 · HEAD 2171885
+2026-11-21T03:22:11Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 2171885
+2026-11-21T03:22:14Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class UtilisationCalculatorTests ( total: 28 failed: 28 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:17Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class UtilisationInsightsTests ( total: 9 failed: 9 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:21Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class RightSizeNudgeTests ( total: 8 failed: 8 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:22Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class UtilisationServiceTests ( total: 12 failed: 12 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:24Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class ActivityServiceTests ( total: 7 failed: 7 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:32Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class UtilisationEndpointTests ( total: 25 failed: 25 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:40Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class SeededUtilisationTests ( total: 6 failed: 6 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:48Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class RightSizeNudgeEndpointTests ( total: 5 failed: 5 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:22:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class OpenApiUtilisationAndActivityTests ( total: 2 failed: 2 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:23:04Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class ActivityEndpointTests ( total: 28 failed: 28 succeeded: 0 ) · exit 2 · HEAD 2171885
+2026-11-21T03:23:11Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class UsageHistoryEndpointTests ( total: 6 failed: 0 succeeded: 6 ) · exit 0 · HEAD 2171885
+2026-11-21T03:23:13Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class  ( total: 0 failed: 0 succeeded: 0 ) · exit 8 · HEAD 2171885
+2026-11-21T03:23:26Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total: 37 failed: 0 succeeded: 37 ) · exit 0 · HEAD 2171885
+2026-11-21T03:23:26Z · ruling · UsageHistoryEndpointTests 6/6 pass at HEAD: they pin UTIL-2 and API-4 on GET /api/bookings, which F4 built (BOOK-6); kept as guards, as F5-2.3 was. UTIL-2 and API-4 also have failing tests on the activity route · exit 0 · HEAD 2171885

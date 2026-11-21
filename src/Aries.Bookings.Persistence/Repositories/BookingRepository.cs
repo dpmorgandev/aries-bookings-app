@@ -93,6 +93,10 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         return await ToViewsAsync(rows, ct);
     }
 
+    public Task<IReadOnlyList<Booking>> ListConfirmedOverlappingAsync(
+        IReadOnlyCollection<Guid> resourceIds, DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
+        throw new NotImplementedException();
+
     public async Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct)
     {
         var rows = await Rows()

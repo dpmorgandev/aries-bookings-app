@@ -91,6 +91,14 @@ public sealed class TestBookingBuilder
         return this;
     }
 
+    /// <summary>The people booked for and the resource's seats copied when it was made (data-model C6), which UTIL-4 divides by.</summary>
+    public TestBookingBuilder WithAttendees(int people, int seatsWhenBooked)
+    {
+        attendees = people;
+        seatsAtBooking = seatsWhenBooked;
+        return this;
+    }
+
     public TestBookingBuilder Cancelled(Guid byUserId, DateTimeOffset at, string? why)
     {
         status = "Cancelled";

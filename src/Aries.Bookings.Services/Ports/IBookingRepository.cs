@@ -18,6 +18,13 @@ public interface IBookingRepository
     Task<IReadOnlyList<BookingView>> ListActiveOverlappingAsync(
         IReadOnlyCollection<Guid> resourceIds, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 
+    /// <summary>
+    /// UTIL-1, UTIL-3, UTIL-4 (data-model C9): in one query, the rows of both kinds on these resources with status
+    /// <c>Confirmed</c> and <c>starts_at &lt; to AND ends_at &gt; from</c>.
+    /// </summary>
+    Task<IReadOnlyList<Booking>> ListConfirmedOverlappingAsync(
+        IReadOnlyCollection<Guid> resourceIds, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
+
     /// <summary>RES-2: the active bookings on the resource that start after <paramref name="now"/>.</summary>
     Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct);
 
