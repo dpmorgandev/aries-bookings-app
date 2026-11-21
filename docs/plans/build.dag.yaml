@@ -244,7 +244,7 @@ nodes:
   migrations: true
   budget: 3h
   status: in_progress
-  attempts: 0
+  attempts: 1
   signed_off: null
   cut: []
   acceptance: ['with no key set, the panel says so and every other test passes', the daily cap and the per-user limit refuse

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F7",
+  "round": 1,
+  "head_sha": "f2bc9f3001ac725a963dfbca839d7c8d7d23cc70",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "AGENT-1",
+    "AGENT-2",
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-6",
+    "AGENT-7",
+    "AUDIT-3",
+    "AUDIT-4"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "AUDIT-4",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Persistence/Migrations/BookingsDbContextModelSnapshot.cs",
+      "line": 444,
+      "what": "The snapshot and the new Designer store ck_constraints_values with CRLF; the earlier migrations use LF, so on an LF checkout the model and the snapshot differ.",
+      "why": "Architecture C11 and deployment C10/C11 (migrate at start-up), and the checklist item that nothing outside the new migration changes under Migrations/. The configuration's raw string takes the checkout's line endings: CRLF on this Windows worktree, LF on ubuntu CI and in the Render build. EF compares check-constraint SQL, so on LF the model differs from the snapshot. The CI step at .github/workflows/ci.yml:30 (dotnet ef migrations has-pending-model-changes) and EF's PendingModelChangesWarning at Migrate would then fail. The migration has no check-constraint operation. The gates ran only on Windows, where both sides are CRLF, so they could not catch it. Verify on an LF checkout before merge."
+    },
+    {
+      "id": "R2",
+      "rule_id": "API-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantController.cs",
+      "line": 28,
+      "what": "No OpenAPI route-table test covers the five assistant routes and their statuses; every earlier node added one.",
+      "why": "Api-contract C10.2 requires a route-table test that reads /openapi/v1.json and asserts every C8 route with its statuses, and C8.9 lists the assistant routes (status, conversations, messages, confirmation, rejection). Lesson F3/12 (in the prompt) asks for this test in the same round as the [ProducesResponseType] lists. The lists were added, the test was not, so a wrong or missing status in the document goes unseen."
+    },
+    {
+      "id": "R3",
+      "rule_id": "AGENT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/SignedDetails.cs",
+      "line": 14,
+      "what": "The use-case USER-2 detail says 'Your role can't use this. Sign in as an Admin…'. The REST role check (ProblemCatalog.cs:124) says '…use this route…'. The comment claims they are the same words.",
+      "why": "Assistant C2.1: violations come back with the same rule IDs and detail text as the REST problem details. AdminReadsRoleTests and AssistantSameRulesTests assert only that the detail is not empty, so the difference is untested."
+    },
+    {
+      "id": "R4",
+      "rule_id": "AGENT-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs",
+      "line": 65,
+      "what": "Open checks Pending without claiming the proposal. Two confirmations at once both run, and the loser's BOOK-1 failure overwrites Confirmed with Failed and queues a false note.",
+      "why": "Assistant C5.4: once a proposal is no longer Pending it must be 409 AGENT-3. The two confirmations can come from two tabs with different keys. The database's BOOK-1 exclusion prevents a double booking, but the proposal status and the C5.6 note can end up wrong. The same check-then-act race was fixed for the turn count, but not here."
+    },
+    {
+      "id": "R5",
+      "rule_id": "AGENT-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/Conversation.cs",
+      "line": 75,
+      "what": "Sent(count) drops the first N notes, not the ones this turn sent. With two messages in flight, a note queued later is dropped unsent and LastResponseId is overwritten.",
+      "why": "Assistant C5.6: each outcome is sent with the next user turn. The comment says one queued meanwhile waits for the next, which holds only when turns are serial. The web prevents concurrent sends, but the API does not."
+    },
+    {
+      "id": "R6",
+      "rule_id": "AUDIT-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261121181046_AssistantMessages.cs",
+      "line": 44,
+      "what": "The new FK fk_audit_entries_assistant_message is added with no backfill. A database seeded by main's seed holds an audit row naming message 7..01, which has no row, so the ALTER fails there.",
+      "why": "Deployment C12: new constraints must pass today's data, and the reviewer checks this. The live database was probably seeded before that seed row existed, so it is likely safe. A persistent local or QA database seeded since then would refuse the migration, and the app would not start. The e2e runs passed only because they use a fresh database."
+    },
+    {
+      "id": "R7",
+      "rule_id": "AGENT-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantToolbox.cs",
+      "line": 99,
+      "what": "The change tool previews again to keep a catering order, but no test changes a booking that has catering, so that branch is unproved.",
+      "why": "Testing C2-C5: behaviour beyond the rule rows needs a test. The second preview's effect on the summary and on the confirmed change is also unproved, and a regression here would silently cancel or keep someone's catering on an assistant move."
+    },
+    {
+      "id": "R8",
+      "rule_id": "AGENT-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/api/assistant.service.ts",
+      "line": 23,
+      "what": "The web ProposalStatus type and the kit's refused state handle 'Expired', which the server never sends; an expired proposal stays Pending on the wire.",
+      "why": "Code-quality slop item 3 (speculative generality): a branch for a value the API never sends. The server's ProposalStatus is only Pending, Confirmed, Rejected and Failed."
+    },
+    {
+      "id": "R9",
+      "rule_id": "AGENT-6",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantOptions.cs",
+      "line": 7,
+      "what": "AssistantOptions is a positional record that holds ApiKey, so its generated ToString prints the key in clear if the options are ever logged, interpolated or shown in a debugger dump.",
+      "why": "Assistant C8.1: the key never appears in a log. Nothing logs it today, but a record's ToString is an easy accidental leak."
+    },
+    {
+      "id": "R10",
+      "rule_id": "AGENT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/MonotonicGuid.cs",
+      "line": 10,
+      "what": "MonotonicGuid adds a static, process-wide id sequence so that messages created at one instant sort by id. No production read orders messages; only the test helper relies on that ordering.",
+      "why": "Architecture C5 (new ids are Guid.CreateVersion7(now), made in Services) and code-quality slop item 3: production code shaped by a test helper's ordering at a frozen FakeTimeProvider instant."
+    }
+  ],
+  "notes": [
+    "Limit order: turn limit (409), then the per-user rate limit (429), then the daily caps (429), all before recording or calling OpenAI. This fits C9's table and C3.1's 'before anything else runs' (meaning before the record and the model), and it keeps the 21st turn a 409 as the test pins. Side effects: a permit is spent when a later check refuses, and also under the turn race. Both are harmless.",
+    "Turn count: the take is TryTakeTurn under the conversation's Lock, after a pre-check, so the count stays at 20 under the race. ReleaseTurn runs only on a Record refusal; an exception before recording keeps the turn (minor).",
+    "USER-2 now sits in UtilisationService.GetAsync/GetInsightsAsync and UserService.ListAsync before any read. AdminReadsRoleTests proves it for a Member, and the earlier admin tests still pass. Only the wording differs from REST (R3).",
+    "Previews share BeginCreate/BeginChange/BeginCancel and BookingWrites.RefusalAsync with the writes: the same 422 set, then the BOOK-1 overlap with BOOK-9 alternatives. Nothing is staged, and the create preview skips the CON-8 user lock, which is right for a read.",
+    "Proposal summaries are dd/mm/yyyy HH:mm–HH:mm in London time (ProposalSummary.cs), matching David's C5.2 ruling; the four API assertions were updated at red d312a8f.",
+    "IdempotencyFilter: UnsafeRelaxedJsonEscaping matches what MVC's System.Text.Json formatter uses when no Encoder is set, so a replay's body equals the first response's text.",
+    "Seed: the assistant message row is inserted in the same first save as the users, before the audit entries; ids and shift match the seed's activity row. See R6 for existing databases.",
+    "Web panel: ProposalEntry guards confirm and dismiss against each other (both check confirming() and dismissing()), the kit card disables both while either is in flight, and each write is its own writeAction (F4/9 applied for one proposal). Separate proposals are separate requests by design.",
+    "Regions per signed state: no-key draws only panel-header and composer; parity/assistant.spec.ts checks unsigned regions absent in all 13 states (F6/10 applied).",
+    "Kit ab-proposal-card: inputs and outputs only, no styles, host class k-proposal-card, state read from the inputs, no optimistic state. Apart from R8 it is consistent.",
+    "Backlog F7 line judged: nothing there is P0 or P1. The /activity?entryId citation link that the API does not filter is acceptable for AUDIT-3, because the turn's navigate opens the filtered page.",
+    "Acceptance 'per-user limit with a plain message': the API test asserts only type and Retry-After; the plain words are proved web-side (assistant-panel.spec.ts:522).",
+    "POST /api/assistant/conversations answers 201 without Location. There is no GET route for a conversation, and C6 specifies 201 {id, expiresAt}, so this is not a finding.",
+    "TDD order from the trailers: red 0c72fe4 and 88a1dfb come before green f5e7e8d and a3783fa; d312a8f (red, David's SPEC FIX) and e368910 (red, whitespace B1) are ruled. I had no git tool, so I could not diff each commit. I could not confirm per commit that the refactor commits d3b756c and a4ddf0c change no test, or that red touched only stubs. No NotImplementedException is left in src at HEAD."
+  ]
+}
