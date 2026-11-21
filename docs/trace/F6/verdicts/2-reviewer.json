@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F6",
+  "round": 2,
+  "head_sha": "1b640a1758d7e720cfbe0754b17870e61285892c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "UTIL-1",
+    "UTIL-2",
+    "UTIL-3",
+    "UTIL-4",
+    "AUDIT-2",
+    "API-4",
+    "DATA-2",
+    "BOOK-4",
+    "CON-9"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "AUDIT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/core/time/london-time.ts",
+      "line": 114,
+      "what": "The NaN check stops the throw, but V8 rolls an impossible day over (2026-02-30T10:00:00Z parses as 2 March), so that free text shows as 02/03/2026 10:00 and not as sent. No test uses such a day.",
+      "why": "formatIfInstant's own doc comment (london-time.ts:111-112) and valueWords' contract say text that is not an instant comes back unchanged. F6/6's lesson asks for tests of text shaped like an instant that is no real date. Day 99, month 13 and hour 25 are tested; day 30 of February is not. This is a display slip, not a crash. I read the code and did not run it: the rollover is how V8 behaves as I know it."
+    }
+  ],
+  "notes": [
+    "head_sha: the stop hook needs HEAD, which is 1b640a1 (the round-2 prompts commit, docs/trace only). The code I reviewed is the packet commit 9a50074. Its packet header names 00e129b, and the commits after 00e129b touch docs/trace only.",
+    "R1 (F6/7) is closed. api-contract C8.4 (api-contract.md:214-216) now says attendees ÷ seats < 0.5 and null at exactly half, which matches data-model.md:163 and UtilisationCalculator.cs:16-17 and :51. Each edge test would fail under the old ≤ 50% wording: F6_7_1 (6 of 12 would get Kew), F6_7_2 (2 of 4 would get Pod) and F6_7_3 (4 of 8 would get Nudge Small). So these tests pin the edge, not just the happy path. UtilisationCalculator.cs has the same 158 diff lines in packet 1 and packet 2, so no production code changed; that is right for a SPEC FIX, so no green step was owed. The class comments are corrected (RightSizeNudgeTests.cs:7-12, RightSizeNudgeEndpointTests.cs:8-14).",
+    "R2 (F6/8) is closed. admin-resource.html:234 now sends { entityId: current.id }. All three history links to /activity (booking.html:351, resource-use.html:46, admin-resource.html:234) use C8.8's entityId, so F6/8's lesson is applied. F6-8.1 (admin-resource.spec.ts:246-262) checks the banner text, the link name, the pathname and the exact search params. F6-8.2 (UiCheck parity/admin-resource.spec.ts:128-150) follows the link on the seeded app. It checks the exact URL params, that one activity read is made, and that read's filters.",
+    "F6/6: formatIfInstant (london-time.ts:113-116) returns the text when it fails the shape check or parses to NaN, and the check stays inside core/time. F6-6.1's three invalid cases and two guards (london-time.spec.ts:156-183), F6-6.2 (activity-words.spec.ts:54-62) and F6-6.3 (activity.spec.ts:327-345) match their criteria. They cover the title as sent with the screen-reader 'none', Start in London time, the neighbour drawn after it, newest first, and page 1 of 2 with a live Next. Red failed 6 tests at 13:22, the expected six; the two well-formed guards passed by design. A smaller gap remains; see R1.",
+    "F6/9: in 1933e16 the strict F6-8.2 query check now runs through filtersOf (support/utilisation.ts:52-62). filtersOf drops page only when it is '1' and pageSize only when it is '25', exactly as src/testing/requests.ts queryOf does. I don't count this as a weakening. The criterion says 'no other filter', and C9 Page<T> makes page and pageSize paging, not filters. The test still fails on any stray filter or any non-default page or page size. This assertion had never run before g4. The old raw queryOf is left unchanged for its existing callers.",
+    "TDD order in round 2: red 283a830 comes before green 42480d1, and both carry Finding F6/6 and F6/8. 7f58d35 is red-only guards after the spec fix. 1933e16 is a test-only correction marked Step: red, with no green after it, as the 13:47:35 ruling says. Comparing the diff stats of packet 1 and packet 2: the only src changes are london-time.ts (+1) and admin-resource.html (one line), which matches the green commit's scope. The test changes only add tests or correct the comments and the F6-8.2 assertion described above. No test was removed or skipped. There is no NotImplementedException anywhere in src/.",
+    "Nothing else new since round 1, apart from docs/trace, docs/context and a Backlog line in build.plan.md:155. That line holds the signed ?resourceId= and ?booking= hrefs and the find nudge's Hampstead 2/4 line, which now goes against C8.4. The node that builds the find nudge state needs David's word on that line. docs/design/research/data-states.md:149 still marks the edge NEEDS CLARIFICATION. It is not a contract, but it is now out of date.",
+    "The round-1 P2s R3-R10 are in the Backlog and I have not raised them again. No new package, project reference or migration in round 2. The lessons for this node (F6/6, F6/7, F6/8, F6/9, F5/4, F4/1) are applied where they fit."
+  ]
+}
