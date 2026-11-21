@@ -9,7 +9,7 @@
     "AGENT-3",
     "AGENT-6"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R2",
   "what_failed": "api-contract C10.2 requires a route-table test that reads /openapi/v1.json and checks every C8 route and its statuses. C8.9 lists five assistant routes: status, conversations, messages, confirmation and rejection. At HEAD no test checks any of them in the OpenAPI document. Every earlier node added such a test for its routes: OpenApiDocumentTests, OpenApiUsersAndResourcesTests, OpenApiBookingsTests, OpenApiConstraintsTests and OpenApiUtilisationAndActivityTests. F7 added none, so a wrong or missing status on an assistant route would go unnoticed.",

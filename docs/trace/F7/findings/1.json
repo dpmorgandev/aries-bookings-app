@@ -6,7 +6,7 @@
   "rules": [
     "AUDIT-4"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected the F7 migration snapshot to match the model on any checkout, so that CI's 'dotnet ef migrations has-pending-model-changes' (.github/workflows/ci.yml:30) and EF's PendingModelChangesWarning at MigrateAsync (architecture C11) pass. Instead, BookingsDbContextModelSnapshot.cs:444 and 20261121181046_AssistantMessages.Designer.cs:447 store the ck_constraints_values SQL with \\r\\n, while main's snapshot and every earlier Designer store it with \\n. On an LF checkout (ubuntu CI, the Render build) the model has LF and the snapshot has CRLF, so they differ.",

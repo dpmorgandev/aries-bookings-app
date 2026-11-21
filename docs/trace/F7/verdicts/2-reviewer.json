@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F7",
+  "round": 2,
+  "head_sha": "8be6e2efb2be7c7eb1439c5f442d9bd55019478c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "AGENT-1",
+    "AGENT-2",
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-6",
+    "AGENT-7",
+    "AUDIT-3",
+    "AUDIT-4"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "AUDIT-4",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Platform/ModelSqlLineEndingTests.cs",
+      "line": 111,
+      "what": "The three line-ending tests carry Trait Rule AUDIT-4, but they check that the EF model and snapshot agree (plumbing) and prove nothing about storing the user's message.",
+      "why": "tdd skill, Names and traits: plumbing tests carry no Rule trait. The trait follows the finding's rule_id, but it inflates AUDIT-4's ratchet count with tests that do not prove AUDIT-4. A Finding trait alone would trace them."
+    }
+  ],
+  "notes": [
+    "F7/1 is closed. At HEAD, ConstraintRecordConfiguration.cs:20-28 builds ck_constraints_values from a raw string and normalises it with ReplaceLineEndings to LF. The closing quotes sit at the content's indent, so the text is byte-equal to the SQL of migration 20261120175225_ConstraintsAndCatering.cs:52, including the four-space AND line.",
+    "F7/1 snapshot: BookingsDbContextModelSnapshot.cs:444 and 20261121181046_AssistantMessages.Designer.cs:447 now hold the same LF-escaped string as main's last Designer (20261121010846_AuditEntryResourceTypeCode.Designer.cs:408). A grep for backslash-r under Migrations/ finds nothing. The snapshot diff against main is now only the assistant_messages entity, its FK, and the audit_entries assistant-message index and FK. No migration on main changed, and no new migration was added.",
+    "F7/1 on an LF checkout: the model's SQL is LF whatever the file's bytes are, because ReplaceLineEndings does nothing to LF input. The snapshot and Designers compile explicit LF escapes. So the model and the snapshot agree on both CRLF and LF, and the has-pending-model-changes step at ci.yml:30 and the Migrate at start-up should see no difference. This is reasoned from the code. No LF run exists in gates.log; every gate ran on this Windows checkout.",
+    "F7/1 tests: F7-1.1 collects check, filter, default and computed SQL from the design-time model, asserts there is no carriage return, and asserts the ck_constraints_values SQL equals the migration's CreateTable SQL. F7-1.2 first asserts that the snapshot model contains ck_constraints_values, so it cannot pass on an empty set. It then checks the snapshot and every migration's TargetModel. F7-1.3 runs IMigrationsModelDiffer over the finalised, initialised snapshot against the design-time model, the same comparison has-pending-model-changes makes. gates.log 20:03:23 records F7-1.1 and F7-1.2 failing on assertions at red and F7-1.3 passing on CRLF, as the finding predicted. 20:07:03 records all three passing after the fix.",
+    "F7/2 is closed. OpenApiAssistantTests reads /openapi/v1.json through ApiFactory and checks all five C8.9 routes with the method as a parameter. Status: 200 and 401, with problem+json on the 401, and no 503. Conversations: 201, 401 and 503, with problem+json on the 503. Messages: 200, 400, 401, 404, 409, 429 and 503, with problem+json on the 400, 409, 429 and 503. Confirmation: 200, 400, 401, 404, 409 and 422, with problem+json on the 409 and 422. Rejection: 200, 401, 404 and 409, with problem+json on the 409, and no 422. This matches assistant C6 plus the 401 from api-contract C1-C5, and AssistantController.cs:28-108 declares exactly these. The tests are guards (they pass at red, as the brief finding says), with Trait Rule API-1 plus the AGENT rule each route serves.",
+    "Something new in f2bc9f3..a3aaa54 outside the two test files and the three src files: the trace, prompt, context and plan documents. build.plan.md adds the round-1 P2s (R3-R10, S1-S5) to the Backlog line. No package or project reference changed, and no NotImplementedException is left in src/.",
+    "Lessons: F7/1 is applied (LF-normalised model SQL plus no-CR tests on the model, the snapshot and every Designer). F7/2 is applied in the round-2 red brief: 16-api-tester.md:35-39 names api-contract C7, C8.9 and C10.2, assistant C6, and the test file.",
+    "TDD order from the trailers: red 002071c (Finding F7/1, F7/2) comes before green 5f9e915 (Finding F7/1). I have no git tool, so I could not diff each commit. I could not confirm that 002071c touched only tests, that 5f9e915 changed no test, or that the HEAD tests equal their red versions. The packet's main...HEAD diff shows the two test files as new, and they match the finding acceptance at HEAD.",
+    "head_sha is HEAD 8be6e2e (trace packet 2), one commit after the reviewed code commit a3aaa54."
+  ]
+}
