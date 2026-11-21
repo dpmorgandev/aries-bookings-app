@@ -79,6 +79,10 @@ namespace Aries.Bookings.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("resource_id");
 
+                    b.Property<string>("ResourceTypeCode")
+                        .HasColumnType("text")
+                        .HasColumnName("resource_type_code");
+
                     b.HasKey("Id")
                         .HasName("pk_audit_entries");
 

@@ -20,6 +20,9 @@ internal sealed class AuditEntryRecord
 
     public Guid? ResourceId { get; set; }
 
+    /// <summary>Set only on a type-default Constraint entry: the type whose default changed (data-model C8).</summary>
+    public string? ResourceTypeCode { get; set; }
+
     /// <summary>The <c>jsonb</c> <c>{"&lt;field&gt;": {"before": …, "after": …}}</c>, held as text (data-model C11).</summary>
     public string Changes { get; set; } = "{}";
 

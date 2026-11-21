@@ -22,6 +22,7 @@ internal sealed class AuditLog(BookingsDbContext db) : IAuditLog
         EntityType = entry.EntityType,
         EntityId = entry.EntityId,
         ResourceId = entry.ResourceId,
+        ResourceTypeCode = entry.ResourceTypeCode,
         Changes = ChangesJson(entry.Changes),
         Reason = entry.Reason,
         AssistantMessageId = entry.AssistantMessageId,

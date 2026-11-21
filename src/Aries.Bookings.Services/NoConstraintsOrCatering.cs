@@ -19,9 +19,15 @@ internal sealed class NoConstraintsOrCatering : IConstraintRepository, ICatering
 
     public Task<ConstraintSet> GetForTypeAsync(string typeCode, CancellationToken ct) => Task.FromResult(ConstraintSet.None);
 
-    public void SetForResource(Guid resourceId, ConstraintSet constraints) => throw ReadOnly();
+    public Task<IReadOnlyList<ConstraintRow>> GetRowsForResourceAsync(Guid resourceId, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<ConstraintRow>>([]);
 
-    public void SetForType(string typeCode, ConstraintSet constraints) => throw ReadOnly();
+    public Task<IReadOnlyList<ConstraintRow>> GetRowsForTypeAsync(string typeCode, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<ConstraintRow>>([]);
+
+    public void SetForResource(Guid resourceId, IReadOnlyList<ConstraintRow> rows, DateTimeOffset now) => throw ReadOnly();
+
+    public void SetForType(string typeCode, IReadOnlyList<ConstraintRow> rows, DateTimeOffset now) => throw ReadOnly();
 
     public Task<IReadOnlyList<CateringItem>> ListAsync(bool includeRetired, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<CateringItem>>([]);

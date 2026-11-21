@@ -37,20 +37,21 @@ public sealed class ConstraintService(
             return UnknownResource<ConstraintSet>(resourceId);
         }
 
-        var proposed = ConstraintSet.Create(constraints);
+        var proposed = ConstraintSet.Proposed(constraints);
         if (!proposed.IsSuccess)
         {
             return proposed;
         }
 
-        var before = await store.GetForResourceAsync(resource.Id, ct);
-        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", resource.Id, resource.Id), before, proposed.Value);
-        if (written > 0)
+        var before = await store.GetRowsForResourceAsync(resource.Id, ct);
+        var after = RowsFor(proposed.Value, before, now);
+        if (Stage(actor, now, before, after, rowId => new AuditTarget("constraint", "Constraint", rowId, ResourceId: resource.Id)) == 0)
         {
-            store.SetForResource(resource.Id, proposed.Value);
-            await unitOfWork.SaveChangesAsync(ct);
+            return Result<ConstraintSet>.Success(SetOf(before));
         }
 
+        store.SetForResource(resource.Id, after, now);
+        await unitOfWork.SaveChangesAsync(ct);
         return proposed;
     }
 
@@ -73,20 +74,21 @@ public sealed class ConstraintService(
             return UnknownType<ConstraintSet>(typeCode);
         }
 
-        var proposed = ConstraintSet.Create(constraints);
+        var proposed = ConstraintSet.Proposed(constraints);
         if (!proposed.IsSuccess)
         {
             return proposed;
         }
 
-        var before = await store.GetForTypeAsync(typeCode, ct);
-        var written = Stage(actor, now, new AuditTarget("constraint", "Constraint", Guid.CreateVersion7(now)), before, proposed.Value);
-        if (written > 0)
+        var before = await store.GetRowsForTypeAsync(typeCode, ct);
+        var after = RowsFor(proposed.Value, before, now);
+        if (Stage(actor, now, before, after, rowId => new AuditTarget("constraint", "Constraint", rowId, ResourceTypeCode: typeCode)) == 0)
         {
-            store.SetForType(typeCode, proposed.Value);
-            await unitOfWork.SaveChangesAsync(ct);
+            return Result<ConstraintSet>.Success(SetOf(before));
         }
 
+        store.SetForType(typeCode, after, now);
+        await unitOfWork.SaveChangesAsync(ct);
         return proposed;
     }
 
@@ -126,7 +128,7 @@ public sealed class ConstraintService(
             return UnknownResource<IReadOnlyList<BrokenBooking>>(resourceId);
         }
 
-        var asked = ConstraintSet.Create(proposed);
+        var asked = ConstraintSet.Proposed(proposed);
         if (!asked.IsSuccess)
         {
             return Result<IReadOnlyList<BrokenBooking>>.Failure([.. asked.Violations]);
@@ -144,7 +146,7 @@ public sealed class ConstraintService(
             return UnknownType<IReadOnlyList<BrokenBooking>>(typeCode);
         }
 
-        var asked = ConstraintSet.Create(proposed);
+        var asked = ConstraintSet.Proposed(proposed);
         if (!asked.IsSuccess)
         {
             return Result<IReadOnlyList<BrokenBooking>>.Failure([.. asked.Violations]);
@@ -214,14 +216,30 @@ public sealed class ConstraintService(
         return held[userId] = (user, ofType);
     }
 
-    /// <summary>Stages one <c>constraint.set</c> or <c>constraint.removed</c> entry per kind that changed; returns how many.</summary>
-    private int Stage(Actor actor, DateTimeOffset now, AuditTarget scope, ConstraintSet before, ConstraintSet after)
+    /// <summary>
+    /// The proposed set as rows (data-model C8): each kind keeps its read row's id, a new kind gets
+    /// <c>Guid.CreateVersion7(now)</c>, made here so the row and its entry share one id and one instant.
+    /// </summary>
+    private static List<ConstraintRow> RowsFor(ConstraintSet proposed, IReadOnlyList<ConstraintRow> before, DateTimeOffset now) =>
+        [.. proposed.Items.Select(constraint => new ConstraintRow(
+            before.FirstOrDefault(row => row.Constraint.GetType() == constraint.GetType())?.Id ?? Guid.CreateVersion7(now),
+            constraint))];
+
+    private static ConstraintSet SetOf(IEnumerable<ConstraintRow> rows) => ConstraintSet.Create(rows.Select(row => row.Constraint)).Value;
+
+    /// <summary>
+    /// Stages one <c>constraint.set</c> or <c>constraint.removed</c> entry per kind that changed, each naming that
+    /// kind's row (the row written for set, the row that held the value for removed); returns how many.
+    /// </summary>
+    private int Stage(
+        Actor actor, DateTimeOffset now, IReadOnlyList<ConstraintRow> before, IReadOnlyList<ConstraintRow> after, Func<Guid, AuditTarget> targetOf)
     {
-        var changes = after.ChangesFrom(before);
+        var changes = SetOf(after).ChangesFrom(SetOf(before));
         foreach (var change in changes)
         {
             var verb = change.After is null ? "removed" : "set";
-            auditLog.Add(AuditEntries.For(actor, now, scope with { Action = $"constraint.{verb}" }, [change]));
+            var rowId = after.Concat(before).First(row => row.Constraint.RuleId == change.Field).Id;
+            auditLog.Add(AuditEntries.For(actor, now, targetOf(rowId) with { Action = $"constraint.{verb}" }, [change]));
         }
 
         return changes.Count;

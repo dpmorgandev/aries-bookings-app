@@ -70,7 +70,10 @@ public sealed record AvailabilityWindow(IReadOnlySet<DayOfWeek> Days, TimeOnly O
     }
 }
 
-/// <summary>CON-6, kind <c>WhoMayBook</c>: the <b>for</b> user (BOOK-10) has an allowed role and carries the flag.</summary>
+/// <summary>
+/// CON-6, kind <c>WhoMayBook</c>: the <b>for</b> user (BOOK-10) has an allowed role and carries the flag. The value is
+/// made canonical once, on write (<see cref="Canonical"/>); every reader then uses the flag exactly as stored.
+/// </summary>
 public sealed record WhoMayBook(IReadOnlySet<Role>? AllowedRoles, string? RequiredFlag) : Constraint
 {
     public override string RuleId => RuleIds.Con6;
@@ -80,19 +83,23 @@ public sealed record WhoMayBook(IReadOnlySet<Role>? AllowedRoles, string? Requir
         get
         {
             var roles = AllowedRoles is { Count: > 0 } allowed ? $"roles {string.Join(", ", allowed.Order())}" : null;
-            var flag = NormalisedFlag is { } required ? $"flag {required}" : null;
+            var flag = RequiredFlag is { } required ? $"flag {required}" : null;
             return string.Join("; ", new[] { roles, flag }.OfType<string>());
         }
     }
 
+    /// <summary>The value as the write path stores it (F5/5): the flag trimmed, a blank flag null, an empty role set null.</summary>
+    public WhoMayBook Canonical() => new(
+        AllowedRoles is { Count: > 0 } ? AllowedRoles : null,
+        string.IsNullOrWhiteSpace(RequiredFlag) ? null : RequiredFlag.Trim());
+
+    /// <summary>The roles by their contents (null and empty alike, as the row stores both as null) and the flag ordinally, as stored.</summary>
     public override bool SameValueAs(Constraint other) =>
         other is WhoMayBook who
         && Roles.SetEquals(who.Roles)
-        && string.Equals(NormalisedFlag, who.NormalisedFlag, StringComparison.Ordinal);
+        && string.Equals(RequiredFlag, who.RequiredFlag, StringComparison.Ordinal);
 
     private HashSet<Role> Roles => AllowedRoles is null ? [] : [.. AllowedRoles];
-
-    private string? NormalisedFlag => string.IsNullOrWhiteSpace(RequiredFlag) ? null : RequiredFlag.Trim();
 }
 
 /// <summary>

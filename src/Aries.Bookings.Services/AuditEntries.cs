@@ -22,6 +22,7 @@ internal static class AuditEntries
             target.EntityType,
             target.EntityId,
             target.ResourceId,
+            target.ResourceTypeCode,
             changes,
             reason,
             actor.AssistantMessageId);

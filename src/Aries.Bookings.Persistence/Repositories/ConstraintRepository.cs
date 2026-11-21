@@ -7,14 +7,15 @@ using Microsoft.EntityFrameworkCore;
 namespace Aries.Bookings.Persistence.Repositories;
 
 /// <summary>
-/// The <c>constraints</c> table (data-model C3, C6). A scope's rows are read tracked, so the use case's later
-/// <see cref="SetForResource"/> or <see cref="SetForType"/> reconciles those very rows (update a kind, add one, remove
-/// one) and the one save writes the lot.
+/// The <c>constraints</c> table (data-model C3, C6). A write reads its scope's rows tracked
+/// (<see cref="GetRowsForResourceAsync"/>, <see cref="GetRowsForTypeAsync"/>), so the later
+/// <see cref="SetForResource"/> or <see cref="SetForType"/> reconciles those very rows by the ids the use case chose,
+/// stamped with the use case's now, and the one save writes the lot.
 /// </summary>
-internal sealed class ConstraintRepository(BookingsDbContext db, TimeProvider clock) : IConstraintRepository
+internal sealed class ConstraintRepository(BookingsDbContext db) : IConstraintRepository
 {
     public async Task<ConstraintSet> GetForResourceAsync(Guid resourceId, CancellationToken ct) =>
-        ConstraintMapper.ToDomain(await db.Set<ConstraintRecord>().Where(row => row.ResourceId == resourceId).ToListAsync(ct));
+        ConstraintMapper.ToDomain(await db.Set<ConstraintRecord>().AsNoTracking().Where(row => row.ResourceId == resourceId).ToListAsync(ct));
 
     public async Task<IReadOnlyDictionary<Guid, ConstraintSet>> GetForResourcesAsync(IReadOnlyCollection<Guid> resourceIds, CancellationToken ct)
     {
@@ -27,37 +28,44 @@ internal sealed class ConstraintRepository(BookingsDbContext db, TimeProvider cl
     }
 
     public async Task<ConstraintSet> GetForTypeAsync(string typeCode, CancellationToken ct) =>
-        ConstraintMapper.ToDomain(await db.Set<ConstraintRecord>().Where(row => row.ResourceTypeCode == typeCode).ToListAsync(ct));
+        ConstraintMapper.ToDomain(await db.Set<ConstraintRecord>().AsNoTracking().Where(row => row.ResourceTypeCode == typeCode).ToListAsync(ct));
 
-    public void SetForResource(Guid resourceId, ConstraintSet constraints) =>
+    public async Task<IReadOnlyList<ConstraintRow>> GetRowsForResourceAsync(Guid resourceId, CancellationToken ct) =>
+        [.. (await db.Set<ConstraintRecord>().Where(row => row.ResourceId == resourceId).ToListAsync(ct)).Select(ConstraintMapper.ToRow)];
+
+    public async Task<IReadOnlyList<ConstraintRow>> GetRowsForTypeAsync(string typeCode, CancellationToken ct) =>
+        [.. (await db.Set<ConstraintRecord>().Where(row => row.ResourceTypeCode == typeCode).ToListAsync(ct)).Select(ConstraintMapper.ToRow)];
+
+    public void SetForResource(Guid resourceId, IReadOnlyList<ConstraintRow> rows, DateTimeOffset now) =>
         Replace(
             db.Set<ConstraintRecord>().Local.Where(row => row.ResourceId == resourceId).ToList(),
-            constraints,
+            rows,
+            now,
             row => row.ResourceId = resourceId);
 
-    public void SetForType(string typeCode, ConstraintSet constraints) =>
+    public void SetForType(string typeCode, IReadOnlyList<ConstraintRow> rows, DateTimeOffset now) =>
         Replace(
             db.Set<ConstraintRecord>().Local.Where(row => row.ResourceTypeCode == typeCode).ToList(),
-            constraints,
+            rows,
+            now,
             row => row.ResourceTypeCode = typeCode);
 
-    private void Replace(List<ConstraintRecord> existing, ConstraintSet constraints, Action<ConstraintRecord> scope)
+    private void Replace(List<ConstraintRecord> existing, IReadOnlyList<ConstraintRow> rows, DateTimeOffset now, Action<ConstraintRecord> scope)
     {
-        var now = clock.GetUtcNow();
-        var kinds = constraints.Items.Select(ConstraintMapper.KindOf).ToHashSet(StringComparer.Ordinal);
-        db.Set<ConstraintRecord>().RemoveRange(existing.Where(row => !kinds.Contains(row.Kind)));
-        foreach (var constraint in constraints.Items)
+        var ids = rows.Select(row => row.Id).ToHashSet();
+        db.Set<ConstraintRecord>().RemoveRange(existing.Where(record => !ids.Contains(record.Id)));
+        foreach (var row in rows)
         {
-            var row = existing.SingleOrDefault(stored => stored.Kind == ConstraintMapper.KindOf(constraint));
-            if (row is null)
+            var record = existing.SingleOrDefault(stored => stored.Id == row.Id);
+            if (record is null)
             {
-                row = new ConstraintRecord { Id = Guid.CreateVersion7(now) };
-                scope(row);
-                db.Set<ConstraintRecord>().Add(row);
+                record = new ConstraintRecord { Id = row.Id };
+                scope(record);
+                db.Set<ConstraintRecord>().Add(record);
             }
 
-            ConstraintMapper.Apply(constraint, row);
-            row.UpdatedAt = now;
+            ConstraintMapper.Apply(row.Constraint, record);
+            record.UpdatedAt = now;
         }
     }
 }

@@ -187,3 +187,11 @@
 2026-11-21T01:03:10Z · red-fail3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class TypeDefaultRemovedAuditEndpointTests ( total: 1 failed: 1 succeeded: 0 ) · exit 2 · HEAD 24e4fd3
 2026-11-21T01:03:12Z · red-fail3 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class WhoMayBookChangeDetectionTests ( total: 1 failed: 0 succeeded: 1 ) · exit 0 · HEAD 24e4fd3
 2026-11-21T01:03:19Z · ruling · F5-5.3 passes at HEAD (WhoMayBook roles already compared as sets); kept as a guard for the SameValueAs rewrite, as F5-2.3 and F5-2.4 were (23:21) · exit 0 · HEAD 24e4fd3
+2026-11-21T01:11:05Z · green-fail3 · dotnet build src/Aries.Bookings.Domain -warnaserror · exit 0 · HEAD c208732
+2026-11-21T01:11:06Z · green-fail3 · dotnet build src/Aries.Bookings.Services -warnaserror · exit 0 · HEAD c208732
+2026-11-21T01:11:08Z · green-fail3 · dotnet build src/Aries.Bookings.Persistence -warnaserror · exit 0 · HEAD c208732
+2026-11-21T01:11:09Z · green-fail3 · dotnet build src/Aries.Bookings.Api -warnaserror · exit 0 · HEAD c208732
+2026-11-21T01:11:11Z · green-fail3 · dotnet build tests/Aries.Bookings.Services.Tests ( error lines: 8, FakeConstraintRepository not updated to the port ) · exit 1 · HEAD c208732
+2026-11-21T01:11:14Z · green-fail3 · dotnet run --project tests/Aries.Bookings.Domain.Tests --  ( total: 226 failed: 0 succeeded: 226 ) · exit 0 · HEAD c208732
+2026-11-21T01:11:17Z · green-fail3 · dotnet run --project tests/Aries.Bookings.Architecture.Tests --  ( total: 37 failed: 0 succeeded: 37 ) · exit 0 · HEAD c208732
+2026-11-21T01:11:37Z · green-fail3 · dotnet run --project tests/Aries.Bookings.Api.Tests --  ( total: 492 failed: 0 succeeded: 492 ) · exit 0 · HEAD c208732

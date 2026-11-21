@@ -39,6 +39,13 @@ public sealed class ConstraintSet
             : Result<ConstraintSet>.Success(new ConstraintSet(InRuleOrder(onePerKind)));
     }
 
+    /// <summary>
+    /// The write path's set (a PUT or its preview): as <see cref="Create"/>, with CON-6's value made canonical first
+    /// (F5/5). Reads use <see cref="Create"/>, so a stored value is never normalised on read.
+    /// </summary>
+    public static Result<ConstraintSet> Proposed(IEnumerable<Constraint> constraints) =>
+        Create(constraints.Select(constraint => constraint is WhoMayBook who ? who.Canonical() : constraint));
+
     /// <summary>Data-model C3: per kind, the resource's own constraint if it has one, else the type's default, else none.</summary>
     public static ConstraintSet Effective(ConstraintSet resourceOwn, ConstraintSet typeDefaults) =>
         new(InRuleOrder(resourceOwn.Items.Concat(typeDefaults.Items.Where(typeDefault => resourceOwn.Items.All(own => own.GetType() != typeDefault.GetType())))));
@@ -118,7 +125,7 @@ public sealed class ConstraintSet
         AvailabilityWindow { Days.Count: 0 } window => NotAllowed(window, "An availability window needs at least one open day."),
         AvailabilityWindow window when window.Closes != TimeOnly.MinValue && window.Opens >= window.Closes =>
             NotAllowed(window, "An availability window needs to open before it closes. Choose an opening time earlier than the closing time."),
-        WhoMayBook who when who.AllowedRoles is not { Count: > 0 } && string.IsNullOrWhiteSpace(who.RequiredFlag) =>
+        WhoMayBook who when who.AllowedRoles is not { Count: > 0 } && who.RequiredFlag is null =>
             NotAllowed(who, "A who-may-book rule needs at least one allowed role or a required flag."),
         _ => null,
     };

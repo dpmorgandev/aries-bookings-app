@@ -86,7 +86,7 @@ internal static class ConstraintChecks
     {
         var user = request.ForUser;
         var roleAllowed = who.AllowedRoles is not { Count: > 0 } roles || roles.Contains(user.Role);
-        var flagCarried = string.IsNullOrWhiteSpace(who.RequiredFlag) || user.Flags.Contains(who.RequiredFlag);
+        var flagCarried = who.RequiredFlag is not { } flag || user.Flags.Contains(flag);
         if (roleAllowed && flagCarried)
         {
             return null;
@@ -115,7 +115,7 @@ internal static class ConstraintChecks
     }
 
     private static bool IsDriversOnly(WhoMayBook who) =>
-        who.AllowedRoles is not { Count: > 0 } && who.RequiredFlag?.Trim() == User.DriverFlag;
+        who.AllowedRoles is not { Count: > 0 } && who.RequiredFlag == User.DriverFlag;
 
     /// <summary>
     /// CON-4: <c>[start, end)</c> sits inside one run of open time. Each open London day contributes its own

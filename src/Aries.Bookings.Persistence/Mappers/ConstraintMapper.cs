@@ -1,6 +1,7 @@
 using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Persistence.Records;
+using Aries.Bookings.Services.Ports;
 
 namespace Aries.Bookings.Persistence.Mappers;
 
@@ -24,6 +25,9 @@ internal static class ConstraintMapper
 
     public static ConstraintSet ToDomain(IEnumerable<ConstraintRecord> records) =>
         ConstraintSet.Create(records.Select(ToConstraint)).Value;
+
+    /// <summary>A row's id beside its typed value, exactly as stored.</summary>
+    public static ConstraintRow ToRow(ConstraintRecord record) => new(record.Id, ToConstraint(record));
 
     public static string KindOf(Constraint constraint) => constraint switch
     {

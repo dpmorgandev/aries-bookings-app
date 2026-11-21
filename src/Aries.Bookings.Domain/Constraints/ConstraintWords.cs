@@ -51,7 +51,7 @@ internal static class ConstraintWords
         var roles = who.AllowedRoles is { Count: > 0 } allowed
             ? string.Join(" and ", allowed.Order().Select(role => $"{role.ToString().ToLowerInvariant()}s"))
             : null;
-        var flag = string.IsNullOrWhiteSpace(who.RequiredFlag) ? null : $"{who.RequiredFlag.Trim().ToLowerInvariant()}s";
+        var flag = who.RequiredFlag is { } required ? $"{required}s" : null;
         return (roles, flag) switch
         {
             (not null, not null) => $"{roles} who are {flag}",
