@@ -185,7 +185,7 @@ public sealed class AssistantUiActionsTests(AssistantApiFactory factory) : IClas
         var proposal = Assert.Single(turn.Proposals);
         Assert.Equal("2027-06-15T09:00:00Z", proposal.Start);
         Assert.Equal("2027-06-15T10:30:00Z", proposal.End);
-        Assert.Equal("Zinnia · Tue 15 Jun 10:00–11:30 · 4 people", proposal.Summary);
+        Assert.Equal("Zinnia · 15/06/2027 10:00–11:30 · 4 people", proposal.Summary);
         var highlight = Assert.Single(turn.Actions("highlightSlot"));
         Assert.Equal("2027-06-15T09:00:00Z", Json.String(highlight, "start"));
         Assert.Equal("2027-06-15T10:30:00Z", Json.String(highlight, "end"));

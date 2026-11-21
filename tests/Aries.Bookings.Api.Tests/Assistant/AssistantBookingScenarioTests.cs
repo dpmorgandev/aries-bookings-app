@@ -63,7 +63,7 @@ public sealed class AssistantBookingScenarioTests(AssistantApiFactory factory) :
         var proposal = Assert.Single(turn.Proposals);
         Assert.Equal(AssistantApi.ProposalFields, proposal.Fields);
         Assert.Equal("CreateBooking", proposal.Kind);
-        Assert.Equal("Hazel · Wed 25 Nov 14:00–15:00 · 6 people", proposal.Summary);
+        Assert.Equal("Hazel · 25/11/2026 14:00–15:00 · 6 people", proposal.Summary);
         Assert.Equal(room.Id, proposal.ResourceId);
         Assert.Equal("2026-11-25T14:00:00Z", proposal.Start);
         Assert.Equal("2026-11-25T15:00:00Z", proposal.End);
@@ -128,7 +128,7 @@ public sealed class AssistantBookingScenarioTests(AssistantApiFactory factory) :
         var turn = await AssistantApi.AskAsync(member.Client, "Juniper tomorrow 2-3pm for 6 with sandwiches", Ct);
 
         var proposal = Assert.Single(turn.Proposals);
-        Assert.Equal("Juniper · Wed 25 Nov 14:00–15:00 · 6 people · catering: Club sandwiches ×6", proposal.Summary);
+        Assert.Equal("Juniper · 25/11/2026 14:00–15:00 · 6 people · catering: Club sandwiches ×6", proposal.Summary);
         var output = factory.Model.ToolOutputFor("call_76_4");
         Assert.True(Json.Property(output, "ok").GetBoolean());
         Assert.Equal(proposal.Id, Json.Property(output, "proposalId").GetGuid());

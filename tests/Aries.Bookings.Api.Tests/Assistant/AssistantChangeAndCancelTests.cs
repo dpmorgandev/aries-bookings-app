@@ -50,7 +50,7 @@ public sealed class AssistantChangeAndCancelTests(AssistantApiFactory factory) :
         Assert.Equal("2026-11-26T14:00:00Z", proposal.Start);
         Assert.Equal("2026-11-26T15:00:00Z", proposal.End);
         Assert.Contains("Acacia", proposal.Summary, StringComparison.Ordinal);
-        Assert.Contains("Thu 26 Nov 14:00–15:00", proposal.Summary, StringComparison.Ordinal);
+        Assert.Contains("26/11/2026 14:00–15:00", proposal.Summary, StringComparison.Ordinal);
         var unchanged = BookingReadBack.Active(booking.Id, room, "2026-11-25T14:00:00Z", "2026-11-25T15:00:00Z", 3, "Supplier call", Person.Of(member))
             with { CreatedAt = "2026-11-23T09:00:00Z" };
         await BookingReadBack.AssertBookingAsync(member.Client, unchanged, Ct);
