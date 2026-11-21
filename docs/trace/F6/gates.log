@@ -227,3 +227,8 @@
 2026-11-21T13:52:21Z · sync · git merge-base HEAD main = main (abacc36); no merge needed · exit 0 · HEAD 1b640a1
 2026-11-21T14:09:42Z · note · the orchestrator discarded by mistake (git checkout of this file at about 14:09) the uncommitted QA step-2 lines g1-g6 at HEAD 18f28e5 (13:52-14:00). Lines still on screen, verbatim: g2 npm test 505 passed exit 0; g2 numFailedTests 0 exit 0; g3 Api.Tests succeeded 573 exit 0; g4 npm run e2e -- --ignore-snapshots 320 passed (3.5m) exit 0; g4 rule traits missing none, Fail 0 exit 0; g5 test-ratchet exit 0; g6 exit 0. These are not reused: QA re-runs the full suite after finding 10 · exit 0 · HEAD 18f28e5
 2026-11-21T14:09:42Z · qa · step 6 UI check E2E_SHOTS=<F6 screens> npm run e2e -- --update-snapshots=missing ( 249 passed, 24 failed: changed baselines on admin-resource, book, booking ) · exit 1 · HEAD 18f28e5
+2026-11-21T14:22:01Z · red-F6/10 · roles check web-tester: G1 lists only the untracked QA baseline PNGs written by /qa step 6 (orchestrator, harness G11); web-tester changed book.spec.ts (web) and parity/book.spec.ts (UiCheck) · exit 0 · HEAD c1c7b70
+2026-11-21T14:22:09Z · red-F6/10 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD c1c7b70
+2026-11-21T14:22:15Z · red-F6/10 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD c1c7b70
+2026-11-21T14:22:30Z · red-F6/10 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 508 passed 506 failed 2 ) · exit 1 · HEAD c1c7b70
+2026-11-21T14:22:38Z · red-F6/10 · ruling: F6-10.1 (UiCheck, 1440 and 390) is not run red here; it needs the e2e with David's web guard off and runs first at g4 after green, as F6-5.3 did · exit 0 · HEAD c1c7b70

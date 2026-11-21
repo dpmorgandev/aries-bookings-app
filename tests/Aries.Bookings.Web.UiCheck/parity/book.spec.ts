@@ -256,6 +256,39 @@ const ruledLines: RuledLine[] = [
 
 parityTests(SCREEN, states, { ruledLines });
 
+// Finding F6/10 (F6-10.1): the signed book screen lists the nudge region only in its nudge state (screen.json), and its
+// violation state is drawn for the same Pool Car 2 with 2 people whose availability names a smaller car. So after the
+// book · violation reach and its parity check, with that availability answered on the book page, the nudge is absent
+// and the violation state's own regions are each there once. The screenshot half is book · violation's existing shot.
+for (const width of [1440, 390] as const) {
+  test(`UTIL-4 · F6-10.1 · book · violation: after Pool Car 2 for 2 is refused with the 422 CON-6, no nudge, and error-summary, rules-panel, violation-list and catering once · ${width}`, async ({ page }) => {
+    expect(page.viewportSize()?.width, 'the project’s viewport width').toBe(width);
+    const bookPageReads: Request[] = [];
+    page.on('request', (r) => {
+      if (r.method() === 'GET' && new URL(r.url()).pathname === '/api/availability' && new URL(page.url()).pathname === '/book') bookPageReads.push(r);
+    });
+    await preparePage(page);
+    const reach = states['violation'];
+    if (!reach) throw new Error('book has no violation reach');
+    await reach(page);
+    await expectParity(page, SCREEN, 'violation', regionsInScope(SCREEN), { ruledLines });
+
+    await expect.poll(() => bookPageReads.length, 'GET /api/availability requests from the book page').toBeGreaterThan(0);
+    const read = await bookPageReads[0].response();
+    expect(read?.status(), 'the book page’s availability answer').toBe(200);
+    const rows = (await read?.json()) as { resource: { id: string }; smallerAlternative: { name: string } | null }[];
+    const own = rows.find((row) => row.resource.id === poolCar2.id);
+    expect(own?.smallerAlternative, 'the API names a smaller car for Pool Car 2, so the data would trigger the nudge').not.toBeNull();
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(null)))));
+
+    await expect(page.locator('[data-region="nudge"]')).toHaveCount(0);
+    await expect(errorSummary(page)).toHaveCount(1);
+    await expect(rulesPanel(page)).toHaveCount(1);
+    await expect(violationList(page)).toHaveCount(1);
+    await expect(catering(page)).toHaveCount(1);
+  });
+}
+
 test('A11Y-1 · book · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
 });

@@ -970,4 +970,52 @@ describe('Book · F6 right-size nudge', () => {
     }
     expect(creates().length, 'POST /api/bookings requests after Switch').toBe(0);
   });
+
+  // Finding F6/10 (F6-10.2): the signed book screen lists the nudge region only in its nudge state
+  // (docs/design/screens/book/screen.json). The same Board Room for 2, whose availability names Focus Pod 2, keeps
+  // the nudge before any submit; once the POST is refused, the refusal is on screen and the nudge is not. The 422 is
+  // C2.8's BOOK-2 start-in-the-past row and the 409 is C2.8's one POST /api/bookings BOOK-1 row (pinned-problems.ts):
+  // the signed words have no Board Room refusal of their own, and the screen shows whatever the API sends.
+  const nudgeRegions = () => s.host().querySelectorAll('[data-region="nudge"]').length;
+
+  async function bookBoardRoomAnswered(problem: object, status: number, statusText: string) {
+    await open();
+    await answerReads();
+    expect(nudgeRegions(), 'the nudge region before the submit (the data triggers it)').toBe(1);
+    s.type(s.control(form(), 'Title'), 'Team workshop');
+    await s.settle();
+    s.button(form(), /^Book Board Room$/).click();
+    await s.settle();
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    sent[0].flush(problem, { status, statusText });
+    await s.settle();
+  }
+
+  it('UTIL-4 · F6-10.2 · before any submit the Board Room for 2 shows the nudge, with Switch to Focus Pod 2 and Keep Board Room', async () => {
+    await open();
+    await answerReads();
+
+    expect(nudgeRegions(), '[data-region="nudge"] elements').toBe(1);
+    const shown = s.mustFind(nudge()?.querySelector('[data-comp^="nudge"]'), 'the nudge');
+    expect(s.button(shown, /^Switch to Focus Pod 2$/)).toBeTruthy();
+    expect(s.button(shown, /^Keep Board Room$/)).toBeTruthy();
+  });
+
+  it('UTIL-4 · F6-10.2 · after Book Board Room is refused with a 422 and its violations, no nudge is rendered and the violation list is shown', async () => {
+    await bookBoardRoomAnswered(PINNED.startInPast, 422, 'Unprocessable Entity');
+
+    const list = s.mustFind(s.region('violation-list'), 'the violation-list region');
+    expect(words(list)).toContain(`${PINNED.startInPast.detail} BOOK-2`);
+    expect(nudgeRegions(), '[data-region="nudge"] elements after the 422').toBe(0);
+  });
+
+  it('UTIL-4 · F6-10.2 · after Book Board Room is refused with a 409 BOOK-1 and its alternatives, no nudge is rendered and the clash panel is shown', async () => {
+    await bookBoardRoomAnswered(PINNED.bookingClash, 409, 'Conflict');
+
+    const panel = s.mustFind(s.region('clash-panel')?.querySelector('[data-comp^="clash-panel"]'), 'the clash panel');
+    expect(words(panel)).toContain('BOOK-1');
+    expect(s.region('clash-panel')?.querySelectorAll('[data-comp^="alternative-card"]').length, 'the alternatives offered').toBe(PINNED.bookingClash.alternatives.length);
+    expect(nudgeRegions(), '[data-region="nudge"] elements after the 409').toBe(0);
+  });
 });
