@@ -83,16 +83,24 @@ public sealed class UtilisationService(IResourceRepository resources, IConstrain
         return Result<IReadOnlyList<Resource>>.Success(found);
     }
 
-    /// <summary>Each resource's effective CON-4 window (its own rows over its type's), two reads per type however many resources.</summary>
+    /// <summary>Each resource's effective CON-4 window (its own rows over its type's): one read of the own rows for all, one of the defaults per type.</summary>
     private async Task<Dictionary<Guid, AvailabilityWindow?>> WindowsAsync(IReadOnlyList<Resource> asked, CancellationToken ct)
     {
         var windows = new Dictionary<Guid, AvailabilityWindow?>();
+        if (asked.Count == 0)
+        {
+            return windows;
+        }
+
+        var own = await constraints.GetForResourcesAsync([.. asked.Select(resource => resource.Id)], ct);
         foreach (var ofType in asked.GroupBy(resource => resource.TypeCode))
         {
-            var effective = await constraints.EffectiveForAsync([.. ofType], ofType.Key, ct);
+            var defaults = await constraints.GetForTypeAsync(ofType.Key, ct);
             foreach (var resource in ofType)
             {
-                windows[resource.Id] = effective[resource.Id].Find<AvailabilityWindow>();
+                windows[resource.Id] = ConstraintSet
+                    .Effective(own.GetValueOrDefault(resource.Id, ConstraintSet.None), defaults)
+                    .Find<AvailabilityWindow>();
             }
         }
 

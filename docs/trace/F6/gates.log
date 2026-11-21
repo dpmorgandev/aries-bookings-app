@@ -54,3 +54,5 @@
 2026-11-21T04:33:16Z · green-web · npm run build (src/Aries.Bookings.Web) ( Initial total | 754.88 kB | 155.36 kB ) · exit 0 · HEAD 08e2e09
 2026-11-21T04:33:21Z · green-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 08e2e09
 2026-11-21T04:33:34Z · green-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 471 passed 471 failed 0 ) · exit 0 · HEAD 08e2e09
+2026-11-21T04:36:36Z · refactor-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 65b5438
+2026-11-21T04:36:37Z · refactor-api · dotnet run --project tests/Aries.Bookings.Services.Tests ( total: 240 failed: 0 succeeded: 240 ) · exit 0 · HEAD 65b5438
