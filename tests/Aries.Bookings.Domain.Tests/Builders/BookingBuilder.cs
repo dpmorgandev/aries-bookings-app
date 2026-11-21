@@ -67,6 +67,19 @@ public sealed class BookingBuilder
         return this;
     }
 
+    public BookingBuilder WithAttendees(int value)
+    {
+        attendees = value;
+        return this;
+    }
+
+    /// <summary>The resource's seats copied when the booking was made (data-model C6), which UTIL-4 divides by.</summary>
+    public BookingBuilder WithSeatsAtBooking(int value)
+    {
+        seatsAtBooking = value;
+        return this;
+    }
+
     public BookingBuilder Cancelled(Guid byUserId, DateTimeOffset at, string? why)
     {
         status = BookingStatus.Cancelled;

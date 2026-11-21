@@ -89,6 +89,9 @@ const MONTHS = [
 
 const LONDON_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/** A whole RFC 3339 date-time with an offset (`Z`, `+01:00`), seconds and fractions optional. */
+const API_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
 /** `Tue 24/11/2026`: the short English weekday and the date, for a London `yyyy-mm-dd` day or for an instant read in
  * Europe/London. Whatever the browser's locale. */
 export function formatWeekdayDate(dayOrInstant: Instant): string {
@@ -103,6 +106,13 @@ export function formatMonthHeading(day: string): string {
   const match = LONDON_DAY.exec(day);
   if (!match) return '';
   return `${MONTHS[Number(match[2]) - 1] ?? ''} ${match[1]}`;
+}
+
+/** `24/11/2026 14:00` (Europe/London) when `text` is an instant as the API sends it (RFC 3339, with an offset);
+ * anything else (free text, a bare time, a number, a date-time with no offset) comes back unchanged. */
+export function formatIfInstant(text: string): string {
+  if (!API_INSTANT.test(text) || Number.isNaN(new Date(text).getTime())) return text;
+  return formatDateTime(text);
 }
 
 /** The London date and time of an instant. */

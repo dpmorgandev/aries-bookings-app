@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F6",
+  "round": 3,
+  "head_sha": "2acecf4484610ebdf4eb19def89746f6d349ac12",
+  "verdict": "PASS",
+  "rules_checked": [
+    "UTIL-1",
+    "UTIL-2",
+    "UTIL-3",
+    "UTIL-4",
+    "AUDIT-2",
+    "API-4",
+    "DATA-2",
+    "BOOK-4",
+    "CON-9"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "UTIL-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/book/book.html",
+      "line": 266,
+      "what": "The nudgeProblem branch still draws data-region=\"nudge\" beside a 422, 409 or success when the availability read failed; the new problem()/booked() guard in isNudging does not cover it.",
+      "why": "This is the same defect as F6/10, reached through the other branch. screen.json lists the nudge region only in state 'nudge', and no signed state has a nudge error alert. F6/10's lesson says to test the region's absence in every other state where the data would trigger it, and no test covers a failed availability read followed by a refusal or a success. Neither F6-10.1 nor F6-10.2 covers it, so this is P2."
+    },
+    {
+      "id": "R2",
+      "rule_id": "UTIL-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts",
+      "line": 265,
+      "what": "submit() clears problem() before the POST, so the nudge returns while a write is in flight, even on a retry. A client-side shape error also leaves it null, so the nudge shows.",
+      "why": "screen.json does not list the nudge in the busy or invalid states. Their signed data (Thames for 6 of 8 seats, an API 400) does not trigger the nudge, so parity passes, but F6/10's lesson asks for absence tests wherever the data would trigger it. No such test exists for busy, invalid (client-side), loading or error. Pending is guarded only by its screenshot."
+    }
+  ],
+  "notes": [
+    "head_sha: the loose ref refs/heads/feature/F6 is 2acecf4 (the round-3 prompts commit). The code I reviewed is the packet commit 5989dcf. The packet header names cc8f310, and the commits after cc8f310 are packet and prompt docs only. I have no git tool here, so I could not run git diff 18f28e5..5989dcf. Instead I compared packet-3's main...HEAD diff stat with packet-2's, and read the files at HEAD.",
+    "F6/10 is closed on the code. book.ts:138 isNudging now also requires problem() === null. problem() is set only in refused() (:394) and cleared on submit (:265) and on a 201 (:378), so a 422, a 409, a 400 or any banner refusal hides the nudge until the next submit. The diff stat agrees with a book.ts-only green: book.ts goes 69 to 70 lines (one changed line plus its comment). No other src file changed after round 2.",
+    "F6-10.2 (Vitest, book.spec.ts:974-1020) matches its criterion: Board Room for 2 with Focus Pod 2 as the smaller alternative; one nudge region before the submit, with Switch and Keep; then no nudge after C2.8's 422 BOOK-2 (violation-list shown) and after the 409 BOOK-1 (clash-panel with every alternative). Red at c1c7b70 failed 2 of 508, the two refusal cases; the before-submit case passes as a guard. Green is 508 of 508.",
+    "F6-10.1 (parity/book.spec.ts:259-290) reuses the signed violation reach. It checks that the real availability read names a smaller car for Pool Car 2 (so the data really triggers the nudge), then that the nudge count is 0 and that error-summary, rules-panel, violation-list and catering are each present once, at both widths. It was never run red. Its red half is shown by QA's run at 18f28e5 instead: 10-evidence.md records book · violation 1440x1154 to 1386 and 390x1930 to 2236, with the nudge drawn. That is acceptable evidence, but it is not this test failing.",
+    "F6-10.1's screenshot half (book · violation matches its pre-F6 baseline unchanged) has not been proven at 55feae5. g4 ran with --ignore-snapshots, and no snapshot run appears in gates.log after green. QA's UI check re-run must show book · violation 1440 and 390 passing against the existing baselines before F6/10's criteria are all met.",
+    "The nudge still shows in its own signed state: the parity nudge reach (Board Room for 2, book.spec.ts:239-242), F6-10.2's before-submit test and the right-size-nudge journey all pass at g4 on 55feae5. Nothing sets problem() before the first submit, so the fix cannot hide the nudge in that state.",
+    "Since round 2, tests were only added: book.spec.ts goes from 158 to 206 added lines and parity/book.spec.ts from 7 to 40, with no deletions in main...HEAD. No test was weakened or skipped. The red ff22bfb and the green 55feae5 both carry Node, Step, Rule UTIL-4 and Finding F6/10. There is no NotImplementedException in src/, and no new package, project reference or migration.",
+    "c1c7b70 adds tests/ratchet.rulings.txt:17 with David's words 'baseline: admin-resource,booking', for the 22 states made taller by utilisation-summary and history-link. It writes no PNG: there are no binary lines in the diff stat. The book · nudge, activity, admin-bookings and admin-utilisation baselines from QA's --update-snapshots=missing are untracked in the worktree, and tests/rule-counts.json has uncommitted changes. None of this is in HEAD. Committing them is the orchestrator's step, on David's rulings.",
+    "The only other changes since round 2 are docs: context, trace, prompts, finding 10 with its evidence, and one Backlog line in build.plan.md:156 (round-2 R1 and two notes). Round-1 P2s R3-R10 and round-2 R1 are in the Backlog and I have not raised them again.",
+    "Process, not code: the last guard-off window in gates.log is 13:29 for one hour, and the g4 at 55feae5 finished at 14:31:10 (about 3.4 minutes long). It may have started at or just after the end of the window. The run passed, but whether the guard was off is for the orchestrator to confirm with David.",
+    "Lessons: F6/10's lesson is applied for the violation state and for the 422 and 409 refusals. It is not yet applied to the nudge-error branch or to the busy and client-side invalid paths (R1, R2). F4/9 still holds: Switch is disabled while any write is in flight (book.html:261)."
+  ]
+}

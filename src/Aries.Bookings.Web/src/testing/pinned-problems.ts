@@ -186,4 +186,13 @@ export const PINNED_PROBLEMS = {
     type: '/problems/res-4', title: 'Conflict', status: 409, detail: 'Fruit bowl is already retired, so nothing changed.',
     instance: '/api/catering-items/00000000-0000-4000-8000-300000000004/retirement', ruleId: 'RES-4', traceId: '00-c2-8-res-4-409',
   },
+
+  // --- F6 (api-contract C2.8; the red API pins the status word lower-case in SignedWords.NotPending, e.g. "active") --
+
+  /** 409 CON-9, approving seed 821 once someone else has already approved it, so it is active. */
+  notPending: {
+    type: '/problems/con-9', title: 'Conflict', status: 409,
+    detail: "This booking is active, so it can't be approved or rejected. Only a pending booking can.",
+    instance: '/api/bookings/00000000-0000-4000-8000-400000000821/approval', ruleId: 'CON-9', traceId: '00-c2-8-con-9-409',
+  },
 } as const;

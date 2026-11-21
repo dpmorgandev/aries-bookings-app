@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "F6/6",
+  "node": "F6",
+  "k": 6,
+  "rules": [
+    "AUDIT-2"
+  ],
+  "status": "fixed",
+  "source": "security",
+  "source_ref": "S1",
+  "what_failed": "Expected: the Admin's activity page (AUDIT-2) lists every entry newest first, showing each change's before and after values, with free text shown as it was sent. Found by blind security review at 9559eb4 (read, not run): a Member can save a booking title such as '9999-99-99T99:99Z'. The entry's changes then hold that text, and rendering it makes Intl throw a RangeError while the activity list draws. The page and its pager are unusable while that entry is on the page.",
+  "root_cause": "Confirmed by reading the code at HEAD. The web decides whether a value is a time from its shape alone and never checks that the text is a real instant. src/Aries.Bookings.Web/src/app/core/time/london-time.ts:113-114: formatIfInstant sends any text matching API_INSTANT (london-time.ts:93, which checks four digits, two digits, two digits, T, two digits, colon, two digits, then Z or an offset) to formatDateTime. londonFields then builds new Date(text) at london-time.ts:35 and passes it to LONDON.formatToParts at london-time.ts:37. For '9999-99-99T99:99Z' (or '2026-13-01T10:00:00Z', or '2026-12-03T25:00:00Z') that Date is invalid, and Intl.DateTimeFormat.formatToParts throws a RangeError for an invalid time value. The text gets there like this. valueWords (src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:75-78) passes every change value through formatIfInstant, with no regard to which field it is. activity.html:206 and :211 call valueWords on every change.before and change.after while rendering the list. The API stores free text in changes. src/Aries.Bookings.Services/BookingAudit.cs:36 writes title, :37 reason, :40 cancellationReason and :49 catering notes as they were sent. src/Aries.Bookings.Api/Contracts/CreateBookingRequest.cs:14 and ChangeBookingRequest.cs:13 take Title as a [Required] string with no format check, and Booking.Create (src/Aries.Bookings.Domain/Bookings/Booking.cs:122, :148) runs no rule on it. CancelBookingRequest.cs:4 and CateringRequest.cs:9 are open in the same way. ActivityEntryResponse.cs:19 returns the changes unchanged. So any signed-in Member can create such an entry with POST /api/bookings, and an Admin's unfiltered activity page shows it. This is the code, not the contract. data-model's FieldChange holds Before and After as strings (docs/contracts/data-model.md:31). web-architecture C2 only says that formatting lives in core/time (docs/contracts/web-architecture.md:30-33); it permits no throw. valueWords' own doc comment says anything that is not an instant comes back as sent (activity-words.ts:74). The tests miss it. F6-2.3's cases (london-time.spec.ts:136-149, activity-words.spec.ts:19-48) feed only well-formed instants or text that does not match the shape, never text that matches the shape but is not a real date. This is not a repeat of F6/2: that finding moved the pattern into core/time, and this cause is the missing validity check.",
+  "root_cause_kind": "code",
+  "root_cause_key": "f6-web-format-if-instant-trusts-shape-invalid-date-throws",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.ts:113",
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.ts:93",
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.ts:35",
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.ts:37",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:75",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.html:206",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.html:211",
+    "src/Aries.Bookings.Services/BookingAudit.cs:36",
+    "src/Aries.Bookings.Api/Contracts/CreateBookingRequest.cs:14",
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.spec.ts:136"
+  ],
+  "proposed_fix": "Web side only, in core/time. formatIfInstant gives text back unchanged unless it matches API_INSTANT and also parses to a valid Date. If the parsed time is not a number, it returns the original text and never calls formatDateTime. That makes text shaped like an instant but impossible as a date, such as '9999-99-99T99:99Z', show as sent, as valueWords' contract already says. Keep the check inside london-time.ts so CON-10's guard stays clean. valueWords needs no change beyond calling the safe helper. Add core/time and activity-words unit cases for such text, and an activity component case showing that an entry with such a title renders next to its neighbours. Optionally the builder may also limit formatting to the instant fields BookingAudit writes (start, end, cancelledAt, decidedAt), so a well-formed instant typed as a title is not shown as a date. This finding does not require it. No API, contract or package change.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-6.1",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "src/Aries.Bookings.Web/src/app/core/time/london-time.ts at HEAD",
+      "when": "Vitest calls formatIfInstant on '9999-99-99T99:99Z', '2026-13-01T10:00:00Z' and '2026-12-03T25:00:00+01:00'",
+      "then": "none of the calls throws, and each returns its input unchanged. formatIfInstant('2026-12-03T10:00:00Z') still returns '03/12/2026 10:00' (GMT) and formatIfInstant('2026-07-01T09:15:00Z') still returns '01/07/2026 10:15' (BST).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-6.2",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "activity-words.ts valueWords",
+      "when": "Vitest calls valueWords('9999-99-99T99:99Z')",
+      "then": "it returns '9999-99-99T99:99Z' and does not throw",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-6.3",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "the activity screen in Vitest, signed in as an Admin. GET /api/activity-entries answers page 1 of 2 (total 30, pageSize 25) with two entries. The newest is booking.created by the Member Jordan Lee on Thames, channel Ui, at 2026-11-21T10:00:00Z, with changes title before null and after '9999-99-99T99:99Z', start after '2026-12-03T10:00:00Z' and end after '2026-12-03T11:00:00Z'. The other is booking.cancelled by Priya Shah on Kew, with reason 'Room needed for training'",
+      "when": "the activity list renders",
+      "then": "no error is thrown. Both entries are listed, newest first. Jordan Lee's Title change reads '— → 9999-99-99T99:99Z' (the before has screen-reader text 'none'), and his Start change reads '→ 03/12/2026 10:00'. Priya Shah's entry is drawn after it, and the pager reads page 1 of 2 with a Next link.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "activity",
+    "core-time",
+    "ux-1",
+    "audit-2",
+    "free-text",
+    "robustness",
+    "api4"
+  ],
+  "lesson": "Format a stored value as a time only when it parses to a valid instant (better still, only for fields known to be instants), and test text that is shaped like an instant but is not a real date."
+}

@@ -93,6 +93,20 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         return await ToViewsAsync(rows, ct);
     }
 
+    /// <summary>Data-model C9's one load: both kinds, <c>Confirmed</c> only, read without tracking; their own end, not the buffer's.</summary>
+    public async Task<IReadOnlyList<Booking>> ListConfirmedOverlappingAsync(
+        IReadOnlyCollection<Guid> resourceIds, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        var confirmed = nameof(BookingStatus.Confirmed);
+        var records = await db.Set<BookingRecord>()
+            .AsNoTracking()
+            .Where(booking => booking.Status == confirmed && resourceIds.Contains(booking.ResourceId))
+            .Where(booking => booking.StartsAt < to && booking.EndsAt > from)
+            .OrderBy(booking => booking.StartsAt)
+            .ToListAsync(ct);
+        return [.. records.Select(BookingMapper.ToDomain)];
+    }
+
     public async Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct)
     {
         var rows = await Rows()

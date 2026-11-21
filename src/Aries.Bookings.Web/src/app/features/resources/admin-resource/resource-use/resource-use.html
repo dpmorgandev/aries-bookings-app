@@ -1,0 +1,48 @@
+<ng-template #alertIcon>
+  <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+</ng-template>
+
+<section class="s-stack" data-region="utilisation-summary" data-req="UTIL-1" aria-labelledby="rs-use-title" [attr.aria-busy]="isLoading() ? 'true' : null">
+  <h2 class="s-section-title" id="rs-use-title">Use <span class="k-num">{{ period.from | londonDate }}–{{ period.to | londonDate }}</span></h2>
+  @if (problem(); as failed) {
+    <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+      <ng-container *ngTemplateOutlet="alertIcon" />
+      <div class="k-inline-alert__body">
+        <p class="k-inline-alert__title">The utilisation didn’t load.</p>
+        <p class="k-inline-alert__text">The server didn’t answer. Try again; if it fails again, quote the trace ID.</p>
+        @if (failed.traceId) {
+          <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+        }
+      </div>
+      <button type="button" class="k-button k-inline-alert__action" (click)="reload()">Load utilisation again</button>
+    </div>
+  } @else if (row(); as figures) {
+    <div class="s-measure">
+      <div class="k-meter" data-comp="meter · pattern · default">
+        <div class="k-meter__head">
+          <span class="k-meter__label" id="rs-meter">{{ figures.resourceName }} · booked</span>
+          <span class="k-meter__figure k-num">{{ percent(figures.utilisation) }}</span>
+        </div>
+        @if (figures.availableHours > 0) {
+          <meter class="k-meter__bar" aria-labelledby="rs-meter" min="0" [max]="figures.availableHours" [value]="figures.bookedHours">{{ figures.bookedHours }} of {{ figures.availableHours }} h</meter>
+        }
+        <p class="k-meter__detail k-num"><span>{{ figures.bookedHours }} of {{ figures.availableHours }} open hours · {{ percent(figures.seatUtilisation) }} of seats used · {{ figures.bookingCount }} bookings</span></p>
+      </div>
+    </div>
+  } @else if (isLoading()) {
+    <div class="k-skeleton" data-comp="skeleton · primitive · default">
+      <span class="k-skeleton__label">Loading utilisation</span>
+      @for (line of skeletonLines; track line) {
+        <div class="k-skeleton__row" aria-hidden="true"><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span><span class="k-skeleton__bar"></span></div>
+      }
+    </div>
+  } @else {
+    <p class="k-num">No figures for this resource in this period.</p>
+  }
+</section>
+
+<div class="s-stack" data-region="history-link" data-req="AUDIT-2">
+  @if (resource(); as current) {
+    <a class="k-link" routerLink="/activity" [queryParams]="{ entityId: current.id }" data-comp="link · primitive · default">See every change to {{ current.name }} in Activity</a>
+  }
+</div>

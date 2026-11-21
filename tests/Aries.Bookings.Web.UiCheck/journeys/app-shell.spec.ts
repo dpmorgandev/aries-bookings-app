@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { Page, Response, expect, test } from '@playwright/test';
-import { SESSION_KEY, WIDTHS, Width, preparePage, signedInAs, waitForStoredSession } from '../support/app';
+import { SESSION_KEY, WIDTHS, Width, answer, api, preparePage, signedInAs, waitForStoredSession } from '../support/app';
 import {
-  THAMES_FREE_SEARCH, apiGet, bookLink, boardRoom, openBookFromResults, openFind, priya, requestsTo, sam, seedBooking, thames,
+  THAMES_FREE_SEARCH, apiBookingOf, apiGet, bookLink, boardRoom, openBookFromResults, openFind, priya, requestsTo, sam, seedBooking, thames,
 } from '../support/bookings';
 import { resource, user } from '../support/fixture';
 
@@ -473,4 +473,41 @@ test('A11Y-1 · app-shell frame · Priya on /admin/resources ready at 1440 and 3
   }
 
   expect(problems, 'F11-4.2: the page header sits on the shell’s one frame').toEqual([]);
+});
+
+// Finding F6/5 (criterion F6-5.3): My bookings draws one pager per list, from one #pager template, whenever that list's
+// totalCount is over its pageSize (5). Sam's seed holds 4 upcoming and 111 past, so the seeded page draws only the
+// Past pager; whether the shared database gives him more than 5 upcoming depends on which journeys ran first (F4/7;
+// admin-cancels books and cancels one for him, this file's beforeAll books another). So the upcoming read is answered
+// here, page 1 of totalCount 6 at pageSize 5, with Sam's own four seed upcoming rows (838, 819, 836, 832, soonest
+// first; the seed has no fifth upcoming row for him); the past read is the real API's 111. Both pagers are then drawn
+// in every run order, and axe runs with its default rules (landmark-unique is best-practice, not WCAG-tagged).
+const SAMS_SEED_UPCOMING = ['838', '819', '836', '832'].map((n) => seedBooking(`00000000-0000-4000-8000-400000000${n}`));
+const UPCOMING_PAGE_OF_SIX = { items: SAMS_SEED_UPCOMING.map((b) => apiBookingOf(b)), page: 1, pageSize: 5, totalCount: 6 };
+
+/** The accessible name (aria-label) of every navigation landmark on the page, in document order. */
+const navigationNames = (page: Page) => page.getByRole('navigation').evaluateAll((navs) =>
+  navs.map((n) => n.getAttribute('aria-label') ?? `(a ${n.tagName.toLowerCase()} with no aria-label)`));
+
+test('A11Y-1 · F6-5.3 · Sam on /bookings at 1440 with 6 upcoming and 111 past: both pagers drawn, axe finds no landmark-* violation, and the navigation landmarks besides Primary are exactly Upcoming pages and Pages', async ({ page }) => {
+  await preparePage(page);
+  await signedInAs(page, 'Member');
+  await answer(page, api('GET', '/api/bookings', READS.upcoming.query), 200, UPCOMING_PAGE_OF_SIX);
+  await openSamsBookings(page);
+
+  const upcomingSection = bookingList(page).locator('section[aria-labelledby="mb-upcoming"]');
+  const pastSection = bookingList(page).locator('section[aria-labelledby="mb-past"]');
+  await expect(upcomingSection.getByRole('heading', { name: 'Upcoming · 6', exact: true }), 'the Upcoming heading from the answered read').toBeVisible({ timeout: READ_LIMIT });
+  await expect(pastSection.getByRole('heading', { name: 'Past · 111', exact: true }), 'the Past heading from the real read').toBeVisible({ timeout: READ_LIMIT });
+  await expect(upcomingSection.locator('nav.k-pagination'), 'pagers in the Upcoming section').toHaveCount(1);
+  await expect(pastSection.locator('nav.k-pagination'), 'pagers in the Past section').toHaveCount(1);
+  await expect(upcomingSection.locator('.k-pagination__summary'), 'the Upcoming pager’s summary').toHaveText('1–5 of 6 upcoming bookings · page 1 of 2');
+  await expect(pastSection.locator('.k-pagination__summary'), 'the Past pager’s summary').toHaveText('1–5 of 111 past bookings · page 1 of 23');
+
+  expect(await landmarkViolations(page), 'axe landmark-* violations with both pagers drawn').toEqual([]);
+  await expect(primaryNav(page), 'navs named Primary').toHaveCount(1);
+  expect((await navigationNames(page)).filter((name) => name !== 'Primary'), 'the navigation landmarks besides Primary, in order')
+    .toEqual(['Upcoming pages', 'Pages']);
+  await expect(upcomingSection.getByRole('navigation', { name: 'Upcoming pages', exact: true }), 'the Upcoming pager, named Upcoming pages').toHaveCount(1);
+  await expect(pastSection.getByRole('navigation', { name: 'Pages', exact: true }), 'the Past pager, named Pages').toHaveCount(1);
 });

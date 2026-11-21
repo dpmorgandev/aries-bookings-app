@@ -64,6 +64,23 @@ public sealed class FakeBookingRepository(FakeUserRepository users, FakeResource
                 .Select(View),
         ]);
 
+    /// <summary>Each call to <see cref="ListConfirmedOverlappingAsync"/>: the resources and the UTC period asked (data-model C9's one load).</summary>
+    public List<(IReadOnlyList<Guid> ResourceIds, DateTimeOffset From, DateTimeOffset To)> ConfirmedLoads { get; } = [];
+
+    /// <summary>Data-model C9's load, as its query would answer: both kinds, <c>Confirmed</c> only, <c>start &lt; to &amp;&amp; end &gt; from</c>.</summary>
+    public Task<IReadOnlyList<Booking>> ListConfirmedOverlappingAsync(
+        IReadOnlyCollection<Guid> resourceIds, DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        ConfirmedLoads.Add(([.. resourceIds.Order()], from, to));
+        return Task.FromResult<IReadOnlyList<Booking>>(
+        [
+            .. Visible()
+                .Where(booking => booking.Status == BookingStatus.Confirmed && resourceIds.Contains(booking.ResourceId))
+                .Where(booking => booking.Start < to && booking.End > from)
+                .OrderBy(booking => booking.Start),
+        ]);
+    }
+
     public Task<IReadOnlyList<BookingView>> ListFutureActiveAsync(Guid resourceId, DateTimeOffset now, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<BookingView>>(
         [

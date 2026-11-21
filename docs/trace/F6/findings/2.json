@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "F6/2",
+  "node": "F6",
+  "k": 2,
+  "rules": [
+    "UTIL-2",
+    "AUDIT-2",
+    "CON-10"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers groups B and D, seven tests. Group B is admin-bookings confirm, busy and cancelled at 1440 and 390, six tests. Each stopped at check 3 with 'booking-table has a status-tag component · Expected: 1 Received: 0'. On page 34 of 34, the live Kew row (/bookings/00000000-0000-4000-8000-400000000818) reads 'Mon 30/11/2026 · 08:00–19:00 · — / 6 · Priya Shah · Confirmed · — · —'. The signed row reads 'Mon 30/11/2026–Wed 02/12/2026 · 08:00 Mon–19:00 Wed · — · — · Block · — · Refit: new screen'. Group D is one test, CON-10 · F5-4.8 · find at 1440. Its static guard expected no file outside core/time and the kit to hold a clock-time regular expression, and got ['features/activity/activity/activity-words.ts'].",
+  "root_cause": "Two web code slips in F6's green-web screens. Both sit where the builder could not see them: the brief barred the UiCheck run (docs/trace/F6/prompts/04-web-builder.md:41-44), and no Vitest spec reaches either. They share this finding because both go to the same web tester and builder with tightening criteria only. A separate finding would also be a fourth for this g4 event, over the cap of three. (1) Group B, confirmed. src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:35-47: the statusTag template switches on booking.status only, so any Active row, a block included, gets the Confirmed tag. None of its three tags sets a data-comp. The signed pages draw the Kew block (seed 818) as a block tag with a lock icon, text 'Block', and data-comp 'status-tag · primitive · block' (docs/design/screens/admin-bookings/confirm.html:135; busy.html:135; cancelled.html:188; reject.html:135). That is the only status-tag in their booking-table; the Confirmed and Pending tags have none (confirm.html:102, :113). So check 3 finds nothing. The wire already says which rows are blocks: Booking.kind is Booking|Block (docs/contracts/api-contract.md:270). The same component reads it at admin-bookings.ts:218 (isCancellable), and the kit booking-card handles a Block at src/Aries.Bookings.Web/src/app/kit/booking-card/booking-card.ts:47 and :57. The rest of the row ignores kind too. whoFor (admin-bookings.ts:209-211) falls back to bookedBy, so it shows 'Priya Shah' where the signed row shows '—' (confirm.html:134). seatsOf (admin-bookings.ts:213-215) gives '— / 6' where the signed row shows '—' (confirm.html:133). The date and time cells (admin-bookings.html:254-255) show only the start's day and both times, so a Mon–Wed block reads 'Mon 30/11/2026 08:00–19:00'. The signed row gives both ends in full (confirm.html:131-132). The red Vitest specs never feed a Block row: grep finds no 'Block' or '818' in admin-bookings.spec.ts. The reject state fails earlier, at pagination (F6/3). Once its reach lands on page 34, it would hit the same check, because reject.html:135 draws the same block tag. (2) Group D, confirmed. src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:33 defines an ISO-instant pattern. valueWords (activity-words.ts:79) uses it to choose London formatting for a change's before and after values. Its source text holds the digit-pair-then-colon form that the guard's pattern matches (tests/Aries.Bookings.Web.UiCheck/parity/find.spec.ts:290-293). web-architecture C2 says every date and time shown goes through core/time/london-time.ts (docs/contracts/web-architecture.md:28-29). That file already holds the app's other ISO patterns (src/Aries.Bookings.Web/src/app/core/time/london-time.ts:90, :117-118). So the fix is to move this logic into core/time, not to loosen the guard. One more gap fails no gate test, so it is not an 'Also': the signed block row's reason 'Refit: new screen' (confirm.html:137) cannot be drawn. The api-contract Booking shape (api-contract.md:270-272) has no block reason. src/Aries.Bookings.Api/Mappers/BookingContractMapper.cs:29 sends Title, which is null for a block, while the domain keeps it in Booking.Reason (src/Aries.Bookings.Domain/Bookings/Booking.cs:89).",
+  "root_cause_kind": "code",
+  "root_cause_key": "f6-web-admin-bookings-block-row-ignores-kind-and-instant-regex-outside-core-time",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:35",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:254",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.ts:209",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.ts:213",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:33",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:79",
+    "src/Aries.Bookings.Web/src/app/core/time/london-time.ts:90",
+    "docs/design/screens/admin-bookings/confirm.html:135",
+    "tests/Aries.Bookings.Web.UiCheck/parity/find.spec.ts:290",
+    "docs/contracts/web-architecture.md:28",
+    "docs/contracts/api-contract.md:270"
+  ],
+  "proposed_fix": "Web side only. (1) admin-bookings: draw each row's tag from both kind and status. A row of kind Block gets the kit's block status tag: class k-status-tag--block, the lock icon, the word 'Block', and data-comp 'status-tag · primitive · block', as the signed pages draw it. Booking rows keep Confirmed, Pending and Cancelled as now. For a Block row, also show '—' in People / seats and in For (no fallback to bookedBy), and keep the Action cell free of Cancel, as now. Show the date and time cells with both ends in full when start and end fall on different London days, as the signed row does ('Mon 30/11/2026–Wed 02/12/2026' and '08:00 Mon–19:00 Wed'). Use core/time's helpers for this, as the kit booking-card does. A web tester first adds Vitest cases with a Block row, then the parity states pass unchanged. (2) activity: move the 'is this value an ISO instant' check out of activity-words.ts into core/time/london-time.ts. Add it there as an exported helper with its own unit tests: either a test that a value is an instant, or a value formatter that returns London date-time for an instant and the text unchanged otherwise. Have valueWords call it. Leave the F5-4.8 guard in find.spec.ts unchanged. No API, contract or package change. For the orchestrator, not this finding: the block row's reason column ('Refit: new screen') needs a block reason on api-contract's Booking shape, which is an adds. It fails no gate test, so put it to David or the Backlog.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-2.1",
+      "rule_id": "UTIL-2",
+      "effect": "tightens",
+      "given": "the admin-bookings screen in Vitest. Its GET /api/bookings page answers with three rows. Row 1 is seed 818: kind Block, status Active, resource Kew (Room, 6 seats), start 2026-11-30T08:00:00Z, end 2026-12-02T19:00:00Z (Mon 30/11/2026 08:00 to Wed 02/12/2026 19:00 London, GMT), attendees null, title null, bookedFor null, bookedBy Priya Shah. Row 2 is a kind Booking, status Active booking of Thames. Row 3 is a kind Booking, status Pending booking of Board Room",
+      "when": "the booking table renders",
+      "then": "Kew's Status cell holds exactly one element with data-comp 'status-tag · primitive · block', class k-status-tag--block, data-icon lock, and text 'Block'. It holds no 'Confirmed'. Kew's People / seats cell reads '—' and its For cell reads '—', not 'Priya Shah'. Its Date cell reads 'Mon 30/11/2026–Wed 02/12/2026' and its Time cell reads '08:00 Mon–19:00 Wed'. Its Action cell offers no Cancel. Thames still shows the Confirmed tag and Board Room the Pending tag.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-2.2",
+      "rule_id": "UTIL-2",
+      "effect": "tightens",
+      "given": "the seeded app with Clock:FixedNow at the design now, the web guard off, and HEAD's tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts unchanged",
+      "when": "npm run e2e -- --ignore-snapshots runs admin-bookings · confirm, busy and cancelled at 1440 and 390",
+      "then": "all six pass check 3. On page 34 of 34 ('826–838 of 838 bookings'), the booking-table's Kew row for /bookings/00000000-0000-4000-8000-400000000818 shows 'Block' inside data-comp 'status-tag · primitive · block'. Once F6/3's reject reach lands on page 34, admin-bookings · reject passes the same check at both widths.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-2.3",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "the instant check now exported from src/Aries.Bookings.Web/src/app/core/time/london-time.ts and used by activity-words.ts valueWords",
+      "when": "Vitest runs valueWords on '2026-12-03T10:00:00Z', '2026-07-01T09:15:00Z', 'Refit: new screen', '10:00', '6' and null",
+      "then": "the results are '03/12/2026 10:00' (GMT) and '01/07/2026 10:15' (BST). 'Refit: new screen', '10:00' and '6' come back unchanged, and null comes back as null. The helper's own core/time tests pass across both 2026 clock changes (29/03/2026 and 25/10/2026).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-2.4",
+      "rule_id": "CON-10",
+      "effect": "tightens",
+      "given": "HEAD's guard test in tests/Aries.Bookings.Web.UiCheck/parity/find.spec.ts:283-294 unchanged",
+      "when": "npm run e2e -- --ignore-snapshots runs 'CON-10 · F5-4.8 · find · src/Aries.Bookings.Web/src/app holds no regex over CON-4 words …'",
+      "then": "it passes. The list of files outside core/time and the kit with a clock-time regular expression is [], and features/activity/activity/activity-words.ts holds no regular expression literal for a date or time.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "admin-bookings",
+    "activity",
+    "status-tag",
+    "block",
+    "res-5",
+    "ux-1",
+    "core-time",
+    "parity",
+    "e2e",
+    "util-2",
+    "audit-2",
+    "con-10"
+  ],
+  "lesson": "Draw every list row from Booking.kind as well as status (a Block gets the kit's block tag, no person, both ends in full), and keep every date or time pattern, recognising included, in core/time."
+}

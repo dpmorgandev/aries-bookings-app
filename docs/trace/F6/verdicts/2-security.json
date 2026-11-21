@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F6",
+  "round": 2,
+  "head_sha": "1b640a1758d7e720cfbe0754b17870e61285892c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API4:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "I could not run git in this session (read, search and glob tools only). I did not run the code or the tests. I read the packet's log and file list to find the changes since round 1, then read each changed file at HEAD. HEAD is the value the stop hook requires, 1b640a1758d7e720cfbe0754b17870e61285892c. The code is the same as packet commit 9a50074; later commits touch docs/trace only.",
+    "S1 (round 1) is closed. formatIfInstant in src/Aries.Bookings.Web/src/app/core/time/london-time.ts line 113 now needs two things before it formats: a full-string match of API_INSTANT (RFC 3339 with an offset, anchored at both ends), and a Date that is not NaN. Text like 9999-99-99T99:99Z, a month 13 or an hour 25 gets past neither check and is returned as sent. Once the Date is valid, Intl formatToParts cannot throw. The pattern has no nested quantifier, so it is linear. Vitest cases in london-time.spec.ts lines 155-181, activity-words.spec.ts line 57 and activity.spec.ts lines 294-327 pin the invalid cases, including the page-1-of-2 case.",
+    "The activity and admin-bookings pages have no other path where stored free text reaches a date call. The values passed to formatDate, formatDateTime, formatTime, formatWeekdayDate and toLondonParts are server fields (booking start and end, cancelledAt, entry at), or an audit change whose field name is start or end, which the server names, or a day from DateField, which validates the text first. Title, reason, notes and cancellationReason are only drawn with {{ }}. The URL-fed inputs are safe: entityId goes through HttpParams, page is checked with Number.isInteger, pageSize goes through pageSizeOf, and cancel is only matched against loaded rows by id. Residual, not a security finding: a title that is itself a valid instant is shown in London time rather than as typed. This is cosmetic.",
+    "The retire banner history link (admin-resource.html line 234) is a routerLink to /activity with the server resource guid as an entityId query parameter. Angular encodes it. current.name is drawn through interpolation. No sink and no new route.",
+    "Everything else since round 1 is tests, trace and docs. I read the UiCheck support helper filtersOf in tests/Aries.Bookings.Web.UiCheck/support/utilisation.ts. The nudge edge work (F6/7) is a spec fix plus tests only, with no source change. No new package or project reference, and no new route or write path.",
+    "Secrets scan over the trail, context files and web source for sk-, ghp_, github_pat_, PEM headers, JWT-shaped strings, Bearer literals and OPENAI_API_KEY with a value found nothing. The only hits are the pattern names quoted in packet 2 line 4298 and in the round-1 verdict line 68. No innerHTML, bypassSecurityTrust, eval or cookie in the web source. localStorage appears only in two spec files, as assertions that it stays empty.",
+    "Committed trail added since round 1 (evidence folder 9, prompts 21-30, gates.log, findings 6-9, the context files, packet 2) holds no machine name, OS user name, local path, secret or token. Evidence logs use the <repo> and <home> placeholders and loopback 127.0.0.1 URLs. gates.log holds only repo-relative commands. The prompts say .claude/worktrees/F6, a repo-relative path. The one item to know about is docs/trace/F6/findings/9-evidence/e2e.json line 4: an npx cache path with the Windows layout (AppData, Local, npm-cache, _npx and a cache hash) under the <home> placeholder, with no personal name. It is the same line that folders 1, 4 and 5 have at line 4 of their e2e.json, and it was not a finding in round 1. Not a finding.",
+    "API1:2023 Out: no id route or list filter changed since round 1. The round-1 check of GET /api/activity-entries and GET /api/bookings stands, and no later commit touches Api, Services or Persistence code.",
+    "API2:2023 Out: no auth, token or session code changed.",
+    "API3:2023 Out: no request or response record changed.",
+    "API5:2023 Out: no controller or role attribute changed. Round-1 S4 stays a Backlog P2.",
+    "API6:2023 Out: no write or quota flow changed.",
+    "API7:2023 Out: no outbound HTTP.",
+    "API8:2023 Out: no Program.cs, header or error handling changed.",
+    "API9:2023 Out: no route added since round 1.",
+    "API10:2023 Out: the assistant is untouched, and this node is not F7. LLM01, LLM02, LLM05, LLM06 and LLM07 are Out for the same reason.",
+    "Round-1 P2s S2 (Skip int arithmetic on page), S3 (to=9999-12-31 on GET /api/bookings) and S4 (role check in UtilisationService) are unchanged and are in docs/plans/build.plan.md Backlog, as agreed. They are not repeated as findings. Raw SQL: none, and no persistence code changed since round 1."
+  ]
+}

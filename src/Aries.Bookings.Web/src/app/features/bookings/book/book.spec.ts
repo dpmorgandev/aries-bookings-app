@@ -8,7 +8,9 @@ import {
   DESIGN_NOW, activeUsers, cateredThames, cateringItems, driversOnly, menu, pendingBoardRoom, poolCar2, rules as f5Rules, sessionOf,
   thamesForJordan, twoRulesBroken, users,
 } from '../../../../testing/f5-constraints';
+import { allResources, ids as f6ids } from '../../../../testing/f6-utilisation';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
+import { isGet, queryOf } from '../../../../testing/requests';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
 import { SessionStore } from '../../../core/auth/session.store';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
@@ -811,5 +813,209 @@ describe('Book · F5 rules, violations, catering, book-for and approval', () => 
     const card = s.mustFind(success()?.querySelector('[data-comp^="booking-card"]'), 'the booking card');
     expect(words(card)).toContain('Pending');
     expect(words(card)).toContain('Needs an admin’s approval CON-9');
+  });
+});
+
+// UTIL-4 on the book screen's nudge region (docs/design/screens/book, state nudge): Sam Okafor opens the Board Room
+// (12 seats) for 2 people on Tue 24/11/2026 10:00–11:00. The screen asks the API, `GET /api/availability` for that
+// slot (api-contract C8.4), and shows its own resource's `smallerAlternative`, Focus Pod 2, never one it works out
+// (web-architecture C4.3). The nudge only offers: Book Board Room still books the Board Room, with or without Keep.
+describe('Book · F6 right-size nudge', () => {
+  asAnEnUsBrowserInNewYork();
+
+  let fixture: ComponentFixture<Book>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<Book>>;
+
+  const boardRoom = resources.boardRoom;
+  const focusPod2: ApiResource = { ...(allResources.find((r) => r.id === f6ids.focusPod2) as ApiResource), features: [] };
+  const summaryOf = (r: ApiResource) => ({ id: r.id, name: r.name, type: r.type, seats: r.seats, plate: r.plate });
+  const SLOT = { start: '2026-11-24T10:00:00Z', end: '2026-11-24T11:00:00Z' };
+  /** The API's answer for Rooms, 24/11/2026 10:00–11:00, 2 people: seats ascending, the Board Room's row naming Focus
+   * Pod 2 as its smaller alternative (C8.4). */
+  const availableForTwo = [
+    { resource: focusPod2, rules: [], smallerAlternative: null },
+    { resource: resources.kew, rules: f5Rules.kew, smallerAlternative: summaryOf(focusPod2) },
+    { resource: boardRoom, rules: f5Rules.boardRoom, smallerAlternative: summaryOf(focusPod2) },
+  ];
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(DESIGN_NOW));
+    sessionStorage.clear();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    sessionStorage.clear();
+  });
+
+  async function open(resource: ApiResource = boardRoom, attendees = '2') {
+    TestBed.configureTestingModule({
+      imports: [Book],
+      providers: [
+        provideRouter([{ path: '**', children: [] }], withComponentInputBinding()),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    TestBed.inject(SessionStore).set(sessionOf(users.sam));
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(Book);
+    fixture.componentRef.setInput('resourceId', resource.id);
+    fixture.componentRef.setInput('start', SLOT.start);
+    fixture.componentRef.setInput('end', SLOT.end);
+    fixture.componentRef.setInput('attendees', attendees);
+    s = screenOf(fixture);
+    await s.settle();
+  }
+
+  const availabilityReads = () => backend.match(isGet('/api/availability'));
+
+  /** Answers every read the screen has sent, the availability one with `available`. */
+  async function answerReads(resource: ApiResource = boardRoom, available: object = availableForTwo) {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${resource.id}`)) read.flush(resource);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === '/api/resources')) read.flush(page([boardRoom, resources.thames, resources.kew]));
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${resource.id}/rules`)) read.flush(resource.id === boardRoom.id ? f5Rules.boardRoom : f5Rules.thames);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === '/api/catering-items')) read.flush(menu);
+    for (const read of availabilityReads()) read.flush(available);
+    await s.settle();
+  }
+
+  const nudge = () => s.region('nudge');
+  const form = () => s.region('booking-form');
+  const creates = (): TestRequest[] => backend.match((r) => r.method === 'POST' && r.url === '/api/bookings');
+
+  it('UTIL-4 · the Board Room for 2 asks GET /api/availability for exactly its slot: type Room, 10:00Z–11:00Z, attendees 2', async () => {
+    await open();
+
+    const reads = availabilityReads();
+    expect(reads.length, 'GET /api/availability requests').toBe(1);
+    const query = queryOf(reads[0].request);
+    expect({ ...query, start: instant(query['start']), end: instant(query['end']) }).toStrictEqual({
+      type: 'Room', start: '2026-11-24T10:00:00.000Z', end: '2026-11-24T11:00:00.000Z', attendees: '2',
+    });
+  });
+
+  it('UTIL-4 · the nudge shows the API’s smallerAlternative: Focus Pod 2 fits your 2 and is free 10:00–11:00', async () => {
+    await open();
+    await answerReads();
+
+    const shown = s.mustFind(nudge()?.querySelector('[data-comp^="nudge"]'), 'the nudge');
+    expect(words(shown.querySelector('.k-nudge__title'))).toBe('Focus Pod 2 fits your 2 and is free 10:00–11:00');
+    expect(words(shown.querySelectorAll('.k-nudge__row')[0]?.querySelector('.k-nudge__name'))).toBe('Board Room');
+    expect(words(shown.querySelectorAll('.k-nudge__row')[0]?.querySelector('.k-nudge__fit'))).toBe('2/ 12');
+    expect(words(shown.querySelectorAll('.k-nudge__row')[1]?.querySelector('.k-nudge__name'))).toBe('Focus Pod 2');
+    expect(words(shown.querySelectorAll('.k-nudge__row')[1]?.querySelector('.k-nudge__fit'))).toBe('2/ 2');
+    expect(s.button(shown, /^Switch to Focus Pod 2$/)).toBeTruthy();
+    expect(s.button(shown, /^Keep Board Room$/)).toBeTruthy();
+  });
+
+  it('UTIL-4 · no smallerAlternative from the API, no nudge: Thames for 6 shows none', async () => {
+    await open(resources.thames, '6');
+    await answerReads(resources.thames, [{ resource: resources.thames, rules: f5Rules.thames, smallerAlternative: null }]);
+
+    expect(nudge()?.querySelector('[data-comp^="nudge"]') ?? null, 'a nudge').toBeNull();
+    expect(s.button(form(), /^Book Thames$/)).toBeTruthy();
+  });
+
+  it('UTIL-4 · the nudge can be ignored: Book Board Room, nudge untouched, posts the Board Room for 2', async () => {
+    await open();
+    await answerReads();
+
+    s.type(s.control(form(), 'Title'), 'Design sync');
+    await s.settle();
+    s.button(form(), /^Book Board Room$/).click();
+    await s.settle();
+
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    const body = sent[0].request.body as Record<string, unknown>;
+    expect(body['resourceId']).toBe(boardRoom.id);
+    expect(body['attendees']).toBe(2);
+  });
+
+  it('UTIL-4 · Keep Board Room puts the nudge away and keeps the form on the Board Room', async () => {
+    await open();
+    await answerReads();
+
+    s.button(nudge(), /^Keep Board Room$/).click();
+    await s.settle();
+
+    expect(nudge()?.querySelector('[data-comp^="nudge"]') ?? null, 'the nudge after Keep').toBeNull();
+    expect(s.button(form(), /^Book Board Room$/)).toBeTruthy();
+    expect(creates().length, 'POST /api/bookings requests after Keep').toBe(0);
+  });
+
+  // Switching may open Focus Pod 2's own book page or swap the resource in place; either way the slot and the people
+  // stay and nothing is booked until the person books.
+  it('UTIL-4 · Switch to Focus Pod 2 moves the booking to Focus Pod 2 with the same slot and 2 people, and books nothing', async () => {
+    await open();
+    await answerReads();
+
+    s.button(nudge(), /^Switch to Focus Pod 2$/).click();
+    await s.settle();
+    await fixture.whenStable();
+
+    const url = new URL(TestBed.inject(Router).url, 'http://localhost');
+    const navigated = url.searchParams.get('resourceId') === focusPod2.id;
+    if (navigated) {
+      expect(instant(url.searchParams.get('start'))).toBe('2026-11-24T10:00:00.000Z');
+      expect(instant(url.searchParams.get('end'))).toBe('2026-11-24T11:00:00.000Z');
+      expect(url.searchParams.get('attendees')).toBe('2');
+    } else {
+      await answerReads(focusPod2);
+      expect(s.button(form(), /^Book Focus Pod 2$/), 'the form on Focus Pod 2').toBeTruthy();
+      expect(s.control(form(), 'People').value).toBe('2');
+      expect(s.control(form(), 'Start').value).toBe('10:00');
+    }
+    expect(creates().length, 'POST /api/bookings requests after Switch').toBe(0);
+  });
+
+  // Finding F6/10 (F6-10.2): the signed book screen lists the nudge region only in its nudge state
+  // (docs/design/screens/book/screen.json). The same Board Room for 2, whose availability names Focus Pod 2, keeps
+  // the nudge before any submit; once the POST is refused, the refusal is on screen and the nudge is not. The 422 is
+  // C2.8's BOOK-2 start-in-the-past row and the 409 is C2.8's one POST /api/bookings BOOK-1 row (pinned-problems.ts):
+  // the signed words have no Board Room refusal of their own, and the screen shows whatever the API sends.
+  const nudgeRegions = () => s.host().querySelectorAll('[data-region="nudge"]').length;
+
+  async function bookBoardRoomAnswered(problem: object, status: number, statusText: string) {
+    await open();
+    await answerReads();
+    expect(nudgeRegions(), 'the nudge region before the submit (the data triggers it)').toBe(1);
+    s.type(s.control(form(), 'Title'), 'Team workshop');
+    await s.settle();
+    s.button(form(), /^Book Board Room$/).click();
+    await s.settle();
+    const sent = creates();
+    expect(sent.length, 'POST /api/bookings requests').toBe(1);
+    sent[0].flush(problem, { status, statusText });
+    await s.settle();
+  }
+
+  it('UTIL-4 · F6-10.2 · before any submit the Board Room for 2 shows the nudge, with Switch to Focus Pod 2 and Keep Board Room', async () => {
+    await open();
+    await answerReads();
+
+    expect(nudgeRegions(), '[data-region="nudge"] elements').toBe(1);
+    const shown = s.mustFind(nudge()?.querySelector('[data-comp^="nudge"]'), 'the nudge');
+    expect(s.button(shown, /^Switch to Focus Pod 2$/)).toBeTruthy();
+    expect(s.button(shown, /^Keep Board Room$/)).toBeTruthy();
+  });
+
+  it('UTIL-4 · F6-10.2 · after Book Board Room is refused with a 422 and its violations, no nudge is rendered and the violation list is shown', async () => {
+    await bookBoardRoomAnswered(PINNED.startInPast, 422, 'Unprocessable Entity');
+
+    const list = s.mustFind(s.region('violation-list'), 'the violation-list region');
+    expect(words(list)).toContain(`${PINNED.startInPast.detail} BOOK-2`);
+    expect(nudgeRegions(), '[data-region="nudge"] elements after the 422').toBe(0);
+  });
+
+  it('UTIL-4 · F6-10.2 · after Book Board Room is refused with a 409 BOOK-1 and its alternatives, no nudge is rendered and the clash panel is shown', async () => {
+    await bookBoardRoomAnswered(PINNED.bookingClash, 409, 'Conflict');
+
+    const panel = s.mustFind(s.region('clash-panel')?.querySelector('[data-comp^="clash-panel"]'), 'the clash panel');
+    expect(words(panel)).toContain('BOOK-1');
+    expect(s.region('clash-panel')?.querySelectorAll('[data-comp^="alternative-card"]').length, 'the alternatives offered').toBe(PINNED.bookingClash.alternatives.length);
+    expect(nudgeRegions(), '[data-region="nudge"] elements after the 409').toBe(0);
   });
 });

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "F6/7",
+  "node": "F6",
+  "k": 7,
+  "rules": [
+    "UTIL-4"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "Expected: the right-size nudge edge decided once and pinned by a test, so GET /api/availability sets smallerAlternative by one agreed rule. Actual: when attendees fill exactly half the seats (2 of 4, 3 of 6, 4 of 8, 6 of 12), smallerAlternative is null. api-contract C8.4 says it should be set at that point. No test sits on the edge.",
+  "root_cause": "The two contracts give two different thresholds, and no one ever settled which is right. api-contract.md:214-215 says \"`smallerAlternative` is set when `attendees ≤ 50%` of the resource's seats and a smaller free, allowed resource fits (UTIL-4).\" data-model.md:163 says \"**Right-size nudge:** when `attendees ÷ seats < 0.5`, the booking flow offers the free resource of the same type with the fewest seats ≥ attendees and the features asked (RES-3's search).\" The code follows data-model. UtilisationCalculator.cs:51 returns null when `(double)attendees / seats >= HalfFull`, and HalfFull is 0.5 at :17, whose comment cites data-model C9 step 5. Its tests skip the edge on purpose: RightSizeNudgeTests.cs:8-11 pins 5 in 12 and 7 in 12 and leaves 6 in 12 unpinned because the contracts differ, and RightSizeNudgeEndpointTests.cs:12 says no test sits on the 6-in-12 edge. The conflict was found at design time and never closed. docs/design/research/data-states.md:149 marks it 'NEEDS CLARIFICATION at exactly half (UTIL-4)'. The F6 brief then picked a side without asking: docs/trace/F6/prompts/03-api-builder.md:65-66 says no test pins the 50% case and to follow data-model C9. Three sources split two against one. For under-half: the rule row's words, 'leaves most seats empty' (quoted at data-states.md:148; half empty is not most), and api-contract's own halfEmpty insight at api-contract.md:250-251, 'seatUtilisation < 0.5 (UTIL-4's \"always booked, half empty\")'. For at-most-half: the signed find nudge screen. docs/design/screens/find/nudge.html:131 and :140 draws Hampstead at 2 / 4 seats with 'Smaller and free then: Focus Pod 2', which is a nudge at exactly half. Kew 2 / 6 at :157 and Board Room 2 / 12 at :174 are under half either way. The book nudge screen and fixture use 2 in 12 (docs/design/fixture/derived.json:769-799), which is not on the edge. The find nudge state is not built yet: find.spec.ts:15 uses only a null smallerAlternative, and the e2e log has no find nudge parity run (5-evidence/e2e.log:150-155). So no running screen breaks today, but whichever node builds that state will meet the conflict.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "util-4-nudge-edge-contracts-disagree-at-exactly-half",
+  "layer": "domain",
+  "files": [
+    "docs/contracts/api-contract.md:215",
+    "docs/contracts/data-model.md:163",
+    "docs/contracts/api-contract.md:250",
+    "src/Aries.Bookings.Domain/Utilisation/UtilisationCalculator.cs:51",
+    "src/Aries.Bookings.Domain/Utilisation/UtilisationCalculator.cs:17",
+    "tests/Aries.Bookings.Domain.Tests/Utilisation/RightSizeNudgeTests.cs:10",
+    "tests/Aries.Bookings.Api.Tests/Utilisation/RightSizeNudgeEndpointTests.cs:12",
+    "docs/design/screens/find/nudge.html:140",
+    "docs/design/research/data-states.md:149",
+    "docs/trace/F6/prompts/03-api-builder.md:65"
+  ],
+  "proposed_fix": "Take the edge to David, because only he can change a spec. The recommendation is to keep data-model C9's strict 'attendees ÷ seats < 0.5' and change api-contract C8.4 to match, as in spec_fix. The reason is that the rule row says 'leaves most seats empty', and a room exactly half full does not leave most seats empty. This also matches api-contract's own halfEmpty test at C8.7 (seatUtilisation < 0.5). Then run node scripts/extract-contracts.mjs. Tell David that the signed find nudge screen, find/nudge.html:140, draws a nudge on Hampstead at 2 of 4. Under this wording the API will send null for that card, so the node that builds the find nudge state needs his word that the Hampstead line goes. Under this wording no production code changes. The tester adds the at-edge pins in the acceptance below. They pass on HEAD and guard the edge from now on. The tester also corrects the comments at RightSizeNudgeTests.cs:8-11 and RightSizeNudgeEndpointTests.cs:12 so they say the edge is decided and pinned. If David chooses at-most-half instead, change data-model.md:163 to 'attendees ÷ seats ≤ 0.5'. Then UtilisationCalculator.cs:51 and the comment at :17 change from 'at or above half gives null' to 'above half gives null'. In that case each criterion below flips (6 in 12 offers Kew, 2 in 4 offers the pod, Mid for 4 offers Small), and their effect becomes 'changes'.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-7.1",
+      "rule_id": "UTIL-4",
+      "effect": "tightens",
+      "given": "Rooms Board Test (12 seats, Screen, VideoConference, Whiteboard), Pod Test (2), Hampstead Test (4, Screen), Kew Test (6, Screen, Whiteboard) and Thames Test (8, Screen, VideoConference), all free and allowed for the slot, no features asked",
+      "when": "UtilisationCalculator.SmallerAlternative is asked for Board Test with 6 attendees (exactly half of 12)",
+      "then": "it returns null: 6 of 12 does not leave most seats empty",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-7.2",
+      "rule_id": "UTIL-4",
+      "effect": "tightens",
+      "given": "Hampstead Test (4 seats) and Pod Test (2 seats) both free and allowed, no features asked",
+      "when": "UtilisationCalculator.SmallerAlternative is asked for Hampstead Test with 2 attendees (exactly half of 4)",
+      "then": "it returns null, even though Pod Test seats 2 and is smaller",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-7.3",
+      "rule_id": "UTIL-4",
+      "effect": "tightens",
+      "given": "Rooms Nudge Big (12), Nudge Mid (8) and Nudge Small (4), each with Screen and Whiteboard and no constraints, are free on Wed 25/11/2026 10:00-11:00 London (10:00Z, GMT); Nudge Screen Only (3, Screen) is free; Nudge Pod (2) is booked in that slot",
+      "when": "a Member calls GET /api/availability?type=Room&start=2026-11-25T10:00:00Z&end=2026-11-25T11:00:00Z&attendees=4&features=Screen,Whiteboard",
+      "then": "200; Nudge Mid's smallerAlternative is null (4 of 8 is exactly half); Nudge Big's smallerAlternative is the ResourceSummary of Nudge Small; Nudge Small's smallerAlternative is null",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "`attendees ≤ 50%` of the resource's seats and a smaller free, allowed resource fits (UTIL-4).",
+    "new_wording": "`attendees ÷ seats < 0.5` (fewer than half the resource's seats, as data-model C9 step 5) and a smaller free, allowed resource fits (UTIL-4). At exactly half (2 of 4, 3 of 6, 4 of 8, 6 of 12) it is null. Reason: the rule row reads 'leaves most seats empty', and a room exactly half full does not; this also matches C8.7's halfEmpty test, seatUtilisation < 0.5. David's decision; if he keeps at most half, data-model.md:163 changes to '≤ 0.5' instead, and the signed find nudge screen (Hampstead 2 / 4 drawing a nudge, find/nudge.html:140) stands as drawn."
+  },
+  "tags": [
+    "domain",
+    "api",
+    "contracts",
+    "util-4",
+    "threshold-edge",
+    "boundary-test",
+    "spec-conflict"
+  ],
+  "lesson": "When two contracts give the same threshold differently, take the edge case to David before red and pin it with a test; never let a brief pick a side and leave the edge unpinned."
+}

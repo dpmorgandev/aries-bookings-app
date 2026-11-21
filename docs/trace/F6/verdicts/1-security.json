@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F6",
+  "round": 1,
+  "head_sha": "9559eb4fd66877aac6bc70459a1b7929369667bb",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/core/time/london-time.ts",
+      "line": 113,
+      "what": "formatIfInstant formats any instant-shaped text. A Member title like 9999-99-99T99:99Z is an invalid Date, so Intl formatToParts throws a RangeError while the activity page renders.",
+      "why": "activity.html draws every change before and after through valueWords and formatIfInstant. Audit changes hold free text (title, reason, cancellationReason, notes). One Member entry can break the Admin's newest-first activity page and its pager, so AUDIT-2 is unusable while that entry is on the page. Found by reading the code; not run. Free text from the database must stay data (web-security)."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/ActivityRepository.cs",
+      "line": 40,
+      "what": "Skip((PageNumber - 1) * PageSize) is int arithmetic. page is only bounded to 1..int.MaxValue, so a huge page can wrap to a negative OFFSET and fail in the database as a 500.",
+      "why": "API-4 and the bounded-input rule: out-of-range paging should be a 400, not a 500. Any signed-in Member can trigger it. No data leaks. The same pattern is in the older list routes."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 63,
+      "what": "GET /api/bookings (the UTIL-2 usage history) calls toDate.AddDays(1) with no guard. to=9999-12-31 throws ArgumentOutOfRange and answers 500. The new activity and utilisation code guards this.",
+      "why": "A date bound the caller sends should answer 400, and F5/2 says to test a year-9999 end. F6 reads this route for UTIL-2 and its tests have no such case. The code is from F4 and is not in the diff."
+    },
+    {
+      "id": "S4",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UtilisationService.cs",
+      "line": 18,
+      "what": "GetAsync and GetInsightsAsync take an Actor and never check its role. Admin-only access rests on the controller attribute alone.",
+      "why": "The attribute is the house pattern and the routes are correct today. Any later caller, such as an assistant tool or another controller, would get all-resource utilisation for a Member actor. Services should refuse a non-Admin."
+    }
+  ],
+  "notes": [
+    "API1:2023 In. GET /api/activity-entries has no id route, so it is a list. A Member's userId other than self gets 403 in ActivityService. Otherwise the query is forced to the actor (UserId = actor.UserId) before the repository runs, as actor OR on-behalf-of. entityId, entityType, action, channel and the dates are only ANDed with that filter, so a Member cannot reach another user's entries by any filter. GET /api/bookings is unchanged: another user's userId gives 403 and the filter is applied in the query.",
+    "API3:2023 In. Responses are explicit contract records (ActivityEntryResponse, UtilisationRowResponse, InsightsResponse). Actor and onBehalfOf are id and name only. No email, hash or token. changes, labels and reason go only to an Admin or to the entry's own actor or on-behalf-of user. assistantPrompt is null until F7. No request body is bound in these routes.",
+    "API4:2023 In. pageSize is capped at 100 and the activity list is paged in the database. Utilisation ranges are capped at 366 days and checked before any read, with the year-9999 end guarded. Dates are read as strict YYYY-MM-DD. entityType, channel and type are AllowedValues. An unknown action matches nothing and is not an error. The action string has no length cap beyond the request line limit; that is fine. The Utilisation by-resource read loads once, not per resource. See S2 and S3.",
+    "API5:2023 In. UtilisationController is [Authorize(Roles = \"Admin\")] for both routes, including the per-resource ?resourceId= summary. Activity is open to any signed-in user and is scoped by the service. See S4.",
+    "API9:2023 In. The new routes are /api/utilisation, /api/utilisation/insights and /api/activity-entries, all under /api and with ProducesResponseType. OpenApiUtilisationAndActivityTests exists. No debug or test-only route.",
+    "API2:2023 Out: no auth code changed. The new controllers inherit the fallback policy and add no AllowAnonymous.",
+    "API6:2023 Out: only reads are added. No quota, create or confirmation flow is touched.",
+    "API7:2023 Out: no outbound HTTP and no URL taken from a client.",
+    "API8:2023 Out: Program.cs only registers two services. No CORS, header or option is touched. Reflected input in 400 messages (date text, status text) is in application/problem+json, not HTML.",
+    "API10:2023 Out: the assistant adapter and tool handlers are untouched, and this node is not F7. LLM01, LLM02, LLM05, LLM06 and LLM07 are Out for the same reason.",
+    "Raw SQL: none. The activity, label, booking and utilisation reads are all LINQ through EF with parameters. No FromSqlRaw, ExecuteSqlRaw or string-built query in the changed files.",
+    "Web XSS: all entity labels, change values, reasons, resource names and actor names in activity.html, admin-bookings.html, admin-utilisation.html and resource-use.html go through {{ }}. No innerHTML, bypassSecurityTrust, localStorage, eval or cookie in non-spec source. [href] bindings are built from fixed prefixes plus a server guid or a number. The only http:// hits are SVG xmlns attributes. Authorization is set only in auth.interceptor.ts. No new package or project reference. The activity filter takes entityId from the URL and sends it through HttpParams, which encodes it.",
+    "Seed audit rows: the seed and generator hold no emails, paths, tokens or passwords. Reasons are the fixture's own text or 'Seeded demo data'. Demo accounts are fictional example.com addresses, and the demo password is a hash from config. The generator reads docs/design/fixture/seed.json at build time only.",
+    "Secrets scan over the worktree for sk-, ghp_, github_pat_, PEM headers, eyJ tokens, Bearer literals, ApiKey and Password values found nothing new. The postman collection uses only {{token}} variables. docker-compose and .env.example hits are older and use variables or empty values.",
+    "Committed trail (evidence folders 1, 4 and 5, prompts 01-20, gates.log, findings, the four context files, the packet): no user name, machine name, secret or token. Evidence logs use <repo> and <home> placeholders and loopback 127.0.0.1 URLs. One e2e.json line 4 in each of folders 1, 4 and 5 still shows the Windows layout of an npx cache path under <home>\\AppData\\Local\\npm-cache, with a cache hash. It holds no personal name. Packet and prompt lines say '.claude/worktrees/F6', which is a repo-relative path. Not a finding.",
+    "head_sha: the prompt gave 9ee2427684bfbe0e42d9da97a4b1f46f47748bb3, but the stop hook reports HEAD as 9559eb4fd66877aac6bc70459a1b7929369667bb (the prompt commit after the packet, docs/trace only). This verdict uses the hook's value, and the code reviewed is the same."
+  ]
+}

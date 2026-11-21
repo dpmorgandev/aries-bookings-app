@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F6",
+  "round": 1,
+  "head_sha": "9559eb4fd66877aac6bc70459a1b7929369667bb",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "UTIL-1",
+    "UTIL-2",
+    "UTIL-3",
+    "UTIL-4",
+    "AUDIT-2",
+    "API-4",
+    "DATA-2",
+    "BOOK-4",
+    "CON-9"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "UTIL-4",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Domain/Utilisation/UtilisationCalculator.cs",
+      "line": 51,
+      "what": "Nudge withheld at exactly half the seats (>= 0.5 gives null): 2 in Hampstead (4), 3 in Kew (6), 4 in Thames (8), 6 in Board Room (12) get no smallerAlternative. No test pins the edge.",
+      "why": "api-contract C8.4 sets smallerAlternative when attendees <= 50% of seats. data-model C9.5 says attendees/seats < 0.5. The two contracts disagree, so the route breaks C8.4 at the edge. RightSizeNudgeTests.cs:10 leaves 6 in 12 unpinned on purpose, which breaks the at-the-edge boundary rule (tdd, testing C-boundaries). The rule row ('leaves most seats empty') supports < 0.5. A spec fix to one contract (David's call) is needed, then an at-edge test."
+    },
+    {
+      "id": "R2",
+      "rule_id": "AUDIT-2",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html",
+      "line": 234,
+      "what": "Retire banner's 'See every change to {name}' links /activity?resourceId=…; activity.ts:40 reads only entityId, so it opens everyone's unfiltered activity. No test covers it.",
+      "why": "AUDIT-2: a resource page links to its own history. api-contract C8.8: a booking or resource page links here with entityId set. F6 made /activity live, which turned this F3 link into a wrong link. The signed pages (admin-resource/ready.html:277, success.html:223) also write ?resourceId=. resource-use.html:46 moved to entityId but this link did not. The contract and the signed href need reconciling."
+    },
+    {
+      "id": "R3",
+      "rule_id": "AUDIT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts",
+      "line": 137,
+      "what": "showAll() keeps the link's entityId: 'Clear filters' leaves the Record chip, and the empty state's 'Show all activity' (activity.html:180) asks for the same empty list again.",
+      "why": "code-quality: a control's name must announce its effect. 'Show all' does not show all when the page was opened from a history link."
+    },
+    {
+      "id": "R4",
+      "rule_id": "AUDIT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts",
+      "line": 165,
+      "what": "Record chip shows items[0].entityLabel; entityId also matches resource_id (ActivityRepository.cs:30), so on a resource's history the chip can name a booking slot, not the resource.",
+      "why": "This is a side effect of the entityId/resource_id choice. The chip says the filter is a different record from the one asked for."
+    },
+    {
+      "id": "R5",
+      "rule_id": "UTIL-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/UtilisationController.cs",
+      "line": 76,
+      "what": "The range check (a 400 shape check) lives in Services as a UTIL-1/UTIL-3 BusinessRule violation (UtilisationService.cs:41). The controller then remaps any BusinessRule to a 400 by hand.",
+      "why": "api-contract C2.2: ProblemCatalog is the one place a kind gets its status (BusinessRule is 422). dotnet-api: a controller holds one line of logic. The wire result is correct; the structure is not."
+    },
+    {
+      "id": "R6",
+      "rule_id": "UTIL-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/UtilisationService.cs",
+      "line": 72,
+      "what": "An unknown resourceId query filter answers 404 RES-1. C8.7 lists no 404, and C8.6's resourceId filter answers an empty page. No test at any level covers this path.",
+      "why": "Invented behaviour with no test (code-quality slop 4; api-contract C10.1 asks for a test per status row)."
+    },
+    {
+      "id": "R7",
+      "rule_id": "UTIL-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/AvailableResource.cs",
+      "line": 8,
+      "what": "Stale comments say smallerAlternative is 'null until that node'. F6 is that node. Same at src/Aries.Bookings.Api/Contracts/AvailabilityResultResponse.cs:5.",
+      "why": "code-quality: comments must be true. These now describe code that no longer exists."
+    },
+    {
+      "id": "R8",
+      "rule_id": "UTIL-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Mappers/UtilisationContractMapper.cs",
+      "line": 33,
+      "what": "peakHours dayOfWeek goes out as an ISO int (Sunday = 7). No test reaches Saturday or Sunday (a car with no window can have weekend hours). The contract does not say how the field is written.",
+      "why": "api-contract C8.7 gives no type for dayOfWeek. C1.2 makes enums strings but does not call dayOfWeek one. derived.json uses ints 1-5 only. The Sunday mapping is unproven, and the contract should pin the field."
+    },
+    {
+      "id": "R9",
+      "rule_id": "CON-9",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.ts",
+      "line": 78,
+      "what": "'Waiting for approval · N' counts the Pending rows of the page on screen, not every pending booking. On the default page 1 (oldest first) an admin sees no approvals.",
+      "why": "web-architecture C4.3: if the UI needs a number, the API computes it. It matches the signed reject page (page 34), so this is polish for the Backlog, not a broken state."
+    },
+    {
+      "id": "R10",
+      "rule_id": "DATA-2",
+      "severity": "P2",
+      "file": "docs/trace/F6/gates.log",
+      "line": 1,
+      "what": "Six roles.mjs checks exited 2 (no --since baseline; lines 1,17,24,53,85,90), replaced by prose path lists, so red commits e02946e and 9bfa40d can't be confirmed tests-and-stubs only.",
+      "why": "review-checklist 2: red commits touch only tests, Postman and throwing stubs. The evidence is a gate summary, which does not count as evidence. The cumulative diff shows nothing out of scope and no NotImplementedException is left in src/."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt gave 9ee2427684bfbe0e42d9da97a4b1f46f47748bb3 (the packet commit), but the stop hook requires HEAD, which is 9559eb4 (the round-1 prompts commit, docs/trace only). The review read the code as of the packet commit.",
+    "Point 1: the change to SeededBookingsTests is not a weakening. Each booking.created entry is now compared exactly with seed.json's channel and reason, the count of System 'Seeded demo data' entries stays pinned at expected - 2, and David said yes (3eb7d95).",
+    "Point 2: DemoSeed's two saves inside one transaction are sound. The seed is not a use case, so the one-SaveChangesAsync rule does not apply. The commit keeps it all-or-nothing, the comment gives the reason (identity ids follow seed.json order), and no retrying execution strategy is configured. SeededActivityTests F6_1_2 pins the id order across all 969 entries.",
+    "Point 3: the deferred reds are acceptable as ruled. F6-5.3 was never run red. Reading it against the red tree, both pagers were named 'Pages', so its final assertion would get ['Pages','Pages'] where it expects ['Upcoming pages','Pages'] and fail on an assertion. The F6-3.x edits only fix the test's reach and have no production red to show. The F6-2.3 valueWords pins and F6-5.2 are regression guards, with red carried by formatIfInstant and F6-5.1.",
+    "Point 4: app-shell.spec.ts only adds two names to the imports and appends one test; no earlier test changed. The F6-5.3 test answers a page claiming totalCount 6 with 4 items. That is enough for a landmark check but is not a self-consistent page.",
+    "Point 5: see R10.",
+    "Point 6: the initial bundle is 754.88 kB against the 650 kB warning (gates.log:54). No contract sets a bundle budget, and every route in app.routes.ts is eager. Backlog item: lazy-load the admin screens.",
+    "Point 7: the nudge edge is decided twice and the two contracts conflict (R1); the code follows data-model C9.5 and the rule row. On peakHours dayOfWeek the contract is silent and the code follows the fixture (R8). On entityId also matching resource_id, the contract does not say so outright, but data-model C8 says resource_id exists 'for AUDIT-2's filter' and C8.8 has no other parameter. The code follows that reading, and ActivityEndpointTests :451 and :474 test it. The history-link query is decided by C8.8 (entityId); booking.html:351 and resource-use.html:46 follow it, admin-resource.html:234 does not (R2).",
+    "Point 8: Past keeps the signed 'Pages' beside 'Upcoming pages'. The names differ, so landmark-unique holds. Naming both after their lists is the designer's call and is in the Backlog.",
+    "The activity filters offer only the signed options (entity types without Resource, Constraint or CateringItem; no Api channel). That follows the signed screen; the API accepts all of them.",
+    "Utilisation lists active resources only (ListActiveOfTypeAsync), so a resource retired inside the period drops out of its history. No contract decides this; worth asking David.",
+    "Lessons checked: F5/2 (366-day cap, 9999 test), F4/8 (blocks off A, block kinds labelled), F4/9 (isWriting across cancel, approve and reject), F5/4 (nudge verdict from the API) and F6/5 (unique pager names) are applied. F11/1 was applied late: the existing admin-resource loading state was first run red at 07:32, and its utilisation-summary field was not named until finding 3."
+  ]
+}

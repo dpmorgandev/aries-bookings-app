@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { onTestFinished } from 'vitest';
 import { bookings, ids, people, serverError } from '../../../../testing/f4-bookings';
+import { sessionOf, users } from '../../../../testing/f5-constraints';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
 import { SessionStore } from '../../../core/auth/session.store';
@@ -353,5 +354,54 @@ describe('BookingDetail', () => {
     expect(body).not.toContain(', for ');
     expect(body).toBe('Kew, Thu 26/11/2026, 09:00–13:00. Kew goes back on the board for that time.');
     expect(puts(kewBlock.id).length, 'PUT /api/bookings/{id} requests').toBe(0);
+  });
+});
+
+// AUDIT-2 on the booking screen's history-link region: the booking's own entries in activity. api-contract C8.8: "A
+// booking or resource page links here with entityId set." Seed 820, Jordan Lee's Board meeting that Priya Shah booked, read as her.
+describe('BookingDetail · F6 history link (AUDIT-2)', () => {
+  asAnEnUsBrowserInNewYork();
+
+  let fixture: ComponentFixture<BookingDetail>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<BookingDetail>>;
+
+  async function openWith(body: object) {
+    sessionStorage.clear();
+    TestBed.configureTestingModule({
+      imports: [BookingDetail],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    TestBed.inject(SessionStore).set(sessionOf(users.priya));
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(BookingDetail);
+    fixture.componentRef.setInput('id', board.id);
+    s = screenOf(fixture);
+    await s.settle();
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/bookings/${board.id}`)) read.flush(body);
+    await s.settle();
+  }
+
+  afterEach(() => sessionStorage.clear());
+
+  const historyLink = () => s.mustFind(s.links(s.region('history-link'), /^See this booking’s history$/)[0], 'the history link');
+
+  it('AUDIT-2 · See this booking’s history opens /activity?entityId=<this booking>', async () => {
+    await openWith(board);
+
+    const href = new URL(historyLink().getAttribute('href') ?? '', 'http://localhost');
+    expect(href.pathname).toBe('/activity');
+    expect(Object.fromEntries(href.searchParams)).toStrictEqual({ entityId: board.id });
+  });
+
+  it('AUDIT-2 · a cancelled booking keeps its history link to /activity?entityId=<this booking>', async () => {
+    await openWith(bookings.boardMeetingCancelled);
+
+    const href = new URL(historyLink().getAttribute('href') ?? '', 'http://localhost');
+    expect(Object.fromEntries(href.searchParams)).toStrictEqual({ entityId: board.id });
   });
 });

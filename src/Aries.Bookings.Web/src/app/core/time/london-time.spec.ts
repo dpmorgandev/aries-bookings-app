@@ -1,4 +1,4 @@
-import { formatDate, formatDateTime, formatTime, parseUkDate, toLondonParts, toUtcInstant } from './london-time';
+import { formatDate, formatDateTime, formatIfInstant, formatTime, parseUkDate, toLondonParts, toUtcInstant } from './london-time';
 
 // testing C9 and design-system C14: GMT and BST, both 2027 clock-change days, the 01:30 that doesn't exist in spring.
 // Every case runs with the default locale and zone switched to en-US / America/New_York, so a helper that leans
@@ -101,5 +101,83 @@ describe('london-time', () => {
 
   it('UX-1 · toLondonParts reads an instant as a London date and 24-hour time', () => {
     expect(toLondonParts('2026-11-24T14:00:00Z')).toEqual({ date: '2026-11-24', time: '14:00' });
+  });
+});
+
+// F6/2 (F6-2.3): telling an API instant from other text is core/time's job, not a feature's (web-architecture C2). An
+// activity change's before and after values are instants or plain text; only an instant with its offset is shown in
+// London time. The 2026 clock changes are 29/03/2026 (01:00 GMT becomes 02:00 BST) and 25/10/2026 (01:00 BST becomes
+// 01:00 GMT, so London reads 01:30 twice).
+describe('london-time · formatIfInstant', () => {
+  it('AUDIT-2 · F6-2.3 · formatIfInstant shows a GMT instant, 2026-12-03T10:00:00Z, as 03/12/2026 10:00', () => {
+    expect(formatIfInstant('2026-12-03T10:00:00Z')).toBe('03/12/2026 10:00');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant shows a BST instant, 2026-07-01T09:15:00Z, as 01/07/2026 10:15', () => {
+    expect(formatIfInstant('2026-07-01T09:15:00Z')).toBe('01/07/2026 10:15');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant reads an instant written with +00:00, +01:00 or fractional seconds the same way', () => {
+    expect(formatIfInstant('2026-12-03T10:00:00+00:00')).toBe('03/12/2026 10:00');
+    expect(formatIfInstant('2026-07-01T10:15:00+01:00')).toBe('01/07/2026 10:15');
+    expect(formatIfInstant('2026-12-03T10:00:00.000Z')).toBe('03/12/2026 10:00');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant on 29/03/2026 shows 00:59Z as 00:59 GMT, then 01:00Z as 02:00 BST', () => {
+    expect(formatIfInstant('2026-03-29T00:59:00Z')).toBe('29/03/2026 00:59');
+    expect(formatIfInstant('2026-03-29T01:00:00Z')).toBe('29/03/2026 02:00');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant on 25/10/2026 shows both 00:30Z (BST) and 01:30Z (GMT) as 01:30', () => {
+    expect(formatIfInstant('2026-10-25T00:30:00Z')).toBe('25/10/2026 01:30');
+    expect(formatIfInstant('2026-10-25T01:30:00Z')).toBe('25/10/2026 01:30');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant gives other text back unchanged: Refit: new screen, 10:00, 6 and the empty text', () => {
+    expect(formatIfInstant('Refit: new screen')).toBe('Refit: new screen');
+    expect(formatIfInstant('10:00')).toBe('10:00');
+    expect(formatIfInstant('6')).toBe('6');
+    expect(formatIfInstant('')).toBe('');
+  });
+
+  // With no offset the text names no instant; reading it would lean on the browser's own zone (UX-1).
+  it('AUDIT-2 · F6-2.3 · formatIfInstant gives a date-time with no offset, 2026-12-03T10:00:00, back unchanged', () => {
+    expect(formatIfInstant('2026-12-03T10:00:00')).toBe('2026-12-03T10:00:00');
+  });
+
+  it('AUDIT-2 · F6-2.3 · formatIfInstant gives text that only starts with an instant back unchanged', () => {
+    expect(formatIfInstant('2026-12-03T10:00:00Z, moved to Thames')).toBe('2026-12-03T10:00:00Z, moved to Thames');
+  });
+});
+
+// F6/6 (F6-6.1): text shaped like an API instant but naming no real date (day 99, month 13, hour 25) is not an
+// instant. A booking title or a reason is free text a Member types (the audit keeps it in the changes as sent), so
+// '9999-99-99T99:99Z' can reach the activity list; formatIfInstant gives it back unchanged and never throws.
+describe('london-time · formatIfInstant on text shaped like an instant that is no real date', () => {
+  it('AUDIT-2 · F6-6.1 · formatIfInstant gives 9999-99-99T99:99Z back unchanged and does not throw', () => {
+    let shown: string | undefined;
+    expect(() => (shown = formatIfInstant('9999-99-99T99:99Z'))).not.toThrow();
+    expect(shown).toBe('9999-99-99T99:99Z');
+  });
+
+  it('AUDIT-2 · F6-6.1 · formatIfInstant gives 2026-13-01T10:00:00Z (month 13) back unchanged and does not throw', () => {
+    let shown: string | undefined;
+    expect(() => (shown = formatIfInstant('2026-13-01T10:00:00Z'))).not.toThrow();
+    expect(shown).toBe('2026-13-01T10:00:00Z');
+  });
+
+  it('AUDIT-2 · F6-6.1 · formatIfInstant gives 2026-12-03T25:00:00+01:00 (hour 25) back unchanged and does not throw', () => {
+    let shown: string | undefined;
+    expect(() => (shown = formatIfInstant('2026-12-03T25:00:00+01:00'))).not.toThrow();
+    expect(shown).toBe('2026-12-03T25:00:00+01:00');
+  });
+
+  // Guards: checking for a real date must not stop a real instant being shown in London time.
+  it('AUDIT-2 · F6-6.1 · formatIfInstant still shows the GMT instant 2026-12-03T10:00:00Z as 03/12/2026 10:00', () => {
+    expect(formatIfInstant('2026-12-03T10:00:00Z')).toBe('03/12/2026 10:00');
+  });
+
+  it('AUDIT-2 · F6-6.1 · formatIfInstant still shows the BST instant 2026-07-01T09:15:00Z as 01/07/2026 10:15', () => {
+    expect(formatIfInstant('2026-07-01T09:15:00Z')).toBe('01/07/2026 10:15');
   });
 });

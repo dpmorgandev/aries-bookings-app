@@ -1,0 +1,406 @@
+<ng-template #icon let-name>
+  <span class="k-icon" [attr.data-icon]="name" aria-hidden="true">
+    @switch (name) {
+      @case ('circle-alert') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg>
+      }
+      @case ('circle-check') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg>
+      }
+      @case ('ban') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg>
+      }
+      @case ('hourglass') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14" /><path d="M5 2h14" /><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" /><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /></svg>
+      }
+      @case ('search') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
+      }
+      @case ('chevron-down') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+      }
+      @case ('chevron-left') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+      }
+      @case ('chevron-right') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6" /></svg>
+      }
+      @case ('lock') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+      }
+      @case ('loader-circle') {
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg>
+      }
+    }
+  </span>
+</ng-template>
+
+<ng-template #statusTag let-booking>
+  @switch (booking.kind === 'Block' && booking.status !== 'Cancelled' ? 'Block' : booking.status) {
+    @case ('Block') {
+      <span class="k-status-tag k-status-tag--block" data-comp="status-tag · primitive · block"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'lock' }" />Block</span>
+    }
+    @case ('Active') {
+      <span class="k-status-tag k-status-tag--confirmed"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-check' }" />Confirmed</span>
+    }
+    @case ('Pending') {
+      <span class="k-status-tag k-status-tag--pending"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'hourglass' }" />Pending</span>
+    }
+    @default {
+      <span class="k-status-tag k-status-tag--cancelled"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'ban' }" />Cancelled</span>
+    }
+  }
+</ng-template>
+
+<ng-template #problemBox let-failed let-what="what">
+  @if (failed.violations.length > 0) {
+    <section class="k-violation-list" [attr.data-comp]="failed.violations.length === 1 ? 'violation-list · pattern · one' : 'violation-list · pattern · many'" role="alert">
+      <h3 class="k-violation-list__title"><span class="k-num">{{ failed.violations.length }}</span> {{ failed.violations.length === 1 ? 'rule stops' : 'rules stop' }} {{ what }}</h3>
+      <ul class="k-violation-list__list">
+        @for (violation of failed.violations; track $index) {
+          <li class="k-violation-list__item"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" /><p class="k-violation-list__detail k-num">{{ violation.detail }}</p><span class="k-rule-chip k-rule-chip--violated">{{ violation.ruleId }}</span></li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+      <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" />
+      <div class="k-inline-alert__body">
+        <p class="k-inline-alert__title">{{ failed.title }}</p>
+        @if (failed.detail) {
+          <p class="k-inline-alert__text">{{ failed.detail }}</p>
+        }
+        @if (failed.traceId) {
+          <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+        }
+      </div>
+    </div>
+  }
+</ng-template>
+
+<div class="s-stack-loose">
+  <div class="s-stack" data-region="page-header" data-req="">
+    <header class="k-page-header" data-comp="page-header · layout · default">
+      <div class="k-page-header__row">
+        <div class="k-page-header__heading">
+          <h1 class="k-page-header__title">All bookings</h1>
+        </div>
+      </div>
+      <p class="k-page-header__meta">Every booking, cancelled ones included, with who cancelled them and why. Times are UK time.</p>
+    </header>
+  </div>
+
+  <section class="s-stack" data-region="filters" data-req="UTIL-2 UX-1" aria-label="Filters">
+    @if (optionsProblem(); as failed) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" />
+        <div class="k-inline-alert__body">
+          <p class="k-inline-alert__title">The resources and users to filter by didn’t all load.</p>
+          <p class="k-inline-alert__text">Reload the page to try again; if it fails again, quote the trace ID.</p>
+          @if (failed.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+          }
+        </div>
+      </div>
+    }
+    <form class="k-filter-bar" role="search" aria-label="Filter bookings" (submit)="filter($event)" novalidate
+      [attr.data-comp]="isFiltered() ? 'filter-bar · pattern · applied' : 'filter-bar · pattern · default'">
+      <div class="k-filter-bar__fields">
+        <div class="k-field">
+          <label class="k-field__label" for="fb-resource">Resource</label>
+          <div class="k-select">
+            <select class="k-select__input" id="fb-resource" name="resource" (change)="choose('resourceId', $event)">
+              <option value="" [selected]="fields().resourceId === ''">Any resource</option>
+              @for (resource of resourceOptions(); track resource.id) {
+                <option [value]="resource.id" [selected]="fields().resourceId === resource.id">{{ resource.name }}</option>
+              }
+            </select>
+            <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-down' }" />
+          </div>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="fb-user">User</label>
+          <div class="k-select">
+            <select class="k-select__input" id="fb-user" name="user" (change)="choose('userId', $event)">
+              <option value="" [selected]="fields().userId === ''">Anyone</option>
+              @for (user of userOptions(); track user.id) {
+                <option [value]="user.id" [selected]="fields().userId === user.id">{{ user.name }}</option>
+              }
+            </select>
+            <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-down' }" />
+          </div>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="fb-type">Type</label>
+          <div class="k-select">
+            <select class="k-select__input" id="fb-type" name="type" (change)="choose('type', $event)">
+              <option value="" [selected]="fields().type === ''">Any type</option>
+              <option value="Room" [selected]="fields().type === 'Room'">Room</option>
+              <option value="Car" [selected]="fields().type === 'Car'">Car</option>
+            </select>
+            <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-down' }" />
+          </div>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="fb-status">Status</label>
+          <div class="k-select">
+            <select class="k-select__input" id="fb-status" name="status" (change)="choose('status', $event)">
+              <option value="" [selected]="fields().status === ''">Any status</option>
+              @for (choice of statusChoices; track choice.label) {
+                <option [value]="choice.label" [selected]="fields().status === choice.label">{{ choice.label }}</option>
+              }
+            </select>
+            <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-down' }" />
+          </div>
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="fb-from">From</label>
+          <ab-date-field inputId="fb-from" name="from" [value]="fields().from" [invalid]="fromError() !== null"
+            [describedBy]="fromError() ? 'fb-from-hint fb-from-error' : 'fb-from-hint'"
+            (valueChange)="setDay('from', $event)" (errorChange)="fromError.set($event)" />
+          <p class="k-field__hint" id="fb-from-hint">dd/mm/yyyy</p>
+          @if (fromError(); as words) {
+            <p class="k-field__error" id="fb-from-error"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" />{{ words }}</p>
+          }
+        </div>
+        <div class="k-field">
+          <label class="k-field__label" for="fb-to">To</label>
+          <ab-date-field inputId="fb-to" name="to" [value]="fields().to" [invalid]="toError() !== null"
+            [describedBy]="toError() ? 'fb-to-hint fb-to-error' : 'fb-to-hint'"
+            (valueChange)="setDay('to', $event)" (errorChange)="toError.set($event)" />
+          <p class="k-field__hint" id="fb-to-hint">dd/mm/yyyy</p>
+          @if (toError(); as words) {
+            <p class="k-field__error" id="fb-to-error"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" />{{ words }}</p>
+          }
+        </div>
+        <div class="k-filter-bar__actions">
+          <button type="submit" class="k-button"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'search' }" />Filter bookings</button>
+        </div>
+      </div>
+      @if (isFiltered()) {
+        <div class="k-filter-bar__applied">
+          @if (result(); as page) {
+            <p class="k-filter-bar__count" role="status"><span class="k-num">{{ page.totalCount }}</span> bookings match</p>
+          }
+          <ul class="k-filter-bar__chips" aria-label="Filters applied">
+            @for (chip of filterWords(); track chip.key) {
+              <li class="k-filter-bar__chip"><span class="k-filter-bar__key">{{ chip.key }}</span> {{ chip.value }}</li>
+            }
+          </ul>
+          <a class="k-link k-filter-bar__clear" href="/admin/bookings" (click)="$event.preventDefault(); clearFilters()">Clear filters</a>
+        </div>
+      }
+    </form>
+  </section>
+
+  <section class="s-stack" data-region="booking-table" data-req="UTIL-2 BOOK-4 API-4" aria-label="Bookings" [attr.aria-busy]="isLoading() ? 'true' : null">
+    @if (loadProblem(); as failed) {
+      <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+        <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-alert' }" />
+        <div class="k-inline-alert__body">
+          <p class="k-inline-alert__title">The bookings didn’t load.</p>
+          <p class="k-inline-alert__text">The server didn’t answer. Load them again; if it fails again, quote the trace ID.</p>
+          @if (failed.traceId) {
+            <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+          }
+        </div>
+        <button type="button" class="k-button k-inline-alert__action" (click)="load()">Load bookings again</button>
+      </div>
+    } @else {
+      <div class="k-data-table" role="region" aria-labelledby="ab-bt-cap" tabindex="0" [attr.aria-busy]="isLoading() ? 'true' : null"
+        [attr.data-comp]="result() === null ? 'data-table · pattern · loading' : result()?.items?.length === 0 ? 'data-table · pattern · empty' : 'data-table · pattern · default'">
+        <table class="k-data-table__table">
+          <caption class="k-data-table__caption" id="ab-bt-cap">
+            <strong>All bookings</strong>
+            @if (result() === null) {
+              · by start, oldest first<span class="s-sr-only"> · Loading</span>
+            } @else if (result()?.items?.length === 0) {
+              · <span class="k-num">0</span> match
+            } @else {
+              · by start, oldest first · cancelled bookings keep who cancelled them and why; — means not cancelled
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Resource</th>
+              <th scope="col">Date</th>
+              <th scope="col">Time</th>
+              <th scope="col" class="k-data-table__num">People / seats</th>
+              <th scope="col">For</th>
+              <th scope="col">Status</th>
+              <th scope="col">Cancelled by</th>
+              <th scope="col">Reason</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (result() === null) {
+              @for (n of skeletonRows; track n) {
+                <tr>
+                  <th scope="row"><span class="k-data-table__skeleton"></span></th>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td class="k-data-table__num"><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                  <td><span class="k-data-table__skeleton"></span></td>
+                </tr>
+              }
+            } @else if (result()?.items?.length === 0) {
+              <tr>
+                <!-- empty-state: the signed table draws its empty row; the web-tester's parity spec reads this component name. -->
+                <td class="k-data-table__empty" colspan="9"><p class="k-data-table__empty-text" data-comp="empty-state · pattern · default"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'search' }" />No bookings match these filters. Clear a filter or widen the dates.</p></td>
+              </tr>
+            } @else {
+              @for (booking of result()?.items; track booking.id) {
+                <tr>
+                  <th scope="row"><a class="k-link" [routerLink]="['/bookings', booking.id]">{{ booking.resource.name }}</a></th>
+                  <td>{{ dateWords(booking) }}</td>
+                  <td>{{ timeWords(booking) }}</td>
+                  <td class="k-data-table__num">{{ seatsOf(booking) }}</td>
+                  <td>{{ whoFor(booking) }}</td>
+                  <td><ng-container *ngTemplateOutlet="statusTag; context: { $implicit: booking }" /></td>
+                  <td [class.k-data-table__muted]="!booking.cancelledBy">{{ booking.cancelledBy?.name ?? '—' }}</td>
+                  <td [class.k-data-table__muted]="!booking.cancelReason">{{ booking.cancelReason ?? '—' }}</td>
+                  <td [class.k-data-table__muted]="!isCancellable(booking)">
+                    @if (isCancellable(booking)) {
+                      <a class="k-link" [href]="'/admin/bookings?cancel=' + booking.id" [attr.aria-disabled]="isWriting() ? 'true' : null"
+                        [attr.aria-label]="'Cancel ' + whoFor(booking) + '’s ' + booking.resource.name + ' booking, ' + weekdayDate(booking.start)"
+                        (click)="$event.preventDefault(); askToCancel(booking)">Cancel</a>
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (pager(); as pages) {
+        <nav class="k-pagination" aria-label="Pages" [attr.data-comp]="'pagination · pattern · ' + pages.place">
+          <p class="k-pagination__summary k-num">{{ pages.summary }}</p>
+          <ul class="k-pagination__list">
+            <li>
+              @if (pages.previous; as previous) {
+                <a class="k-pagination__step" [href]="'?page=' + previous" rel="prev" (click)="showPage($event, previous)"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-left' }" />Previous</a>
+              } @else {
+                <a class="k-pagination__step" role="link" aria-disabled="true"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-left' }" />Previous</a>
+              }
+            </li>
+            @for (n of pages.pages; track $index) {
+              @if (n === null) {
+                <li class="k-pagination__gap" aria-hidden="true">…</li>
+              } @else {
+                <li><a class="k-pagination__page" [href]="'?page=' + n" [attr.aria-current]="n === pages.current ? 'page' : null" [attr.aria-label]="'Page ' + n" (click)="showPage($event, n)">{{ n }}</a></li>
+              }
+            }
+            <li>
+              @if (pages.next; as next) {
+                <a class="k-pagination__step" [href]="'?page=' + next" rel="next" (click)="showPage($event, next)">Next<ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-right' }" /></a>
+              } @else {
+                <a class="k-pagination__step" role="link" aria-disabled="true">Next<ng-container *ngTemplateOutlet="icon; context: { $implicit: 'chevron-right' }" /></a>
+              }
+            </li>
+          </ul>
+        </nav>
+      }
+    }
+  </section>
+
+  @if (cancelling() || cancelled() || cancelProblem()) {
+    <section class="s-stack" data-region="cancel-any" data-req="BOOK-4" aria-label="Cancel a booking">
+      @if (cancelled(); as done) {
+        <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
+          <ng-container *ngTemplateOutlet="icon; context: { $implicit: 'circle-check' }" />
+          <p class="k-success-banner__text"><strong class="k-success-banner__word">Cancelled</strong> {{ done.resource.name }}, <span class="k-num">{{ weekdayDate(done.start) }}, {{ done.start | londonTime }}–{{ done.end | londonTime }}</span>, <span class="k-success-banner__fit k-num"><span class="k-success-banner__people">{{ done.attendees }}</span>&ngsp;<span class="k-success-banner__of">/ {{ done.resource.seats }}</span></span> people / seats, for {{ whoFor(done) }}. Reason: {{ done.cancelReason }}.</p>
+          <a class="k-link k-success-banner__link" [routerLink]="['/bookings', done.id]">Open booking</a>
+        </div>
+      }
+      @if (cancelProblem(); as failed) {
+        <ng-container *ngTemplateOutlet="problemBox; context: { $implicit: failed, what: 'this cancellation' }" />
+      }
+      @if (cancelling(); as booking) {
+        <dialog class="k-confirm-dialog" open aria-labelledby="ab-dlg-title" aria-describedby="ab-dlg-body"
+          [attr.data-comp]="cancel.busy() ? 'confirm-dialog · pattern · busy' : 'confirm-dialog · pattern · reason-required'">
+          <h2 class="k-confirm-dialog__title" id="ab-dlg-title">Cancel {{ whoFor(booking) }}’s booking?</h2>
+          <p class="k-confirm-dialog__body k-num" id="ab-dlg-body">{{ booking.resource.name }}, {{ weekdayDate(booking.start) }}, {{ booking.start | londonTime }}–{{ booking.end | londonTime }}, for {{ booking.attendees }}. {{ whoFor(booking) }} sees your reason on the booking, and {{ booking.resource.name }} goes back on the board for that time.</p>
+          <div class="k-field">
+            <label class="k-field__label" for="ab-dlg-reason">Reason (required)</label>
+            <textarea class="k-textarea" id="ab-dlg-reason" name="reason" rows="3" required aria-describedby="ab-dlg-hint"
+              [value]="cancelReason()" [disabled]="cancel.busy()" (input)="typeCancelReason($event)"></textarea>
+            <p class="k-field__hint" id="ab-dlg-hint">{{ whoFor(booking) }} sees this reason on the booking.</p>
+          </div>
+          <div class="k-confirm-dialog__actions">
+            <button type="button" class="k-button k-button--danger" [disabled]="isWriting()" [attr.aria-busy]="cancel.busy() ? 'true' : null" (click)="confirmCancel()">
+              @if (cancel.busy()) {
+                <span class="k-spinner"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'loader-circle' }" /></span>Cancelling…
+              } @else {
+                Cancel {{ whoFor(booking) }}’s booking
+              }
+            </button>
+            <button type="button" class="k-button" [disabled]="isWriting()" [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="keepBooking()">Keep {{ whoFor(booking) }}’s booking</button>
+          </div>
+        </dialog>
+      }
+    </section>
+  }
+
+  @if (pending().length > 0 || approvalProblem()) {
+    <section class="s-stack" data-region="approvals" data-req="CON-9" aria-labelledby="ab-approvals-title">
+      <h2 class="s-section-title" id="ab-approvals-title">Waiting for approval · <span class="k-num">{{ pending().length }}</span></h2>
+      @if (approvalProblem(); as failed) {
+        <ng-container *ngTemplateOutlet="problemBox; context: { $implicit: failed, what: 'this decision' }" />
+      }
+      <ol class="s-list s-stack-tight" aria-labelledby="ab-approvals-title">
+        @for (booking of pending(); track booking.id) {
+          <li class="s-split">
+            <div class="s-stack-tight">
+              <div class="s-cluster"><strong>{{ booking.resource.name }}</strong><span class="k-num">{{ seatsOf(booking) }} people / seats</span><span class="k-status-tag k-status-tag--pending" data-comp="status-tag · primitive · pending"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'hourglass' }" />Pending</span></div>
+              <div class="k-num">{{ weekdayDate(booking.start) }} · {{ booking.start | londonTime }}–{{ booking.end | londonTime }} · for {{ whoFor(booking) }}@if (booking.title) { {{ ' · ' + booking.title }} }</div>
+              <div class="s-cluster">Needs an admin’s approval <span class="k-rule-chip" data-comp="rule-chip · primitive · default">CON-9</span></div>
+              @if (rejecting()?.id !== booking.id) {
+                <div>A rejection asks for a reason, which {{ whoFor(booking) }} sees.</div>
+              }
+            </div>
+            @if (rejecting()?.id !== booking.id) {
+              <div class="s-cluster">
+                <button type="button" class="k-button k-button--primary" [disabled]="isWriting()" [attr.aria-busy]="approve.busy() && approvingId() === booking.id ? 'true' : null"
+                  [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="approveBooking(booking)">Approve {{ booking.resource.name }} booking</button>
+                <button type="button" class="k-button" [disabled]="isWriting()"
+                  [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="askToReject(booking)">Reject {{ booking.resource.name }} booking</button>
+              </div>
+            }
+          </li>
+        }
+      </ol>
+      @if (rejecting(); as booking) {
+        <div class="s-measure">
+          <dialog class="k-confirm-dialog" open aria-labelledby="ab-rej-title" aria-describedby="ab-rej-body"
+            [attr.data-comp]="reject.busy() ? 'confirm-dialog · pattern · busy' : 'confirm-dialog · pattern · reason-required'">
+            <h2 class="k-confirm-dialog__title" id="ab-rej-title">Reject {{ whoFor(booking) }}’s booking?</h2>
+            <p class="k-confirm-dialog__body k-num" id="ab-rej-body">{{ booking.resource.name }}, {{ weekdayDate(booking.start) }}, {{ booking.start | londonTime }}–{{ booking.end | londonTime }}, for {{ booking.attendees }}. {{ whoFor(booking) }} sees your reason on the booking, and {{ booking.resource.name }} goes back on the board for that time.</p>
+            <div class="k-field">
+              <label class="k-field__label" for="ab-rej-reason">Reason (required)</label>
+              <textarea class="k-textarea" id="ab-rej-reason" name="reason" rows="3" required aria-describedby="ab-rej-hint"
+                [value]="rejectReason()" [disabled]="reject.busy()" (input)="typeRejectReason($event)"></textarea>
+              <p class="k-field__hint" id="ab-rej-hint">{{ whoFor(booking) }} sees this reason on the booking.</p>
+            </div>
+            <div class="k-confirm-dialog__actions">
+              <button type="button" class="k-button k-button--danger" [disabled]="isWriting()" [attr.aria-busy]="reject.busy() ? 'true' : null" (click)="confirmReject()">
+                @if (reject.busy()) {
+                  <span class="k-spinner"><ng-container *ngTemplateOutlet="icon; context: { $implicit: 'loader-circle' }" /></span>Rejecting…
+                } @else {
+                  Reject {{ whoFor(booking) }}’s booking
+                }
+              </button>
+              <button type="button" class="k-button" [disabled]="isWriting()" [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="keepPending()">Keep {{ whoFor(booking) }}’s booking pending</button>
+            </div>
+          </dialog>
+        </div>
+      }
+    </section>
+  }
+</div>

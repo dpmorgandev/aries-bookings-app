@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "id": "F6/1",
+  "node": "F6",
+  "k": 1,
+  "rules": [
+    "DATA-2",
+    "AUDIT-2",
+    "API-4"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers group A, six tests: activity · ready, overflow and member-own at 1440 and 390. Check 6 expected the entries region to show the seed's catering-item names: 'Sandwich platter' (ready), 'Vegan lunch box' (overflow) and 'Breakfast pastries' (member-own). The live list held only System booking.created, block.created and booking.cancelled entries. The counts are short of the signed pages: ready shows '1–25 of 914 entries' where ready.html:503 has 969; Priya's overflow shows 143 where overflow.html:509 has 151; Sam's member-own shows 124 where member-own.html:500 has 135.",
+  "root_cause": "The data-model contract's seed list for the audit log is narrower than the signed activity screens that read it. docs/contracts/data-model.md:189-190 (C10) says the seed's audit is 'one booking.created entry per seeded booking … plus the cancellation entries'. data-model.md:186 says 'Catering on about 15% of room bookings'. e2e C1 check 6 (docs/contracts/e2e.md:32-34) compares each region's fixture fields with docs/design/fixture/seed.json. That fixture's activity has 969 entries. They include catering.ordered entries; the newest is id 969 at seed.json:68382-68406: Priya Shah, Ui, CateringOrder …600000000052 on Board Room, 23/11/2026 09:30, drawn as 'Priya Shah ordered Sandwich platter for Board Room 03/12/2026 10:00–12:00' at docs/design/screens/activity/ready.html:105. They also include a user.deactivated entry for Lucy Evans (seed.json:57709), booking.released entries for 770 and 771 (seed.json:67975, :68029), and UI and on-behalf entries such as id 968 at seed.json:68345-68379 (booking 820 by Priya for Jordan Lee, channel Ui). The ready state's fixture field is docs/design/screens/activity/screen.json:126-129, seed.cateringItems[sandwich-platter].name in the entries region. The app writes only what C10 names, and writes no catering orders at all. src/Aries.Bookings.Persistence/Seed/DemoSeed.cs:97-100 adds catering items, bookings and SeedBookings' audit. SeedBookings.cs:100-131 yields only booking.created or block.created plus booking.cancelled, all with channel System. The two Released bookings in SeedBookingData.g.cs get no booking.released entry. So the catering-item names, Lucy's deactivation and the Ui and on-behalf rows can never reach the list, and the page boundaries shift (914 against 969). The brief carried the contract's limit forward: docs/trace/F6/prompts/03-api-builder.md:69-70 says 'The seed's audit log is what C10 names … write no more than that'. The red web-tester named this gap for David at tests/Aries.Bookings.Web.UiCheck/parity/activity.spec.ts:13-17, as lesson F4/1 asks. It went to green without a decision, because no contract wording allows the seed to write it. The key is new: it is close to F4/1's e2e-seed-has-no-bookings-node-specs-read-seed-bookings but is a different cause. That one was a node-ordering brief gap; this is C10's audit and catering wording. Also: two web code causes, which can share one finding. (1) src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:35-47: the statusTag template switches on booking.status only and sets no data-comp. So the Kew Block row (seed 818) shows 'Confirmed', where the signed confirm, busy, cancelled and reject pages draw 'status-tag · primitive · block' with reason 'Refit: new screen' (docs/design/screens/admin-bookings/confirm.html:135-137). (2) src/Aries.Bookings.Web/src/app/features/activity/activity/activity-words.ts:33: the INSTANT regex /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/ sits outside core/time and trips the F5-4.8 guard at tests/Aries.Bookings.Web.UiCheck/parity/find.spec.ts:290-293. Also: two web test-reach causes, which can share one finding. (1) tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts:131-135 reaches reject through the Pending filter, which leaves one row, so pagerOf returns null (src/Aries.Bookings.Web/src/app/core/format/pagination.ts:18). The signed reject.html:209 is the unfiltered page 34 of 34, the same page as confirm. (2) tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:61-65 holds only GET /api/resources/<id>. The utilisation-summary makes its own read, which answers (resource-use.html:19), so its skeleton (resource-use.html:33) never shows. Neither reach was run in red: docs/trace/F6/prompts/02-web-tester.md:72-74 barred the UiCheck run.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "seed-audit-c10-narrower-than-signed-activity-fixture-no-catering-orders",
+  "layer": "persistence",
+  "files": [
+    "docs/contracts/data-model.md:189",
+    "docs/contracts/data-model.md:186",
+    "docs/contracts/e2e.md:32",
+    "src/Aries.Bookings.Persistence/Seed/DemoSeed.cs:97",
+    "src/Aries.Bookings.Persistence/Seed/SeedBookings.cs:100",
+    "docs/design/screens/activity/screen.json:126",
+    "docs/design/screens/activity/ready.html:105",
+    "docs/design/fixture/seed.json:68382",
+    "tests/Aries.Bookings.Web.UiCheck/parity/activity.spec.ts:13",
+    "docs/trace/F6/prompts/03-api-builder.md:69"
+  ],
+  "proposed_fix": "Stop for David. This adds to DATA-2's seed beyond what C10 says now. Ask him to choose one of two options. (a) Recommended: widen data-model C10 so the seed writes the fixture's catering orders and its whole activity log. Then brief an api-tester and an api-builder. The tester writes failing Api tests on a freshly seeded database for the counts and rows below. The builder extends the seed, writing records directly as C10 already allows. Write each booking's catering orders from seed.json's bookings[].catering, with the same ids (kind 6), items, headcounts, statuses and created times. Write the audit entries as seed.json's activity has them, in the same order, so the identity ids give the same newest-first order: occurred_at, actor, on-behalf-of user, channel (Ui, Assistant or System), action, entity type and id, resource, changes and reason. That covers booking.created and block.created, booking.cancelled, catering.ordered, Lucy Evans's user.deactivated and the booking.released entries. Keep the whole-week shift SeedBookings already applies to bookings, and apply it to every new instant. Keep SeededUtilisationTests' figures unchanged; catering and audit rows do not touch UTIL-1. The activity parity spec needs no change for this cause. (b) David instead rules that the activity fixture's catering, deactivation, release and UI rows are a design estimate, and the screens are redrawn under screens C9. Either way, run extract-contracts after the spec change. The two web-code and two test-reach causes named under 'Also' go to their own findings.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-1.1",
+      "rule_id": "DATA-2",
+      "effect": "adds",
+      "given": "a fresh database with Seed:Enabled=true and Clock:FixedNow=2026-11-23T10:00:00Z (Monday 23/11/2026 10:00 London, GMT), signed in as Priya Shah (Admin)",
+      "when": "she sends GET /api/activity-entries with no filters (page 1, pageSize 25)",
+      "then": "200 with totalCount 969. The first item is action catering.ordered, entityType CateringOrder, entityId 00000000-0000-4000-8000-600000000052, actor Priya Shah, channel Ui, occurredAt 2026-11-23T09:30:00Z, with an entityLabel naming Sandwich platter. The second is booking.created of booking 00000000-0000-4000-8000-400000000820, actor Priya Shah, on behalf of Jordan Lee, channel Ui.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-1.2",
+      "rule_id": "AUDIT-2",
+      "effect": "adds",
+      "given": "the same freshly seeded database",
+      "when": "Priya Shah sends GET /api/activity-entries?userId=<Priya's id>, Sam Okafor (Member) sends GET /api/activity-entries, and Priya sends GET /api/activity-entries?action=user.deactivated",
+      "then": "Priya's own read has totalCount 151, Sam's has totalCount 135, and the deactivation read returns exactly one entry, entityType User, entityId Lucy Evans's id, with entityLabel 'Lucy Evans'. Every page's ids, read newest first, match seed.json's activity ids in reverse order.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-1.3",
+      "rule_id": "DATA-2",
+      "effect": "adds",
+      "given": "the same freshly seeded database, signed in as Priya Shah",
+      "when": "she reads booking 00000000-0000-4000-8000-400000000820 (Board Room, 03/12/2026 10:00–12:00 London)",
+      "then": "its catering lists order 00000000-0000-4000-8000-600000000052 for Sandwich platter, headcount 10, status Active, as seed.json's bookings[820].catering has it. GET /api/activity-entries?action=booking.released returns the two entries for bookings …770 and …771, channel System, reason 'Not checked in within 15 min'.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-1.4",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "the seed from F6-1.1 to F6-1.3 in place and HEAD's tests/Aries.Bookings.Web.UiCheck/parity/activity.spec.ts unchanged",
+      "when": "npm run e2e -- --ignore-snapshots runs in tests/Aries.Bookings.Web.UiCheck",
+      "then": "activity · ready, overflow and member-own pass at 1440 and 390. Ready reads '1–25 of 969 entries · page 1 of 39' and shows Sandwich platter. Overflow reads page 3 of 7 for Priya's 151 and shows Vegan lunch box. Member-own reads '1–25 of 135 entries · page 1 of 6' and shows Breakfast pastries.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/data-model.md",
+    "quote": "**Audit:** one `booking.created` entry per seeded booking (actor the booker, channel `System`, reason",
+    "new_wording": "**Catering orders:** each seeded room booking's catering lines as `docs/design/fixture/seed.json`'s `bookings[].catering` (ids kind 6, item, headcount, status, created and cancelled times), shifted with their booking. **Audit:** the entries of `seed.json`'s `activity`, in its order, each with its `occurred_at`, actor, on-behalf-of user, channel (`Ui`, `Assistant` or `System`), action, entity type and id, resource, changes and reason. That is one `booking.created` (or `block.created`) per seeded booking, the cancellation entries, one `catering.ordered` per seeded catering order, Lucy Evans's `user.deactivated`, and a `booking.released` per seeded Released booking, so AUDIT-2 has on day one the history the signed activity screens show."
+  },
+  "tags": [
+    "persistence",
+    "seed",
+    "data-2",
+    "audit-2",
+    "e2e",
+    "parity",
+    "fixture",
+    "spec",
+    "web",
+    "tests"
+  ],
+  "lesson": "Before green, make data-model C10 name every seed row that a signed screen's fixture fields read, catering orders and every audit action and channel included, and take any seed gap a tester names to David first."
+}

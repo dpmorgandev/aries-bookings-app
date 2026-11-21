@@ -83,6 +83,10 @@ export interface BookingChange {
 /** `GET /api/bookings` query (api-contract C8.6); `from` and `to` are London office dates `YYYY-MM-DD` (C1.4). */
 export interface BookingQuery {
   resourceId?: string;
+  /** UTIL-2 (Admin): one user's bookings. */
+  userId?: string;
+  /** UTIL-2: one resource type. */
+  type?: ResourceType;
   status?: BookingStatus;
   from?: string;
   to?: string;
@@ -122,5 +126,15 @@ export class BookingsService {
   /** `POST /api/bookings/{id}/cancellation` `{reason?}` (BOOK-4). */
   cancel(id: string, reason?: string): Observable<Booking> {
     return this.http.post<Booking>(`/api/bookings/${id}/cancellation`, reason ? { reason } : {});
+  }
+
+  /** `POST /api/bookings/{id}/approval` `{}` (CON-9, Admin). */
+  approve(id: string): Observable<Booking> {
+    return this.http.post<Booking>(`/api/bookings/${id}/approval`, {});
+  }
+
+  /** `POST /api/bookings/{id}/rejection` `{reason}` (CON-9, Admin). */
+  reject(id: string, reason: string): Observable<Booking> {
+    return this.http.post<Booking>(`/api/bookings/${id}/rejection`, { reason });
   }
 }

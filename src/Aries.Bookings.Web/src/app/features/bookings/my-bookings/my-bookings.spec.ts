@@ -138,4 +138,57 @@ describe('MyBookings', () => {
     expect(s.button(alert, /^Load my bookings again$/)).toBeTruthy();
     expect(words(list())).not.toContain('No bookings yet.');
   });
+
+  // Finding F6/5 (criteria F6-5.1, F6-5.2): the one #pager template is drawn once per list, so each list's pager needs a
+  // landmark name of its own whenever both are drawn (axe landmark-unique). The reads are answered as the screen sends
+  // them, page 1 of pageSize 5 (my-bookings.ts PAGE_SIZE), with seed.json's Sam Okafor rows the F4 test data holds;
+  // the pager follows totalCount and pageSize, as api-contract C4 pages them.
+  const fivePerPage = (items: unknown[], totalCount: number) => ({ items, page: 1, pageSize: 5, totalCount });
+  const upcomingSection = () => list()?.querySelector('section[aria-labelledby="mb-upcoming"]') ?? null;
+  const pastSection = () => list()?.querySelector('section[aria-labelledby="mb-past"]') ?? null;
+  const pagers = () => [...(list()?.querySelectorAll('nav.k-pagination') ?? [])];
+
+  async function answerTotals(upcomingTotal: number, pastTotal: number) {
+    const upcoming = backend.match((r) => isUpcoming(r) && r.params.get('from') === '2026-11-23' && r.params.get('page') === '1' && r.params.get('pageSize') === '5');
+    const past = backend.match((r) => isPast(r) && r.params.get('to') === '2026-11-22' && r.params.get('page') === '1' && r.params.get('pageSize') === '5');
+    expect(upcoming.length, 'pending upcoming reads (from=2026-11-23, sort=start, page 1, pageSize 5)').toBe(1);
+    expect(past.length, 'pending past reads (to=2026-11-22, sort=-start, page 1, pageSize 5)').toBe(1);
+    upcoming[0].flush(fivePerPage([bookings.interviewPrep, bookings.oneToOne], upcomingTotal));
+    past[0].flush(fivePerPage([bookings.kewInterview, bookings.cancelledRetro], pastTotal));
+    await s.settle();
+  }
+
+  it('A11Y-1 · F6-5.1 · with 6 upcoming and 111 past, two pagers: Upcoming’s named Upcoming pages, Past’s Pages, both pagination · pattern · first, with their summaries', async () => {
+    await answerTotals(6, 111);
+
+    expect(pagers().length, 'nav.k-pagination elements in the booking list').toBe(2);
+    const upcomingPagers = [...(upcomingSection()?.querySelectorAll('nav.k-pagination') ?? [])];
+    const pastPagers = [...(pastSection()?.querySelectorAll('nav.k-pagination') ?? [])];
+    expect(upcomingPagers.length, 'nav.k-pagination inside section[aria-labelledby="mb-upcoming"]').toBe(1);
+    expect(pastPagers.length, 'nav.k-pagination inside section[aria-labelledby="mb-past"]').toBe(1);
+    const upcomingPager = s.mustFind(upcomingPagers[0], 'the Upcoming pager');
+    const pastPager = s.mustFind(pastPagers[0], 'the Past pager');
+
+    expect(upcomingPager.getAttribute('aria-label'), 'the Upcoming pager’s accessible name').toBe('Upcoming pages');
+    expect(pastPager.getAttribute('aria-label'), 'the Past pager’s accessible name').toBe('Pages');
+    expect(upcomingPager.getAttribute('aria-label'), 'the two pagers’ names differ').not.toBe(pastPager.getAttribute('aria-label'));
+    expect(upcomingPager.getAttribute('data-comp')).toBe('pagination · pattern · first');
+    expect(pastPager.getAttribute('data-comp')).toBe('pagination · pattern · first');
+    expect(words(upcomingPager.querySelector('.k-pagination__summary'))).toBe('1–5 of 6 upcoming bookings · page 1 of 2');
+    expect(words(pastPager.querySelector('.k-pagination__summary'))).toBe('1–5 of 111 past bookings · page 1 of 23');
+  });
+
+  // F6-5.2 guards the signed ready state (docs/design/screens/my-bookings/ready.html:44, :200): it holds at HEAD.
+  it('A11Y-1 · F6-5.2 · with 4 upcoming and 111 past, one pager, in Past, named Pages, pagination · pattern · first, and none in Upcoming', async () => {
+    await answerTotals(4, 111);
+
+    expect(pagers().length, 'nav.k-pagination elements in the booking list').toBe(1);
+    expect(s.mustFind(upcomingSection(), 'section[aria-labelledby="mb-upcoming"]').querySelectorAll('nav.k-pagination').length,
+      'nav.k-pagination inside the Upcoming section').toBe(0);
+    const pastPagers = [...(pastSection()?.querySelectorAll('nav.k-pagination') ?? [])];
+    expect(pastPagers.length, 'nav.k-pagination inside section[aria-labelledby="mb-past"]').toBe(1);
+    const pastPager = s.mustFind(pastPagers[0], 'the Past pager');
+    expect(pastPager.getAttribute('aria-label'), 'the Past pager’s accessible name').toBe('Pages');
+    expect(pastPager.getAttribute('data-comp')).toBe('pagination · pattern · first');
+  });
 });

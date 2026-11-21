@@ -4,9 +4,9 @@
 <ng-template #searchIcon>
   <span class="k-icon" data-icon="search" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></span>
 </ng-template>
-<ng-template #pager let-listing let-key="key" let-noun="noun">
+<ng-template #pager let-listing let-key="key" let-noun="noun" let-name="name">
   @if (pagesOf(listing); as pages) {
-    <nav class="k-pagination" aria-label="Pages" [attr.data-comp]="pages.current === 1 ? 'pagination · pattern · first' : pages.current === pages.last ? 'pagination · pattern · last' : 'pagination · pattern · middle'">
+    <nav class="k-pagination" [attr.aria-label]="name"[attr.data-comp]="pages.current === 1 ? 'pagination · pattern · first' : pages.current === pages.last ? 'pagination · pattern · last' : 'pagination · pattern · middle'">
       <p class="k-pagination__summary k-num">{{ pages.from }}–{{ pages.to }} of {{ listing.page.totalCount }} {{ noun }} bookings · page {{ pages.current }} of {{ pages.last }}</p>
       <ul class="k-pagination__list">
         <li>
@@ -88,7 +88,7 @@
                 <li><ab-booking-card [booking]="booking" [href]="'/bookings/' + booking.id" (opened)="open($event)" /></li>
               }
             </ol>
-            <ng-container *ngTemplateOutlet="pager; context: { $implicit: upcoming(), key: 'upcomingPage', noun: 'upcoming' }" />
+            <ng-container *ngTemplateOutlet="pager; context: { $implicit: upcoming(), key: 'upcomingPage', noun: 'upcoming', name: 'Upcoming pages' }" />
           </section>
         }
       }
@@ -101,7 +101,7 @@
                 <li><ab-booking-card [booking]="booking" [href]="'/bookings/' + booking.id" [past]="true" (opened)="open($event)" /></li>
               }
             </ol>
-            <ng-container *ngTemplateOutlet="pager; context: { $implicit: past(), key: 'pastPage', noun: 'past' }" />
+            <ng-container *ngTemplateOutlet="pager; context: { $implicit: past(), key: 'pastPage', noun: 'past', name: 'Pages' }" />
           </section>
         }
       }

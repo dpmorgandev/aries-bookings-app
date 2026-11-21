@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "id": "F6/8",
+  "node": "F6",
+  "k": 8,
+  "rules": [
+    "AUDIT-2"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R2",
+  "what_failed": "Expected: after an Admin retires a resource, the banner link 'See every change to {name}' opens the activity page showing only that resource's history, as AUDIT-2 says ('A booking or resource page links to its own history'). Actual: the link goes to /activity?resourceId=<id>. The activity page ignores resourceId, so it shows every user's unfiltered activity. No test checks this link's href.",
+  "root_cause": "admin-resource.html:234 (src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html), the retire success banner, binds [queryParams]=\"{ resourceId: current.id }\". The activity page only reads entityId from the URL, at activity.ts:40 (queryParamMap.get('entityId')), so the link sends no filter. api-contract.md:257-258 (C8.8) says: \"A booking or resource page links here with `entityId` set.\" C8.8's route (api-contract.md:254) has no resourceId parameter. The API already handles entityId for a resource: ActivityRepository.cs:30 matches entry.EntityId == query.EntityId || entry.ResourceId == query.EntityId. web-architecture C5 (web-architecture.md:90-91) only sets the /activity route's guard ('activity (all users)' Admin-only, 'their own activity' for Members) and names no query, so C8.8 alone decides the link. Every history link: in the app, booking.html:351 uses { entityId: current.id } (tested at booking.spec.ts:393 and :401), resource-use.html:46 uses { entityId: current.id } (tested at admin-resource.spec.ts:1163-1169, history-link region only), and admin-resource.html:234 uses { resourceId: current.id } (untested). On the signed pages, admin-resource/ready.html:277 (history-link) and admin-resource/success.html:223 (retire banner) use ?resourceId=. booking/ready.html:110, cancelled.html:74, already-cancelled.html:70 and released.html:62 use ?booking=. So the signed hrefs disagree with each other as well as with C8.8. The app already ruled for C8.8 on both other links, as the builder brief said to (04-web-builder.md:64-65: 'History links open /activity?entityId=<id> (api-contract C8.8). The signed pages' hrefs differ (?resourceId=, ?booking=); follow the tests'). No parity check reads an href: expectParity (tests/Aries.Bookings.Web.UiCheck/parity.ts:162-247) checks region presence and order, data-req, data-comp, visibility, text, fixture fields and message lines only. The admin-resource success parity state (parity/admin-resource.spec.ts:84-90) reaches the banner, but its href is never compared. The briefs were not the gap. The tester brief (02-web-tester.md:61) said 'history links on admin-resource and booking open activity with entityId set'. But the only test written reads the history-link region (admin-resource.spec.ts:1166). The F3 retire test (admin-resource.spec.ts:359-360) checks only the banner text. So the F3 banner link stayed on resourceId when F6 made /activity live. The fix belongs in the screen, not in the activity page or the contract.",
+  "root_cause_kind": "code",
+  "root_cause_key": "f6-web-admin-resource-retire-banner-history-link-sends-resourceid-not-entityid",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.html:234",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts:40",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/resource-use/resource-use.html:46",
+    "src/Aries.Bookings.Web/src/app/features/bookings/booking/booking.html:351",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/admin-resource.spec.ts:359",
+    "src/Aries.Bookings.Persistence/Repositories/ActivityRepository.cs:30",
+    "tests/Aries.Bookings.Web.UiCheck/parity.ts:162",
+    "docs/contracts/api-contract.md:257",
+    "docs/design/screens/admin-resource/success.html:223",
+    "docs/design/screens/admin-resource/ready.html:277"
+  ],
+  "proposed_fix": "In admin-resource.html, give the retire success banner's 'See every change to {name}' link the query entityId set to the retired resource's id, the same way resource-use.html:46 and booking.html:351 do. Keep the visible words and the data-comp as signed. Leave the activity page alone: it should not also read resourceId, because C8.8 has one link parameter and the API's entityId filter already matches a resource's own entries and its bookings' entries through resource_id. Leave the contract alone. Add a Vitest test in the admin-resource retire specs that reaches the success banner and compares the link's path and query exactly. Add the same href check to the UiCheck admin-resource success-state test, after the banner is visible. The signed hrefs (?resourceId= on admin-resource, ?booking= on booking) are an existing difference that no parity check reads. The app already ruled against them on two links. Correcting the signed pages is design work for the Backlog, not part of this fix.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-8.1",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "An Admin on admin-resource for Hampstead (00000000-0000-4000-8000-200000000004) has confirmed Retire with a reason, and the retirement POST has answered 200 with the resource retired and no affected bookings",
+      "when": "the retire region shows its success banner 'Retired Hampstead. New bookings are refused; its history stays.'",
+      "then": "the banner's link named exactly 'See every change to Hampstead' has pathname /activity, and its search params are exactly { entityId: '00000000-0000-4000-8000-200000000004' }, with no resourceId and no other key",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-8.2",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "The UiCheck admin-resource success state on the seeded app: Hampstead's retirement answered as variant retire-res2, with the success banner visible in the retire region",
+      "when": "the Admin follows 'See every change to Hampstead'",
+      "then": "the URL is /activity?entityId=00000000-0000-4000-8000-200000000004, and the activity page's one GET /api/activity-entries carries entityId=00000000-0000-4000-8000-200000000004 with no other filter, so it does not show the unfiltered list of every user's entries",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "admin-resource",
+    "activity",
+    "audit-2",
+    "history-link",
+    "query-params",
+    "c8-8"
+  ],
+  "lesson": "When a node makes a route live, find every existing link to it across the app (not only the regions in scope) and test each link's path and query exactly against the contract's parameter names."
+}

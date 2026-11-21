@@ -4,7 +4,8 @@ import { apiResource, futureBookingsOf, page as pageOf, resource, variant } from
 import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 import { previewRows, readResponse, rulesResponse } from '../support/constraints';
-import { expectParity } from '../parity';
+import { filtersOf } from '../support/utilisation';
+import { expectParity, regionsInScope } from '../parity';
 
 // docs/design/screens/admin-resource, F3 regions: resource-form, retire, block. `block` is drawn here but its
 // behaviour (RES-5) is a later node's: F3 checks only that it is present, in order (the dispatch's ruling).
@@ -58,10 +59,13 @@ const confirmRetirement = (page: Page) => retire(page).locator('[data-comp^="con
 const states: Record<string, Reach> = {
   ready: (page) => openReady(page, boardRoom.id, boardRoom.name),
 
+  // F6/3: utilisation-summary (in scope from F6) has its own read, so the signed loading page holds it as well as the
+  // resource read; both are in flight.
   loading: async (page) => {
     const read = await hold(page, readOf(boardRoom.id));
+    const use = await hold(page, api('GET', '/api/utilisation', { resourceId: boardRoom.id }));
     await open(page, boardRoom.id);
-    await read.sent;
+    await Promise.all([read.sent, use.sent]);
   },
 
   error: async (page) => {
@@ -115,6 +119,34 @@ parityTests(SCREEN, states, { presenceOnly: ['block'] });
 
 test('A11Y-1 · admin-resource · axe', async ({ context }) => {
   expect(await accessibilityOfEveryState(context, SCREEN, states)).toEqual([]);
+});
+
+// F6/8 (F6-8.2): api-contract C8.8, "A booking or resource page links here with entityId set". The success state as
+// its parity test reaches and checks it (the retirement answered, so the shared database keeps Hampstead in service),
+// then the banner's history link followed: the activity page opens on Hampstead's own history, read once with
+// entityId and no other filter, never the unfiltered list of every user's entries.
+test('AUDIT-2 · F6-8.2 · admin-resource · success: See every change to Hampstead opens /activity?entityId=<Hampstead>, read once with that filter alone', async ({ page }) => {
+  await preparePage(page);
+  await states.success(page);
+  await expectParity(page, SCREEN, 'success', regionsInScope(SCREEN), { presenceOnly: ['block'] });
+
+  const activityReads: Request[] = [];
+  page.on('request', (r) => {
+    if (r.method() === 'GET' && new URL(r.url()).pathname === '/api/activity-entries') activityReads.push(r);
+  });
+  const read = page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/activity-entries', { timeout: 10_000 });
+  await retire(page).locator('[data-comp^="success-banner"]').getByRole('link', { name: `See every change to ${hampstead.name}`, exact: true }).click();
+  await page.waitForURL((url) => url.pathname === '/activity');
+
+  const opened = new URL(page.url());
+  expect(opened.pathname).toBe('/activity');
+  expect(Object.fromEntries(opened.searchParams), 'the activity page URL').toStrictEqual({ entityId: hampstead.id });
+  await read;
+  await expect(page.locator('[data-region="entries"]')).not.toHaveAttribute('aria-busy', 'true');
+  expect(activityReads.length, 'GET /api/activity-entries requests').toBe(1);
+  // F6/9 (F6-9.1): API-4's paging defaults (page=1, pageSize=25) are not filters; any other value or filter still fails.
+  const query = filtersOf(activityReads[0]!.url());
+  expect(query, 'GET /api/activity-entries query, API-4 defaults left out').toStrictEqual({ entityId: hampstead.id });
 });
 
 // F3/10 (F3-10.5): the name and seats emptied are caught by the form's shape check before anything is sent, and its

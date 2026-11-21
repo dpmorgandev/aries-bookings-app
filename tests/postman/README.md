@@ -24,7 +24,8 @@ when that role's token is missing or expires within a minute, because the API al
 A refused sign-in is never stored as a token. On a 429 the script waits for `Retry-After` and tries once more; if that
 is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
 again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2,
-`F5 constraints and catering` 2, `F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
+`F5 constraints and catering` 2, `F6 utilisation and activity` 2,
+`F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
 
@@ -59,6 +60,18 @@ catering and cancels it (RES-4, the order cancelled with it), makes the room nee
 booking (CON-9), then clears the room's own constraints, cancels every booking, retires the item and retires the room,
 so it can run again against the same database. Its times are UTC with `Z` and sit inside (or outside) 08:00-19:00
 London in winter and summer time alike.
+
+`F6 utilisation and activity` runs as Admin or Member through `X-Sign-In-As`, one sign-in each, and changes nothing,
+so it can run again. Its first request works out the period, the 4 full weeks before this one (London dates), and
+stores the demo Admin's and Member's ids. It reads utilisation and the rooms' insights as the Admin (UTIL-1, UTIL-3),
+meets the 400s for a range over 366 London dates, `to` before `from` and an unknown type, and the Member's 403; searches
+rooms for 2 three weeks ahead and checks any smaller free room offered (UTIL-4); reads the activity history newest
+first and paged, a Member's own only, and a Member's 403 for the Admin's (AUDIT-2, API-4); and lists the period's
+bookings with who cancelled them (UTIL-2). The demo seed's past bookings give the period non-zero utilisation (DATA-2)
+when the seed ran this week; the worked figures are pinned by the API tests, which fix the clock. Its last three
+requests read what the seed writes beside the bookings (DATA-2, F6/1): seed booking 820's Sandwich platter order for 10,
+Lucy Evans's `user.deactivated` entry, and the System releases of seed bookings 770 and 771. They read by fixed seed
+ids, so they hold whatever the run's date; the seed's whole history (969 entries) is pinned by the API tests.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its

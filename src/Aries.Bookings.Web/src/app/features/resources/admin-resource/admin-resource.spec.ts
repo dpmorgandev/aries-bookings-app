@@ -7,7 +7,9 @@ import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { idempotencyInterceptor } from '../../../core/write/idempotency.interceptor';
 import * as f4 from '../../../../testing/f4-bookings';
 import * as f5 from '../../../../testing/f5-constraints';
+import * as f6 from '../../../../testing/f6-utilisation';
 import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
+import { isGet, queryOf } from '../../../../testing/requests';
 import { asAnEnUsBrowserInNewYork, instant, screenOf } from '../../../../testing/screen-harness';
 import { AdminResource } from './admin-resource';
 
@@ -237,6 +239,26 @@ describe('AdminResource', () => {
     await answerReads({ ...hampstead, retired: true });
 
     expect(retiredTag()).toBeTruthy();
+  });
+
+  // F6/8 (F6-8.1): api-contract C8.8, "A booking or resource page links here with entityId set". The retire banner's
+  // history link is one of those links; the activity page reads entityId, and no other key, from the URL.
+  it('AUDIT-2 · F6-8.1 · after Hampstead is retired, See every change to Hampstead opens /activity?entityId=<Hampstead> and nothing else', async () => {
+    await answerReads();
+    await openRetireDialog();
+    confirmRetire().click();
+    await settle();
+    mustFind(retirements()[0], 'the retirement POST').flush({ resource: { ...hampstead, retired: true }, affectedBookings: [] });
+    await settle();
+    await answerReads({ ...hampstead, retired: true });
+
+    const banner = mustFind(region('retire')?.querySelector('[data-comp^="success-banner"]'), 'the success banner');
+    expect(words(banner.querySelector('.k-success-banner__text'))).toBe('Retired Hampstead. New bookings are refused; its history stays.');
+    const link = mustFind([...banner.querySelectorAll('a')].find((a) => words(a) === 'See every change to Hampstead'),
+      'the link See every change to Hampstead');
+    const href = new URL(link.getAttribute('href') ?? '', 'http://localhost');
+    expect(href.pathname).toBe('/activity');
+    expect(Object.fromEntries(href.searchParams)).toStrictEqual({ entityId: '00000000-0000-4000-8000-200000000004' });
   });
 
   it('RES-2 · a 409 already retired shows the API words and does not show Retired', async () => {
@@ -1081,5 +1103,89 @@ describe('AdminResource · Every room: the Room defaults and their preview (CON-
     await s.settle();
     expect(preview(), 'the preview closes after the save').toBeNull();
     expect(field('Max duration (h)').value).toBe('2');
+  });
+});
+
+// UTIL-1 and AUDIT-2 on admin-resource's utilisation-summary and history-link regions: Board Room at the design now
+// (Mon 23/11/2026 10:00 London). The summary is the API's row for this one resource over the last 4 full weeks
+// (api-contract C8.7, `resourceId` set), derived.json's figures; the screen shows them and computes none. The history
+// link opens activity filtered to this resource, as C8.8 says ("A booking or resource page links here with entityId
+// set").
+describe('AdminResource · F6 use and history (UTIL-1, AUDIT-2)', () => {
+  asAnEnUsBrowserInNewYork();
+
+  const boardRoom = f4.resources.boardRoom;
+  const boardRow = f6.utilisation.find((row) => row.resourceId === boardRoom.id);
+
+  let fixture: ComponentFixture<AdminResource>;
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<AdminResource>>;
+
+  beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(f5.DESIGN_NOW));
+    TestBed.configureTestingModule({
+      imports: [AdminResource],
+      providers: [
+        provideRouter([{ path: '**', children: [] }]),
+        provideHttpClient(withInterceptors([idempotencyInterceptor, cacheInterceptor, errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    backend = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminResource);
+    fixture.componentRef.setInput('id', boardRoom.id);
+    s = screenOf(fixture);
+    await s.settle();
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  const utilisationReads = () => backend.match(isGet('/api/utilisation'));
+
+  /** Answers Board Room, its rules and constraints, any bookings read, and the utilisation read with `rows`. */
+  async function answerReads(rows: object = [boardRow]) {
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}`)) read.flush(boardRoom);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}/constraints`)) read.flush(f5.boardRoomOwn);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === '/api/resource-types/Room/constraints')) read.flush(f5.roomDefaults);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url === `/api/resources/${boardRoom.id}/rules`)) read.flush(f5.rules.boardRoom);
+    for (const read of backend.match((r) => r.method === 'GET' && r.url.startsWith('/api/bookings'))) read.flush(page([]));
+    for (const read of utilisationReads()) read.flush(rows);
+    await s.settle();
+  }
+
+  const summary = () => s.region('utilisation-summary');
+
+  it('UTIL-1 · reads this resource’s use over the last 4 full weeks: GET /api/utilisation?from=2026-10-26&to=2026-11-22&resourceId=Board Room', async () => {
+    const reads = utilisationReads();
+    expect(reads.length, 'GET /api/utilisation requests').toBe(1);
+    expect(queryOf(reads[0].request)).toStrictEqual({ from: f6.PERIOD.from, to: f6.PERIOD.to, resourceId: boardRoom.id });
+  });
+
+  it('UTIL-1 · shows the API’s figures for Board Room: Use 26/10/2026–22/11/2026, 56%, 122.5 of 220 open hours · 27% of seats used · 63 bookings', async () => {
+    await answerReads();
+
+    const shown = s.mustFind(summary(), 'the utilisation-summary region');
+    expect(words(shown.querySelector('h2'))).toBe('Use 26/10/2026–22/11/2026');
+    expect(words(shown.querySelector('.k-meter__label'))).toBe('Board Room · booked');
+    expect(words(shown.querySelector('.k-meter__figure'))).toBe('56%');
+    expect(words(shown.querySelector('.k-meter__detail'))).toBe('122.5 of 220 open hours · 27% of seats used · 63 bookings');
+  });
+
+  it('UTIL-1 · a null utilisation shows —, never 0% or NaN', async () => {
+    await answerReads([{ ...boardRow, availableHours: 0, bookedHours: 0, utilisation: null, seatUtilisation: null, bookingCount: 0 }]);
+
+    const shown = s.mustFind(summary(), 'the utilisation-summary region');
+    expect(words(shown.querySelector('.k-meter__figure'))).toBe('—');
+    expect(words(shown)).not.toMatch(/NaN|null|undefined/);
+  });
+
+  it('AUDIT-2 · See every change to Board Room in Activity opens /activity?entityId=<Board Room>', async () => {
+    await answerReads();
+
+    const link = s.mustFind(s.links(s.region('history-link'), /^See every change to Board Room in Activity$/)[0], 'the history link');
+    const href = new URL(link.getAttribute('href') ?? '', 'http://localhost');
+    expect(href.pathname).toBe('/activity');
+    expect(Object.fromEntries(href.searchParams)).toStrictEqual({ entityId: boardRoom.id });
   });
 });
