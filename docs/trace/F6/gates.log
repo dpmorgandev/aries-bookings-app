@@ -180,3 +180,8 @@
 2026-11-21T13:06:42Z · review-1 · verdicts/1-reviewer.json FAIL (P1 R1, R2; P2 R3-R10) and verdicts/1-security.json FAIL (P1 S1; P2 S2-S4), head_sha both = HEAD · exit 1 · HEAD 9559eb4
 2026-11-21T13:06:42Z · review-1 · git diff main...HEAD | git patch-id --stable ( d374d0ca7ae6da280897837831ac367d76646368 ) · exit 0 · HEAD 9559eb4
 2026-11-21T13:20:32Z · ruling · SPEC FIX F6/7: David "procced with recomendations"; api-contract C8.4 nudge edge < 0.5 applied; extract-contracts run; B5 all criteria tighten; finding 7 open · exit 0 · HEAD 385ebb6
+2026-11-21T13:21:45Z · red-F6/6-8 · roles.mjs check web-tester (no baseline; changed paths: 4 Vitest specs, UiCheck parity/admin-resource.spec.ts one test appended) ok · exit 0 · HEAD 79bf7f2
+2026-11-21T13:21:52Z · red-F6/6-8 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 79bf7f2
+2026-11-21T13:21:58Z · red-F6/6-8 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 79bf7f2
+2026-11-21T13:22:13Z · red-F6/6-8 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 505 passed 499 failed 6 ) · exit 1 · HEAD 79bf7f2
+2026-11-21T13:22:22Z · ruling · red-F6/6-8: the two well-formed F6-6.1 cases pass at HEAD by design (guards); F6-8.2 (UiCheck) red deferred to g4 with the guard off · exit 0 · HEAD 79bf7f2

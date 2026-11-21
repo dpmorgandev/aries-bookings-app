@@ -288,4 +288,59 @@ describe('Activity', () => {
     await s.settle();
     expect(reads().length, 'GET /api/activity-entries after Load activity again').toBe(1);
   });
+
+  // --- free text shaped like an instant (F6/6) ----------------------------------------------------------------------
+
+  // F6/6 (F6-6.3): a Member may save a booking title such as '9999-99-99T99:99Z' (no format check on a title), and the
+  // audit keeps it in the entry's changes as sent. The entries are the finding's: Jordan Lee booked Thames
+  // 03/12/2026 10:00–11:00 with that title, then (older) Priya Shah cancelled a Kew booking. Page 1 of 2: 30 entries,
+  // 25 a page.
+  const oddTitle = '9999-99-99T99:99Z';
+  const jordansOddTitle = {
+    id: 971, at: '2026-11-21T10:00:00Z',
+    actor: { id: ids.jordan, name: 'Jordan Lee' }, onBehalfOf: null,
+    action: 'booking.created', entityType: 'Booking', entityId: '00000000-0000-4000-8000-400000000971', entityLabel: 'Thames',
+    changes: [
+      { field: 'title', before: null, after: oddTitle },
+      { field: 'start', before: null, after: '2026-12-03T10:00:00Z' },
+      { field: 'end', before: null, after: '2026-12-03T11:00:00Z' },
+    ],
+    reason: null, channel: 'Ui', assistantPrompt: null,
+  };
+  const priyaCancelsKew = {
+    id: 970, at: '2026-11-20T15:00:00Z',
+    actor: { id: ids.priya, name: 'Priya Shah' }, onBehalfOf: null,
+    action: 'booking.cancelled', entityType: 'Booking', entityId: '00000000-0000-4000-8000-400000000970', entityLabel: 'Kew',
+    changes: [{ field: 'status', before: 'Confirmed', after: 'Cancelled' }],
+    reason: 'Room needed for training', channel: 'Ui', assistantPrompt: null,
+  };
+  /** One change of an entry, by its field label: its visible words (screen-reader-only text left out) and that text. */
+  function changeOf(entry: Element, label: string) {
+    const row = s.mustFind([...entry.querySelectorAll('.k-activity-entry__changes > div')].find((d) => words(d.querySelector('dt')) === label),
+      `the ${label} change`);
+    const dd = s.mustFind(row.querySelector('dd'), `the ${label} change's values`);
+    const seen = dd.cloneNode(true) as Element;
+    for (const hidden of seen.querySelectorAll('.s-sr-only')) hidden.remove();
+    return { seen: words(seen), beforeSaid: words(dd.querySelector('.k-activity-entry__before .s-sr-only')) };
+  }
+
+  it('AUDIT-2 · F6-6.3 · a title of 9999-99-99T99:99Z is shown as sent, next to its neighbour, newest first, on page 1 of 2', async () => {
+    await openAs('priya');
+
+    await expect(answer(pageOf([jordansOddTitle, priyaCancelsKew], 30)), 'drawing the list').resolves.toBeUndefined();
+
+    expect(items().map((el) => el.querySelector('time')?.getAttribute('datetime'))).toEqual([jordansOddTitle.at, priyaCancelsKew.at]);
+    expect(sentences()).toEqual(['Jordan Lee booked Thames 03/12/2026 10:00–11:00', 'Priya Shah cancelled Kew']);
+    const title = changeOf(item(0), 'Title');
+    expect(title.seen).toBe(`— → ${oddTitle}`);
+    expect(title.beforeSaid).toBe('none');
+    expect(changeOf(item(0), 'Start').seen).toContain('→ 03/12/2026 10:00');
+    expect(words(item(1).querySelector('.k-activity-entry__why'))).toBe('Why: Room needed for training');
+
+    const pager = s.mustFind(list()?.querySelector<HTMLElement>('[data-comp^="pagination"]'), 'the pagination');
+    expect(words(pager.querySelector('.k-pagination__summary'))).toBe('1–25 of 30 entries · page 1 of 2');
+    const next = s.mustFind(controlNamed(pager, /^Next$/), 'Next');
+    expect(next.getAttribute('aria-disabled'), 'Next is a live link').not.toBe('true');
+    expect(next.hasAttribute('href'), 'Next has somewhere to go').toBe(true);
+  });
 });

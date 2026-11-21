@@ -48,3 +48,15 @@ describe('activity-words · valueWords', () => {
     expect(valueWords('2026-12-03T10:00:00')).toBe('2026-12-03T10:00:00');
   });
 });
+
+// F6/6 (F6-6.2): a change's value can be free text a Member typed (a booking title, a reason) shaped like an instant
+// but naming no real date. valueWords gives it back as sent, as its own comment says, and never throws.
+describe('activity-words · valueWords on text shaped like an instant that is no real date', () => {
+  asAnEnUsBrowserInNewYork();
+
+  it('AUDIT-2 · F6-6.2 · valueWords gives 9999-99-99T99:99Z back unchanged and does not throw', () => {
+    let shown: string | null | undefined;
+    expect(() => (shown = valueWords('9999-99-99T99:99Z'))).not.toThrow();
+    expect(shown).toBe('9999-99-99T99:99Z');
+  });
+});

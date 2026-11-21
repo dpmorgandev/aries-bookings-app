@@ -241,6 +241,26 @@ describe('AdminResource', () => {
     expect(retiredTag()).toBeTruthy();
   });
 
+  // F6/8 (F6-8.1): api-contract C8.8, "A booking or resource page links here with entityId set". The retire banner's
+  // history link is one of those links; the activity page reads entityId, and no other key, from the URL.
+  it('AUDIT-2 · F6-8.1 · after Hampstead is retired, See every change to Hampstead opens /activity?entityId=<Hampstead> and nothing else', async () => {
+    await answerReads();
+    await openRetireDialog();
+    confirmRetire().click();
+    await settle();
+    mustFind(retirements()[0], 'the retirement POST').flush({ resource: { ...hampstead, retired: true }, affectedBookings: [] });
+    await settle();
+    await answerReads({ ...hampstead, retired: true });
+
+    const banner = mustFind(region('retire')?.querySelector('[data-comp^="success-banner"]'), 'the success banner');
+    expect(words(banner.querySelector('.k-success-banner__text'))).toBe('Retired Hampstead. New bookings are refused; its history stays.');
+    const link = mustFind([...banner.querySelectorAll('a')].find((a) => words(a) === 'See every change to Hampstead'),
+      'the link See every change to Hampstead');
+    const href = new URL(link.getAttribute('href') ?? '', 'http://localhost');
+    expect(href.pathname).toBe('/activity');
+    expect(Object.fromEntries(href.searchParams)).toStrictEqual({ entityId: '00000000-0000-4000-8000-200000000004' });
+  });
+
   it('RES-2 · a 409 already retired shows the API words and does not show Retired', async () => {
     await answerReads();
     await openRetireDialog();
