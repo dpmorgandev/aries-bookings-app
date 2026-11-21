@@ -5001,6 +5001,102 @@
           }
         },
         {
+          "name": "CON-6 · Admin sets who-may-book with the flag sent as ' driver ' → 200, answered as stored: 'driver'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('requiredFlag stored trimmed', () => pm.expect(pm.response.json().whoMayBook.requiredFlag).to.eql('driver'));",
+                  "pm.test('allowedRoles null', () => pm.expect(pm.response.json().whoMayBook.allowedRoles).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"maxDurationMinutes\":null,\"minNoticeMinutes\":null,\"horizonDays\":null,\"availabilityWindow\":null,\"whoMayBook\":{\"allowedRoles\":null,\"requiredFlag\":\" driver \"},\"bufferMinutes\":null,\"quota\":null,\"requiresApproval\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "CON-6 · Admin reads the room's own constraints → 200, the flag read back as 'driver'",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('requiredFlag read back trimmed', () => pm.expect(pm.response.json().whoMayBook.requiredFlag).to.eql('driver'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources/{{f5RoomId}}/constraints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources",
+                "{{f5RoomId}}",
+                "constraints"
+              ]
+            }
+          }
+        },
+        {
           "name": "CON-1 · Admin clears the room's own constraints (cleanup) → 200, none",
           "event": [
             {

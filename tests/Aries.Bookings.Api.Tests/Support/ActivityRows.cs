@@ -3,11 +3,75 @@ using Npgsql;
 namespace Aries.Bookings.Api.Tests.Support;
 
 /// <summary>
-/// AUDIT-1 entries found by what they did rather than by entity id, for F5's writes whose entity id the API does not
-/// return (a constraint row, a catering order): the actions on one resource, or one action anywhere.
+/// AUDIT-1 entries for F5's writes, whose entity id the API does not return: by what they did (the actions on one
+/// resource, or one action anywhere), and a constraint entry by its entity id, the <c>constraints.id</c> of the
+/// (scope, kind) row it changed (data-model C8, F5/6). <c>resource_type_code</c> is read by raw SQL, after an assertion
+/// that the column exists, so a missing migration fails on an assertion, not an SQL error.
 /// </summary>
 public static class ActivityRows
 {
+    /// <summary>The highest <c>audit_entries.id</c> so far (0 when there is none): the entries a write adds come after it.</summary>
+    public static async Task<long> LastIdAsync(ApiFactory factory, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT coalesce(max(id), 0) FROM audit_entries", connection);
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
+
+    /// <summary>The <c>constraint.set</c> and <c>constraint.removed</c> entries written after entry <paramref name="afterId"/>, oldest first.</summary>
+    public static async Task<IReadOnlyList<AuditRow>> ConstraintEntriesAfterAsync(ApiFactory factory, long afterId, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            $"SELECT {AuditRows.Columns} FROM audit_entries WHERE action IN ('constraint.set', 'constraint.removed') AND id > @after ORDER BY id",
+            connection);
+        command.Parameters.AddWithValue("after", afterId);
+        return await AuditRows.ReadAsync(command, ct);
+    }
+
+    /// <summary>
+    /// The Constraint entries whose <c>entity_id</c> is <paramref name="constraintId"/>, a <c>constraints.id</c>
+    /// (data-model C8: one entry per changed kind, keyed by that kind's row), oldest first.
+    /// </summary>
+    public static async Task<IReadOnlyList<AuditRow>> ForConstraintRowAsync(ApiFactory factory, Guid constraintId, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            $"SELECT {AuditRows.Columns} FROM audit_entries WHERE entity_type = 'Constraint' AND entity_id = @id ORDER BY id", connection);
+        command.Parameters.AddWithValue("id", constraintId);
+        return await AuditRows.ReadAsync(command, ct);
+    }
+
+    /// <summary>
+    /// Entry <paramref name="entryId"/>'s <c>resource_type_code</c> (data-model C8: the type on a type-default
+    /// Constraint entry, null otherwise). Asserts first that the column exists.
+    /// </summary>
+    public static async Task<string?> ResourceTypeCodeAsync(ApiFactory factory, long entryId, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using (var exists = new NpgsqlCommand(
+            """
+            SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                           WHERE table_schema = 'public' AND table_name = 'audit_entries' AND column_name = 'resource_type_code')
+            """,
+            connection))
+        {
+            Assert.True(
+                (bool)(await exists.ExecuteScalarAsync(ct))!,
+                "audit_entries has no resource_type_code column: a type-default Constraint entry has nowhere to name its type (data-model C8, F5/6).");
+        }
+
+        await using var command = new NpgsqlCommand("SELECT resource_type_code FROM audit_entries WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", entryId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        Assert.True(await reader.ReadAsync(ct), $"No audit entry {entryId}.");
+        return reader.IsDBNull(0) ? null : reader.GetString(0);
+    }
+
     /// <summary>The actions recorded against <paramref name="resourceId"/> (<c>audit_entries.resource_id</c>), oldest first.</summary>
     public static async Task<IReadOnlyList<string>> ActionsForResourceAsync(ApiFactory factory, Guid resourceId, CancellationToken ct)
     {

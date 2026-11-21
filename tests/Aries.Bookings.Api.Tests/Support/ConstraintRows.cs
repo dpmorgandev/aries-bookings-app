@@ -106,6 +106,62 @@ public static class ConstraintRows
         return await command.ExecuteScalarAsync(ct) is int minutes ? minutes : null;
     }
 
+    /// <summary>The <c>constraints.id</c> of a type default's row for one kind (<c>resource_id</c> null), or null when the type has none.</summary>
+    public static async Task<Guid?> IdForTypeAsync(ApiFactory factory, string typeCode, string kind, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("constraints", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT id FROM constraints WHERE resource_type_code = @type AND resource_id IS NULL AND kind = @kind", connection);
+        command.Parameters.AddWithValue("type", typeCode);
+        command.Parameters.AddWithValue("kind", kind);
+        return await command.ExecuteScalarAsync(ct) is Guid id ? id : null;
+    }
+
+    /// <summary>The <c>constraints.id</c> of a resource's own row for one kind, or null when it has none.</summary>
+    public static async Task<Guid?> IdForResourceAsync(ApiFactory factory, Guid resourceId, string kind, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("constraints", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT id FROM constraints WHERE resource_id = @id AND kind = @kind", connection);
+        command.Parameters.AddWithValue("id", resourceId);
+        command.Parameters.AddWithValue("kind", kind);
+        return await command.ExecuteScalarAsync(ct) is Guid id ? id : null;
+    }
+
+    /// <summary>Row <paramref name="id"/>'s <c>updated_at</c>, or null when there is no such row.</summary>
+    public static async Task<DateTimeOffset?> UpdatedAtAsync(ApiFactory factory, Guid id, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("constraints", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT updated_at FROM constraints WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", id);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct) ? reader.GetFieldValue<DateTimeOffset>(0) : null;
+    }
+
+    /// <summary>A <c>WhoMayBook</c> row's value columns exactly as stored (CON-6, data-model C3).</summary>
+    public sealed record WhoMayBookColumns(string[]? AllowedRoles, string? RequiredFlag);
+
+    /// <summary>The resource's own <c>WhoMayBook</c> row's <c>allowed_roles</c> and <c>required_flag</c>, or null when it has none.</summary>
+    public static async Task<WhoMayBookColumns?> WhoMayBookForResourceAsync(ApiFactory factory, Guid resourceId, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("constraints", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT allowed_roles, required_flag FROM constraints WHERE resource_id = @id AND kind = 'WhoMayBook'", connection);
+        command.Parameters.AddWithValue("id", resourceId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        if (!await reader.ReadAsync(ct))
+        {
+            return null;
+        }
+
+        return new WhoMayBookColumns(
+            reader.IsDBNull(0) ? null : reader.GetFieldValue<string[]>(0),
+            reader.IsDBNull(1) ? null : reader.GetString(1));
+    }
+
     private static async Task InsertAsync(
         ApiFactory factory, Guid id, string? typeCode, Guid? resourceId, string kind, Values values, CancellationToken ct)
     {
