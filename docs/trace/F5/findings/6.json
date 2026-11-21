@@ -6,7 +6,7 @@
   "rules": [
     "AUDIT-1"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "reviewer",
   "source_ref": "R2, R10 (docs/trace/F5/verdicts/2-reviewer.json:41-48, :113-120); round 1 R7, R8 and S5; the Also in findings/3.json",
   "what_failed": "Expected: every constraint write gets an AUDIT-1 entry whose 'what' names the entity that changed (AUDIT-1: 'what (action, entity, and the fields before → after)'). Found: PUT /api/resource-types/{type}/constraints writes a constraint.set or constraint.removed entry with a fresh random entity_id that matches no row, and resource_id null. Nothing in the entry names the type. Take an entry with changes {CON-2: 1440 min → 1441 min}: it could belong to the Room, Car or Catering defaults. The same write also reads the clock a second time and makes the constraint row ids in Persistence (R10).",
