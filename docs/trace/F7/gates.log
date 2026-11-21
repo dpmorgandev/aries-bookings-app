@@ -137,3 +137,18 @@
 2026-11-21T20:15:08Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 5f9e915
 2026-11-21T20:15:14Z · guard · David: "guard is off for 1 hour" (second window; the g4 run at 20:09-20:13 was inside the first, given 19:30) · exit 0 · HEAD 5f9e915
 2026-11-21T20:19:36Z · review · round 2: reviewer PASS (P2 R1 to the Backlog), security PASS; findings F7/1 and F7/2 fixed; git diff main...a3aaa54 | git patch-id --stable = b4d11220e0e9780f353640d5fc839e90dd1254b5; merge-base = main (8510890), no sync needed · exit 0 · HEAD 8be6e2e
+2026-11-21T20:20:19Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5f16cd9
+2026-11-21T20:20:44Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 5f16cd9
+2026-11-21T20:20:52Z · g1 · npm run lint (node@24) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:00Z · g1 · npm run build (node@24) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:04Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 273 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:08Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 255 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:13Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 43 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:31Z · g2 · npm test -- --reporters=json (node@24) ( Tests  581 passed (581) ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:21:31Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:22:02Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 662 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:26:57Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 354 passed (4.2m) ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:26:57Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T20:26:58Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 5f16cd9
+2026-11-21T20:29:26Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 5f16cd9
+2026-11-21T21:09:50Z · qa · node scripts/test-ratchet.mjs artifacts/test-results (with e2e.json, after the UI check) · exit 0 · HEAD 5f16cd9
