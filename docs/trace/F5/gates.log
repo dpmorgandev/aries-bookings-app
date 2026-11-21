@@ -163,3 +163,17 @@
 2026-11-20T23:39:22Z · green-web · npm test -- --reporters=json (node@24) · exit 0 · HEAD 6616923
 2026-11-20T23:39:22Z · green-web · numFailedTests in artifacts/f5-redweb.json ( 0 ) · exit 0 · HEAD 6616923
 2026-11-20T23:39:28Z · green-web · npm run lint (node@24) · exit 0 · HEAD 6616923
+2026-11-20T23:39:46Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD e411fa6
+2026-11-20T23:39:59Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD e411fa6
+2026-11-20T23:40:05Z · g1 · npm run lint (node@24) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:11Z · g1 · npm run build (node@24) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:15Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 226 ) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:18Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 220 ) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:22Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:35Z · g2 · npm test -- --reporters=json (node@24) ( Tests  391 passed (391) ) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:35Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD e411fa6
+2026-11-20T23:40:54Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 485 ) · exit 0 · HEAD e411fa6
+2026-11-21T00:09:45Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 254 passed (2.4m) ) · exit 0 · HEAD e411fa6
+2026-11-21T00:09:46Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD e411fa6
+2026-11-21T00:09:46Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD e411fa6
+2026-11-21T00:11:32Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD e411fa6
