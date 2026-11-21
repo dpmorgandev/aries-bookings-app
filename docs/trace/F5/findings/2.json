@@ -8,7 +8,7 @@
     "BOOK-3",
     "RES-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "security",
   "source_ref": "S1 (docs/trace/F5/verdicts/1-security.json:19-26); S2 and S3 (:28-44) are a separate cause, see Also",
   "what_failed": "Expected: one CON-4 check costs about the same whatever a request's end is, and a far-future end gets a prompt 422. Found: the CON-4 check walks every London calendar day from the start's date minus one to the end's date. Any signed-in user, a demo session included, can send an end in year 9999 to POST /api/bookings, PUT /api/bookings/{id} or GET /api/availability. That is about 2.9 million loop turns per resource checked, each with two Europe/London conversions and a list entry, before the 422 comes back. Availability repeats this for every resource of the type.",

@@ -8,7 +8,7 @@
     "CON-2",
     "AUDIT-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1 (docs/trace/F5/verdicts/1-reviewer.json:31-39); R7 (:85-93), R8 (:94-102) and S5 (docs/trace/F5/verdicts/1-security.json:55-62) are a separate cause, see Also",
   "what_failed": "Expected: PUT /api/resources/{id}/constraints and PUT /api/resource-types/{type}/constraints replace the scope's set, answer 200 with the stored ConstraintSet, and write one constraint.set or constraint.removed entry per kind whose value changed (api-contract C8.5, data-model C3, C8). Found: a value change whose CON-10 words stay the same is never saved and never audited, yet the PUT answers 200 with the new value. Examples: a room's CON-1 going from 100 to 102 min ('Max 1.7 h' both times), or the Catering CON-2 notice going from 1440 to 1441 min ('Book 24 h ahead' both times). Bookings are still checked against the old stored minutes.",

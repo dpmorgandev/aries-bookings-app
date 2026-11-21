@@ -8,7 +8,7 @@
     "CON-10",
     "RES-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R2 (docs/trace/F5/verdicts/1-reviewer.json:41-48); R3 (:50-57) is a separate cause, see Also",
   "what_failed": "Expected: when a Find search comes back empty because the asked slot is outside CON-4's window, the screen shows the out-of-hours line, and the API makes that call (web-architecture C4.3). Found: the browser makes the call. It pulls HH:mm–HH:mm out of the CON-4 words and compares strings (start < opens or end > closes). It ignores the open days, so a Saturday 10:00–11:00 counts as inside Mon–Fri 08:00–19:00. It is wrong for a slot that crosses midnight (18:00–01:00 counts as inside 08:00–19:00). With a 00:00 close every slot counts as outside.",
