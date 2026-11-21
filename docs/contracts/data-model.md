@@ -102,7 +102,8 @@ each) and inserts the block in one save.
 | `assistant_messages` | id uuid, user_id uuid, conversation_id uuid, text text, created_at | PK; FK user; ix (user_id, created_at) for the per-user daily cap; ix (created_at) for the global cap (assistant C9) |
 | `idempotency_keys` | C12 | C12 |
 
-Nothing is ever deleted, apart from expired `idempotency_keys` rows (a 24 h replay record, not business data): users deactivate (USER-3), resources and catering items retire (RES-2, RES-4), bookings and
+Nothing is ever deleted, apart from expired `idempotency_keys` rows (a 24 h replay record, not business data) and a
+`constraints` row whose kind a PUT removes (its `constraint.removed` entry keeps the row's id and scope): users deactivate (USER-3), resources and catering items retire (RES-2, RES-4), bookings and
 orders change status. FKs are `ON DELETE RESTRICT`. `seats_at_booking` copies the resource's seats when the booking is
 made, so a later seat change doesn't rewrite UTIL-4 history.
 
@@ -120,13 +121,20 @@ BOOK-7 auto-release sets `Released` (actor `System`). CON-9 sets `decided_*` and
 ```text
 audit_entries: id bigint identity PK, occurred_at timestamptz, actor_user_id uuid null (null only for System),
   on_behalf_of_user_id uuid null (BOOK-10), channel text (Ui|Api|Assistant|System), action text,
-  entity_type text (User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem), entity_id uuid,
+  entity_type text (User|Resource|Constraint|Booking|Block|CateringOrder|CateringItem), entity_id uuid (the id of
+  the changed row in its own table; for Constraint, the constraints.id of the (scope, kind) row),
+  resource_type_code text null (set only on a type-default Constraint entry: the type whose default changed),
   resource_id uuid null (the resource the change concerns, for AUDIT-2's filter), changes jsonb,
   reason text null, assistant_message_id uuid null FK assistant_messages
 ```
 - `action` is `<entity>.<verb>`: `user.created|updated|deactivated`, `resource.created|updated|retired`,
   `constraint.set|removed`, `block.created|cancelled`, `booking.created|changed|cancelled|approved|rejected|released|
   checked_in`, `catering.ordered|cancelled`, `catering_item.created|updated|retired`.
+- `constraint.set|removed`: one entry per changed kind. `entity_id` is that kind's `constraints.id`: the row written
+  for set, the row that held the value for removed. A resource's own constraint sets `resource_id` to the resource and
+  `resource_type_code` null. A type default sets `resource_id` null and `resource_type_code` to the type (Room, Car or
+  Catering). Services makes a new row's id with `Guid.CreateVersion7(now)` and passes the row ids and now to the
+  repository, so the entry and the row share one id and one instant.
 - `changes` is `{"<field>": {"before": …, "after": …}}`; on create, `before` is null. The password hash is never
   written; a password change records `"password": {"before": null, "after": "changed"}`.
 - Written by Services in the same save as the change (architecture C7). Append-only in the database too:
