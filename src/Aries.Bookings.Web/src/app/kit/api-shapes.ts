@@ -57,3 +57,21 @@ export interface Alternative {
   end: string;
   seats: number;
 }
+
+export type ProposalKind = 'CreateBooking' | 'ChangeBooking' | 'CancelBooking';
+export type ProposalStatus = 'Pending' | 'Confirmed' | 'Rejected' | 'Failed' | 'Expired';
+
+/** assistant C6 `Proposal` on the wire; `summary` is written by the server (C5.2); `start`, `end` and `expiresAt`
+ * are UTC instants (ISO 8601). `core/api`'s `Proposal` is the same shape and passes in unchanged. */
+export interface Proposal {
+  id: string;
+  kind: ProposalKind;
+  summary: string;
+  resourceId: string | null;
+  start: string | null;
+  end: string | null;
+  attendees: number | null;
+  bookingId: string | null;
+  status: ProposalStatus;
+  expiresAt: string;
+}
