@@ -26,6 +26,8 @@ services.AddScoped<IResourceService, ResourceService>();
 services.AddScoped<IBookingService, BookingService>();
 services.AddScoped<IConstraintService, ConstraintService>();
 services.AddScoped<ICateringService, CateringService>();
+services.AddScoped<IUtilisationService, UtilisationService>();
+services.AddScoped<IActivityService, ActivityService>();
 
 services.AddDemoAndSeedOptions();
 services.AddAuth();

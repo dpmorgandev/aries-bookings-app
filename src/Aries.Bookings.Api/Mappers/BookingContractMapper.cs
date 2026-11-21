@@ -145,5 +145,5 @@ internal static class BookingContractMapper
         [CancelledStatus] = [BookingStatus.Cancelled, BookingStatus.Rejected, BookingStatus.Released],
     };
 
-    private static PersonResponse? ToPerson(UserSummary? person) => person is null ? null : new PersonResponse(person.Id, person.Name);
+    internal static PersonResponse? ToPerson(UserSummary? person) => person is null ? null : new PersonResponse(person.Id, person.Name);
 }

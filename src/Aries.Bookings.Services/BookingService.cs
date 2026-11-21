@@ -3,6 +3,7 @@ using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Domain.Constraints;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
+using Aries.Bookings.Domain.Utilisation;
 using Aries.Bookings.Services.Ports;
 
 namespace Aries.Bookings.Services;
@@ -190,13 +191,15 @@ public sealed class BookingService(
             && rules[resource.Id].Check(new BookingRequest(Guid.Empty, resource, user, query.Start, query.End, query.Attendees, held, now)).Count == 0;
 
         var cateringRules = await constraints.GetForTypeAsync(ResourceTypeCodes.Catering, ct);
+        var offered = fitting
+            .Where(IsOffered)
+            .OrderBy(resource => resource.Seats)
+            .ThenBy(resource => resource.Name, StringComparer.Ordinal)
+            .ToList();
         return Result<IReadOnlyList<AvailableResource>>.Success(
         [
-            .. fitting
-                .Where(IsOffered)
-                .OrderBy(resource => resource.Seats)
-                .ThenBy(resource => resource.Name, StringComparer.Ordinal)
-                .Select(resource => new AvailableResource(resource, null, rules[resource.Id].Describe(resource, cateringRules))),
+            .. offered.Select(resource => new AvailableResource(
+                resource, RightSized(resource, query, offered), rules[resource.Id].Describe(resource, cateringRules))),
         ]);
     }
 
@@ -239,6 +242,10 @@ public sealed class BookingService(
             ? Result<BlockCreation>.Success(new BlockCreation(new BookingView(block, resource, null, BookingWrites.Summary(user), null), lifted.Value))
             : BlockClashed(resource, await conflicts.ListClashesAsync(block, ct));
     }
+
+    /// <summary>UTIL-4's nudge: only when the search says how many people come, and from the resources free and allowed for the slot.</summary>
+    private static Resource? RightSized(Resource resource, AvailabilityQuery query, IReadOnlyList<Resource> offered) =>
+        query.Attendees is { } attendees ? UtilisationCalculator.SmallerAlternative(resource, attendees, query.Features, offered) : null;
 
     /// <summary>CON-7: the end plus the turnaround, held at the last instant when a far-future end would overflow (RES-3).</summary>
     private static DateTimeOffset EndPlusBuffer(DateTimeOffset end, int bufferMinutes) =>

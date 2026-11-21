@@ -24,6 +24,7 @@ public static class PersistenceServiceCollectionExtensions
         services.AddScoped<ICateringOrderRepository, CateringOrderRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<IActivityRepository, ActivityRepository>();
         services.AddScoped<IIdempotencyStore, IdempotencyStore>();
         services.AddHealthChecks().AddDbContextCheck<BookingsDbContext>("database");
         return services;
