@@ -1,4 +1,4 @@
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -226,5 +226,63 @@ describe('Shell', () => {
     expect(skipLink(), 'the skip link on /sign-in').toBeNull();
     expect(primaryNav(), 'the Primary nav on /sign-in').toBeNull();
     expect(signOut(), 'Sign out on /sign-in').toBeNull();
+  });
+
+  // --- F7: the Assistant opener and the assistant-panel host (design-system C7; web-architecture C8; AGENT-1, 4, 6) ---
+  // The signed assistant states draw the opener in the header's tools, before the user's name: a button "Assistant"
+  // with aria-expanded. The panel is an `aside` outside the main, closed until the opener is pressed.
+
+  const assistantOpener = () => [...(banners()[0]?.querySelectorAll('button') ?? [])].find((b) => words(b) === 'Assistant') ?? null;
+  const assistantPanel = () => root().querySelector('aside');
+
+  it('AGENT-1 · the header’s Assistant button sits before the user’s name, closed (aria-expanded="false"), with no panel drawn', async () => {
+    await open('/find', sam);
+
+    const button = assistantOpener();
+    expect(button, 'an Assistant button in the header').toBeTruthy();
+    expect(button?.getAttribute('aria-expanded')).toBe('false');
+    const who = [...(banners()[0]?.querySelectorAll('*') ?? [])].find((el) => words(el) === 'Sam Okafor · Member');
+    expect(who && button ? button.compareDocumentPosition(who) & Node.DOCUMENT_POSITION_FOLLOWING : 0, 'the name after the button').toBeTruthy();
+    expect(assistantPanel(), 'the panel before it is opened').toBeNull();
+  });
+
+  it('AGENT-1 · pressing Assistant opens the panel, an aside outside the main, with aria-expanded="true"; Close the assistant closes it', async () => {
+    await open('/find', sam);
+
+    assistantOpener()?.click();
+    await settle();
+    expect(assistantOpener()?.getAttribute('aria-expanded'), 'aria-expanded when open').toBe('true');
+    const aside = assistantPanel();
+    expect(aside, 'the panel').toBeTruthy();
+    expect(mains()[0]?.contains(aside), 'the panel inside the main').toBe(false);
+
+    const close = [...(aside?.querySelectorAll('button') ?? [])].find((b) => b.getAttribute('aria-label') === 'Close the assistant');
+    expect(close, 'a Close the assistant button').toBeTruthy();
+    close?.click();
+    await settle();
+    expect(assistantPanel(), 'the panel after Close').toBeNull();
+    expect(assistantOpener()?.getAttribute('aria-expanded'), 'aria-expanded when closed').toBe('false');
+  });
+
+  it('AGENT-4 · the open panel stays open when the screen under it changes', async () => {
+    await open('/find', sam);
+    assistantOpener()?.click();
+    await settle();
+    expect(assistantPanel(), 'the panel on /find').toBeTruthy();
+
+    await open('/bookings');
+
+    expect(assistantPanel(), 'the panel on /bookings').toBeTruthy();
+    expect(assistantOpener()?.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('AGENT-6 · once signed in the shell asks GET /api/assistant/status, once, before the panel is opened', async () => {
+    const backend = TestBed.inject(HttpTestingController);
+    await open('/find', sam);
+    await open('/bookings');
+
+    const asked = backend.match((r) => r.method === 'GET' && r.url === '/api/assistant/status');
+    expect(asked.length, 'GET /api/assistant/status requests').toBe(1);
+    asked.forEach((r) => r.flush({ enabled: false, model: 'gpt-6-luna', reason: 'NoKey' }));
   });
 });

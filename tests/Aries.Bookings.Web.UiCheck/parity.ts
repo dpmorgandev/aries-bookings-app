@@ -14,7 +14,9 @@ export const ukTime = (instant: string) => londonTime.format(new Date(instant));
 const PLACEHOLDERS: RegExp[] = [
   /\blorem\b/i, /\bipsum\b/i, /\bTODO\b/, /\bTBD\b/, /\bplaceholder\b/i, /\{\{/, /\bundefined\b/, /\bnull\b/, /\bNaN\b/, /Invalid Date/,
 ];
-const UNSETTLED = new Set(['busy', 'loading']);
+// F7: the assistant's `thinking` state is a message in flight; the signed page draws it aria-busy (the thinking chat
+// message and the busy Send button), as `busy` and `loading` are.
+const UNSETTLED = new Set(['busy', 'loading', 'thinking']);
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 /**
@@ -59,8 +61,8 @@ function fixtureText(field: FixtureField): string | null {
   return String(value);
 }
 
-/** Wait until the page has settled: no `[aria-busy="true"]` and no `ab-spinner` (except in the busy and loading
- * states, where they are the point). */
+/** Wait until the page has settled: no `[aria-busy="true"]` and no `ab-spinner` (except in the busy, loading and
+ * thinking states, where they are the point). */
 async function settle(page: Page, state: string) {
   await page.waitForLoadState('domcontentloaded');
   if (UNSETTLED.has(state)) return;

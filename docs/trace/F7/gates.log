@@ -13,3 +13,9 @@
 2026-11-21T16:36:15Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-namespace Aries.Bookings.Api.Tests.Assistant ( total: 82 ) · exit 2 · HEAD 114d077
 2026-11-21T16:36:19Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class Aries.Bookings.Architecture.Tests.AssistantArchitectureTests ( total: 6 ) · exit 2 · HEAD 114d077
 2026-11-21T16:36:31Z · red-api · F7 Rule-traited tests passing: none; passing: The_status_without_a_token_is_401_USER_2 and Starting_a_conversation_without_a_token_is_401_USER_2 (USER-2 only, built), guard No_settings_file_holds_an_OpenAI_key · exit 0 · HEAD 114d077
+2026-11-21T17:43:59Z · red-web · roles check web-tester: roles check web-tester: ok (unattributed, whole tree) · exit 0 · HEAD 3d02eee
+2026-11-21T17:44:07Z · red-web · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 3d02eee
+2026-11-21T17:44:17Z · red-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 3d02eee
+2026-11-21T17:44:34Z · red-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 560 passed 508 failed 52 ) · exit 1 · HEAD 3d02eee
+2026-11-21T17:45:06Z · red-gate · rule IDs found in tests (AGENT-1:31 AGENT-2:30 AGENT-3:26 AGENT-4:22 AGENT-6:24 AUDIT-3:9 AUDIT-4:4 AGENT-5:16 AGENT-7:14) · missing: none · exit 0 · HEAD 3d02eee
+2026-11-21T17:45:15Z · red-web · the 52 new Vitest specs fail on assertions; the 72 passing matches are earlier UX-2, API-5 and AGENT-prefixed tests; UiCheck specs type-check, not run (web guard) · exit 0 · HEAD 3d02eee

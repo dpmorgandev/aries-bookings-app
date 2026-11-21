@@ -3,7 +3,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { resources, serverError } from '../../../../testing/f4-bookings';
+import { sessionOf, users } from '../../../../testing/f5-constraints';
+import { DESIGN_NOW, kewHighlight } from '../../../../testing/f7-assistant';
+import { isGet, queryOf } from '../../../../testing/requests';
+import { openRouted } from '../../../../testing/routed';
 import { asAnEnUsBrowserInNewYork, instant, screenOf, words } from '../../../../testing/screen-harness';
+import type { UiAction } from '../../../core/api/assistant.service';
+import { UiFollowStore } from '../../../core/follow/ui-follow.store';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
 import { errorInterceptor } from '../../../core/problem/error.interceptor';
 import { Find } from './find';
@@ -299,5 +305,86 @@ describe('Find', () => {
     expect(alert.getAttribute('role'), 'the alert is announced').toBe('alert');
     expect(words(alert)).toContain('Trace ID 00-f5-type-rules-500');
     expect(outOfHoursStrip(), 'the out-of-hours strip').toBeNull();
+  });
+});
+
+// F7 (assistant C7, web-architecture C8; AGENT-4): the assistant's `navigate /search` opens this screen with the
+// search it ran as the query (type, start and end as UTC instants, attendees, features), and the screen shows those
+// results: it fills its fields from the query and sends that search itself. A `highlightSlot` from the follow store
+// outlines the proposed resource's card (the signed assistant proposal state: `resource-card · pattern · highlighted`,
+// "Proposed by the assistant: 14:00–15:00"); the screen reads the store's signal and knows nothing else of the
+// assistant. Sam Okafor at the design now; the results are seed.json's Kew and Thames.
+describe('Find, opened by the assistant', () => {
+  asAnEnUsBrowserInNewYork();
+
+  let backend: HttpTestingController;
+  let s: ReturnType<typeof screenOf<unknown>>;
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(DESIGN_NOW));
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  const ASSISTANT_SEARCH = '/find?type=Room&start=2026-11-24T14:00:00Z&end=2026-11-24T15:00:00Z&attendees=6&features=Screen';
+
+  async function open(url = ASSISTANT_SEARCH) {
+    ({ backend, s } = await openRouted('find', Find, url, sessionOf(users.sam)));
+  }
+
+  const form = () => s.region('search-form');
+  const results = () => s.region('results');
+  const searches = () => backend.match(isGet('/api/availability'));
+  const cardOf = (name: string) => [...(results()?.querySelectorAll('[data-comp^="resource-card"]') ?? [])]
+    .find((card) => words(card.querySelector('.k-resource-card__name')) === name) ?? null;
+
+  async function answerWithKewAndThames() {
+    const sent = searches();
+    s.mustFind(sent[0], 'the search the query asks for').flush([result(resources.kew), result(resources.thames)]);
+    for (const extra of sent.slice(1)) extra.flush([]);
+    await s.settle();
+  }
+
+  it('AGENT-4 · /find with the assistant’s query sends that search: one GET /api/availability with exactly its type, instants, attendees and features', async () => {
+    await open();
+
+    const sent = searches();
+    expect(sent.length, 'GET /api/availability requests').toBe(1);
+    const query = queryOf(sent[0].request);
+    expect({ ...query, start: instant(query['start']), end: instant(query['end']) }).toStrictEqual({
+      type: 'Room', start: '2026-11-24T14:00:00.000Z', end: '2026-11-24T15:00:00.000Z', attendees: '6', features: 'Screen',
+    });
+    sent[0].flush([result(resources.kew)]);
+  });
+
+  it('AGENT-4 · /find with the assistant’s query fills the fields with it in UK form: Room, 24/11/2026, 14:00, 15:00, 6, Screen ticked', async () => {
+    await open();
+    await answerWithKewAndThames();
+
+    expect((s.control(form(), 'Type') as unknown as HTMLSelectElement).value).toBe('Room');
+    expect(s.control(form(), 'Date').value).toBe('24/11/2026');
+    expect(s.control(form(), 'Start').value).toBe('14:00');
+    expect(s.control(form(), 'End').value).toBe('15:00');
+    expect(s.control(form(), 'People').value).toBe('6');
+    const ticked = [...(form()?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]') ?? [])].filter((box) => box.checked).map((box) => box.value);
+    expect(ticked).toStrictEqual(['Screen']);
+  });
+
+  it('AGENT-4 · the follow store’s highlight outlines the proposed card, Kew, as "Proposed by the assistant: 14:00–15:00", and no other', async () => {
+    await open();
+    await answerWithKewAndThames();
+
+    TestBed.inject(UiFollowStore).apply([kewHighlight as unknown as UiAction]);
+    await s.settle();
+
+    const kew = s.mustFind(cardOf('Kew'), 'Kew’s card');
+    expect(kew.getAttribute('data-comp')).toBe('resource-card · pattern · highlighted');
+    expect(kew.classList.contains('k-resource-card--highlighted'), 'Kew’s card class').toBe(true);
+    expect(words(kew)).toContain('Proposed by the assistant: 14:00–15:00');
+    const thames = s.mustFind(cardOf('Thames'), 'Thames’s card');
+    expect(thames.getAttribute('data-comp')).toBe('resource-card · pattern · default');
+    expect(words(thames)).not.toContain('Proposed by the assistant');
   });
 });
