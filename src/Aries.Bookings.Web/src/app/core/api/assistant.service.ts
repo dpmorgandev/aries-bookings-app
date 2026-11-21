@@ -1,8 +1,10 @@
-import { Injectable } from '@angular/core';
-import { NEVER, Observable } from 'rxjs';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import type { Booking } from './bookings.service';
 
-// assistant C6 (routes and payloads) and C7 (uiActions), web-architecture C8. F7 red: a shell that sends nothing.
+// assistant C6 (routes and payloads) and C7 (uiActions), web-architecture C8.
 
 /** `GET /api/assistant/status`: never the key (assistant C8.1). */
 export interface AssistantStatus {
@@ -88,18 +90,32 @@ export interface Rejection {
 /** The assistant's routes (assistant C6). Assistant calls are never cached (web-architecture C5a). */
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
+  private readonly http = inject(HttpClient);
+
   /** `GET /api/assistant/status`. */
-  readonly status: () => Observable<AssistantStatus> = () => NEVER;
+  status(): Observable<AssistantStatus> {
+    return this.http.get<AssistantStatus>('/api/assistant/status');
+  }
 
   /** `POST /api/assistant/conversations`, no body. */
-  readonly startConversation: () => Observable<Conversation> = () => NEVER;
+  startConversation(): Observable<Conversation> {
+    return this.http.post<Conversation>('/api/assistant/conversations', null);
+  }
 
   /** `POST /api/assistant/conversations/{id}/messages` `{text}`. */
-  readonly send: (conversationId: string, text: string) => Observable<AssistantTurn> = () => NEVER;
+  send(conversationId: string, text: string): Observable<AssistantTurn> {
+    return this.http.post<AssistantTurn>(`/api/assistant/conversations/${conversationId}/messages`, { text });
+  }
 
   /** `POST /api/assistant/proposals/{id}/confirmation`, no body, with the action's `Idempotency-Key` (API-5). */
-  readonly confirm: (proposalId: string, idempotencyKey: string) => Observable<Confirmation> = () => NEVER;
+  confirm(proposalId: string, idempotencyKey: string): Observable<Confirmation> {
+    return this.http.post<Confirmation>(`/api/assistant/proposals/${proposalId}/confirmation`, null, {
+      context: new HttpContext().set(IDEMPOTENCY_KEY, idempotencyKey),
+    });
+  }
 
   /** `POST /api/assistant/proposals/{id}/rejection`, no body. */
-  readonly reject: (proposalId: string) => Observable<Rejection> = () => NEVER;
+  reject(proposalId: string): Observable<Rejection> {
+    return this.http.post<Rejection>(`/api/assistant/proposals/${proposalId}/rejection`, null);
+  }
 }

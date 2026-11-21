@@ -53,3 +53,8 @@
 2026-11-21T18:38:48Z · green-api · note: the api-builder's GAP (no server-side E2e scripted model) does not block: journeys/assistant.spec.ts answers the assistant routes in the browser with the API's shapes (prompt 02), and the no-key journey uses the real API · exit 0 · HEAD f5e7e8d
 2026-11-21T18:38:48Z · g1-pre · dotnet format Aries.Bookings.sln --verify-no-changes (WHITESPACE AssistantChangeAndCancelTests.cs:55; B1 to api-tester) · exit 2 · HEAD f5e7e8d
 2026-11-21T18:41:26Z · g1-pre · dotnet format Aries.Bookings.sln --verify-no-changes (after the B1 fix) · exit 0 · HEAD c101ae1
+2026-11-21T19:06:00Z · green-web · roles check web-builder: ok · exit 0 · HEAD 9209442
+2026-11-21T19:06:10Z · green-web · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 9209442
+2026-11-21T19:06:16Z · green-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 9209442
+2026-11-21T19:06:34Z · green-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 581 passed 549 failed 32 ) · exit 1 · HEAD 9209442
+2026-11-21T19:06:48Z · green-web · failures by file: proposal-card.spec.ts 21, assistant-panel.spec.ts 11 (the specs that need a working ab-proposal-card; the kit is the designer's, next dispatch) · exit 1 · HEAD 9209442

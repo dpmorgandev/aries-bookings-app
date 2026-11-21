@@ -107,7 +107,7 @@
           <div class="k-select">
             <select class="k-select__input" id="fb-activity-channel" name="channel" (change)="choose('channel', $event)">
               <option value="" [selected]="fields().channel === ''">Any channel</option>
-              @for (choice of channelChoices; track choice.label) {
+              @for (choice of channelOffered(); track choice.label) {
                 <option [value]="choice.label" [selected]="fields().channel === choice.label">{{ choice.label }}</option>
               }
             </select>

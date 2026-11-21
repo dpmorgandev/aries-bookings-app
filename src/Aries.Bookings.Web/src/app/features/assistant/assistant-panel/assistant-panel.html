@@ -1,0 +1,248 @@
+<ng-template #botIcon>
+  <span class="k-icon" data-icon="bot" aria-hidden="true"><svg class="lucide lucide-bot" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></svg></span>
+</ng-template>
+<ng-template #userIcon>
+  <span class="k-icon" data-icon="user" aria-hidden="true"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>
+</ng-template>
+<ng-template #spinnerIcon>
+  <span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>
+</ng-template>
+<ng-template #alertIcon>
+  <span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" /></svg></span>
+</ng-template>
+<ng-template #banIcon>
+  <span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M4.929 4.929 19.07 19.071" /></svg></span>
+</ng-template>
+<ng-template #crossIcon>
+  <span class="k-icon" data-icon="circle-x" aria-hidden="true"><svg class="lucide lucide-circle-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg></span>
+</ng-template>
+<ng-template #doneIcon>
+  <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span>
+</ng-template>
+<ng-template #ruleChips let-ruleIds>
+  @for (ruleId of ruleIds; track ruleId) {
+    <span class="k-rule-chip k-rule-chip--violated"><ng-container *ngTemplateOutlet="alertIcon" />{{ ruleId }}</span>&ngsp;
+  }
+</ng-template>
+<ng-template #alternativesRows let-item>
+  <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5"><span class="k-num">Free instead · {{ item.problem.alternatives.length }}</span></th></tr>
+  @for (alternative of item.problem.alternatives; track alternativeKey(alternative)) {
+    <tr ab-alternative-card [alternative]="alternative" [attendees]="item.proposal.attendees ?? 0" (book)="chooseAlternative($event, item.proposal.attendees ?? 0)"></tr>
+  }
+</ng-template>
+
+<section class="s-stack-tight" data-region="panel-header" data-req="AGENT-6">
+  <div class="k-assistant-panel__head">
+    <h2 class="k-assistant-panel__title" [id]="titleId()"><ng-container *ngTemplateOutlet="botIcon" />Assistant</h2>
+    @if (chat.status(); as status) {
+      @if (status.enabled) {
+        <p class="k-assistant-panel__status"><span class="k-num">{{ status.model }}</span></p>
+      } @else {
+        <p class="k-assistant-panel__status"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Off</p>
+      }
+    }
+    <button type="button" class="k-assistant-panel__close" aria-label="Close the assistant" (click)="close()"><span class="k-icon" data-icon="x" aria-hidden="true"><svg class="lucide lucide-x" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span></button>
+  </div>
+</section>
+
+<div class="k-assistant-panel__body">
+  @if (isOff()) {
+    <section class="s-stack" data-region="composer" data-req="AGENT-1 AGENT-6 UX-2">
+      <div class="k-inline-alert k-inline-alert--info" role="status">
+        <span class="k-icon" data-icon="info" aria-hidden="true"><svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+        <div class="k-inline-alert__body">
+          <p class="k-inline-alert__title">Assistant off</p>
+          <p class="k-inline-alert__text">{{ noKeyWords }}</p>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="s-stack" data-region="chat-log" data-req="AGENT-1 AGENT-2 AGENT-5 AUDIT-3">
+      @if (chat.log().length === 0) {
+        <div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · empty">
+          <div class="k-chat-log__empty">
+            <p class="k-chat-log__lead"><ng-container *ngTemplateOutlet="botIcon" />Ask for a room, a car, or what changed.</p>
+            <p>I find a free slot and show it as a proposal. Nothing is booked until you confirm it.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="k-chat-log" role="log" aria-label="Conversation with the assistant" data-comp="chat-log · pattern · some">
+          <ol class="k-chat-log__list">
+            @for (item of chat.log(); track $index) {
+              <li class="k-chat-log__item">
+                @if (item.kind === 'user') {
+                  <div class="k-chat-message k-chat-message--user" data-comp="chat-message · pattern · user">
+                    <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="userIcon" />You</p>&ngsp;
+                    <p class="k-chat-message__text">{{ item.text }}</p>
+                  </div>
+                } @else if (item.kind === 'assistant') {
+                  <div class="k-chat-message k-chat-message--assistant" data-comp="chat-message · pattern · assistant">
+                    <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="botIcon" />Assistant</p>&ngsp;
+                    <p class="k-chat-message__text">{{ item.text }}</p>
+                  </div>
+                } @else if (item.kind === 'refused') {
+                  <div class="k-chat-message k-chat-message--assistant k-chat-message--refused" data-comp="chat-message · pattern · refused">
+                    <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="botIcon" />Assistant</p>&ngsp;
+                    <p class="k-chat-message__note"><ng-container *ngTemplateOutlet="banIcon" />Refused by a rule&ngsp;<ng-container *ngTemplateOutlet="ruleChips; context: { $implicit: item.ruleIds }" /></p>&ngsp;
+                    <p class="k-chat-message__text">{{ item.text }}</p>
+                  </div>
+                } @else {
+                  @let taken = askedFor(item);
+                  <section class="k-clash-panel" data-comp="clash-panel · pattern · default" role="alert" [attr.aria-labelledby]="'ap-clash-title-' + $index">
+                    <div class="k-clash-panel__head">
+                      <h2 class="k-clash-panel__title" [id]="'ap-clash-title-' + $index"><ng-container *ngTemplateOutlet="crossIcon" />{{ item.problem.title }}</h2>
+                      <span class="k-clash-panel__rule">{{ item.problem.ruleId }}</span>
+                    </div>
+                    @if (item.problem.detail) {
+                      <p class="k-clash-panel__detail k-num">{{ item.problem.detail }}</p>
+                    }
+                    <table class="k-clash-panel__table">
+                      <caption class="k-clash-panel__caption k-num">{{ taken.day }} · what you asked for, then what is free</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col">Room</th>
+                          <th scope="col">Time</th>
+                          <th scope="col">People / seats</th>
+                          <th scope="col">Status</th>
+                          <th scope="col"><span class="k-clash-panel__hidden">Action</span></th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="k-clash-panel__group"><th scope="rowgroup" colspan="5">Asked for</th></tr>
+                        <tr class="k-clash-panel__clash">
+                          <th scope="row" class="k-clash-panel__name">{{ taken.name }}</th>
+                          <td class="k-clash-panel__time k-num">{{ taken.time }}</td>
+                          <td class="k-clash-panel__fit-cell"><span class="k-clash-panel__boxes" aria-hidden="true">@for (box of boxes(taken.people); track box) {<span class="k-clash-panel__person"></span>}@for (box of boxes((taken.seats ?? 0) - taken.people); track box) {<span class="k-clash-panel__seat"></span>}</span><span class="k-clash-panel__fit k-num"><span class="k-clash-panel__people">{{ taken.people }}</span>@if (taken.seats !== null) {<span class="k-clash-panel__of">/ {{ taken.seats }}</span>}</span></td>
+                          <td><span class="k-clash-panel__status"><ng-container *ngTemplateOutlet="crossIcon" />Booked</span></td>
+                          <td></td>
+                        </tr>
+                      </tbody>
+                      @if (item.problem.alternatives.length > 0) {
+                        <tbody class="k-clash-panel__alternatives">
+                          <ng-container *ngTemplateOutlet="alternativesRows; context: { $implicit: item }" />
+                        </tbody>
+                      }
+                    </table>
+                    <p class="k-clash-panel__legend">People / seats: your {{ taken.people }} against each room’s seats. One box per seat; a filled box is one of your people, an empty box an empty seat.</p>
+                  </section>
+                }
+              </li>
+            }
+            @if (chat.sending()) {
+              <li class="k-chat-log__item">
+                <div class="k-chat-message k-chat-message--assistant" aria-busy="true" data-comp="chat-message · pattern · thinking">
+                  <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="botIcon" />Assistant</p>&ngsp;
+                  <p class="k-chat-message__note"><ng-container *ngTemplateOutlet="spinnerIcon" /><span class="k-chat-message__text">Thinking…</span></p>
+                </div>
+              </li>
+            }
+          </ol>
+        </div>
+      }
+    </section>
+
+    @if (chat.proposals().length > 0) {
+      <section class="s-stack" data-region="proposal" data-req="AGENT-3 AGENT-4 AGENT-7">
+        @for (entry of chat.proposals(); track entry) {
+          <ab-proposal-card [proposal]="entry.proposal()" [resource]="chat.resourceOf(entry.proposal())" [busy]="entry.confirming()"
+            [disabled]="entry.dismissing()" [refusal]="entry.refusal()" [href]="hrefOf(entry.proposal())"
+            (confirm)="entry.confirm()" (dismiss)="entry.dismiss()" (opened)="open(entry.proposal())" />
+          @if (entry.notice(); as failed) {
+            <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+              <ng-container *ngTemplateOutlet="alertIcon" />
+              <div class="k-inline-alert__body">
+                <p class="k-inline-alert__title">{{ failed.title }}</p>
+                <p class="k-inline-alert__text">{{ failed.detail ?? 'The server didn’t answer. Try again; if it fails again, quote the trace ID.' }}</p>
+                @if (failed.traceId) {
+                  <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+                }
+              </div>
+            </div>
+          }
+        }
+        @if (chat.resourcesProblem(); as failed) {
+          <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+            <ng-container *ngTemplateOutlet="alertIcon" />
+            <div class="k-inline-alert__body">
+              <p class="k-inline-alert__title">The resource details didn’t load.</p>
+              <p class="k-inline-alert__text">The seats and names beside a proposal are missing. The proposal itself is as the server wrote it.</p>
+              @if (failed.traceId) {
+                <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    @if (chat.citations().length > 0) {
+      <section class="s-stack" data-region="citations" data-req="AUDIT-3 AGENT-4">
+        <section class="k-citation-list" aria-labelledby="ap-citations-title" data-comp="citation-list · pattern · default">
+          <h3 class="k-citation-list__title" id="ap-citations-title">Sources · <span class="k-num">{{ chat.citations().length }}</span> {{ chat.citations().length === 1 ? 'entry' : 'entries' }}</h3>
+          <ol class="k-citation-list__list">
+            @for (citation of chat.citations(); track citation.ref) {
+              <li class="k-citation-list__item"><span class="k-citation-list__ref">[{{ citation.ref }}]</span><a class="k-link k-citation-list__link" [routerLink]="citation.route" [queryParams]="citation.query"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span><span class="k-num">{{ citation.label }}</span></a></li>
+            }
+          </ol>
+        </section>
+      </section>
+    }
+  }
+</div>
+
+@if (!isOff()) {
+  <section class="s-stack-tight" data-region="composer" data-req="AGENT-1 AGENT-6 UX-2">
+    <div class="k-assistant-panel__foot">
+      @if (chat.statusProblem(); as failed) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">{{ failed.title }}</p>
+            <p class="k-inline-alert__text">{{ failed.detail ?? 'The server didn’t answer. Try again; if it fails again, quote the trace ID.' }}</p>
+            @if (failed.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ failed.traceId }}</span></p>
+            }
+          </div>
+        </div>
+      }
+      @if (notice(); as refused) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">{{ refused.title }}</p>
+            <p class="k-inline-alert__text">{{ refused.text }}</p>
+            @if (refused.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ refused.traceId }}</span></p>
+            }
+          </div>
+          @if (refused.action === 'resend') {
+            <button type="button" class="k-button k-inline-alert__action" [disabled]="chat.sending()" (click)="tryAgain()">Send message again</button>
+          } @else if (refused.action === 'new-conversation') {
+            <button type="button" class="k-button k-inline-alert__action" (click)="startNew()">New conversation</button>
+          }
+        </div>
+      }
+      <form class="k-assistant-panel__composer" (submit)="submit($event)" novalidate>
+        <div class="k-field">
+          <label class="k-field__label" for="ap-side-msg">Message</label>
+          <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2" [formControl]="message"
+            [attr.aria-invalid]="messageError() !== null ? 'true' : null" [attr.aria-describedby]="messageError() !== null ? 'ap-side-msg-error' : null"></textarea>
+          @if (messageError(); as shape) {
+            <p class="k-field__error" id="ap-side-msg-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ shape }}</p>
+          }
+        </div>
+        <div class="k-assistant-panel__send">
+          <p class="k-assistant-panel__hint">Nothing is booked until you confirm.</p>
+          <button type="submit" class="k-button" [disabled]="chat.sending()" [attr.aria-busy]="chat.sending() ? 'true' : null"
+            [attr.data-comp]="chat.sending() ? 'button · primitive · busy' : null">
+            @if (chat.sending()) {
+              <ng-container *ngTemplateOutlet="spinnerIcon" />Sending…
+            } @else {
+              <span class="k-icon" data-icon="send" aria-hidden="true"><svg class="lucide lucide-send" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" /><path d="m21.854 2.147-10.94 10.939" /></svg></span>Send message
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+}

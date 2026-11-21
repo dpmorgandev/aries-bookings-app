@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectFunction, Router, Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { roleGuard } from './core/auth/role.guard';
 import { Activity } from './features/activity/activity/activity';
@@ -15,6 +16,9 @@ import { Shell } from './shell/shell';
 import { SignIn } from './features/sign-in/sign-in/sign-in';
 import { AdminUsers } from './features/users/admin-users/admin-users';
 import { AdminUtilisation } from './features/utilisation/admin-utilisation/admin-utilisation';
+
+/** A redirect that carries the request's query to `path` (a plain `redirectTo` string drops it). */
+const keepingQuery = (path: string): RedirectFunction => ({ queryParams }) => inject(Router).createUrlTree([path], { queryParams });
 
 // web-architecture C5: /sign-in is public; every other route has authGuard; admin routes add roleGuard('Admin').
 // `forbidden` is where roleGuard sends the wrong role: the not-found screen's forbidden state, naming the path.
@@ -39,6 +43,9 @@ export const routes: Routes = [
       { path: 'admin/utilisation', component: AdminUtilisation, canActivate: [authGuard, roleGuard('Admin')], title: 'Utilisation · Aries bookings' },
       // AUDIT-2: Members reach their own activity; the API keeps them to it.
       { path: 'activity', component: Activity, canActivate: [authGuard], title: 'Activity · Aries bookings' },
+      // AGENT-4 (assistant C7): the server names its UI routes `/search` and `/utilisation`; each opens the screen with the query.
+      { path: 'search', redirectTo: keepingQuery('/find') },
+      { path: 'utilisation', redirectTo: keepingQuery('/admin/utilisation') },
       { path: 'forbidden', component: NotFound, canActivate: [authGuard], data: { forbidden: true }, title: 'No access · Aries bookings' },
       { path: '**', component: NotFound, title: 'Not found · Aries bookings' },
     ],

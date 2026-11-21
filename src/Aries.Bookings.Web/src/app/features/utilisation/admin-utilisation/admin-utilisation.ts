@@ -1,11 +1,13 @@
 import { LowerCasePipe, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ResourcesService } from '../../../core/api/resources.service';
 import { ConstraintsService, RuleText } from '../../../core/api/constraints.service';
 import { PeakHour, UtilisationInsights, UtilisationRow, UtilisationService } from '../../../core/api/utilisation.service';
 import { percent } from '../../../core/format/percent';
+import { UiFollowStore } from '../../../core/follow/ui-follow.store';
 import { ApiProblem } from '../../../core/problem/problem';
+import { formatDate } from '../../../core/time/london-time';
 import { LondonDatePipe } from '../../../core/time/london-date.pipe';
 import { DateField } from '../../../kit';
 import { lastFourWeeks } from '../../../core/time/last-four-weeks';
@@ -25,6 +27,9 @@ const WEEKDAYS: readonly { iso: number; name: string }[] = [
 ];
 const OFFICE_DAYS = 5;
 const NOT_A_DATE = 'Enter a date as dd/mm/yyyy';
+const OFFICE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** What the ask-assistant question names for the period's type. */
+const ASKED_ABOUT: Readonly<Record<TypeChoice, string>> = { '': 'rooms and cars', Room: 'rooms', Car: 'cars' };
 const NO_WINDOW_WORDS = '24 h';
 
 /** One cell of the peak-hours grid: the API's booked hours and the boxes that draw them (one per whole hour, an
@@ -47,8 +52,14 @@ export class AdminUtilisation {
   private readonly utilisation = inject(UtilisationService);
   private readonly resources = inject(ResourcesService);
   private readonly constraints = inject(ConstraintsService);
+  private readonly follow = inject(UiFollowStore);
   private tableLoad = 0;
   private insightsLoad = 0;
+
+  /** Query parameters of the assistant's `navigate /utilisation` (office dates, AGENT-5): the period and type to show. */
+  readonly from = input<string>();
+  readonly to = input<string>();
+  readonly type = input<string>();
 
   protected readonly percent = percent;
   protected readonly skeletonRows = [1, 2, 3, 4, 5];
@@ -82,9 +93,33 @@ export class AdminUtilisation {
   protected readonly roomHours = signal<string | null>(null);
   protected readonly carHours = signal<string>(NO_WINDOW_WORDS);
 
+  /** The figures are on screen: the table has rows with bookings and the insights have come (the signed ready state). */
+  protected readonly isReady = computed(() => this.rows() !== null && !this.nothingBooked() && this.insights() !== null && !this.tableProblem());
+
   constructor() {
-    this.reload();
+    effect(() => {
+      const [from, to, type] = [this.from() ?? '', this.to() ?? '', this.type() ?? ''];
+      untracked(() => this.openAt(from, to, type));
+    });
     this.loadOpenHours();
+  }
+
+  /** AGENT-5: a question about the period on screen, put in the assistant's message box, not sent. */
+  protected askAssistant(): void {
+    const { from, to, type } = this.period();
+    this.follow.openPanel(`Which ${ASKED_ABOUT[type]} sat half empty from ${formatDate(from)} to ${formatDate(to)}?`);
+  }
+
+  /** Shows the period the page was opened with, or the last four weeks when the query names none. */
+  private openAt(from: string, to: string, type: string): void {
+    if (OFFICE_DATE.test(from) && OFFICE_DATE.test(to)) {
+      const chosen: TypeChoice = type === 'Room' || type === 'Car' ? type : '';
+      this.period.set({ from, to, type: chosen });
+      this.fromDay.set(from);
+      this.toDay.set(to);
+      this.typeChoice.set(chosen);
+    }
+    this.reload();
   }
 
   protected setFrom(day: string | null): void {
