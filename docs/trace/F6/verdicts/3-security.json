@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F6",
+  "round": 3,
+  "head_sha": "2acecf4484610ebdf4eb19def89746f6d349ac12",
+  "verdict": "PASS",
+  "rules_checked": [],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "Method: I had read, search and glob tools only, so I could not run git or the tests. I read each changed file at HEAD and could not run 'git diff 18f28e5..5989dcf'. I located the round-3 changes through the packet, the trace folder and the source. HEAD is 2acecf4484610ebdf4eb19def89746f6d349ac12, read from the worktree branch ref. It is one docs-only commit ('plan(F6): review round 3 prompts') after the packet commit 5989dcf3d808dd9a2482896260983cb02c2c8b35. I reviewed the code at the packet commit and it is unchanged at HEAD.",
+    "Nudge change: I read src/Aries.Bookings.Web/src/app/features/bookings/book/book.ts in full and the nudge region of book.html (lines 252-275). The change is the isNudging computed (line 138), which hides the nudge region while a refusal, a booking or a keep is on screen. It is a view-state change only. It adds no route, request, write path, package or storage.",
+    "The nudge text is drawn only through {{ }}: smaller.name, own.name, people, slot, seats and failed.traceId. No innerHTML, bypassSecurityTrust, eval, localStorage, cookie, Authorization header or absolute http(s) URL appears in book.ts, book.html or the book sub-components. The only 'http://' hit is the SVG xmlns attribute.",
+    "Switch navigates with router.navigate(['/book'], queryParams) to a route the app defines. The values are the server's smaller.id and the page's own start, end and attendees inputs. The target cannot be set from outside and it is not an open redirect. The availability read is built from a JSON-stringified local query. nudgeAsk checks the instants with Date.parse and the people count with Number.isInteger and a minimum of 1. The server validates everything again.",
+    "Committed trail since round 2: I searched findings/10-evidence.md, findings/10.json, the 10-evidence folder (logs, e2e.json, the error-context .md files, probe.log, qa-uicheck.txt), prompts 31-35, gates.log, the three verdicts, the f6 context files and tests/ratchet.rulings.txt. I looked for drive-letter and user-profile paths, AppData, worktree absolute paths, machine-name patterns, the OS user name, email addresses, and sk-, ghp_, github_pat_, PEM headers, JWT-shaped strings, Bearer literals, OPENAI_API_KEY with a value and connection-string passwords. There were none in any of them. The evidence logs use loopback 127.0.0.1 and ports only. The prompts say '.claude/worktrees/F6', a repo-relative path.",
+    "The npx-cache path with an AppData segment that earlier evidence folders (1, 4, 5, 9) hold at line 4 of e2e.json is not present in folder 10. I could not read the 24 diff PNGs as text. They are Playwright screenshots of the seeded demo app and I saw no reason they would carry a name. The new snapshot baselines are untracked in the working tree and not committed.",
+    "tests/ratchet.rulings.txt line 17 is new (the F6 admin-resource and booking baseline ruling). It names the operator by first name, as lines 1-16 do. This is not a machine name, OS user name, path or secret. The OS user name appears nowhere in the trail.",
+    "API1:2023 Out: no id route or list filter changed since round 2. The round-1 check stands.",
+    "API2:2023 Out: no auth, token or session code changed.",
+    "API3:2023 Out: no request or response record changed.",
+    "API4:2023 Out: no new list, search or assistant call. The new availability read is the existing GET /api/availability, called as before.",
+    "API5:2023 Out: no controller or role attribute changed. Round-1 S4 stays a Backlog P2.",
+    "API6:2023 Out: no write or quota flow changed. Switch navigates and books nothing.",
+    "API7:2023 Out: no outbound HTTP. Every call is a relative /api/... URL through the services.",
+    "API8:2023 Out: no Program.cs, header or error-handling change.",
+    "API9:2023 Out: no route added.",
+    "API10:2023 Out: the assistant is untouched. LLM01, LLM02, LLM05, LLM06 and LLM07 are Out because this is not F7.",
+    "Always list: no raw SQL, as no persistence code changed. No new package or project reference in anything I could see. No bundle secrets in src/Aries.Bookings.Web/src/app/features/bookings/book. No CORS change.",
+    "Round-1 P2s S2, S3 and S4 are unchanged and sit in docs/plans/build.plan.md Backlog as agreed. They are not repeated as findings."
+  ]
+}
