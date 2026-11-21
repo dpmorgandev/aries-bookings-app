@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "id": "F5/5",
+  "node": "F5",
+  "k": 5,
+  "rules": [
+    "CON-6",
+    "AUDIT-1"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1 (docs/trace/F5/verdicts/2-reviewer.json:31-39)",
+  "what_failed": "Expected: PUT /api/resources/{id}/constraints and PUT /api/resource-types/{type}/constraints store the set and answer 200 with the set they store. Each kind whose stored value changes gets one constraint.set or constraint.removed entry (api-contract C8.5, data-model C3, C8). Found: a CON-6 who-may-book whose required flag differs from the stored one only by surrounding whitespace counts as unchanged. PUT {requiredFlag:'driver'} over a stored 'driver ' saves nothing and writes no audit entry, yet answers 200 with 'driver'. The row keeps 'driver ', and the CON-6 check then refuses real drivers with 'is not marked as a driver'. A padded flag gets into storage in the first place because it is written exactly as sent. That happens on a first CON-6 save, or when any other kind in the PUT changes, since the whole set is replaced. The reply echoes the flag as sent, so it can also differ from what GET reads back. The same happens with an empty allowedRoles list, which the reply shows as [] while the row and GET hold null.",
+  "root_cause": "This is the same cause as F5/3. Whether a PUT changed anything is still decided on a normalised, lossy form of the value, not on the stored typed value. This time the lossy form is CON-6's flag. ConstraintSet.ChangesFrom (src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:62) counts a kind as changed only when SameValueAs is false. WhoMayBook.SameValueAs (src/Aries.Bookings.Domain/Constraints/Constraint.cs:88-91) compares NormalisedFlag. NormalisedFlag trims, and turns a blank flag into null (:95). StoredValue also prints the normalised flag (:83), so the audit before and after would be equal even if a change were found. But the flag has no single form anywhere else. The Api mapper passes the request's flag through untrimmed (src/Aries.Bookings.Api/Mappers/ConstraintContractMapper.cs:70-72). The Persistence mapper writes it to the row as given (src/Aries.Bookings.Persistence/Mappers/ConstraintMapper.cs:59) and reads it back as stored (:69). The rest of the domain reads the same field three different ways. The CON-6 check matches it untrimmed against the user's flags (src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:89). IsDriversOnly trims it (:118). The CON-10 words trim and lower-case it (src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:54). So 'driver ' and 'driver' compare as equal but are checked differently. What makes the wrong reply possible is that both use cases answer with the proposed set, not with what is stored. ConstraintService returns proposed whether or not anything was written (src/Aries.Bookings.Services/ConstraintService.cs:54 for the resource path, :90 for the type path, with the write guarded at :48 and :84). So whenever the equality is looser than the stored value, the 200 body differs from the row. Allowed roles show the same gap in a smaller form. The Persistence mapper stores an empty role set as null (ConstraintMapper.cs:58). The Api mapper sends an empty set back as [] (ConstraintContractMapper.cs:62). The fix for F5/3 (0507b21) did what its proposed_fix said for minutes, days and the window. Its criteria F5-3.1 to F5-3.4 cover only CON-1, CON-2 and CON-4 (tests/Aries.Bookings.Services.Tests/Constraints/ConstraintChangeDetectionTests.cs:23,49; tests/Aries.Bookings.Api.Tests/Constraints/ConstraintChangeDetectionEndpointTests.cs:26,51). No test pins CON-6's flag, or its roles in another order. The brief is not the cause. F5/3's proposed_fix lists 'who-may-book's roles and flag' among the stored values to compare. Prompt 19 says to compare 'typed values' (docs/trace/F5/prompts/19-api-builder.md:27-29). The trim was the builder's own normalisation.",
+  "root_cause_kind": "code",
+  "root_cause_key": "constraint-put-change-detected-by-con-10-words-not-typed-values",
+  "layer": "domain",
+  "files": [
+    "src/Aries.Bookings.Domain/Constraints/Constraint.cs:83",
+    "src/Aries.Bookings.Domain/Constraints/Constraint.cs:88",
+    "src/Aries.Bookings.Domain/Constraints/Constraint.cs:91",
+    "src/Aries.Bookings.Domain/Constraints/Constraint.cs:95",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs:62",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:89",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:118",
+    "src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs:54",
+    "src/Aries.Bookings.Api/Mappers/ConstraintContractMapper.cs:62",
+    "src/Aries.Bookings.Api/Mappers/ConstraintContractMapper.cs:72",
+    "src/Aries.Bookings.Persistence/Mappers/ConstraintMapper.cs:58",
+    "src/Aries.Bookings.Persistence/Mappers/ConstraintMapper.cs:59",
+    "src/Aries.Bookings.Services/ConstraintService.cs:54",
+    "src/Aries.Bookings.Services/ConstraintService.cs:90",
+    "tests/Aries.Bookings.Services.Tests/Constraints/ConstraintChangeDetectionTests.cs:23",
+    "tests/Aries.Bookings.Api.Tests/Constraints/ConstraintChangeDetectionEndpointTests.cs:51"
+  ],
+  "proposed_fix": "1. Give CON-6's value one canonical form, set once on the write path only. Where a request's who-may-book becomes a domain constraint, trim the required flag. An empty or whitespace-only flag becomes null, and an empty allowed-roles list becomes null. This is the incoming mapping in ConstraintContractMapper, or a domain factory that only the write path calls. Never normalise on read, so a padded row still reads back as it is stored. 2. Make WhoMayBook.SameValueAs compare exactly what is stored: allowed roles by their contents (null and empty treated alike, as the row stores them), and the flag by ordinal equality with no trimming. Remove NormalisedFlag. StoredValue must print the flag as stored, so before and after can never read equal for a real change. 3. Make the CON-6 check, IsDriversOnly and the CON-10 words all read that single stored value the same way, with no second trim in one place and none in another. 4. On both PUT paths, answer with the set as stored, not the proposed set echoed back. When nothing changed, that is the before set. When the set was written, it is the canonical set that was written. Then the 200 body equals the row and GET, whatever the equality decides. Keep one constraint.set or constraint.removed entry per changed kind and one SaveChangesAsync. Do not take on F5/6 (the type-scope audit entity id) here.",
+  "different_approach": "F5/3 (fixed in 0507b21) took the CON-10 words out of the change test and compared typed values per kind through Constraint.SameValueAs. It covered minutes, days and the window's days as a set. It did not hold for CON-6. The WhoMayBook override compares a trimmed flag that is neither the value stored nor the value checked, so the change test is still lossy. F5/3's criteria never touched CON-6, so nothing caught it. The reply still echoes the proposed set, so any loose equality shows up as a 200 body that differs from storage. Three things are different this time. First, CON-6's value is made canonical once, on write. Stored, compared, checked and described are then the same string, and no normalisation is left to make 'equal' mean less than 'stored the same'. Second, the 200 body is the stored set (before when nothing changed), not the request, so no future equality slip can make the reply differ from the row. Third, the criteria pin CON-6 itself: the flag against a padded stored row, roles in another order, and an empty role list. The earlier criteria only covered whole-number kinds.",
+  "acceptance": [
+    {
+      "id": "F5-5.1",
+      "rule_id": "CON-6",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres. A car has its own WhoMayBook row with allowed_roles null and required_flag 'driver ' (trailing space), inserted directly. A signed-in Admin. The count of constraint.set entries for that car has been taken",
+      "when": "The Admin sends PUT /api/resources/{car}/constraints with whoMayBook {\"allowedRoles\":null,\"requiredFlag\":\"driver\"}",
+      "then": "The response is 200 with whoMayBook.requiredFlag 'driver'. The car's WhoMayBook row now holds required_flag exactly 'driver'. GET /api/resources/{car}/constraints reads back 'driver'. The car's constraint.set count has gone up by exactly 1, with one CON-6 change whose before and after are not equal. At HEAD the row still holds 'driver ' and no entry is written",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-5.2",
+      "rule_id": "CON-6",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres. A car with no own rows under the Car type defaults, a signed-in Admin, and a Member who carries the flag 'driver'",
+      "when": "The Admin sends PUT /api/resources/{car}/constraints with whoMayBook {\"allowedRoles\":null,\"requiredFlag\":\" driver \"}, and the Member then books that car 2026-11-25 10:00–12:00 London (GMT) with 2 attendees",
+      "then": "The PUT answers 200. Its whoMayBook.requiredFlag equals the car's WhoMayBook row's required_flag and the requiredFlag that GET /api/resources/{car}/constraints reads back, and all three are 'driver'. The Member's booking is 201 with no CON-6 violation. At HEAD the row holds ' driver ' and the booking is 422 CON-6 'is not marked as a driver'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-5.3",
+      "rule_id": "AUDIT-1",
+      "effect": "tightens",
+      "given": "Services harness. Room Larch has its own WhoMayBook with allowed roles {Admin, Member} and no flag",
+      "when": "An Admin calls SetForResourceAsync for Larch with [WhoMayBook(allowed roles {Member, Admin}, no flag)], and then again with [WhoMayBook(allowed roles {Admin}, no flag)]",
+      "then": "The first call succeeds, UnitOfWork.SaveCount stays 0 and no audit entry is committed. The second call succeeds with SaveCount 1, and exactly one constraint.set entry is committed for Larch. Its CON-6 change has before naming Admin and Member and after naming only Admin, and the two are not equal",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F5-5.4",
+      "rule_id": "CON-6",
+      "effect": "tightens",
+      "given": "Api.Tests on real Postgres. A room with no own WhoMayBook row, and a signed-in Admin",
+      "when": "The Admin sends PUT /api/resources/{room}/constraints with whoMayBook {\"allowedRoles\":[],\"requiredFlag\":\"driver\"}",
+      "then": "The response is 200. Its whoMayBook.allowedRoles is the same as the value GET /api/resources/{room}/constraints reads back, and both are null, which is what the room's WhoMayBook row's allowed_roles holds. At HEAD the PUT answers [] while GET reads null",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "domain",
+    "services",
+    "api",
+    "constraints",
+    "con-6",
+    "audit-1",
+    "change-detection",
+    "value-equality",
+    "normalisation",
+    "api-contract-c8-5"
+  ],
+  "lesson": "Make each stored value canonical once on write, compare exactly what is stored with no further normalising, and answer a PUT with the stored set, never the request echoed back."
+}
