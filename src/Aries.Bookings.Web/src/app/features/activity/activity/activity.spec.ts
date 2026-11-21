@@ -108,6 +108,33 @@ describe('Activity', () => {
     expect(queryOf(sent[0].request)).toStrictEqual({ entityId: entries.forJordan.entityId });
   });
 
+  // F7 (assistant C7, AUDIT-3): search_activity navigates here with the filters it used (`userId, entityType, entityId,
+  // action, channel, from, to`, office dates; AssistantUiActionsTests), so the answer can be checked. The page reads
+  // every one the URL sets, asks the API for exactly those, and shows them in its filter.
+  it('AUDIT-3 · opened by the assistant at ?action=booking.cancelled&from=2026-11-16&to=2026-11-22, a Member’s read asks for exactly those', async () => {
+    await openAs('sam', '/activity?action=booking.cancelled&from=2026-11-16&to=2026-11-22');
+
+    const sent = reads();
+    expect(sent.length, 'GET /api/activity-entries requests').toBe(1);
+    expect(queryOf(sent[0].request)).toStrictEqual({ action: 'booking.cancelled', from: '2026-11-16', to: '2026-11-22' });
+    sent[0].flush(pageOf([entries.podCancelled]));
+    await s.settle();
+    expect(words(select('Action').selectedOptions[0]), 'the Action filter').toBe('Booking cancelled');
+    expect(s.control(filters(), 'From').value).toBe('16/11/2026');
+    expect(s.control(filters(), 'To').value).toBe('22/11/2026');
+  });
+
+  it('AUDIT-3 · an Admin opened by the assistant with a user, an entity, an action and a period asks for exactly those', async () => {
+    const room = entries.forJordan.entityId;
+    await openAs('priya', `/activity?userId=${ids.sam}&entityId=${room}&action=booking.cancelled&channel=Assistant&from=2026-11-16&to=2026-11-22`);
+
+    const sent = reads();
+    expect(sent.length, 'GET /api/activity-entries requests').toBe(1);
+    expect(queryOf(sent[0].request)).toStrictEqual({
+      userId: ids.sam, entityId: room, action: 'booking.cancelled', channel: 'Assistant', from: '2026-11-16', to: '2026-11-22',
+    });
+  });
+
   it('AUDIT-2 · an entity filter from the link is kept when another filter is chosen: entityId and channel=Ui', async () => {
     await openAs('priya', `/activity?entityId=${entries.forJordan.entityId}`);
     await answer();

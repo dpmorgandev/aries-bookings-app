@@ -1,3 +1,4 @@
+using Aries.Bookings.Api.Assistant;
 using Aries.Bookings.Api.Auth;
 using Aries.Bookings.Api.Configuration;
 using Aries.Bookings.Api.Errors;
@@ -28,6 +29,8 @@ services.AddScoped<IConstraintService, ConstraintService>();
 services.AddScoped<ICateringService, CateringService>();
 services.AddScoped<IUtilisationService, UtilisationService>();
 services.AddScoped<IActivityService, ActivityService>();
+services.AddScoped<IAssistantMessagesService, AssistantMessagesService>();
+services.AddAssistant();
 
 services.AddDemoAndSeedOptions();
 services.AddAuth();
@@ -53,6 +56,9 @@ services.Configure<ForwardedHeadersOptions>(options =>
 });
 
 var app = builder.Build();
+
+// Architecture C10: a daily cap below 1 stops the app at boot, not at the first message. The key itself is optional (AGENT-6).
+_ = app.Services.GetRequiredService<AssistantOptions>();
 
 // Architecture C11: migrate (and seed) before the app listens, so /health can't pass on a half-migrated database.
 var seed = app.Services.GetRequiredService<IOptions<SeedOptions>>().Value;

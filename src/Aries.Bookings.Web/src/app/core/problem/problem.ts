@@ -19,6 +19,8 @@ export interface Alternative {
 
 export interface ApiProblem {
   status: number;
+  /** The problem's `type` (`/problems/assistant-daily-cap`): how a 429 or a 409 is told from another of its status. */
+  type?: string;
   title: string;
   detail?: string;
   ruleId?: string;
@@ -29,6 +31,8 @@ export interface ApiProblem {
   /** A block's 409 (api-contract C8.3): the bookings the block would cancel. */
   clashingBookings: Booking[];
   errors: Record<string, string[]>;
+  /** A 429's `Retry-After`, in whole seconds (web-architecture C7: "Too many tries, wait N s"). */
+  retryAfterSeconds?: number;
 }
 
 type Body = Record<string, unknown>;
@@ -68,11 +72,22 @@ function conflictOf(body: Body): ApiProblem['conflict'] {
   return start && end ? { start, end } : undefined;
 }
 
+/** The seconds a refused call says to wait (`Retry-After`), when it gives a whole number of them. */
+function retryAfterOf(err: HttpErrorResponse): number | undefined {
+  const header = err.headers?.get('Retry-After') ?? null;
+  const seconds = header === null || header.trim() === '' ? Number.NaN : Number(header);
+  return Number.isInteger(seconds) && seconds >= 0 ? seconds : undefined;
+}
+
 /** Missing arrays (`alternatives`, `clashingBookings`) and maps become empty; a 422 with one violation and no `violations[]` gets one built from the
  * top-level `ruleId` and `detail`; a non-JSON body becomes `{ status, title: 'Something went wrong' }`. */
 export function toProblem(err: HttpErrorResponse): ApiProblem {
   const body: unknown = err.error;
-  if (!isJsonObject(body)) return { status: err.status, title: NOT_A_PROBLEM, violations: [], alternatives: [], clashingBookings: [], errors: {} };
+  const retryAfterSeconds = retryAfterOf(err);
+  if (!isJsonObject(body)) {
+    const bare: ApiProblem = { status: err.status, title: NOT_A_PROBLEM, violations: [], alternatives: [], clashingBookings: [], errors: {} };
+    return retryAfterSeconds === undefined ? bare : { ...bare, retryAfterSeconds };
+  }
 
   const problem: ApiProblem = {
     status: err.status,
@@ -83,6 +98,9 @@ export function toProblem(err: HttpErrorResponse): ApiProblem {
     errors: errorsOf(body),
   };
   const [detail, ruleId, traceId, conflict] = [text(body['detail']), text(body['ruleId']), text(body['traceId']), conflictOf(body)];
+  const type = text(body['type']);
+  if (type !== undefined) problem.type = type;
+  if (retryAfterSeconds !== undefined) problem.retryAfterSeconds = retryAfterSeconds;
   if (detail !== undefined) problem.detail = detail;
   if (ruleId !== undefined) problem.ruleId = ruleId;
   if (traceId !== undefined) problem.traceId = traceId;

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F7",
+  "round": 2,
+  "head_sha": "8be6e2efb2be7c7eb1439c5f442d9bd55019478c",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "Scope: the diff f2bc9f3..a3aaa54 plus the trail committed since. HEAD is 8be6e2e, which adds only trace files on top of the packet commit a3aaa54. I could not run git here. I read each changed file at HEAD and the Persistence and Api code they touch. The production change is one line in ConstraintRecordConfiguration.cs:28, a ReplaceLineEndings call on a constant SQL string, plus the snapshot and two Designer literals changed from CRLF to LF. The new tests are ModelSqlLineEndingTests.cs and OpenApiAssistantTests.cs.",
+    "API8:2023 In: the model, snapshot and migration SQL are all fixed constants with no request data. A grep of src for FromSqlRaw, ExecuteSqlRaw, SqlQueryRaw, AddCors and UseCors found nothing. The test connection string (ModelSqlLineEndingTests.cs:33) points at a reserved .invalid host with no password and is never opened.",
+    "API9:2023 In: OpenApiAssistantTests.cs asserts the five assistant routes and their statuses in /openapi/v1.json. AssistantController.cs declares exactly those routes under api/assistant with ProducesResponseType and problem+json for the refusals, and has no AllowAnonymous. The status route does not declare 503. The rejection route does not declare 422. No debug or test-only route was added.",
+    "API1:2023 Out: no route, id or list changed since round 1. API2:2023 Out: no auth, token or Program.cs change. API3:2023 Out: no request or response shape changed. API4:2023 Out: no list, search or assistant call changed. API5:2023 Out: no admin capability or toolset change. API6:2023 Out: no booking, quota or confirmation code changed. API7:2023 Out: no outbound call added. API10:2023 Out: the adapter and tool handlers are unchanged since round 1.",
+    "LLM01, LLM02, LLM05, LLM06, LLM07:2025 Out: no assistant adapter, tool, instructions, status, UI action or web code changed since round 1 (which passed). Only a persistence line-ending fix, tests and trace files are new.",
+    "Always, secrets: a grep over docs/trace/F7, docs/context/20261121-195108-f7-review-1-findings.md and docs/plans/build.plan.md for sk- keys, ghp_, github_pat_, PEM headers, connection-string passwords and JWT-like literals found none. The only hits are two prose sentences in packet-2.md:2415 and verdicts/1-security.json:90 that name those patterns as searched for.",
+    "Always, local data: a grep of the new trail files (verdicts, findings 1 and 2, 1-evidence.md, prompts 14-19, gates.log, packet-2.md, the context file, the Backlog) for drive-letter or user-profile paths, a machine name, an OS user name, home directories and personal email found none. The only other hits are Claude-Session URLs in commit trailers and public openai.com URLs in packet-1.md, which are not private.",
+    "Always, web and bundle: no file under src/Aries.Bookings.Web changed in this range, so the XSS-sink, token-storage and bundle checks have nothing new. Packages: no package or project reference change in the range.",
+    "Raw SQL: migrationBuilder and EF model SQL here are constants only. The new tests build no SQL."
+  ]
+}

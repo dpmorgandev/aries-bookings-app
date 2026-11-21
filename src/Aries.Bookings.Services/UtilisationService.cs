@@ -17,6 +17,11 @@ public sealed class UtilisationService(IResourceRepository resources, IConstrain
 
     public async Task<Result<IReadOnlyList<UtilisationReport>>> GetAsync(Actor actor, UtilisationQuery query, CancellationToken ct)
     {
+        if (actor.ForbiddenAdminRead() is { } forbidden)
+        {
+            return Result<IReadOnlyList<UtilisationReport>>.Failure(forbidden);
+        }
+
         var loaded = await LoadAsync(query, RuleIds.Util1, ct);
         return loaded.IsSuccess
             ? Result<IReadOnlyList<UtilisationReport>>.Success(
@@ -26,6 +31,11 @@ public sealed class UtilisationService(IResourceRepository resources, IConstrain
 
     public async Task<Result<UtilisationInsights>> GetInsightsAsync(Actor actor, UtilisationQuery query, CancellationToken ct)
     {
+        if (actor.ForbiddenAdminRead() is { } forbidden)
+        {
+            return Result<UtilisationInsights>.Failure(forbidden);
+        }
+
         var loaded = await LoadAsync(query, RuleIds.Util3, ct);
         return loaded.IsSuccess
             ? Result<UtilisationInsights>.Success(UtilisationCalculator.Insights(loaded.Value.Usages, loaded.Value.From, loaded.Value.To))

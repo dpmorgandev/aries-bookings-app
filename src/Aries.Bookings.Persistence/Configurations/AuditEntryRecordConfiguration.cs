@@ -28,6 +28,11 @@ internal sealed class AuditEntryRecordConfiguration : IEntityTypeConfiguration<A
             .HasForeignKey(entry => entry.OnBehalfOfUserId)
             .HasConstraintName("fk_audit_entries_on_behalf_of")
             .OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<AssistantMessageRecord>()
+            .WithMany()
+            .HasForeignKey(entry => entry.AssistantMessageId)
+            .HasConstraintName("fk_audit_entries_assistant_message")
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(entry => entry.OccurredAt).IsDescending(true).HasDatabaseName("ix_audit_entries_occurred_at");
         builder.HasIndex(entry => new { entry.ActorUserId, entry.OccurredAt })
             .IsDescending(false, true)

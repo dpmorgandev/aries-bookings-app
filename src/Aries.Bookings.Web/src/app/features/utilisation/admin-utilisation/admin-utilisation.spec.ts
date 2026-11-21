@@ -1,4 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { UiFollowStore } from '../../../core/follow/ui-follow.store';
 import { sessionOf, users } from '../../../../testing/f5-constraints';
 import { PERIOD, allResources, ids, roomInsights, utilisation, weekendInsights, weekendRows } from '../../../../testing/f6-utilisation';
 import { cellOf, choose, controlNamed, isGet, queryOf, rowNames } from '../../../../testing/requests';
@@ -274,5 +276,80 @@ describe('AdminUtilisation', () => {
     expect(cellOf(bars, { name: '11:00' }, 'Thu')).toBe('16.75');
     expect(cellOf(bars, { name: '08:00' }, 'Mon')).toBe('4');
     expect(cellOf(bars, { name: '11:00' }, 'Wed')).toBe('15');
+  });
+
+  // --- F7: AGENT-5 (assistant C7; the signed ready state's ask-assistant region) -------------------------------------
+  // The assistant's utilisation tools navigate here with `?from=&to=&type=` (office dates, AssistantUiActionsTests), and
+  // the screen reads that period. The ask-assistant region ("Ask the assistant about this period") is signed in ready
+  // only (F6/10): not while the figures load, not on a failed read, not for an empty period. Pressed, it hands the
+  // follow store a question naming the period on screen, in UK form, and opens the panel; it sends nothing itself.
+  const askRegion = () => s.region('ask-assistant');
+  const ASK = /^Ask the assistant about this period$/;
+
+  it('AGENT-5 · opened by the assistant at ?from=2026-11-02&to=2026-11-29&type=Room, both reads ask for exactly that period and type', async () => {
+    await open('/admin/utilisation?from=2026-11-02&to=2026-11-29&type=Room');
+
+    const tableReads = backend.match(isGet(TABLE));
+    const insightReads = backend.match(isGet(INSIGHTS));
+    expect(tableReads.length, 'GET /api/utilisation requests').toBe(1);
+    expect(queryOf(tableReads[0].request)).toStrictEqual({ from: '2026-11-02', to: '2026-11-29', type: 'Room' });
+    expect(insightReads.length, 'GET /api/utilisation/insights requests').toBe(1);
+    expect(queryOf(insightReads[0].request)).toStrictEqual({ from: '2026-11-02', to: '2026-11-29', type: 'Room' });
+    tableReads.forEach((r) => r.flush(utilisation));
+    insightReads.forEach((r) => r.flush(roomInsights));
+    await s.settle();
+    expect(s.control(filter(), 'From').value).toBe('02/11/2026');
+    expect(s.control(filter(), 'To').value).toBe('29/11/2026');
+  });
+
+  it('AGENT-5 · Ask the assistant about this period opens the panel with a question naming 26/10/2026 and 22/11/2026, and sends nothing', async () => {
+    await open();
+    await answer();
+
+    s.button(askRegion(), ASK).click();
+    await s.settle();
+
+    const follow = TestBed.inject(UiFollowStore);
+    expect(follow.panelOpen(), 'the panel').toBe(true);
+    const question = follow.draft() ?? '';
+    expect(question, 'the question').toContain(PERIOD.fromShown);
+    expect(question, 'the question').toContain(PERIOD.toShown);
+    expect(backend.match((r) => r.url.startsWith('/api/assistant/')).length, 'assistant calls').toBe(0);
+  });
+
+  it('AGENT-5 · F6/10 · ask-assistant is not drawn while the figures load, and is once they are in', async () => {
+    await open();
+    expect(askRegion(), 'ask-assistant while loading').toBeNull();
+
+    await answer();
+
+    expect(s.buttons(askRegion(), ASK).length, 'ask-assistant once ready').toBe(1);
+  });
+
+  it('AGENT-5 · F6/10 · ask-assistant is not drawn for a failed read, and is once Load utilisation again brings the figures', async () => {
+    await open();
+    for (const r of backend.match(isGet(TABLE))) r.flush({ type: '/problems/server-error', title: 'Something went wrong', status: 500, traceId: '00-f6-util-500' }, { status: 500, statusText: 'Server Error' });
+    for (const r of backend.match(isGet(INSIGHTS))) r.flush(roomInsights);
+    await s.settle();
+    expect(askRegion(), 'ask-assistant on a failed read').toBeNull();
+
+    s.button(tableRegion(), /^Load utilisation again$/).click();
+    await s.settle();
+    await answer();
+
+    expect(s.buttons(askRegion(), ASK).length, 'ask-assistant once ready').toBe(1);
+  });
+
+  it('AGENT-5 · F6/10 · ask-assistant is not drawn for an empty period (21/11–22/11/2026), and is once a period with figures is shown', async () => {
+    await open();
+    await answer();
+    await changePeriod('21/11/2026', '22/11/2026');
+    await answer(weekendRows, weekendInsights);
+    expect(askRegion(), 'ask-assistant for an empty period').toBeNull();
+
+    await changePeriod(PERIOD.fromShown, PERIOD.toShown);
+    await answer();
+
+    expect(s.buttons(askRegion(), ASK).length, 'ask-assistant once ready').toBe(1);
   });
 });

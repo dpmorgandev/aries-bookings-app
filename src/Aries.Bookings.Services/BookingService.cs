@@ -77,88 +77,34 @@ public sealed class BookingService(
 
     public async Task<Result<BookingView>> CreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
     {
-        var now = clock.GetUtcNow();
-        if (await users.ActiveUserAsync(actor, ct) is not { } maker)
-        {
-            return Result<BookingView>.Failure(ActorChecks.Deactivated);
-        }
-
-        var forUser = await writes.ForUserAsync(actor, maker, details.ForUserId, ct);
-        if (!forUser.IsSuccess)
-        {
-            return Result<BookingView>.Failure([.. forUser.Violations]);
-        }
-
-        if (await resources.GetByIdAsync(resourceId, ct) is not { } resource)
-        {
-            return UnknownResource<BookingView>(resourceId);
-        }
-
-        var item = await catering.FindItemAsync(details.Catering, ct);
-        if (details.Catering is not null && item is null)
-        {
-            return UnknownItem<BookingView>(details.Catering.ItemId);
-        }
-
-        var writing = new Writing(actor, maker, forUser.Value, resource, null, item, details, now);
-        return await UnderUserLockAsync(writing, PlaceAsync, ct);
+        var writing = await BeginCreateAsync(actor, resourceId, details, ct);
+        return writing.IsSuccess
+            ? await UnderUserLockAsync(writing.Value, (placing, token) => PlaceAsync(placing, writes.CommitAsync, token), ct)
+            : Result<BookingView>.Failure([.. writing.Violations]);
     }
 
     public async Task<Result<BookingView>> ChangeAsync(Actor actor, Guid id, BookingDetails details, CancellationToken ct)
     {
-        var now = clock.GetUtcNow();
-        if (await users.ActiveUserAsync(actor, ct) is not { } maker)
-        {
-            return Result<BookingView>.Failure(ActorChecks.Deactivated);
-        }
-
-        var current = await bookings.GetByIdAsync(id, ct);
-        if (current is null)
-        {
-            return BookingWrites.UnknownBooking<BookingView>(id);
-        }
-
-        if (!MayAct(actor, current.Booking))
-        {
-            return Result<BookingView>.Failure(NotYoursToAct("change"));
-        }
-
-        var item = await catering.FindItemAsync(details.Catering, ct);
-        if (details.Catering is not null && item is null)
-        {
-            return UnknownItem<BookingView>(details.Catering.ItemId);
-        }
-
-        var forUser = (current.Booking.ForUserId is { } forUserId ? await users.GetByIdAsync(forUserId, ct) : null) ?? maker;
-        var writing = new Writing(actor, maker, forUser, current.Resource, current, item, details, now);
-        return await UnderUserLockAsync(writing, ReplaceAsync, ct);
+        var writing = await BeginChangeAsync(actor, id, details, ct);
+        return writing.IsSuccess
+            ? await UnderUserLockAsync(writing.Value, (replacing, token) => ReplaceAsync(replacing, writes.CommitAsync, token), ct)
+            : Result<BookingView>.Failure([.. writing.Violations]);
     }
 
     public async Task<Result<BookingView>> CancelAsync(Actor actor, Guid id, string? reason, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        if (await users.ActiveUserAsync(actor, ct) is not { } user)
+        var asked = await BeginCancelAsync(actor, id, reason, now, ct);
+        if (!asked.IsSuccess)
         {
-            return Result<BookingView>.Failure(ActorChecks.Deactivated);
+            return Result<BookingView>.Failure([.. asked.Violations]);
         }
 
-        var current = await bookings.GetByIdAsync(id, ct);
-        if (current is null)
-        {
-            return BookingWrites.UnknownBooking<BookingView>(id);
-        }
-
-        var cancelled = current.Booking.Cancel(actor.UserId, actor.Role, reason, now);
-        if (!cancelled.IsSuccess)
-        {
-            return Result<BookingView>.Failure([.. cancelled.Violations]);
-        }
-
-        StageCancellation(actor, current.Booking, cancelled.Value, now);
-        var cateringView = await catering.CancelWithBookingAsync(
-            actor, id, current.Booking.ResourceId, cancelled.Value.CancellationReason, now, ct);
+        var (user, current, cancelled) = asked.Value;
+        StageCancellation(actor, current.Booking, cancelled, now);
+        var cateringView = await catering.CancelWithBookingAsync(actor, id, current.Booking.ResourceId, cancelled.CancellationReason, now, ct);
         await unitOfWork.SaveChangesAsync(ct);
-        return Result<BookingView>.Success(current with { Booking = cancelled.Value, CancelledBy = BookingWrites.Summary(user), Catering = cateringView ?? current.Catering });
+        return Result<BookingView>.Success(current with { Booking = cancelled, CancelledBy = BookingWrites.Summary(user), Catering = cateringView ?? current.Catering });
     }
 
     public Task<Result<BookingView>> ApproveAsync(Actor actor, Guid id, string? reason, CancellationToken ct) =>
@@ -166,6 +112,28 @@ public sealed class BookingService(
 
     public Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct) =>
         writes.DecideAsync(actor, id, "rejected", (booking, now) => booking.Reject(actor.UserId, now), reason, ct);
+
+    public async Task<Result<BookingView>> PreviewCreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
+    {
+        var writing = await BeginCreateAsync(actor, resourceId, details, ct);
+        return writing.IsSuccess
+            ? await PlaceAsync(writing.Value, writes.PreviewAsync, ct)
+            : Result<BookingView>.Failure([.. writing.Violations]);
+    }
+
+    public async Task<Result<BookingView>> PreviewChangeAsync(Actor actor, Guid id, BookingDetails details, CancellationToken ct)
+    {
+        var writing = await BeginChangeAsync(actor, id, details, ct);
+        return writing.IsSuccess
+            ? await ReplaceAsync(writing.Value, writes.PreviewAsync, ct)
+            : Result<BookingView>.Failure([.. writing.Violations]);
+    }
+
+    public async Task<Result<BookingView>> PreviewCancelAsync(Actor actor, Guid id, string? reason, CancellationToken ct)
+    {
+        var asked = await BeginCancelAsync(actor, id, reason, clock.GetUtcNow(), ct);
+        return asked.IsSuccess ? Result<BookingView>.Success(asked.Value.Current) : Result<BookingView>.Failure([.. asked.Violations]);
+    }
 
     public async Task<Result<IReadOnlyList<AvailableResource>>> SearchAvailabilityAsync(
         Actor actor, AvailabilityQuery query, CancellationToken ct)
@@ -295,7 +263,89 @@ public sealed class BookingService(
         return result;
     }
 
-    private async Task<Result<BookingView>> PlaceAsync(Writing writing, CancellationToken ct)
+    /// <summary>What a create or change does once its own checks are done: <see cref="BookingWrites.CommitAsync"/> saves, <see cref="BookingWrites.PreviewAsync"/> only answers.</summary>
+    private delegate Task<Result<BookingView>> Finish(
+        Writing writing, Result<Booking> booking, CateringPlan plan, AskedSlot asked, CancellationToken ct);
+
+    private sealed record Cancelling(User User, BookingView Current, Booking Cancelled);
+
+    /// <summary>The checks a create and its preview share: the actor, who it is for (BOOK-10), the resource and the catering item.</summary>
+    private async Task<Result<Writing>> BeginCreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        if (await users.ActiveUserAsync(actor, ct) is not { } maker)
+        {
+            return Result<Writing>.Failure(ActorChecks.Deactivated);
+        }
+
+        var forUser = await writes.ForUserAsync(actor, maker, details.ForUserId, ct);
+        if (!forUser.IsSuccess)
+        {
+            return Result<Writing>.Failure([.. forUser.Violations]);
+        }
+
+        if (await resources.GetByIdAsync(resourceId, ct) is not { } resource)
+        {
+            return UnknownResource<Writing>(resourceId);
+        }
+
+        var item = await catering.FindItemAsync(details.Catering, ct);
+        return details.Catering is not null && item is null
+            ? UnknownItem<Writing>(details.Catering.ItemId)
+            : Result<Writing>.Success(new Writing(actor, maker, forUser.Value, resource, null, item, details, now));
+    }
+
+    /// <summary>The checks a change and its preview share: the actor, the booking, BOOK-4's ownership and the catering item.</summary>
+    private async Task<Result<Writing>> BeginChangeAsync(Actor actor, Guid id, BookingDetails details, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        if (await users.ActiveUserAsync(actor, ct) is not { } maker)
+        {
+            return Result<Writing>.Failure(ActorChecks.Deactivated);
+        }
+
+        var current = await bookings.GetByIdAsync(id, ct);
+        if (current is null)
+        {
+            return BookingWrites.UnknownBooking<Writing>(id);
+        }
+
+        if (!MayAct(actor, current.Booking))
+        {
+            return Result<Writing>.Failure(NotYoursToAct("change"));
+        }
+
+        var item = await catering.FindItemAsync(details.Catering, ct);
+        if (details.Catering is not null && item is null)
+        {
+            return UnknownItem<Writing>(details.Catering.ItemId);
+        }
+
+        var forUser = (current.Booking.ForUserId is { } forUserId ? await users.GetByIdAsync(forUserId, ct) : null) ?? maker;
+        return Result<Writing>.Success(new Writing(actor, maker, forUser, current.Resource, current, item, details, now));
+    }
+
+    /// <summary>The checks a cancellation and its preview share: the actor, the booking, and BOOK-4's rules in the domain's <c>Cancel</c>.</summary>
+    private async Task<Result<Cancelling>> BeginCancelAsync(Actor actor, Guid id, string? reason, DateTimeOffset now, CancellationToken ct)
+    {
+        if (await users.ActiveUserAsync(actor, ct) is not { } user)
+        {
+            return Result<Cancelling>.Failure(ActorChecks.Deactivated);
+        }
+
+        var current = await bookings.GetByIdAsync(id, ct);
+        if (current is null)
+        {
+            return BookingWrites.UnknownBooking<Cancelling>(id);
+        }
+
+        var cancelled = current.Booking.Cancel(actor.UserId, actor.Role, reason, now);
+        return cancelled.IsSuccess
+            ? Result<Cancelling>.Success(new Cancelling(user, current, cancelled.Value))
+            : Result<Cancelling>.Failure([.. cancelled.Violations]);
+    }
+
+    private async Task<Result<BookingView>> PlaceAsync(Writing writing, Finish finish, CancellationToken ct)
     {
         var (_, maker, forUser, resource, _, _, details, now) = writing;
         var held = await bookings.ListActiveFutureForUserOfTypeAsync(forUser.Id, resource.TypeCode, now, ct);
@@ -304,10 +354,10 @@ public sealed class BookingService(
         var created = Booking.Create(id, resource, forUser, maker.Id, details.Start, details.End, details.Attendees, details.Title, rules, held, now);
         var plan = await catering.PlanAsync(null, id, resource, details.Start, details.Catering, writing.Item, now, ct);
         var asked = new AskedSlot(resource, forUser, details.Start, details.End, details.Attendees, id, held);
-        return await writes.CommitAsync(writing, created, plan, asked, ct);
+        return await finish(writing, created, plan, asked, ct);
     }
 
-    private async Task<Result<BookingView>> ReplaceAsync(Writing writing, CancellationToken ct)
+    private async Task<Result<BookingView>> ReplaceAsync(Writing writing, Finish finish, CancellationToken ct)
     {
         var (_, _, forUser, resource, current, _, details, now) = writing;
         var held = await bookings.ListActiveFutureForUserOfTypeAsync(forUser.Id, resource.TypeCode, now, ct);
@@ -321,7 +371,7 @@ public sealed class BookingService(
         var existing = await catering.ActiveOrderAsync(current.Booking.Id, ct);
         var plan = await catering.PlanAsync(existing, current.Booking.Id, resource, details.Start, details.Catering, writing.Item, now, ct);
         var asked = new AskedSlot(resource, forUser, details.Start, details.End, details.Attendees, current.Booking.Id, held);
-        return await writes.CommitAsync(writing, changed, plan, asked, ct);
+        return await finish(writing, changed, plan, asked, ct);
     }
 
     private void StageCancellation(Actor actor, Booking before, Booking cancelled, DateTimeOffset now)

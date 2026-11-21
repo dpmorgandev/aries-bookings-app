@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "id": "F7/2",
+  "node": "F7",
+  "k": 2,
+  "rules": [
+    "API-1",
+    "AGENT-1",
+    "AGENT-3",
+    "AGENT-6"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R2",
+  "what_failed": "api-contract C10.2 requires a route-table test that reads /openapi/v1.json and checks every C8 route and its statuses. C8.9 lists five assistant routes: status, conversations, messages, confirmation and rejection. At HEAD no test checks any of them in the OpenAPI document. Every earlier node added such a test for its routes: OpenApiDocumentTests, OpenApiUsersAndResourcesTests, OpenApiBookingsTests, OpenApiConstraintsTests and OpenApiUtilisationAndActivityTests. F7 added none, so a wrong or missing status on an assistant route would go unnoticed.",
+  "root_cause": "R2 is real, and the gap is in the brief. The contract is clear and the code declares the statuses. (1) The contract: api-contract.md:293 (C10.2) says a route-table test reads /openapi/v1.json and asserts every C8 route with its statuses. api-contract.md:261-263 (C8.9) names the five assistant routes. api-contract.md:171-172 (C7) says controllers declare [ProducesResponseType] for each status they return. assistant.md:116-120 (C6) gives each route's statuses: status 200/401; conversations 201/503; messages 200/400/404/409/429/503; confirmation 200/400/404/409/422; rejection 200/404/409. (2) The code: AssistantController.cs:28-30, :34-37, :49-57, :88-96 and :104-108 declare those statuses, with 401 on each and ProblemCatalog.MediaType on the problem statuses. The builder brief asked for this at 06-api-builder.md:78 ('Update the OpenAPI route statuses and each new action's [ProducesResponseType] list') and carried lesson F3/12 at :88. (3) The test: none of the five tests/Aries.Bookings.Api.Tests/Platform/OpenApi*.cs, Constraints/OpenApiConstraintsTests.cs or Utilisation/OpenApiUtilisationAndActivityTests.cs mentions /api/assistant. The only tests that name /api/assistant are the endpoint tests under tests/Aries.Bookings.Api.Tests/Assistant/, and none of them reads the OpenAPI document. (4) The brief: the red brief for the API side, docs/trace/F7/prompts/01-api-tester.md:31-33, limits the tester's api-contract reading to 'C1-C5 errors and status table incl. 429 and 503, C8.9 assistant routes, C9 shapes, the Idempotency-Key rule'. That leaves out C7 and C10. Its in-scope list at :36-52 never mentions the OpenAPI document. Its lessons at :66-72 carry F5/6, F5/5, F5/3, F4/9 and F4/2 but drop F3/12. Earlier red briefs for the API side did carry it: F4/prompts/01-api-tester.md:88 and F5/prompts/03-api-tester.md:32 and :39. So the tester was never told to write the test, the builder was told to write only the attributes, and the gap went through. This is the same cause as F3/12 (new-problem-status-not-carried-to-openapi-declaration-and-route-table-test): a tester brief that sets a route's statuses leaves out C10.2 and the route-table test file. One more point: F3/12's lesson begins 'When a fix adds or removes a status'. That wording reads as if it applies only to fix rounds, so it is easy to drop from a node's first red brief that adds whole new routes, which is what happened here. Because the attributes already match C6, the new test is expected to pass at HEAD. It is a guard, not a red test.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "new-problem-status-not-carried-to-openapi-declaration-and-route-table-test",
+  "layer": "tests",
+  "files": [
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:28",
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:34",
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:49",
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:88",
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:104",
+    "docs/contracts/api-contract.md:171",
+    "docs/contracts/api-contract.md:261",
+    "docs/contracts/api-contract.md:293",
+    "docs/contracts/assistant.md:116",
+    "docs/contracts/assistant.md:120",
+    "tests/Aries.Bookings.Api.Tests/Utilisation/OpenApiUtilisationAndActivityTests.cs:51",
+    "docs/trace/F7/prompts/01-api-tester.md:31",
+    "docs/trace/F7/prompts/01-api-tester.md:66",
+    "docs/trace/F7/prompts/06-api-builder.md:78",
+    "docs/trace/F7/prompts/06-api-builder.md:88"
+  ],
+  "proposed_fix": "1. Tests layer, API side. Add one route-table test class for the assistant routes, for example tests/Aries.Bookings.Api.Tests/Assistant/OpenApiAssistantTests.cs. Follow the pattern of OpenApiUtilisationAndActivityTests: fetch /openapi/v1.json through ApiFactory, then check the path, the method and the declared response codes. Its assertion helper must take the HTTP method as a parameter, because four of the five routes are POST. Assert the statuses in assistant C6 plus the 401 from api-contract C1-C5 for each route, and assert application/problem+json content on the key problem statuses. Add two over-declaration guards. GET /api/assistant/status must not declare 503, because the status route answers 200 enabled:false without a key (AGENT-6). The rejection route must not declare 422. Give each test [Trait(\"Rule\", \"API-1\")] plus the AGENT rule it serves. These tests are expected to pass at HEAD, because AssistantController already declares the statuses. The tester lists them in the notes as guards, the way earlier briefs allowed. 2. No production change. Change the controller only if one of these assertions fails, and then change only the attribute that is missing. 3. Brief: the red brief for this round must name api-contract C7 and C10.2 and the new test file. Later red briefs for the API side that add routes must carry F3/12 even when the round is not a fix. No contract change is needed: C7, C8.9, C10.2 and assistant C6 already say all of this.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F7-2.1",
+      "rule_id": "AGENT-6",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres, no OpenAI key set)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/assistant/status'].get.responses",
+      "then": "the responses include 200 and 401, the 401 has application/problem+json content, and the responses do not include 503. The status route answers 200 enabled:false when no key is set, as assistant C6 and C8.2 require.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F7-2.2",
+      "rule_id": "AGENT-6",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/assistant/conversations'].post.responses",
+      "then": "the responses include 201, 401 and 503, and the 503 has application/problem+json content (/problems/assistant-unavailable, assistant C6 and C8.2)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F7-2.3",
+      "rule_id": "AGENT-1",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/assistant/conversations/{id}/messages'].post.responses",
+      "then": "the responses include 200, 400, 401, 404, 409, 429 and 503. The 400, 409, 429 and 503 each have application/problem+json content (assistant C6: empty or over-1,000-character text, turn limit, rate limit or daily cap, model unavailable).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F7-2.4",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/assistant/proposals/{id}/confirmation'].post.responses",
+      "then": "the responses include 200, 400, 401, 404, 409 and 422. The 409 and 422 have application/problem+json content (AGENT-3 no longer open, booking BOOK-1 409 or 422, the idempotency 409/422 of api-contract C11).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F7-2.5",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "The API is running at HEAD (ApiFactory, real Postgres)",
+      "when": "a client sends GET /openapi/v1.json and reads paths['/api/assistant/proposals/{id}/rejection'].post.responses",
+      "then": "the responses include 200, 401, 404 and 409, the 409 has application/problem+json content, and the responses do not include 422 (assistant C6 lists only 404 and 409 AGENT-3 as refusals)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F7/prompts/01-api-tester.md",
+    "what_was_missing": "The red brief for the API side limited the api-contract reading to C1-C5, C8.9, C9 and the Idempotency-Key rule (01-api-tester.md:31-33). It left out C7 (controller declarations) and C10.2 (the OpenAPI route-table test). Its in-scope list (:36-52) never mentions the OpenAPI document. It dropped lesson F3/12 from its lessons (:66-72), even though the builder brief carried both the instruction and the lesson (06-api-builder.md:78, :88), and so had F4/prompts/01-api-tester.md:88 and F5/prompts/03-api-tester.md:39. The brief needed a line telling the tester to add a C10.2 route-table test for the five C8.9 assistant routes, checking assistant C6's statuses plus 401, in a named OpenApi test file. The orchestrator should carry F3/12 into any red brief that adds routes, not only into fix rounds."
+  },
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "tests",
+    "openapi",
+    "route-table",
+    "c7",
+    "c10-2",
+    "api-1",
+    "assistant",
+    "brief",
+    "status-codes"
+  ],
+  "lesson": "In every red brief for the API side that adds a route or changes a route's statuses, name api-contract C10.2 and the OpenApi route-table test file for the tester, not only the [ProducesResponseType] list for the builder."
+}

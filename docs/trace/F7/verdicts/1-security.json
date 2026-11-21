@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F7",
+  "round": 1,
+  "head_sha": "f2bc9f3001ac725a963dfbca839d7c8d7d23cc70",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API7:2023",
+    "API8:2023",
+    "API9:2023",
+    "API10:2023",
+    "LLM01:2025",
+    "LLM02:2025",
+    "LLM05:2025",
+    "LLM06:2025",
+    "LLM07:2025"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantStore.cs",
+      "line": 18,
+      "what": "POST /api/assistant/conversations has no per-user cap and no rate limit. Each call adds an in-memory conversation held up to 2 hours.",
+      "why": "A signed-in user can grow server memory without limit on a one-instance deployment. The message limits (assistant C9) do not cover starting conversations. Hardening only."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API6:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs",
+      "line": 19,
+      "what": "Confirm and reject check Pending, then run the write, then set the status. The check and the status change are not one step, so two simultaneous confirmations both pass.",
+      "why": "Assistant C5.4 says the second must get 409 AGENT-3. Only the idempotency key (optional) or a BOOK-1 or BOOK-4 refusal stops a second run. A repeated change could run twice. Hardening only."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantLimits.cs",
+      "line": 52,
+      "what": "The daily cap counts stored messages, then the message is recorded later. Messages sent at the same moment all see the same count, so the caps can be exceeded by the in-flight requests.",
+      "why": "The caps in assistant C9 are for spend protection. The overshoot is small because the 20 per 10 minutes limit applies, but the global cap is not strict."
+    },
+    {
+      "id": "S4",
+      "rule_id": "LLM06:2025",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/ProposalSummary.cs",
+      "line": 16,
+      "what": "The server-written summary omits the booking title, the cancellation reason and the catering notes. The model chose those values, and Confirm stores them in the booking and the activity entry.",
+      "why": "The person confirms a summary that does not show all of what will run (assistant C5.2). A hijacked model could slip text into the record. Hardening only; no extra power."
+    },
+    {
+      "id": "S5",
+      "rule_id": "LLM01:2025",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs",
+      "line": 30,
+      "what": "A failed confirmation queues a note holding the rule detail text. The note is sent as a developer message. The detail text can contain resource and user names typed by admins.",
+      "why": "Assistant C10.3 says text typed by people is data, but a developer message carries more trust than a tool result. The same applies to the user's name in instructions.md. Hardening only."
+    }
+  ],
+  "notes": [
+    "Verdict covers the code at 472892b, the packet commit. HEAD f2bc9f3 adds only trace files: the packet and prompts 12 and 13.",
+    "API1 checked: conversation and proposal lookup compare the caller's id and answer 404 for another user's id (AssistantStore.FindConversation and FindProposal). Booking and activity reads and writes go through the Services ownership checks (MayAct, the activity forced to own, ListAsync forced to own).",
+    "API2 checked: no AllowAnonymous on AssistantController, so the fallback policy applies. The actor and the name come from the token claims.",
+    "API3 checked: SendMessageRequest is an Api/Contracts record, [Required] and StringLength 1..1000. The wire Proposal, Citation and UiAction carry no owner id, token or hash. Tool items return no email or hash (ToolItems.User is id, name, role, active).",
+    "API4 checked: turn limit 20, 20 messages per 10 minutes per user, daily caps counted in Postgres before the message is recorded, 6 model calls, 45 s and 20 s timeouts, 800 output tokens, tool results at most 20 items and 8 KB. Residual points are S1 and S3.",
+    "API5 checked: members get only the member tools, and the admin tools are also refused inside Services (ForbiddenAdminRead for utilisation and users). Activity is forced to the member's own entries.",
+    "API6 checked: no tool writes. Only POST proposals/{id}/confirmation by the owner runs Create, Change or Cancel, re-running every rule through the same Services method. The route is [Idempotent] and keys are scoped to the actor. Residual point is S2.",
+    "API7 checked: the only outbound call is the OpenAI SDK to its default endpoint, with no URL, host or option taken from request, model or configuration input.",
+    "API8 checked: no AddCors. Problem bodies carry no exception text (UnexpectedExceptionHandler logs redacted text only). Cache-Control no-store on /api is unchanged. The assistant options validate at boot (cap of 1 or more). No test-only keys were added in this diff.",
+    "API9 checked: five routes, all under /api/assistant, all with [ProducesResponseType], so they appear in OpenAPI. No debug route.",
+    "API10 checked: tool arguments bind through strict System.Text.Json (Disallow unmapped members, required constructor parameters, string enums, exact time format). The model reaches Services only through typed commands. No model text goes into SQL, a URL, a path or HTML. OpenAI failures become 503 assistant-unavailable, logged with the status code, or with a redacted reason for HttpRequestException.",
+    "LLM01 checked: ten tools, each one Services method called as the caller. Database text travels inside JSON tool outputs. There is no web, file, code or URL tool. Role and claims are never model input. instructions.md says tool text is data. See S5.",
+    "LLM02 checked: ApiKey is read in AssistantOptions, used only by OpenAiAssistantModel and ModelFor, and passed to SecretRedactor. Program.cs also names OpenAI:ApiKey, for the redactor only. status returns enabled, model and reason only. No SDK logging is enabled. The bundle and the Web source contain no key.",
+    "LLM05 checked: the panel renders reply, summaries, citation labels and problem text with {{ }} only. No innerHTML or bypassSecurityTrust exists in src. UI actions are server-built from UiRoutes constants. The client ignores an unknown action type. routerLink and router.navigate carry server routes and params. The client has no route allowlist, but no external navigation is possible.",
+    "LLM06 checked: confirmation is owner-only, the summary is built by the server from the preview, and the status is Pending with a 10 minute expiry. A rule failure returns the same problem as REST and marks the proposal Failed. The actor carries Channel.Assistant and the origin message id. See S2 and S4.",
+    "LLM07 checked: instructions.md holds a persona, the tool-use rules and placeholders only, with no secret, URL or credential, and nothing relies on it staying secret.",
+    "Always, secrets: no sk- key (only a run-time fake key in TestSecrets), ghp_, github_pat_, PEM header, connection-string password or committed .env was found in the F7 changes. Compose and render.yaml pass OpenAI__ApiKey as a variable or an unsynced secret. The recorded Responses JSON and the 401 body hold placeholders only.",
+    "Always, committed trail: docs/trace/F7 (prompts, gates.log, packet) and the recorded JSON hold no machine name, OS user name, absolute local path or token. Worktree paths are relative (.claude/worktrees/F7).",
+    "Always, raw SQL: none added. Existing uses are constants or interpolated parameters. The new migration uses only CreateTable and CreateIndex.",
+    "Always, web: no localStorage, cookie, eval, absolute http(s) URL in src/app, or Authorization header outside auth.interceptor.ts. The confirm and reject calls use relative /api URLs.",
+    "Always, packages: OpenAI 2.15.0 was added with David's recorded yes (Directory.Packages.props, referenced from Api only).",
+    "Data retention: StoredOutputEnabled is true, so user text and tool output (admin reads include other users' names and activity) are kept at OpenAI, as assistant C3.5 states. This is a decision to carry into the README's residual-risk text (C10.5)."
+  ]
+}

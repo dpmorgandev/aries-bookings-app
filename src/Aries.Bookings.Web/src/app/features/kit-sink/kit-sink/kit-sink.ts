@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { toLondonParts } from '../../../core/time/london-time';
-import { AlternativeCard, BookingCard, DateField, TimeField } from '../../../kit';
+import { AlternativeCard, BookingCard, DateField, ProposalCard, TimeField } from '../../../kit';
 import { sinkData } from './kit-sink.data';
 
 /** `/kit` (design-system C1, C8; web-architecture C5): every built `ab-*` kit component in each state it can be put
@@ -9,7 +9,7 @@ import { sinkData } from './kit-sink.data';
  * time fields here are live: what they send and their own errors show beside them. */
 @Component({
   selector: 'app-kit-sink',
-  imports: [AlternativeCard, BookingCard, DateField, TimeField],
+  imports: [AlternativeCard, BookingCard, DateField, ProposalCard, TimeField],
   templateUrl: './kit-sink.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -75,22 +75,38 @@ internal sealed class BookingWrites(
     public async Task<Result<BookingView>> CommitAsync(
         Writing writing, Result<Booking> booking, CateringPlan plan, AskedSlot asked, CancellationToken ct)
     {
-        var now = writing.Now;
-        if (!booking.IsSuccess || plan.Violations.Count > 0)
+        if (await RefusalAsync(writing, booking, plan, asked, ct) is { } refusal)
         {
-            return await conflicts.RefusedAsync<BookingView>([.. booking.Violations, .. plan.Violations], asked, now, ct);
-        }
-
-        if (await conflicts.FindClashAsync(booking.Value, ct) is { } clash)
-        {
-            return await conflicts.OverlapAsync<BookingView>(asked, booking.Value, clash, now, ct);
+            return refusal;
         }
 
         var onBehalfOf = StageBooking(writing, booking.Value);
-        catering.Stage(writing.Actor, plan, writing.Resource.Id, null, onBehalfOf, now);
+        catering.Stage(writing.Actor, plan, writing.Resource.Id, null, onBehalfOf, writing.Now);
         return await TrySaveAsync(ct)
             ? Result<BookingView>.Success(ViewOf(writing, booking.Value, plan))
-            : await conflicts.OverlapAsync<BookingView>(asked, booking.Value, null, now, ct);
+            : await conflicts.OverlapAsync<BookingView>(asked, booking.Value, null, writing.Now, ct);
+    }
+
+    /// <summary>
+    /// The same checks as <see cref="CommitAsync"/> (assistant C2, AGENT-3): the same violations word for word, and on
+    /// success the booking as it would be. Nothing is staged, saved or audited.
+    /// </summary>
+    public async Task<Result<BookingView>> PreviewAsync(
+        Writing writing, Result<Booking> booking, CateringPlan plan, AskedSlot asked, CancellationToken ct) =>
+        await RefusalAsync(writing, booking, plan, asked, ct) ?? Result<BookingView>.Success(ViewOf(writing, booking.Value, plan));
+
+    /// <summary>Every 422 rule together (BOOK-3), then BOOK-1's overlap; null when the write may go ahead.</summary>
+    private async Task<Result<BookingView>?> RefusalAsync(
+        Writing writing, Result<Booking> booking, CateringPlan plan, AskedSlot asked, CancellationToken ct)
+    {
+        if (!booking.IsSuccess || plan.Violations.Count > 0)
+        {
+            return await conflicts.RefusedAsync<BookingView>([.. booking.Violations, .. plan.Violations], asked, writing.Now, ct);
+        }
+
+        return await conflicts.FindClashAsync(booking.Value, ct) is { } clash
+            ? await conflicts.OverlapAsync<BookingView>(asked, booking.Value, clash, writing.Now, ct)
+            : null;
     }
 
     /// <summary>CON-9: an admin decides a pending booking; a rejection frees its slot, so its catering is cancelled with it (RES-4).</summary>

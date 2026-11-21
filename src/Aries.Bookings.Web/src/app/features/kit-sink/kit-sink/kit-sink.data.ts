@@ -1,6 +1,21 @@
 // Generated from docs/design/fixture/seed.json (seed rows 819, 774, 740, 821, 818, 820; the Room horizon and CON-4 window; the design now)
-// and api-contract C2.8's clash-409 alternatives, as the kit's API shapes. The /kit page's data only.
-import type { Alternative, Booking } from '../../../kit';
+// and api-contract C2.8's clash-409 alternatives; the proposals from variants/proposal.json, assistant-confirmed.json,
+// assistant-refused.json and assistant-change.json, their resources from seed.json; as the kit's API shapes. The /kit
+// page's data only.
+import type { Alternative, Booking, Proposal, ProposalRefusal, ResourceSummary } from '../../../kit';
+
+const kewProposal = {
+  id: '00000000-0000-4000-8000-800000000102',
+  kind: 'CreateBooking',
+  summary: 'Kew · 24/11/2026 14:00–15:00 · 6 people',
+  resourceId: '00000000-0000-4000-8000-200000000003',
+  start: '2026-11-24T14:00:00Z',
+  end: '2026-11-24T15:00:00Z',
+  attendees: 6,
+  bookingId: null,
+  status: 'Pending',
+  expiresAt: '2026-11-23T10:10:00Z'
+} satisfies Proposal;
 
 export const sinkData = {
   today: '2026-11-23',
@@ -208,7 +223,44 @@ export const sinkData = {
       seats: 6
     }
   },
-  attendees: 6
+  attendees: 6,
+  proposals: {
+    kew: kewProposal,
+    kewConfirmed: { ...kewProposal, bookingId: '00000000-0000-4000-8000-400000000901', status: 'Confirmed' },
+    kewRejected: { ...kewProposal, status: 'Rejected' },
+    poolCarFailed: {
+      id: '00000000-0000-4000-8000-800000000106',
+      kind: 'CreateBooking',
+      summary: 'Pool Car 2 · 24/11/2026 09:00–13:00 · 2 people',
+      resourceId: '00000000-0000-4000-8000-200000000008',
+      start: '2026-11-24T09:00:00Z',
+      end: '2026-11-24T13:00:00Z',
+      attendees: 2,
+      bookingId: null,
+      status: 'Failed',
+      expiresAt: '2026-11-23T10:10:00Z'
+    },
+    hampsteadChange: {
+      id: '00000000-0000-4000-8000-800000000111',
+      kind: 'ChangeBooking',
+      summary: 'Hampstead · 25/11/2026 09:00–10:00 → 14:00–15:00 · 2 people',
+      resourceId: '00000000-0000-4000-8000-200000000004',
+      start: '2026-11-25T14:00:00Z',
+      end: '2026-11-25T15:00:00Z',
+      attendees: 2,
+      bookingId: '00000000-0000-4000-8000-400000000819',
+      status: 'Pending',
+      expiresAt: '2026-11-23T10:10:00Z'
+    }
+  },
+  proposalResources: {
+    kew: { id: '00000000-0000-4000-8000-200000000003', name: 'Kew', type: 'Room', seats: 6, plate: null },
+    poolCar2: { id: '00000000-0000-4000-8000-200000000008', name: 'Pool Car 2', type: 'Car', seats: 5, plate: 'AR24 BKB' },
+    hampstead: { id: '00000000-0000-4000-8000-200000000004', name: 'Hampstead', type: 'Room', seats: 4, plate: null }
+  },
+  /** The signed violation state's words for variant assistant-refused's 422 (CON-6). */
+  poolCarRefusal: { reason: 'Drivers only. 1 rule failed. Nothing was booked.', ruleIds: ['CON-6'] }
 } satisfies {
   today: string; max: string; horizon: number; opens: string; closes: string; cards: Record<string, Booking>; alternatives: Record<string, Alternative>; attendees: number;
+  proposals: Record<string, Proposal>; proposalResources: Record<string, ResourceSummary>; poolCarRefusal: ProposalRefusal;
 };

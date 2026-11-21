@@ -10,6 +10,13 @@ internal static class ActorChecks
     public static RuleViolation Deactivated { get; } = new(RuleIds.User3, ViolationKind.Forbidden, SignedDetails.DeactivatedActor);
 
     /// <summary>
+    /// USER-2: the admin reads (utilisation, the user list) refuse a Member in the use case, not only at the route's role
+    /// check, because the assistant calls the use case directly (AGENT-2). Null means the actor is an Admin.
+    /// </summary>
+    public static RuleViolation? ForbiddenAdminRead(this Actor actor) =>
+        actor.Role == Role.Admin ? null : new RuleViolation(RuleIds.User2, ViolationKind.Forbidden, SignedDetails.AdminOnly);
+
+    /// <summary>
     /// USER-3: a write reloads its actor, so a token issued before deactivation stops working for writes at once
     /// (architecture C8). Null means the actor may write.
     /// </summary>

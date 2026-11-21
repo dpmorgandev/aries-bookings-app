@@ -25,7 +25,7 @@ internal sealed class ConstraintRecordConfiguration : IEntityTypeConfiguration<C
                     AND window_opens IS NOT NULL AND window_closes IS NOT NULL)
                 OR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))
                 OR kind = 'RequiresApproval'
-                """);
+                """.ReplaceLineEndings("\n")); // a raw string takes the source file's line endings; the model and snapshot must not
         });
         builder.HasKey(constraint => constraint.Id);
         builder.Property(constraint => constraint.Kind).IsRequired();

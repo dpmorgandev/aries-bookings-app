@@ -1,9 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ConstraintsService } from '../../../core/api/constraints.service';
 import { AvailabilityResult, ROOM_FEATURES, ResourceType, ResourcesService, RoomFeature } from '../../../core/api/resources.service';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
+import { UiFollowStore } from '../../../core/follow/ui-follow.store';
 import { ApiProblem } from '../../../core/problem/problem';
 import { formatTime, formatWeekdayDate, toLondonParts } from '../../../core/time/london-time';
 import { DateField, TimeField } from '../../../kit';
@@ -22,6 +23,15 @@ interface AskedSlot {
   features: RoomFeature[];
 }
 
+/** The search the assistant ran, as it opens this screen: `/find?type=&start=&end=&attendees=&features=` (assistant C7). */
+interface OpenedSearch {
+  type: ResourceType;
+  start: string;
+  end: string;
+  people: number;
+  features: RoomFeature[];
+}
+
 /** The API's CON-4 verdict for an empty search: its words, and that day's hours (null on a closed day). */
 interface OutOfHours {
   words: string;
@@ -29,6 +39,7 @@ interface OutOfHours {
 }
 
 const NO_PEOPLE = 'Enter the number of people, 1 or more';
+const SEARCH_TYPES: readonly string[] = ['Room', 'Car'];
 const NAMES: Record<string, { singular: string; plural: string }> = { Room: { singular: 'room', plural: 'rooms' }, Car: { singular: 'car', plural: 'cars' } };
 
 /** The find screen (docs/design/screens/find): search by type, slot, people and features; the results are only the
@@ -43,15 +54,25 @@ const NAMES: Record<string, { singular: string; plural: string }> = { Room: { si
 export class Find {
   private readonly resources = inject(ResourcesService);
   private readonly constraints = inject(ConstraintsService);
+  private readonly follow = inject(UiFollowStore);
+  private readonly proposedFlag = viewChild<ElementRef<HTMLElement>>('proposedFlag');
   private searchNumber = 0;
+
+  /** Query parameters of the assistant's `navigate /search` (type and slot as UTC instants): the screen fills its fields
+   * from them and sends that search (AGENT-4). */
+  readonly type = input<string>();
+  readonly start = input<string>();
+  readonly end = input<string>();
+  readonly attendees = input<string>();
+  readonly features = input<string | readonly string[]>();
 
   protected readonly roomFeatures = ROOM_FEATURES;
   protected readonly today = toLondonParts(new Date()).date;
 
-  protected readonly type = signal<ResourceType>('Room');
+  protected readonly typeChoice = signal<ResourceType>('Room');
   protected readonly date = new FieldEntry();
-  protected readonly start = new FieldEntry();
-  protected readonly end = new FieldEntry();
+  protected readonly startAt = new FieldEntry();
+  protected readonly endAt = new FieldEntry();
   protected readonly people = signal('');
   protected readonly peopleError = signal<string | null>(null);
   protected readonly chosen = signal<readonly RoomFeature[]>([]);
@@ -70,7 +91,17 @@ export class Find {
     return hours && slot ? stripHours(hours, formatTime(slot.start), formatTime(slot.end)) : [];
   });
 
-  private readonly names = computed(() => NAMES[this.asked()?.type ?? this.type()] ?? { singular: 'resource', plural: 'resources' });
+  /** The search the query asks for, or null when the screen was opened without one (or with one it cannot read). */
+  private readonly openedSearch = computed<OpenedSearch | null>(() => {
+    const [type, start, end, people] = [this.type() ?? '', this.start() ?? '', this.end() ?? '', Number(this.attendees() ?? '')];
+    const readable = SEARCH_TYPES.includes(type) && !Number.isNaN(Date.parse(start)) && !Number.isNaN(Date.parse(end))
+      && Number.isInteger(people) && people >= 1;
+    if (!readable) return null;
+    const named = [this.features() ?? []].flat().flatMap((feature) => feature.split(','));
+    return { type: type as ResourceType, start, end, people, features: ROOM_FEATURES.map((f) => f.value).filter((f) => named.includes(f)) };
+  });
+
+  private readonly names = computed(() => NAMES[this.asked()?.type ?? this.typeChoice()] ?? { singular: 'resource', plural: 'resources' });
   protected readonly noun = computed(() => this.names().plural);
   protected readonly nounCapitalised = computed(() => this.noun().charAt(0).toUpperCase() + this.noun().slice(1));
   protected readonly singular = computed(() => this.names().singular);
@@ -81,6 +112,23 @@ export class Find {
 
   protected readonly formatTime = formatTime;
   protected readonly formatWeekdayDate = formatWeekdayDate;
+
+  constructor() {
+    effect(() => {
+      const opened = this.openedSearch();
+      if (opened) untracked(() => this.openWith(opened));
+    });
+    effect(() => this.proposedFlag()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
+  }
+
+  /** AGENT-4 (web-architecture C8): the proposed slot, as "14:00–15:00", when the assistant's `highlightSlot` names this
+   * result for the slot searched; null for every other card. The screen knows only the store's signal. */
+  protected proposedSlot(result: AvailabilityResult): string | null {
+    const [proposed, slot] = [this.follow.highlight(), this.asked()];
+    if (!proposed || !slot || proposed.resourceId !== result.resource.id) return null;
+    const same = Date.parse(proposed.start) === Date.parse(slot.start) && Date.parse(proposed.end) === Date.parse(slot.end);
+    return same ? `${formatTime(proposed.start)}–${formatTime(proposed.end)}` : null;
+  }
 
   /** "Room · London office · L4, 6 seats · Screen, Whiteboard": what the API says the resource is. */
   protected meta(result: AvailabilityResult): string {
@@ -103,7 +151,7 @@ export class Find {
   }
 
   protected pickType(event: Event): void {
-    this.type.set((event.target as HTMLSelectElement).value as ResourceType);
+    this.typeChoice.set((event.target as HTMLSelectElement).value as ResourceType);
   }
 
   protected typePeople(event: Event): void {
@@ -132,16 +180,28 @@ export class Find {
     this.search();
   }
 
+  /** Puts the opened search into the fields in UK form and sends it. */
+  private openWith(opened: OpenedSearch): void {
+    const [from, to] = [toLondonParts(opened.start), toLondonParts(opened.end)];
+    this.typeChoice.set(opened.type);
+    this.date.value.set(from.date);
+    this.startAt.value.set(from.time);
+    this.endAt.value.set(to.time);
+    this.people.set(String(opened.people));
+    this.chosen.set(opened.features);
+    this.search();
+  }
+
   protected search(): void {
-    const start = resolveInstant(this.date, this.start);
-    const end = resolveInstant(this.date, this.end);
+    const start = resolveInstant(this.date, this.startAt);
+    const end = resolveInstant(this.date, this.endAt);
     const people = Number(this.people());
     const peopleOk = this.people().trim() !== '' && Number.isInteger(people) && people >= 1;
     this.peopleError.set(peopleOk ? null : NO_PEOPLE);
     const day = this.date.value();
     if (start === null || end === null || !peopleOk || day === null) return;
 
-    const type = this.type();
+    const type = this.typeChoice();
     const features = type === 'Room' ? ROOM_FEATURES.map((f) => f.value).filter((f) => this.has(f)) : [];
     const searchNumber = ++this.searchNumber;
     this.asked.set({ type, day, start, end, people, features });

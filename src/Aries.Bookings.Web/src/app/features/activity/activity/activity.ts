@@ -1,7 +1,6 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { ActivityEntry, ActivityQuery, ActivityService } from '../../../core/api/activity.service';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ActivityEntry, ActivityQuery, ActivityService, Channel, EntityType } from '../../../core/api/activity.service';
 import { Page } from '../../../core/api/page';
 import { UsersService } from '../../../core/api/users.service';
 import { SessionStore, User } from '../../../core/auth/session.store';
@@ -23,6 +22,28 @@ interface Filters {
 }
 
 const NO_FILTERS: Filters = { userId: '', entity: '', action: '', channel: '', from: null, to: null };
+const OFFICE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The filters a link opens the page with, each as its query parameter reads (empty when absent). */
+interface Link {
+  userId: string;
+  entityType: string;
+  entityId: string;
+  action: string;
+  channel: string;
+  from: string;
+  to: string;
+}
+
+type Choices = readonly { label: string; wire: string }[];
+
+/** The wire value a choice stands for; a value no choice names (the assistant may filter by any action) stands for itself. */
+const wireOf = (choices: Choices, label: string) => choices.find((choice) => choice.label === label)?.wire ?? label;
+const labelOf = (choices: Choices, wire: string) => choices.find((choice) => choice.wire === wire)?.label ?? wire;
+
+/** The choices a filter offers, with the one picked added when none of them is it, so a link's filter is never lost. */
+const offered = (choices: Choices, picked: string): Choices =>
+  picked === '' || choices.some((choice) => choice.label === picked) ? choices : [...choices, { label: picked, wire: picked }];
 
 /** The activity screen (docs/design/screens/activity; AUDIT-2, API-4): every user's entries for an Admin, a Member's own
  * for a Member, filtered and paged as the API sends them, newest first. */
@@ -36,9 +57,17 @@ export class Activity {
   private readonly activity = inject(ActivityService);
   private readonly users = inject(UsersService);
   protected readonly me = inject(SessionStore).user;
-  /** A booking or resource page links here with `entityId` set (api-contract C8.8); it stays while other filters change. */
-  private readonly entityId = inject(ActivatedRoute).snapshot.queryParamMap.get('entityId') ?? '';
   private loadNumber = 0;
+
+  // The filters a link opens this page with: a booking or resource page sets `entityId` (api-contract C8.8), the assistant
+  // sets every filter its `search_activity` used, as office dates (AUDIT-3). The page reads and applies each one.
+  readonly userId = input<string>();
+  readonly entityType = input<string>();
+  readonly entityId = input<string>();
+  readonly action = input<string>();
+  readonly channel = input<string>();
+  readonly from = input<string>();
+  readonly to = input<string>();
 
   protected readonly sentenceOf = sentenceOf;
   protected readonly fieldWords = fieldWords;
@@ -46,10 +75,10 @@ export class Activity {
   protected readonly whenOf = formatDateTime;
   protected readonly channelWords = CHANNEL_WORDS;
   protected readonly channelIcons = CHANNEL_ICONS;
-  protected readonly channelChoices = CHANNEL_CHOICES;
   protected readonly isMember = computed(() => this.me()?.role !== 'Admin');
-  protected readonly entityChoices = computed(() => ENTITY_CHOICES.filter((choice) => !this.isMember() || choice.member));
-  protected readonly actionChoices = computed(() => ACTION_CHOICES.filter((choice) => !this.isMember() || choice.member));
+  protected readonly entityChoices = computed(() => offered(ENTITY_CHOICES.filter((choice) => !this.isMember() || choice.member), this.fields().entity));
+  protected readonly actionChoices = computed(() => offered(ACTION_CHOICES.filter((choice) => !this.isMember() || choice.member), this.fields().action));
+  protected readonly channelOffered = computed(() => offered(CHANNEL_CHOICES, this.fields().channel));
 
   protected readonly result = signal<Page<ActivityEntry> | null>(null);
   protected readonly isLoading = signal(true);
@@ -64,13 +93,41 @@ export class Activity {
   protected readonly fromError = signal<string | null>(null);
   protected readonly toError = signal<string | null>(null);
   protected readonly pageNumber = signal(1);
-  protected readonly isFiltered = computed(() => this.entityId !== '' || JSON.stringify(this.applied()) !== JSON.stringify(NO_FILTERS));
+  /** The one record a link asked for; it stays while other filters change. */
+  private readonly recordId = signal('');
+  protected readonly isFiltered = computed(() => this.recordId() !== '' || JSON.stringify(this.applied()) !== JSON.stringify(NO_FILTERS));
   protected readonly userOptions = signal<User[]>([]);
   protected readonly userProblem = signal<ApiProblem | null>(null);
 
+  private readonly link = computed<Link>(() => ({
+    userId: this.userId() ?? '', entityType: this.entityType() ?? '', entityId: this.entityId() ?? '',
+    action: this.action() ?? '', channel: this.channel() ?? '', from: this.from() ?? '', to: this.to() ?? '',
+  }));
+
   constructor() {
-    this.load();
+    effect(() => {
+      const link = this.link();
+      untracked(() => this.openWith(link));
+    });
     if (!this.isMember()) this.loadUsers();
+  }
+
+  /** Applies the filters the page was opened with (none, on a plain visit) and reads the entries. A Member's read carries
+   * no user: the API keeps them to their own entries. */
+  private openWith(link: Link): void {
+    const linked: Filters = {
+      userId: this.isMember() ? '' : link.userId,
+      entity: labelOf(ENTITY_CHOICES, link.entityType),
+      action: labelOf(ACTION_CHOICES, link.action),
+      channel: labelOf(CHANNEL_CHOICES, link.channel),
+      from: OFFICE_DATE.test(link.from) ? link.from : null,
+      to: OFFICE_DATE.test(link.to) ? link.to : null,
+    };
+    this.fields.set(linked);
+    this.applied.set(linked);
+    this.recordId.set(link.entityId);
+    this.pageNumber.set(1);
+    this.load();
   }
 
   protected load(): void {
@@ -94,13 +151,13 @@ export class Activity {
   /** A Member's read carries no user: the API scopes it to their own entries (api-contract C8.8). */
   private query(): ActivityQuery {
     const { userId, entity, action, channel, from, to } = this.applied();
-    const entityType = ENTITY_CHOICES.find((choice) => choice.label === entity)?.wire;
-    const wireAction = ACTION_CHOICES.find((choice) => choice.label === action)?.wire;
-    const wireChannel = CHANNEL_CHOICES.find((choice) => choice.label === channel)?.wire;
+    const entityType = wireOf(ENTITY_CHOICES, entity) as EntityType | '';
+    const wireAction = wireOf(ACTION_CHOICES, action);
+    const wireChannel = wireOf(CHANNEL_CHOICES, channel) as Channel | '';
     return {
       ...(userId ? { userId } : {}),
       ...(entityType ? { entityType } : {}),
-      ...(this.entityId ? { entityId: this.entityId } : {}),
+      ...(this.recordId() ? { entityId: this.recordId() } : {}),
       ...(wireAction ? { action: wireAction } : {}),
       ...(wireChannel ? { channel: wireChannel } : {}),
       ...(from ? { from } : {}),
@@ -162,7 +219,7 @@ export class Activity {
       { key: 'Channel', value: channel },
       { key: 'From', value: from ? formatDate(from) : '' },
       { key: 'To', value: to ? formatDate(to) : '' },
-      { key: 'Record', value: this.entityId ? (this.result()?.items[0]?.entityLabel ?? 'one record') : '' },
+      { key: 'Record', value: this.recordId() ? (this.result()?.items[0]?.entityLabel ?? 'one record') : '' },
     ];
     return chips.filter((chip) => chip.value !== '');
   }

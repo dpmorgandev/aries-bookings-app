@@ -188,7 +188,7 @@ Re-sent on every call (instructions are per request). Filled per call with: now 
    `{id, conversationId, ownerUserId, kind: CreateBooking | ChangeBooking | CancelBooking, command (the typed
    Services command), summary, originMessageId, createdAt, expiresAt = now + 10 min, status: Pending}`.
 2. `summary` is **written by the server from the command**, never by the model:
-   `"Room 3 · Thu 20 Nov 14:00–15:00 · 6 people · catering: sandwiches ×6"`. The user confirms what will run.
+   `"Room 3 · 20/11/2026 14:00–15:00 · 6 people · catering: sandwiches ×6"`. The user confirms what will run.
 3. The proposal reaches the UI in the turn's `proposals[]` and as a `highlightSlot` UI action (C7). The panel
    shows `ab-proposal-card` with the summary and **Confirm** / **Dismiss** buttons.
 4. `POST /api/assistant/proposals/{id}/confirmation` (no body): caller must be the owner (else 404); status

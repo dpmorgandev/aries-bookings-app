@@ -3,7 +3,8 @@
 // Rows columns: number|kind|resource|start|end|bufferMinutes|status|forUser|madeByUser|attendees|seats|title|reason|createdAt|cancelledAt|cancelledByUser|cancellationReason
 // CateringRows columns: number|booking|item|headcount|notes|status|createdAt|cancelledAt
 // ActivityRows columns, in seed.json's order: occurredAt|actor|onBehalfOf|channel|action|entityType|entityId|resourceId|reason|assistantMessageId|changes (JSON)
-// Numbers are the seed ids' trailing numbers (users, resources, bookings, items, orders); instants are UTC minutes at seed.json's own "now".
+// AssistantMessageRows columns: number|user|conversation|createdAt|text
+// Numbers are the seed ids' trailing numbers (users, resources, bookings, items, orders, assistant messages and conversations); instants are UTC minutes at seed.json's own "now".
 // </auto-generated>
 namespace Aries.Bookings.Persistence.Seed;
 
@@ -1875,5 +1876,9 @@ internal static class SeedBookingData
 2026-11-23T09:13|2||Assistant|booking.created|Booking|00000000-0000-4000-8000-400000000819|00000000-0000-4000-8000-200000000004||00000000-0000-4000-8000-700000000001|{"start":{"before":null,"after":"2026-11-25T09:00:00Z"},"end":{"before":null,"after":"2026-11-25T10:00:00Z"},"status":{"before":null,"after":"Confirmed"}}
 2026-11-23T09:30|1|4|Ui|booking.created|Booking|00000000-0000-4000-8000-400000000820|00000000-0000-4000-8000-200000000001|||{"start":{"before":null,"after":"2026-12-03T10:00:00Z"},"end":{"before":null,"after":"2026-12-03T12:00:00Z"},"status":{"before":null,"after":"Confirmed"}}
 2026-11-23T09:30|1||Ui|catering.ordered|CateringOrder|00000000-0000-4000-8000-600000000052|00000000-0000-4000-8000-200000000001|||{"headcount":{"before":null,"after":"10"}}
+""";
+
+    public const string AssistantMessageRows = """
+1|2|100|2026-11-23T09:12|Book Hampstead for me and Ben on Wednesday at 9 for an hour
 """;
 }
