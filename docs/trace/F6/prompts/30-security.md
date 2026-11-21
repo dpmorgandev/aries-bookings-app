@@ -14,8 +14,8 @@ The node's acceptance lines are in the packet's `## Acceptance`.
 ## Task
 
 Security review round 2 of F6 from the packet `docs/trace/F6/packet-2.md` against `docs/contracts/`. The code
-reviewed is the packet commit 9a500740197d0ca201d1ed1af004ef3506bd3270; the commit after it (this prompt and the
-reviewer prompt) touches `docs/trace/` only. Write `head_sha` as `git rev-parse HEAD` at your start (the stop hook
+reviewed is the packet commit 9a500740197d0ca201d1ed1af004ef3506bd3270; the commits after it touch `docs/trace/`
+only. Write `head_sha` as `git rev-parse HEAD` at your start (the stop hook
 requires HEAD). Your round-1 verdict is `docs/trace/F6/verdicts/1-security.json`; its P1 S1 became finding F6/6, its
 P2s S2-S4 are in `docs/plans/build.plan.md` Backlog.
 
