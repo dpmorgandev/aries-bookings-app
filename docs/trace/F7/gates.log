@@ -52,3 +52,4 @@
 2026-11-21T18:37:25Z · green-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class *AssistantArchitectureTests ( total 6 failed 0 ) · exit 0 · HEAD c44c252
 2026-11-21T18:38:48Z · green-api · note: the api-builder's GAP (no server-side E2e scripted model) does not block: journeys/assistant.spec.ts answers the assistant routes in the browser with the API's shapes (prompt 02), and the no-key journey uses the real API · exit 0 · HEAD f5e7e8d
 2026-11-21T18:38:48Z · g1-pre · dotnet format Aries.Bookings.sln --verify-no-changes (WHITESPACE AssistantChangeAndCancelTests.cs:55; B1 to api-tester) · exit 2 · HEAD f5e7e8d
+2026-11-21T18:41:26Z · g1-pre · dotnet format Aries.Bookings.sln --verify-no-changes (after the B1 fix) · exit 0 · HEAD c101ae1
