@@ -225,3 +225,5 @@
 2026-11-21T13:52:21Z · review-2 · verdicts/2-reviewer.json PASS (P2 R1 to Backlog) and verdicts/2-security.json PASS, head_sha both = HEAD · exit 0 · HEAD 1b640a1
 2026-11-21T13:52:21Z · review-2 · git diff main...HEAD | git patch-id --stable ( 2a0e49557b2a61de9bb10718da52fa97bad7db94 ) · exit 0 · HEAD 1b640a1
 2026-11-21T13:52:21Z · sync · git merge-base HEAD main = main (abacc36); no merge needed · exit 0 · HEAD 1b640a1
+2026-11-21T14:09:42Z · note · the orchestrator discarded by mistake (git checkout of this file at about 14:09) the uncommitted QA step-2 lines g1-g6 at HEAD 18f28e5 (13:52-14:00). Lines still on screen, verbatim: g2 npm test 505 passed exit 0; g2 numFailedTests 0 exit 0; g3 Api.Tests succeeded 573 exit 0; g4 npm run e2e -- --ignore-snapshots 320 passed (3.5m) exit 0; g4 rule traits missing none, Fail 0 exit 0; g5 test-ratchet exit 0; g6 exit 0. These are not reused: QA re-runs the full suite after finding 10 · exit 0 · HEAD 18f28e5
+2026-11-21T14:09:42Z · qa · step 6 UI check E2E_SHOTS=<F6 screens> npm run e2e -- --update-snapshots=missing ( 249 passed, 24 failed: changed baselines on admin-resource, book, booking ) · exit 1 · HEAD 18f28e5
