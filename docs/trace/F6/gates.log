@@ -157,3 +157,7 @@
 2026-11-21T12:44:55Z · red-F6/5 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD d751bac
 2026-11-21T12:45:11Z · red-F6/5 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 497 passed 496 failed 1 ) · exit 1 · HEAD d751bac
 2026-11-21T12:45:28Z · ruling · red-F6/5: F6-5.2 passes at HEAD by design (guards the signed one-pager state); F6-5.3 (UiCheck journey) red is deferred to g4 with the guard off, as for F6/3 · exit 0 · HEAD d751bac
+2026-11-21T12:47:30Z · green-F6/5 · roles.mjs check web-builder (no baseline; changed path: my-bookings.html only) ok · exit 0 · HEAD 0bdf524
+2026-11-21T12:47:38Z · green-F6/5 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 0bdf524
+2026-11-21T12:47:45Z · green-F6/5 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 0bdf524
+2026-11-21T12:48:01Z · green-F6/5 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 497 passed 497 failed 0 ) · exit 0 · HEAD 0bdf524
