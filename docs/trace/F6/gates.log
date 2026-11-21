@@ -91,3 +91,4 @@
 2026-11-21T08:11:11Z · green-F6/2 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 2bc8764
 2026-11-21T08:11:16Z · green-F6/2 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 2bc8764
 2026-11-21T08:11:29Z · green-F6/2 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 491 passed 491 failed 0 ) · exit 0 · HEAD 2bc8764
+2026-11-21T09:00:02Z · ruling · SPEC FIX F6/1: David "Yes approve"; data-model C10 seed audit and catering wording applied; extract-contracts run · exit 0 · HEAD 48994c6

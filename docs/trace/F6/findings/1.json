@@ -8,7 +8,7 @@
     "AUDIT-2",
     "API-4"
   ],
-  "status": "waiting",
+  "status": "open",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers group A, six tests: activity · ready, overflow and member-own at 1440 and 390. Check 6 expected the entries region to show the seed's catering-item names: 'Sandwich platter' (ready), 'Vegan lunch box' (overflow) and 'Breakfast pastries' (member-own). The live list held only System booking.created, block.created and booking.cancelled entries. The counts are short of the signed pages: ready shows '1–25 of 914 entries' where ready.html:503 has 969; Priya's overflow shows 143 where overflow.html:509 has 151; Sam's member-own shows 124 where member-own.html:500 has 135.",

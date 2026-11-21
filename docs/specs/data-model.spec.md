@@ -262,8 +262,13 @@ generated with a fixed seed (`new Random(20261123)`) so every fresh database loo
   else. Catering on about 15% of room bookings.
 - **Future:** about 20 bookings over the next 2 weeks, including Thames tomorrow 14:00–15:00 (the double-booking
   demo) and a Block on Kew next week, reason "Refit: new screen".
-- **Audit:** one `booking.created` entry per seeded booking (actor the booker, channel `System`, reason
-  "Seeded demo data"), plus the cancellation entries, so AUDIT-2 has history on day one.
+- **Catering orders:** each seeded room booking's catering lines as `docs/design/fixture/seed.json`'s
+  `bookings[].catering` (ids kind 6, item, headcount, status, created and cancelled times), shifted with their booking.
+- **Audit:** the entries of `seed.json`'s `activity`, in its order, each with its `occurred_at`, actor, on-behalf-of
+  user, channel (`Ui`, `Assistant` or `System`), action, entity type and id, resource, changes and reason. That is one
+  `booking.created` (or `block.created`) per seeded booking, the cancellation entries, one `catering.ordered` per
+  seeded catering order, Lucy Evans's `user.deactivated`, and a `booking.released` per seeded Released booking, so
+  AUDIT-2 has on day one the history the signed activity screens show.
 
 **C11 EF Core mapping (as uInsure's Persistence).**
 - `Persistence/Records/*Record.cs`: `internal sealed`, mutable, `{ get; set; }`, one per table, with `Version` on the
