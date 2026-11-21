@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F5",
+  "round": 2,
+  "head_sha": "08b4e1d8ddb8cd7eedafe6e7d3b2494c42ad27e2",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs",
+      "line": 142,
+      "what": "The CON-4 walk throws at the year 0001 and 9999 edges (AddDays(-1) at the first date, the loop's AddDays(1) past the last): an unhandled 500, found by reading the code.",
+      "why": "The cost cap (S1 round 1) holds, but a start or end at the date limits throws ArgumentOutOfRange. GET /api/resource-types/{type}/rules?start&end, availability and booking create all reach it. BookingConflicts.cs line 79 adds the buffer to the end with no overflow guard. The body stays generic and nothing amplifies, so this is hardening."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs",
+      "line": 113,
+      "what": "Round-1 S2 unchanged: constraint values have no upper bound, so a huge horizon saved by an admin makes the CON-3 date arithmetic throw on every booking and search.",
+      "why": "Input bounds are missing, and ConstraintSetBody has no upper range. It is admin-only and a spec gap, noted in the packet as not taken this round, so it stays P2."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/CateringRequest.cs",
+      "line": 9,
+      "what": "Round-1 S3 is unchanged: no per-field length limit on catering notes, titles, reasons, item names or the who-may-book flag. Only the 64 KB body cap applies.",
+      "why": "Free text is stored and audited without bounds. The flag text is now also written into constraint audit values through StoredValue. Hardening only."
+    },
+    {
+      "id": "S4",
+      "rule_id": "G8",
+      "severity": "P2",
+      "file": "docs/trace/F5/findings/1-evidence/e2e.json",
+      "line": 10,
+      "what": "S6 redaction is partial: both e2e.json files keep a home-relative checkout path and an npm cache path under the local app data folder (lines 4, 10, 26, 34, 46, 54, 66, 74).",
+      "why": "'Nothing private ships: no local paths.' The OS user and drive are gone, but those lines use a different placeholder from the repo one used from line 86 on and keep the real layout. docs/trace/F5/findings/1-evidence/retry/e2e.json has the same lines. No user or machine name is left in the F5 trail."
+    }
+  ],
+  "notes": [
+    "Head note: head_sha is the current HEAD, as the stop hook requires. The code reviewed is the packet commit f1f4961aa9d8220ad68f2074a71ea73fdb610aff; later commits touch docs/trace only.",
+    "API1:2023 In, checked. GET /api/resource-types/{type}/rules carries no AllowAnonymous, so the fallback policy requires sign-in, and the contract allows any signed-in role. The slot read exposes no object, only the type defaults. The id routes under /api/resources/{id:guid}/constraints, constraint-previews and the type constraint routes are all Admin. Booking owner checks are unchanged since round 1.",
+    "API3:2023 In, checked. The new start and end query values bind to DateTimeOffset?. The response adds only outside, opens and closes to the CON-4 item (WindowRuleTextResponse), which the contract lists. Bodies are Api/Contracts records with unknown members refused. No new field carries a hash, token or another user's data.",
+    "API4:2023 In. The round-1 S1 cap is real: when end is more than 8 London days after start the walk returns outside, so the loop runs at most about 10 iterations. A window open all week all day short-circuits to inside. Availability's EndPlusBuffer clamps to the last instant and was checked against the overflow tests. The slot read costs one constraints query plus a constant walk, so it is cheap. Findings: S1 (date-limit edges), S2 and S3 (carried round-1 P2s).",
+    "API4:2023 type-rules slot: start and end must be sent together or not at all (400). There is no ordering or span check, but a reversed pair just returns outside: true, so it is harmless.",
+    "API4:2023 type-rules slot: the answer for an anonymous demo session adds nothing beyond the CON-4 words the same response already carries. The window is the type's default, not user data, and the demo session is signed in as a seeded member.",
+    "API5:2023 In, checked. Constraint get, put and preview routes carry Admin on both the resource and the type controllers. The two writes also call ForbiddenWriteAsync before changing anything, so a deactivated admin gets 403.",
+    "API6:2023 In, checked. CON-8's user row lock is the only raw SQL besides idempotency, and both are parameterised interpolated calls with a Guid. This round's changes did not touch BookingService's lock, rollback or idempotency release. No string-built SQL anywhere in src.",
+    "API8:2023 In, checked. The global UnexpectedExceptionHandler returns a generic 500 detail and a trace ID, and logs the exception only through the redactor. S1's 500 therefore leaks nothing. There is no AddCors. Program.cs only registers the two services.",
+    "Audit and change detection checked. ConstraintSet.ChangesFrom compares typed values by contents for the window and the allowed roles, and writes one entry per changed kind in the same unit of work. A no-op PUT writes nothing. Audit values are plain digits, window text and flag text. The type-scope entity id is still a fresh random id (round-1 S5, carried).",
+    "Web checked. In Find, the rules-read error alert and the trace ID are rendered only through {{ }} interpolation. Trace ID comes from the server's Activity ID, which a client traceparent header can set, but it is escaped and only echoed to the same client. The type-rules URL takes a typed ResourceType, and the start and end go through HttpParams. There is no innerHTML, bypassSecurityTrust, localStorage, eval, document.write or document.cookie in Web src (only spec files touch localStorage to assert it stays empty). The only absolute URLs are the inline SVG xmlns attributes.",
+    "Always checked. The F5 trail and src hold no OpenAI-style key, GitHub token, PEM header or connection-string password. There is no csproj or package.json change in this round's diff, so no new package. The two e2e.json files hold no user or machine name.",
+    "API2:2023 Out: no auth, token, session or JWT change in this round.",
+    "API7:2023 Out: no outbound HTTP and no URL built from request data.",
+    "API9:2023 Out for this round: the only new route surface is an optional query on an existing, documented controller route with ProducesResponseType attributes. The round-1 inventory check still holds.",
+    "API10:2023 and LLM01/02/05/06/07:2025 Out: no assistant, tool handler or model output in this node."
+  ]
+}

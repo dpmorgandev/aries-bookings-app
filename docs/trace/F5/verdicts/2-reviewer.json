@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F5",
+  "round": 2,
+  "head_sha": "08b4e1d8ddb8cd7eedafe6e7d3b2494c42ad27e2",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "CON-1",
+    "CON-2",
+    "CON-3",
+    "CON-4",
+    "CON-5",
+    "CON-6",
+    "CON-7",
+    "CON-8",
+    "CON-10",
+    "BOOK-3",
+    "RES-4",
+    "CON-9",
+    "CON-11",
+    "BOOK-10",
+    "RES-3",
+    "BOOK-1",
+    "BOOK-5",
+    "AUDIT-1",
+    "UX-3"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "CON-6",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Domain/Constraints/Constraint.cs",
+      "line": 88,
+      "what": "SameValueAs trims the CON-6 flag, but the row stores it and ConstraintChecks.cs:89 checks it untrimmed. A PUT of 'driver' over a stored 'driver ' saves nothing yet answers 200 with 'driver'.",
+      "why": "Lesson F5/3 and finding F5/3's fix: decide a change by the stored typed values. This compares a normalised flag instead, which is the same defect as round-1 R1 in a narrower form. api-contract C8.5 says PUT answers 200 with the set it stores. Here the reply can differ from the stored row. A padded flag reaches storage on a first CON-6 save, or when another kind changes, because Replace writes every row and no CON-6 entry is made (AUDIT-1). After that the untrimmed Contains refuses real drivers with 'is not marked as a driver', while IsDriversOnly (ConstraintChecks.cs:118) trims. No test covers CON-6 change detection, neither roles in another order nor the flag."
+    },
+    {
+      "id": "R2",
+      "rule_id": "AUDIT-1",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 83,
+      "what": "A type-default constraint.set/removed entry gets a fresh random entity_id and no resource id, and nothing in it names the type. The history can't say whose default changed.",
+      "why": "AUDIT-1 'what' needs the entity, and data-model C8 says entity_id identifies it. Take an entry with changes {CON-2: 1440 min to 1441 min}, resource_id null and a random uuid. It could be the Room's or the Catering default. Round 1 rated this R7 at P2. The code is unchanged, but I now rate it P1. The contract already has a uuid to use, constraints.id (data-model C6). The cause is the port: IConstraintRepository.SetForType takes no ids, and ConstraintRepository.cs:46,54 make the ids and a second now. The same port change would close round-1 R8."
+    },
+    {
+      "id": "R3",
+      "rule_id": "CON-10",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html",
+      "line": 192,
+      "what": "The rules-read failure alert says 'If it fails again, quote the trace ID.' with no step to take and no retry control. The signed error state says 'Search again;' and has a button.",
+      "why": "design-system C9 voice: an error says what went wrong, then how to fix it. No contract or signed page pins this title ('The opening hours didn't load.'), so it is screen copy, not a C2.8 problem word, and lesson F3/10 does not apply."
+    },
+    {
+      "id": "R4",
+      "rule_id": "CON-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs",
+      "line": 142,
+      "what": "The walk calls startDate.AddDays(-1), and day.AddDays(1) for a midnight close. A start on 0001-01-01 or 9999-12-31 throws, giving a 500 on type rules, availability and bookings.",
+      "why": "api-contract C2: only an unexpected fault is a 500. Client input must not reach one. Lesson F5/2 tested a year-9999 end but not an extreme start. The new type-rules route sends start to the domain with no BOOK-2 check first. This belongs with security's S2/S3 input-bound gap, which waits for David."
+    },
+    {
+      "id": "R5",
+      "rule_id": "CON-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/open-hours.ts",
+      "line": 24,
+      "what": "With a midnight close, closes '00:00' becomes minute 0, so the strip draws no open quarter at all. The sub-line still reads 'open 08:00–00:00'.",
+      "why": "api-contract C8.5: the strip is drawn from opens and closes, and closes 00:00 means midnight (data-model C3). The drawing helper misreads the API's own value. This is a display defect only; the verdict comes from the API."
+    },
+    {
+      "id": "R6",
+      "rule_id": "CON-4",
+      "severity": "P2",
+      "file": "docs/trace/F5/packet-2.md",
+      "line": 166,
+      "what": "Red 23fbf5f and green 0507b21 do the work for findings F5/2, F5/3 and F5/4 but carry only 'Finding: F5/2'.",
+      "why": "review-checklist section 2: a FAIL-1 round's commits carry Finding: <node>/<k> for the finding they serve."
+    },
+    {
+      "id": "R7",
+      "rule_id": "BOOK-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingService.cs",
+      "line": 39,
+      "what": "Round-1 R4 is still open. The F4 6-argument constructor and NoConstraintsOrCatering remain in production code only for old tests. DI would silently fall back to a service with no constraints.",
+      "why": "code-quality: dead code and speculative generality. dotnet-api: no implementation kept for testing."
+    },
+    {
+      "id": "R8",
+      "rule_id": "CON-8",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/Ports/IUnitOfWork.cs",
+      "line": 15,
+      "what": "Round-1 R5 is still open. RollbackAsync is a default interface method that does nothing.",
+      "why": "code-quality speculative generality. An implementer that forgets it still compiles and keeps the CON-8 lock open."
+    },
+    {
+      "id": "R9",
+      "rule_id": "CON-11",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 178,
+      "what": "Round-1 R6 is still open. The preview reads users and their bookings inside the loop over bookings (once per user), and the type preview reads bookings once per resource (line 160).",
+      "why": "dotnet-api EF Core: no N+1, never a query inside a loop over results."
+    },
+    {
+      "id": "R10",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs",
+      "line": 46,
+      "what": "Round-1 R8 is still open. Replace reads the clock a second time and makes constraint row ids in Persistence.",
+      "why": "architecture Time: read now once per use case; new ids are made in Services. Same port cause as R2."
+    },
+    {
+      "id": "R11",
+      "rule_id": "CON-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Constraints/ConstraintsEndpointTests.cs",
+      "line": 136,
+      "what": "Round-1 R9 is still open. None of F5's nine body routes is tested with a raw empty body or a literal null for a 400 keyed exactly $.",
+      "why": "Lesson F3/14. The behaviour is likely right, because ValidationProblems.cs maps the root to $ for every route, but the test the lesson asks for is missing."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt named f1f4961, the packet commit, but the hook requires HEAD 08b4e1d, the round-2 prompt commit, which touches docs/trace only. The code judged is the same at both.",
+    "Point 1: I accept the guards. F5-2.3 x2 cannot fail before the bound exists: they pin the longest real run (Mon 00:00 to Sun 00:00) so the fixed 8-day walk keeps it whole. Both pass at HEAD with correct assertions. F5-2.4's 2 s limit did not catch the unbounded walk (about 0.5 s at red), so its timing part is weak. But F5-2.1, F5-2.2 (domain, under 100 ms) and F5-2.5 (availability, 6 rooms) failed on time at red and prove the bound. F5-2.4's 422 checks (CON-1 and CON-4 in order, nothing written, no audit) still hold. I checked the bound itself: other than a window open all week all day (handled first), a run lasts at most 6 days. The midnight-close join needs opens 00:00 on the next open day.",
+    "Point 2: change detection now compares typed values. ChangesFrom uses SameValueAs: window days by SetEquals, roles by SetEquals, and the rest by record equality. F5-3.1 to 3.4 test it with 100 to 102 and 1440 to 1441, and with days reordered. The audit before/after is StoredValue: '100 min', '1441 min', 'roles …; flag …'. CON-4's StoredValue reuses ConstraintWords.Window, the CON-10 formatter. It loses nothing at the wire's HH:mm precision, and the days are listed by content, so a real CON-4 change cannot read equal. The exception is CON-6's whitespace-normalised flag (R1).",
+    "Point 3: the 3-argument GetTypeRulesAsync is not dead code. The controller's no-slot path calls it (ResourceTypeConstraintsController.cs:36), not only Services tests. Two methods instead of one nullable slot fits code-quality (no flag parameters). Pass.",
+    "Point 4: 'The opening hours didn't load.' is screen copy for a failed read, not an API problem title. No signed find page shows this state, so C2.8 and lesson F3/10 do not bind it. The R3 Vitest asserts only the C7 treatment (role=alert, the trace ID), which is correct. Its body copy has a voice nit (R3, P2).",
+    "Point 5: R7 (round 1), the type-scope audit entity, is now R2 at P1. The code is unchanged; I underrated it in round 1. A type-default entry names nothing, and data-model C6 gives constraints.id as a uuid that could fill entity_id. R4, R5, R6, R8 and R9 are unchanged at HEAD and stay P2 (R7-R11 here). I did not re-measure R10, the bundle budget: I have no build tool here. S2 and S3 belong to security; R4 here sits beside them.",
+    "The finding criteria are met at HEAD. F5-2.1 to 2.5 are in OpenHoursWalkTests and FarFutureEndEndpointTests. F5-3.1 to 3.4 are in ConstraintChangeDetection(Endpoint)Tests, with GET read-back and row checks. F5-4.1 to 4.5 are in TypeRulesSlotEndpointTests and TypeRulesMidnightCloseEndpointTests, with the 400 keyed exactly 'end' through ValidationProblems. F5-4.6 and 4.7 are in find.spec.ts. F5-4.8 is in parity/find.spec.ts: the query carries the slot, the sub-line comes from opens and closes, and the source has no openHoursOf, runsOutside or clock regex. open-hours.ts now only draws.",
+    "No contract test covers the contract's 'a type with no CON-4 default has no CON-4 item' when a slot is sent. The code handles it through Describe and the null Window. It is not among the acceptance criteria.",
+    "In order: EndPlusBuffer stops availability's buffer overflow for a far end. Nothing in src at HEAD matches NotImplementedException, innerHTML, bypassSecurityTrust, a banned clock call or catch (Exception). The type-rules read is not cached; it depends on the slot, and UX-3 lists only rules:<resourceId>.",
+    "TDD: red api 23fbf5f comes before green 0507b21, and red web eef0bf0 before green e411fa6. gates.log 23:20 shows red failing on a build that compiled (Domain 2, Services 2, Api 11). I have no git tool in this dispatch, so I could not diff each red commit's tests against HEAD. That no red test was weakened rests on reading the tests at HEAD against the criteria, not on a diff."
+  ]
+}

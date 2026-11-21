@@ -1,13 +1,13 @@
 {
   "config": {
     "argv": [
-      "<home>\\AppData\\Local\\npm-cache\\_npx\\<id>\\node_modules\\node\\bin\\node.exe",
+      "<npm-cache>\\_npx\\<id>\\node_modules\\node\\bin\\node.exe",
       "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\node_modules\\@playwright\\test\\cli.js",
       "test",
       "--ignore-snapshots"
     ],
     "configFile": "<repo>\\tests\\Aries.Bookings.Web.UiCheck\\playwright.config.ts",
-    "rootDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/tests/Aries.Bookings.Web.UiCheck",
+    "rootDir": "<repo>/tests/Aries.Bookings.Web.UiCheck",
     "failOnFlakyTests": false,
     "forbidOnly": true,
     "fullyParallel": false,
@@ -23,7 +23,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
+        "outputDir": "<repo>/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -31,7 +31,7 @@
         },
         "id": "1440",
         "name": "1440",
-        "testDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/tests/Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>/tests/Aries.Bookings.Web.UiCheck",
         "testIgnore": [
           "journeys/**"
         ],
@@ -43,7 +43,7 @@
         "timeout": 30000
       },
       {
-        "outputDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
+        "outputDir": "<repo>/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -51,7 +51,7 @@
         },
         "id": "390",
         "name": "390",
-        "testDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/tests/Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>/tests/Aries.Bookings.Web.UiCheck",
         "testIgnore": [
           "journeys/**"
         ],
@@ -63,7 +63,7 @@
         "timeout": 30000
       },
       {
-        "outputDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
+        "outputDir": "<repo>/artifacts/e2e-runs/2026-11-20T18-57-26-003Z/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -71,7 +71,7 @@
         },
         "id": "journeys",
         "name": "journeys",
-        "testDir": "<home>/Documents/Jobs/aries-bookings-app/.claude/worktrees/F5/tests/Aries.Bookings.Web.UiCheck",
+        "testDir": "<repo>/tests/Aries.Bookings.Web.UiCheck",
         "testIgnore": [],
         "testMatch": [
           "journeys/**/*.spec.ts"

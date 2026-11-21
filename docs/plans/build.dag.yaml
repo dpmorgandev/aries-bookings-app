@@ -200,7 +200,7 @@ nodes:
   migrations: true
   budget: 3h
   status: in_progress
-  attempts: 2
+  attempts: 3
   signed_off: null
   cut: []
   acceptance: [one 422 lists every violated constraint, CON-10 text read from the same typed constraints]
