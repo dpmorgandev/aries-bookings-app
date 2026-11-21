@@ -199,9 +199,9 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 3h
-  status: in_progress
+  status: done
   attempts: 3
-  signed_off: null
+  signed_off: {on: 2026-11-21T02:39:30Z, words: "sign off"}
   cut: []
   acceptance: [one 422 lists every violated constraint, CON-10 text read from the same typed constraints]
 - id: F6
