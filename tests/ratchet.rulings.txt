@@ -10,3 +10,6 @@ baseline:admin-resource · David, 2026-11-20 · "baseline: admin-resource" (F11 
 baseline:not-found · David, 2026-11-20 · "baseline: not-found" (F11 app shell; ruled before seeing the shots; covers the shell's header only)
 baseline:sign-in · David, 2026-11-20 · "Fix now (Recommended)" (F11 review R3: kit body margin fixed so the shell bar runs edge to edge; every page moves 8 px)
 baseline:find,book,my-bookings,booking,admin-users,admin-resources,admin-resource,not-found · David, 2026-11-20 · "Fix now (Recommended)" (widens his F11 header-only rulings to the 8 px body-margin shift of review R3)
+baseline:book-ready · David, 2026-11-21 · "baseline: book-ready" (F5 rules and catering regions; ruled before seeing the shots)
+baseline:book-busy · David, 2026-11-21 · "baseline: book-busy" (F5 rules and catering regions; ruled before seeing the shots)
+baseline:admin-resource-preview · David, 2026-11-21 · "baseline: admin-resource-preview" (F5 rules preview; ruled before seeing the shots)
