@@ -336,8 +336,11 @@ resource fits (UTIL-4). At exactly half (2 of 4, 3 of 6, 4 of 8, 6 of 12) it is 
 2. **Check-in.** Sets `checked_in_at` to now and writes one `booking.checked_in` activity entry (AUDIT-1, the
    request's channel), in the same transaction. A second check-in is 409 BOOK-7 (C5.2). Too early, too late, a car,
    or a booking that is not `Confirmed` is 422 BOOK-7, its `detail` saying which in plain words.
-3. **Auto-release.** A hosted background service runs once a minute on `TimeProvider`. Each run, every `Confirmed`
-   room `Booking` with `checked_in_at` null whose start + 15 minutes has passed is set to `Released`: its slot is
+3. **Auto-release.** A hosted background service runs once a minute on `TimeProvider`, starting one interval after
+   the host starts (never at start-up). Each run, every `Confirmed` room `Booking` with `checked_in_at` null that is
+   **still running** — start + 15 minutes < now < end, strictly on both sides, so a check-in at exactly start + 15
+   minutes still wins and a booking that has ended is history and is never touched (amended 2026-11-21, F8, David:
+   "Only bookings still running (Recommended)") — is set to `Released`: its slot is
    free (it no longer holds the slot, data-model C2), its open catering orders are cancelled with it, and one
    `booking.released` entry is written per booking, channel `System`, no actor, in the same transaction. Car bookings
    are never released. A run that finds nothing writes nothing; a booking released once is never released again.
