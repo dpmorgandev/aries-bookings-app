@@ -20,4 +20,10 @@ public static class TestSecrets
             RandomNumberGenerator.GetString(Lower, 1),
             RandomNumberGenerator.GetString(Digits, 1),
             RandomNumberGenerator.GetString(Any, 21));
+
+    /// <summary>
+    /// A fake OpenAI key in the real key's shape (<c>sk-…</c>), made at run time: never a real key, never in the
+    /// repository (assistant C8). It opens nothing; tests use it only to look for it where it must not appear.
+    /// </summary>
+    public static string NewApiKey() => "sk-test-" + RandomNumberGenerator.GetString(Any, 40);
 }

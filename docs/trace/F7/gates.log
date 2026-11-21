@@ -1,1 +1,15 @@
 2026-11-21T15:56:09Z · note · carried in by David's "Fold it into branch f7": the 8 sign-in baselines (ready, busy, error, deactivated at 1440 and 390), never rewritten under his F11 ruling baseline:sign-in (tests/ratchet.rulings.txt:11); CI on main red since 3b50bde on these alone. F7's QA UI check also runs E2E_SHOTS=sign-in --update-snapshots=changed. The F6 release waits for F7's merge and green CI · exit 0 · HEAD 8510890
+2026-11-21T16:35:12Z · red-api · roles check api-tester: roles check api-tester: ok (unattributed, whole tree) · exit 0 · HEAD 114d077
+2026-11-21T16:35:16Z · red-api · dotnet build Aries.Bookings.sln -warnaserror (  0 Warning(s) 0 Error(s)  ) · exit 0 · HEAD 114d077
+2026-11-21T16:35:17Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Bookings.BookingPreviewTests (  ) · exit 5 · HEAD 114d077
+2026-11-21T16:35:18Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Utilisation.AdminReadsRoleTests (  ) · exit 5 · HEAD 114d077
+2026-11-21T16:35:20Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-namespace Aries.Bookings.Api.Tests.Assistant (  ) · exit 5 · HEAD 114d077
+2026-11-21T16:35:21Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class Aries.Bookings.Architecture.Tests.AssistantArchitectureTests (  ) · exit 5 · HEAD 114d077
+2026-11-21T16:35:43Z · note · the four red-api dotnet run lines at 16:35 are void (unknown option --report-xunit; exit 5, no tests run); re-run below · exit 0 · HEAD 114d077
+2026-11-21T16:35:43Z · red-api · roles check api-tester: roles check api-tester: ok (unattributed, whole tree) · exit 0 · HEAD 114d077
+2026-11-21T16:35:47Z · red-api · dotnet build Aries.Bookings.sln -warnaserror (  0 Warning(s) 0 Error(s)  ) · exit 0 · HEAD 114d077
+2026-11-21T16:35:50Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Bookings.BookingPreviewTests ( total: 12 ) · exit 2 · HEAD 114d077
+2026-11-21T16:35:53Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Utilisation.AdminReadsRoleTests ( total: 3 ) · exit 2 · HEAD 114d077
+2026-11-21T16:36:15Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-namespace Aries.Bookings.Api.Tests.Assistant ( total: 82 ) · exit 2 · HEAD 114d077
+2026-11-21T16:36:19Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class Aries.Bookings.Architecture.Tests.AssistantArchitectureTests ( total: 6 ) · exit 2 · HEAD 114d077
+2026-11-21T16:36:31Z · red-api · F7 Rule-traited tests passing: none; passing: The_status_without_a_token_is_401_USER_2 and Starting_a_conversation_without_a_token_is_401_USER_2 (USER-2 only, built), guard No_settings_file_holds_an_OpenAI_key · exit 0 · HEAD 114d077

@@ -1,0 +1,82 @@
+{
+  "id": "resp_0193b2c7f0a1c2d3e4f5a6b7c8d9e0f1",
+  "object": "response",
+  "created_at": 1795683600,
+  "status": "completed",
+  "background": false,
+  "error": null,
+  "incomplete_details": null,
+  "instructions": "You help people book rooms and cars at one office.",
+  "max_output_tokens": 800,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "output": [
+    {
+      "id": "rs_0193b2c7f0a1c2d3e4f5a6b7c8d9e0f2",
+      "type": "reasoning",
+      "summary": []
+    },
+    {
+      "id": "fc_0193b2c7f0a1c2d3e4f5a6b7c8d9e0f3",
+      "type": "function_call",
+      "status": "completed",
+      "arguments": "{\"type\":\"Room\",\"startLocal\":\"2026-11-25T14:00\",\"endLocal\":\"2026-11-25T15:00\",\"attendees\":6,\"features\":[\"Screen\"]}",
+      "call_id": "call_Qz7Rk2Lm9Vb4Xc1Tn8Hs5Wd3",
+      "name": "search_availability"
+    }
+  ],
+  "parallel_tool_calls": false,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "reasoning": {
+    "effort": "low",
+    "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "store": true,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tools": [
+    {
+      "type": "function",
+      "description": "Find the rooms or cars that are free for a slot and that this person may book under every rule.",
+      "name": "search_availability",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["Room", "Car"] },
+          "startLocal": { "type": "string" },
+          "endLocal": { "type": "string" },
+          "attendees": { "type": "integer" },
+          "features": { "type": "array", "items": { "type": "string", "enum": ["Screen", "VideoConference", "Whiteboard"] } }
+        },
+        "required": ["type", "startLocal", "endLocal", "attendees", "features"],
+        "additionalProperties": false
+      },
+      "strict": true
+    }
+  ],
+  "top_logprobs": 0,
+  "top_p": 1.0,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 1312,
+    "input_tokens_details": {
+      "cached_tokens": 0
+    },
+    "output_tokens": 61,
+    "output_tokens_details": {
+      "reasoning_tokens": 18
+    },
+    "total_tokens": 1373
+  },
+  "user": null,
+  "metadata": {}
+}

@@ -6673,6 +6673,615 @@
       ]
     },
     {
+      "name": "F7 assistant",
+      "description": "AGENT-1, AGENT-3, AGENT-5, AGENT-6, API-5 and USER-2 on the assistant routes. It runs with a key or without one: the first request reads GET /api/assistant/status and every later check follows it. Without a key (reason NoKey) starting a conversation and sending a message are 503 AGENT-6 /problems/assistant-unavailable, and the rest of the app still answers. With a key it sends two real messages to OpenAI (one as Member, one as Admin), which count against the daily caps; it confirms no proposal, so it writes no booking. Each request runs as Admin or Member through a disabled X-Sign-In-As header, one sign-in each. The tools, confirm-before-write, the caps and the expiries are pinned by the API tests against a scripted model.",
+      "item": [
+        {
+          "name": "AGENT-6 · status → 200 {enabled, model, reason}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('exactly enabled, model, reason', () => pm.expect(Object.keys(body)).to.have.members(['enabled', 'model', 'reason']));",
+                  "pm.test('enabled: reason null; disabled: reason NoKey', () => pm.expect(body.reason).to.eql(body.enabled ? null : 'NoKey'));",
+                  "pm.test('no key in the body', () => pm.expect(/sk-[A-Za-z0-9_-]{8,}/.test(pm.response.text())).to.eql(false));",
+                  "pm.collectionVariables.set('f7Enabled', String(body.enabled === true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "USER-2 · status without a token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('ruleId USER-2', () => pm.expect(pm.response.json().ruleId).to.eql('USER-2'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-6 · Member starts a conversation → 201 (503 with no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "pm.collectionVariables.set('f7ConversationId', '00000000-0000-7000-8000-000000000000');",
+                  "if (enabled) {",
+                  "  pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "  pm.test('an id and an expiresAt', () => { const c = pm.response.json(); pm.expect(c.id).to.be.a('string'); pm.expect(c.expiresAt).to.be.a('string'); });",
+                  "  pm.collectionVariables.set('f7ConversationId', pm.response.json().id);",
+                  "} else { unavailable(); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "conversations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-1 · Member asks what is free → 200 AssistantTurn (503 with no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) {",
+                  "  pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "  const turn = pm.response.json();",
+                  "  pm.test('an AssistantTurn', () => pm.expect(Object.keys(turn)).to.have.members(['conversationId', 'reply', 'proposals', 'uiActions', 'citations']));",
+                  "  pm.test('a reply', () => pm.expect(turn.reply).to.be.a('string').and.not.empty);",
+                  "  pm.test('AGENT-3: a proposal is only Open until confirmed', () => turn.proposals.forEach(p => pm.expect(p.status).to.eql('Open')));",
+                  "} else { unavailable(); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Which rooms are free tomorrow at 10 for 4 people?\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/conversations/{{f7ConversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "conversations",
+                "{{f7ConversationId}}",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-1 · an empty message → 400 (400 or 503 with no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) {",
+                  "  pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "  pm.test('the error names $.text', () => pm.expect(Object.keys(pm.response.json().errors)).to.include('$.text'));",
+                  "} else { pm.test('no key: 400 or 503', () => pm.expect([400, 503]).to.include(pm.response.code)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/conversations/{{f7ConversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "conversations",
+                "{{f7ConversationId}}",
+                "messages"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-3 · confirm an unknown proposal → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) { pm.test('status 404', () => pm.response.to.have.status(404)); pm.test('a traceId', () => pm.expect(pm.response.json().traceId).to.be.a('string')); }",
+                  "else { pm.test('no key: 404 or 503', () => pm.expect([404, 503]).to.include(pm.response.code)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/proposals/00000000-0000-7000-8000-000000000000/confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "proposals",
+                "00000000-0000-7000-8000-000000000000",
+                "confirmation"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-3 · reject an unknown proposal → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) { pm.test('status 404', () => pm.response.to.have.status(404)); }",
+                  "else { pm.test('no key: 404 or 503', () => pm.expect([404, 503]).to.include(pm.response.code)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/proposals/00000000-0000-7000-8000-000000000000/rejection",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "proposals",
+                "00000000-0000-7000-8000-000000000000",
+                "rejection"
+              ]
+            }
+          }
+        },
+        {
+          "name": "API-5 · confirm with a malformed Idempotency-Key → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) { pm.test('status 400', () => pm.response.to.have.status(400)); pm.test('the error names Idempotency-Key', () => pm.expect(Object.keys(pm.response.json().errors)).to.include('Idempotency-Key')); }",
+                  "else { pm.test('no key: 400 or 503', () => pm.expect([400, 503]).to.include(pm.response.code)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "not a key!"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/proposals/00000000-0000-7000-8000-000000000000/confirmation",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "proposals",
+                "00000000-0000-7000-8000-000000000000",
+                "confirmation"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-6 · the rest of the app answers, key or not: resources → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the seeded resources', () => pm.expect(pm.response.json()).to.be.an('array').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/resources",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "resources"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-5 · Admin starts a conversation (setup) → 201 (503 with no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "pm.collectionVariables.set('f7AdminConversationId', '00000000-0000-7000-8000-000000000000');",
+                  "if (enabled) { pm.test('status 201', () => pm.response.to.have.status(201)); pm.collectionVariables.set('f7AdminConversationId', pm.response.json().id); }",
+                  "else { unavailable(); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/conversations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "conversations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "AGENT-5 · Admin asks which rooms were least used last week → 200 (503 with no key)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enabled = pm.collectionVariables.get('f7Enabled') === 'true';",
+                  "const unavailable = () => {",
+                  "  pm.test('no key: status 503', () => pm.response.to.have.status(503));",
+                  "  pm.test('no key: ruleId AGENT-6, type assistant-unavailable, a traceId', () => { const p = pm.response.json(); pm.expect(p.ruleId).to.eql('AGENT-6'); pm.expect(p.type).to.eql('/problems/assistant-unavailable'); pm.expect(p.traceId).to.be.a('string'); });",
+                  "};",
+                  "if (enabled) {",
+                  "  pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "  const turn = pm.response.json();",
+                  "  pm.test('a reply', () => pm.expect(turn.reply).to.be.a('string').and.not.empty);",
+                  "  pm.test('citations are utilisation rows or activity entries', () => turn.citations.forEach(c => pm.expect(['UtilisationRow', 'ActivityEntry']).to.include(c.kind)));",
+                  "  pm.test('AGENT-4: every action is navigate, highlightSlot or openBooking', () => turn.uiActions.forEach(a => pm.expect(['navigate', 'highlightSlot', 'openBooking']).to.include(a.type)));",
+                  "} else { unavailable(); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"text\":\"Which rooms were least used last week?\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/conversations/{{f7AdminConversationId}}/messages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "conversations",
+                "{{f7AdminConversationId}}",
+                "messages"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "F10 skeleton live",
       "description": "The live skeleton, by hand against live.postman_environment.json (QA never runs Postman against live, e2e C3). Two demo sign-ins per run, one each as Admin and Member; every later request reuses them. On a cold Render instance the first request can take a minute.",
       "item": [

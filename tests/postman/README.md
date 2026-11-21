@@ -24,7 +24,7 @@ when that role's token is missing or expires within a minute, because the API al
 A refused sign-in is never stored as a token. On a 429 the script waits for `Retry-After` and tries once more; if that
 is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
 again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2,
-`F5 constraints and catering` 2, `F6 utilisation and activity` 2,
+`F5 constraints and catering` 2, `F6 utilisation and activity` 2, `F7 assistant` 2,
 `F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
@@ -72,6 +72,17 @@ when the seed ran this week; the worked figures are pinned by the API tests, whi
 requests read what the seed writes beside the bookings (DATA-2, F6/1): seed booking 820's Sandwich platter order for 10,
 Lucy Evans's `user.deactivated` entry, and the System releases of seed bookings 770 and 771. They read by fixed seed
 ids, so they hold whatever the run's date; the seed's whole history (969 entries) is pinned by the API tests.
+
+`F7 assistant` runs in order as Admin or Member through `X-Sign-In-As`, one sign-in each, with an OpenAI key or
+without one. Its first request reads `GET /api/assistant/status` and every later check follows it. Without a key
+(`reason: NoKey`), starting a conversation and sending a message are 503 AGENT-6 `/problems/assistant-unavailable`,
+and `GET /api/resources` still answers 200. With a key, it starts a conversation as the Member and asks what is free
+(AGENT-1), then starts one as the Admin and asks which rooms were least used last week (AGENT-5). Those two real
+OpenAI messages count against the daily caps. Either way it meets the 400 for an empty message, the 404s for
+confirming and rejecting an unknown proposal (the confirmation sends `Idempotency-Key: {{$guid}}`), the 400 for a
+malformed key (API-5), and the status's 401 without a token (USER-2). It confirms no proposal, so it writes no booking
+and can run again. The tools, confirm-before-write, the caps and the expiries are pinned by the API tests against a
+scripted model, not here.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its
