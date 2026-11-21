@@ -194,3 +194,15 @@
 2026-11-21T13:26:41Z · guard-F6/7 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class RightSizeNudgeTests ( total: 10 succeeded: 10 ) · exit 0 · HEAD 6e1bd03
 2026-11-21T13:26:51Z · guard-F6/7 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class RightSizeNudgeEndpointTests ( total: 6 succeeded: 6 ) · exit 0 · HEAD 6e1bd03
 2026-11-21T13:27:03Z · ruling · F6/7: the spec fix made api-contract C8.4 match the code (< 0.5), so F6-7.1 to F6-7.3 pass at HEAD by design (edge guards, no green step); finding 7 fixed · exit 0 · HEAD 6e1bd03
+2026-11-21T13:27:17Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:33Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:40Z · g1 · npm run lint (node@24) · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:47Z · g1 · npm run build (node@24) · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:51Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 273 ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:55Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 240 ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:27:59Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:28:13Z · g2 · npm test -- --reporters=json (node@24) ( Tests  505 passed (505) ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:28:13Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:28:37Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 573 ) · exit 0 · HEAD 7f58d35
+2026-11-21T13:29:08Z · guard · David: "guard is off for 1 hour" · exit 0 · HEAD 7f58d35
+2026-11-21T13:33:32Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 272 passed (3.2m) ) · exit 1 · HEAD 7f58d35
