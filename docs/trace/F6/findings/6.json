@@ -6,7 +6,7 @@
   "rules": [
     "AUDIT-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "security",
   "source_ref": "S1",
   "what_failed": "Expected: the Admin's activity page (AUDIT-2) lists every entry newest first, showing each change's before and after values, with free text shown as it was sent. Found by blind security review at 9559eb4 (read, not run): a Member can save a booking title such as '9999-99-99T99:99Z'. The entry's changes then hold that text, and rendering it makes Intl throw a RangeError while the activity list draws. The page and its pager are unusable while that entry is on the page.",

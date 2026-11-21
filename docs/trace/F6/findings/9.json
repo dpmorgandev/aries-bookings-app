@@ -7,7 +7,7 @@
     "AUDIT-2",
     "API-4"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Expected: in the UiCheck test F6-8.2 (tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:127), after the Admin follows 'See every change to Hampstead', the one GET /api/activity-entries carries entityId=00000000-0000-4000-8000-200000000004 and no other filter. Actual: g4 failed at HEAD 7f58d35 (run 2026-11-21T13-29-59-319Z) on line 147. The assertion toStrictEqual({ entityId }) got { entityId: '00000000-0000-4000-8000-200000000004', page: '1' }. The URL assertion (line 142) and the request count (line 145) passed.",

@@ -6,7 +6,7 @@
   "rules": [
     "AUDIT-2"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R2",
   "what_failed": "Expected: after an Admin retires a resource, the banner link 'See every change to {name}' opens the activity page showing only that resource's history, as AUDIT-2 says ('A booking or resource page links to its own history'). Actual: the link goes to /activity?resourceId=<id>. The activity page ignores resourceId, so it shows every user's unfiltered activity. No test checks this link's href.",
