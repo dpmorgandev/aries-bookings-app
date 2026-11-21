@@ -258,9 +258,11 @@ public sealed class SeededBookingsTests(DesignSeedApiFactory factory) : IClassFi
     [Fact]
     [Trait("Rule", "DATA-2")]
     [Trait("Rule", "AUDIT-1")]
-    public async Task Every_seeded_booking_has_one_seeded_demo_data_booking_created_entry_on_channel_System()
+    public async Task Every_seeded_booking_has_one_booking_created_entry_with_its_channel_and_reason_as_seed_json_lists_it()
     {
         var expected = DesignSeed.Bookings.Where(row => row.Kind == "Booking").ToList();
+        var seeded = DesignSeed.Activity.Where(entry => entry.Action == "booking.created")
+            .ToDictionary(entry => entry.EntityId);
 
         var entries = await EntriesAsync("booking.created", Ct);
 
@@ -270,11 +272,13 @@ public sealed class SeededBookingsTests(DesignSeedApiFactory factory) : IClassFi
         {
             Assert.True(byEntity.TryGetValue(row.Id, out var rows), $"Seeded booking {row.Id} has no booking.created entry.");
             var entry = Assert.Single(rows);
+            var want = seeded[row.Id];
             Assert.Equal("Booking", entry.EntityType);
             Assert.Equal(row.MadeByUserId, entry.ActorUserId);
-            Assert.Equal("System", entry.Channel);
-            Assert.Equal("Seeded demo data", entry.Reason);
+            Assert.Equal(want.Channel, entry.Channel);
+            Assert.Equal(want.Reason, entry.Reason);
         });
+        Assert.Equal(expected.Count - 2, entries.Count(entry => entry is { Channel: "System", Reason: "Seeded demo data" }));
     }
 
     [Fact]
