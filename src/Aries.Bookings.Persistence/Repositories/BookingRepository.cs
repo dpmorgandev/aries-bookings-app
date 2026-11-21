@@ -131,6 +131,9 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         return [.. records.Select(BookingMapper.ToDomain)];
     }
 
+    public Task<IReadOnlyList<BookingView>> ListDueForReleaseAsync(DateTimeOffset now, CancellationToken ct) =>
+        throw new NotImplementedException();
+
     public void Add(Booking booking) => db.Set<BookingRecord>().Add(BookingMapper.ToRecord(booking));
 
     public void Update(Booking booking) =>

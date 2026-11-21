@@ -85,6 +85,20 @@ public sealed class TestBookingBuilder
         return this;
     }
 
+    /// <summary>A booking with no title (data-model C6: <c>title</c> is nullable), as BOOK-8's invite summary meets it.</summary>
+    public TestBookingBuilder WithoutTitle()
+    {
+        title = null;
+        return this;
+    }
+
+    /// <summary>BOOK-10: made by <paramref name="userId"/> for the booking's for user (an admin booking on someone's behalf).</summary>
+    public TestBookingBuilder MadeBy(Guid userId)
+    {
+        madeByUserId = userId;
+        return this;
+    }
+
     public TestBookingBuilder WithStatus(string value)
     {
         status = value;

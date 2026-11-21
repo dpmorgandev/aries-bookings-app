@@ -104,6 +104,21 @@ public sealed class FakeBookingRepository(FakeUserRepository users, FakeResource
         ]);
     }
 
+    /// <summary>
+    /// BOOK-7's due bookings, as the database's query would answer (api-contract C8.6.1): kind <c>Booking</c>, status
+    /// <c>Confirmed</c>, on a room, not checked in, still running: start + 15 minutes &lt; <paramref name="now"/> &lt; end,
+    /// strictly on both sides (C8.6.1.3).
+    /// </summary>
+    public Task<IReadOnlyList<BookingView>> ListDueForReleaseAsync(DateTimeOffset now, CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<BookingView>>(
+        [
+            .. Visible()
+                .Where(booking => booking.Kind == BookingKind.Booking && booking.Status == BookingStatus.Confirmed && booking.CheckedInAt is null)
+                .Where(booking => ResourceOf(booking).TypeCode == Domain.Resources.ResourceTypeCodes.Room && booking.Start.AddMinutes(15) < now && now < booking.End)
+                .OrderBy(booking => booking.Start)
+                .Select(View),
+        ]);
+
     public void Add(Booking booking) => UnitOfWork.Stage(() => bookings.Add(booking));
 
     public void Update(Booking booking) =>

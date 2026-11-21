@@ -26,6 +26,20 @@ public interface IBookingService
     Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct);
 
     /// <summary>
+    /// BOOK-7 (api-contract C8.6.1): the owner (the booking's for user or its booker) checks in inside the window; one
+    /// <c>booking.checked_in</c> entry on the request's channel, in the same save. Anyone else is <c>Forbidden</c> (BOOK-4).
+    /// </summary>
+    Task<Result<BookingView>> CheckInAsync(Actor actor, Guid id, CancellationToken ct);
+
+    /// <summary>
+    /// BOOK-7's auto-release, one run at the clock's now (api-contract C8.6.1.3): every due booking (a <c>Confirmed</c>
+    /// room booking not checked in and still running, start + 15 min &lt; now &lt; end) set to <c>Released</c>,
+    /// its open catering cancelled with it, one <c>booking.released</c> entry each on channel <c>System</c> with no actor.
+    /// Returns the ids released; a run that finds nothing writes nothing.
+    /// </summary>
+    Task<Result<IReadOnlyList<Guid>>> ReleaseDueAsync(Actor actor, CancellationToken ct);
+
+    /// <summary>
     /// Assistant C2 (<c>propose_booking</c>): <see cref="CreateAsync"/>'s every check, the same violations (BOOK-1 with
     /// BOOK-9's alternatives included), and on success the booking that would be made. Nothing is saved, no audit entry.
     /// </summary>

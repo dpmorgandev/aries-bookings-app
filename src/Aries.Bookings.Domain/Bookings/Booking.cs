@@ -314,6 +314,20 @@ public sealed class Booking
     }
 
     /// <summary>
+    /// BOOK-7 (api-contract C8.6.1): checked in at <paramref name="now"/>, open from 15 minutes before the start to 15
+    /// minutes after it, both inclusive. A second check-in is a <c>Conflict</c>; too early, too late, a block, a booking
+    /// on a resource that is not a room, or one that is not <c>Confirmed</c> is a business-rule violation.
+    /// </summary>
+    public Result<Booking> CheckIn(Resource resource, DateTimeOffset now) => throw new NotImplementedException();
+
+    /// <summary>
+    /// BOOK-7's auto-release (api-contract C8.6.1.3): a <c>Confirmed</c> room booking not checked in that is still running,
+    /// start + 15 minutes &lt; <paramref name="now"/> &lt; end (strict on both sides), becomes <c>Released</c> and frees its
+    /// slot. Anything else is refused: at exactly start + 15 minutes it is not yet due, and an ended booking is history.
+    /// </summary>
+    public Result<Booking> Release(Resource resource, DateTimeOffset now) => throw new NotImplementedException();
+
+    /// <summary>
     /// BOOK-1 (domain half): the first active row on the same resource, other than this booking itself (BOOK-5), whose
     /// <c>[Start, OccupiedUntil)</c> overlaps this one's; null when the slot is free. Touching intervals don't clash.
     /// </summary>

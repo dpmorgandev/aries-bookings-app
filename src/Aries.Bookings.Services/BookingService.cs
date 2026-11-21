@@ -113,6 +113,12 @@ public sealed class BookingService(
     public Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct) =>
         writes.DecideAsync(actor, id, "rejected", (booking, now) => booking.Reject(actor.UserId, now), reason, ct);
 
+    public Task<Result<BookingView>> CheckInAsync(Actor actor, Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<Result<IReadOnlyList<Guid>>> ReleaseDueAsync(Actor actor, CancellationToken ct) =>
+        throw new NotImplementedException();
+
     public async Task<Result<BookingView>> PreviewCreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
     {
         var writing = await BeginCreateAsync(actor, resourceId, details, ct);

@@ -26,6 +26,26 @@ public static class CateringRows
         await command.ExecuteNonQueryAsync(ct);
     }
 
+    /// <summary>An active order on <paramref name="bookingId"/> (data-model C6), for a booking the test inserted by SQL.</summary>
+    public static async Task InsertActiveOrderAsync(
+        ApiFactory factory, Guid id, Guid bookingId, Guid itemId, int headcount, DateTimeOffset createdAt, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("catering_orders", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            """
+            INSERT INTO catering_orders (id, booking_id, catering_item_id, headcount, notes, status, created_at, cancelled_at)
+            VALUES (@id, @booking, @item, @headcount, NULL, 'Active', @created, NULL)
+            """,
+            connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("booking", bookingId);
+        command.Parameters.AddWithValue("item", itemId);
+        command.Parameters.AddWithValue("headcount", headcount);
+        command.Parameters.AddWithValue("created", createdAt);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
     public static async Task<IReadOnlyList<CateringOrderRow>> OrdersForBookingAsync(ApiFactory factory, Guid bookingId, CancellationToken ct)
     {
         await factory.AssertTableExistsAsync("catering_orders", ct);

@@ -1,0 +1,12 @@
+2026-11-21T23:56:55Z · red-api · roles check api-tester (whole tree; no baseline file for the agent id) · exit 0 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Bookings.BookingCheckInTests ( total 15, fail 15 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-class Aries.Bookings.Domain.Tests.Bookings.BookingReleaseTests ( total 14, fail 14 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Bookings.BookingServiceCheckInTests ( total 11, fail 11 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Bookings.BookingServiceReleaseTests ( total 8, fail 8 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.CheckInEndpointTests ( total 16, fail 15, pass 1: Checking_in_without_a_token_is_401_USER_2, USER-2 only, built fallback policy ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.CalendarInviteEndpointTests ( total 24, fail 23, pass 1: An_invite_without_a_token_is_401_USER_2, USER-2 only, built fallback policy ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.AutoReleaseEndpointTests ( total 11, fail 11 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.SeededCheckInAndReleaseTests ( total 5, fail 5 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Platform.OpenApiCheckInAndInviteTests ( total 5, fail 5 ) · exit 2 · HEAD d936dce
+2026-11-21T23:56:55Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total 43, succeeded 43, guards ) · exit 0 · HEAD d936dce

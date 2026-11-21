@@ -7282,6 +7282,354 @@
       ]
     },
     {
+      "name": "F8 check-in and invite",
+      "description": "BOOK-7 and BOOK-8, and BOOK-4 where F8 touches it. Seeded data only: it writes nothing, so it can run again and in any order. Each request runs as Admin or Member through a disabled X-Sign-In-As header; the collection script signs in once per role for the run. It needs the demo seed: booking 820 (Board Room, Board meeting, booked by Priya Shah for Jordan Lee, days after the seed's start), the Released booking 770 and the Kew block 818. Check-in on 820 is refused as too early (422 BOOK-7; on older data where 820 has started and been released it is 422 BOOK-7 too). The check-in window, the release job, the invite's every field and its escaping are left to the API tests, which pin the clock.",
+      "item": [
+        {
+          "name": "BOOK-7 · Admin checks in to seed booking 820, days before it starts → 422 BOOK-7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('ruleId BOOK-7', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-7'));",
+                  "pm.test('violations[] holds BOOK-7', () => pm.expect(pm.response.json().violations.map(v => v.ruleId)).to.eql(['BOOK-7']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000820/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000820",
+                "check-in"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-7 · Member checks in to seed booking 820 (Jordan Lee's) → 403 BOOK-4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('ruleId BOOK-4', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-4'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000820/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000820",
+                "check-in"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-7 · Admin checks in to an unknown booking → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('a ruleId', () => pm.expect(pm.response.json().ruleId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-4000000009f8/check-in",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-4000000009f8",
+                "check-in"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-7 · Admin reads seed booking 770 → 200 Cancelled with releasedAt, no cancellation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const booking = pm.response.json();",
+                  "pm.test('status Cancelled, released, not checked in', () => { pm.expect(booking.status).to.eql('Cancelled'); pm.expect(booking.releasedAt).to.be.a('string'); pm.expect(booking.checkedInAt).to.eql(null); });",
+                  "pm.test('no cancellation fields', () => { pm.expect(booking.cancelledAt).to.eql(null); pm.expect(booking.cancelledBy).to.eql(null); pm.expect(booking.cancelReason).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000770",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000770"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-8 · Admin downloads seed booking 820's invite → 200 text/calendar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('text/calendar', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/calendar'));",
+                  "pm.test('an attachment named aries-booking-00000000-0000-4000-8000-400000000820.ics', () => { const d = pm.response.headers.get('Content-Disposition'); pm.expect(d).to.include('attachment'); pm.expect(d).to.include('aries-booking-00000000-0000-4000-8000-400000000820.ics'); });",
+                  "const body = pm.response.text();",
+                  "const lines = body.replace(/\\r\\n[ \\t]/g, '').split('\\r\\n');",
+                  "pm.test('one VCALENDAR with CRLF line endings', () => { pm.expect(lines[0]).to.eql('BEGIN:VCALENDAR'); pm.expect(body.replace(/\\r\\n/g, '')).to.not.include('\\n'); });",
+                  "pm.test('UID is the booking id at aries-bookings', () => pm.expect(lines).to.include('UID:00000000-0000-4000-8000-400000000820@aries-bookings'));",
+                  "pm.test('SUMMARY is the title then the room', () => pm.expect(lines).to.include('SUMMARY:Board meeting \\u00b7 Board Room'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000820/calendar-invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000820",
+                "calendar-invite"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-8 · Member downloads seed booking 820's invite (Jordan Lee's) → 403 BOOK-4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('ruleId BOOK-4', () => pm.expect(pm.response.json().ruleId).to.eql('BOOK-4'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Member",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Member, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000820/calendar-invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000820",
+                "calendar-invite"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-8 · Admin downloads the seeded Kew block's invite → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('a ruleId', () => pm.expect(pm.response.json().ruleId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000818/calendar-invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000818",
+                "calendar-invite"
+              ]
+            }
+          }
+        },
+        {
+          "name": "BOOK-8 · Admin downloads an unknown booking's invite → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('problem+json with a traceId', () => { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'); pm.expect(pm.response.json().traceId).to.be.a('string'); });",
+                  "pm.test('a ruleId', () => pm.expect(pm.response.json().ruleId).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-4000000009f8/calendar-invite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-4000000009f8",
+                "calendar-invite"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "F10 skeleton live",
       "description": "The live skeleton, by hand against live.postman_environment.json (QA never runs Postman against live, e2e C3). Two demo sign-ins per run, one each as Admin and Member; every later request reuses them. On a cold Render instance the first request can take a minute.",
       "item": [
