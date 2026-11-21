@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "F6/3",
+  "node": "F6",
+  "k": 3,
+  "rules": [
+    "CON-9",
+    "API-4",
+    "UTIL-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 (npm run e2e -- --ignore-snapshots, HEAD 7aa6fb7) failed 17 tests. This finding covers groups B-reject and C, four tests. (1) admin-bookings · reject at 1440 and 390 stopped at check 3 with 'booking-table has a pagination component · Expected: 1 Received: 0'. The live page showed the Status filter set to Pending, '1 bookings match', and one row (seed 821, Board Room, Aisha Rahman), with the reject dialog open (error-context reject-1440:113, :131, :156-170, :184). (2) admin-resource · loading at 1440 and 390 stopped at check 3 with 'utilisation-summary has a skeleton component · Expected: 1 Received: 0'. In the live page the resource-form showed 'Loading the resource', but utilisation-summary had already drawn its meter: 'Board Room · booked 56%', '122.5 of 220 open hours · 27% of seats used · 63 bookings' (error-context loading-1440:76-87).",
+  "root_cause": "Both causes are in the test's reach. In both cases the screen behaves as the signed page and the contracts say. (1) Confirmed. tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts:131-135 reaches reject through pending() (:80-84), which applies the Status filter Pending (:82). Only seed 821 is pending, so the list read answers one row. pagerOf then returns null when everything fits on one page (src/Aries.Bookings.Web/src/app/core/format/pagination.ts:17-18), and no pagination is drawn. The signed reject state is not the filtered page. docs/design/screens/admin-bookings/reject.html has no filters region (page-header at :35, then booking-table at :45). screen.json leaves reject out of the filters region's states (docs/design/screens/admin-bookings/screen.json:49-57). reject.html draws the unfiltered last page: 13 rows, 821 among them at :97, and 'pagination · pattern · last' with '826–838 of 838 bookings · page 34 of 34' at :209-210. The reject fixture fields in booking-table include Focus Pod 1, Focus Pod 2, Sam Okafor, Jordan Lee, Tom Hughes, Ben Carter, Pool Car 2, Maya Chen, Hampstead, Thames and Kew (screen.json:1333-1403), none of which a Pending-only page can show. The screen can already reach the signed state. The approvals list is built from the current page's items (src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.ts:75-76). On the live unfiltered page 34, the confirm run shows 'Waiting for approval · 1' with 'Reject Board Room booking' (error-context confirm-1440:341, :372-388). The spec's own lastPage() (admin-bookings.spec.ts:53-57) already gets there. Once this reach lands on page 34, reject reaches check 3's status-tag and fails there until F6/2's block tag lands (reject.html:135). (2) Confirmed. tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:61-65 is F3's loading reach. It holds only readOf(boardRoom.id), GET /api/resources/<id> (:25). F6 put utilisation-summary in scope. That region's component sends its own GET /api/utilisation as soon as it has the route's resourceId; it does not wait for the resource read (src/Aries.Bookings.Web/src/app/features/resources/admin-resource/resource-use/resource-use.ts:34-38, :45-50, using utilisation.service.ts:58). That read answered, so the meter showed in place of the skeleton (resource-use.html:19-31 against :32-38). This is what web-architecture asks: 'Reads show a loading state: the region gets aria-busy=\"true\" … until the data arrives' (docs/contracts/web-architecture.md:117), and every region has its own read. The signed loading page has both reads in flight, with a skeleton in resource-form (docs/design/screens/admin-resource/loading.html:46-48) and another in utilisation-summary (:56-58). So the reach must hold both reads. The screen needs no change. The two causes share one finding. Both are reach-only edits to UiCheck parity specs by the web tester, with no production code and only tightening criteria. This is also the third and last finding allowed for this g4 event. On the brief: it is not the root cause kind. docs/trace/F6/prompts/02-web-tester.md:72-74 barred the UiCheck run in red. That is why neither reach was ever run before g4. But a red run could not have exposed either cause. In red, the approvals and resource-use code were throwing shells, so both states fail anyway, for the expected red reason. The first run that could tell a wrong reach from a missing screen was green-web, and 04-web-builder.md:41-44 barred that run for the same host-filter reason. A builder cannot edit tests, so the cause would still have come back as this test finding. The bar delayed detection; it did not cause the wrong reaches. One brief line may have kept the tester off F3's loading reach: 02-web-tester.md:38-39 says 'existing specs: extend them, never change earlier tests or baselines', and tests/Aries.Bookings.Web.UiCheck/support/suite.ts:12-13 says 'the existing ones stay as they are'. No tester note shows that it did, so this is noted, not claimed. The fix brief must say plainly that this edit is allowed.",
+  "root_cause_kind": "test",
+  "root_cause_key": "f6-uicheck-reach-reject-via-pending-filter-and-loading-holds-only-resource-read",
+  "layer": "tests",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts:131",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts:80",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-bookings.spec.ts:53",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:61",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:25",
+    "src/Aries.Bookings.Web/src/app/core/format/pagination.ts:17",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.ts:75",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/resource-use/resource-use.ts:45",
+    "src/Aries.Bookings.Web/src/app/features/resources/admin-resource/resource-use/resource-use.html:32",
+    "docs/design/screens/admin-bookings/reject.html:209",
+    "docs/design/screens/admin-bookings/screen.json:49",
+    "docs/design/screens/admin-bookings/screen.json:1333",
+    "docs/design/screens/admin-resource/loading.html:56",
+    "docs/contracts/web-architecture.md:117",
+    "docs/trace/F6/prompts/02-web-tester.md:38",
+    "docs/trace/F6/prompts/02-web-tester.md:72",
+    "docs/trace/F6/prompts/04-web-builder.md:41"
+  ],
+  "proposed_fix": "Web tester only, in UiCheck parity specs. No production code, screen, contract or baseline changes. (1) admin-bookings.spec.ts: reach reject the way its signed page shows it. Use the spec's existing lastPage() (unfiltered, Page 34 clicked, 828's Cancel link visible), click 'Reject Board Room booking' in the approvals region, and wait for its confirm dialog. Send nothing: no Reject is confirmed. Leave the pending state's reach (Status Pending) as it is, since its signed page has the filter applied. Update the reach comment at :17-18 to match. (2) admin-resource.spec.ts: in the loading reach, hold GET /api/utilisation as well as GET /api/resources/<Board Room id>, both with support/app.ts hold(). Then open the page and wait until both held reads have been sent. Change nothing else in F3's reach. The brief should say outright that this edit is allowed, as an exception to 'never change earlier tests'. It extends an existing reach to hold the read of a region F6 brought into scope, and it weakens no check. After both edits, run these four parity tests and the A11Y-1 axe tests of both screens with the web guard off. Record that admin-bookings · reject then passes pagination and stops only at the status-tag check until F6/2 lands.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-3.1",
+      "rule_id": "CON-9",
+      "effect": "tightens",
+      "given": "the seeded e2e app with Clock:FixedNow at the design now (Mon 23/11/2026 10:00 London, GMT), the web guard off, signed in as Priya Shah (Admin), and seed 821 (Aisha Rahman, Board Room, Thu 26/11/2026 14:00–16:00 London, Pending) as seeded",
+      "when": "the admin-bookings reject reach runs at 1440 and at 390",
+      "then": "it sends GET /api/bookings with no status parameter and lands on the unfiltered last page. booking-table holds a pagination component reading '826–838 of 838 bookings · page 34 of 34', and its rows include Focus Pod 1, Sam Okafor, Kew and Board Room (821). The approvals region shows 'Waiting for approval · 1' and the open dialog 'Reject Aisha Rahman’s booking?'. No POST to any /api/bookings/…/rejection or approval route is sent. The pending state's reach is unchanged and still passes at both widths.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-3.2",
+      "rule_id": "API-4",
+      "effect": "tightens",
+      "given": "the reject reach of F6-3.1 and F6/2's block status tag in place",
+      "when": "npm run e2e -- --ignore-snapshots runs 'admin-bookings · reject · 1440' and 'admin-bookings · reject · 390'",
+      "then": "both pass all seven parity checks, including check 3's pagination and status-tag components and check 6's booking-table fixture fields (screen.json:1327-1403).",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-3.3",
+      "rule_id": "UTIL-1",
+      "effect": "tightens",
+      "given": "the seeded e2e app, the web guard off, signed in as Priya Shah (Admin), with GET /api/resources/<Board Room id> and GET /api/utilisation (resourceId = Board Room's id) both held at the sink",
+      "when": "the admin-resource loading reach opens /admin/resources/<Board Room id> at 1440 and at 390, and both held reads have been sent",
+      "then": "utilisation-summary has aria-busy=\"true\" and the heading 'Use 26/10/2026–22/11/2026'. It holds exactly one 'skeleton · primitive · default' component reading 'Loading utilisation', and no meter. resource-form shows its skeleton 'Loading the resource'. 'admin-resource · loading · 1440' and '… · 390' pass. Every other admin-resource state still passes unchanged, and ready still shows the meter 'Board Room · booked'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "web",
+    "e2e",
+    "parity",
+    "reach",
+    "loading-state",
+    "pagination",
+    "admin-bookings",
+    "admin-resource",
+    "regions-in-scope",
+    "con-9",
+    "api-4",
+    "util-1"
+  ],
+  "lesson": "Reach each signed state on the same page, filters and rows its signed page draws, and when a region with its own read enters scope, make every loading reach of that screen hold that read too."
+}

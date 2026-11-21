@@ -81,3 +81,4 @@
 2026-11-21T07:36:54Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 7aa6fb7
 2026-11-21T07:37:14Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 564 ) · exit 0 · HEAD 7aa6fb7
 2026-11-21T07:41:07Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 255 passed (3.3m) ) · exit 1 · HEAD 7aa6fb7
+2026-11-21T07:47:09Z · ruling · David: "Widen the seed = yes" (F4/1: the seed's activity log gains the entries the signed activity pages show; applied through F6/1 once the investigator names the cause and the exact contract wording) · exit 0 · HEAD 0bc0113
