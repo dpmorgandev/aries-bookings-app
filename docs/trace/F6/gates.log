@@ -67,3 +67,17 @@
 2026-11-21T04:38:04Z · g2 · npm test -- --reporters=json (node@24) ( Tests  471 passed (471) ) · exit 0 · HEAD 2dc1cbd
 2026-11-21T04:38:04Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 2dc1cbd
 2026-11-21T04:38:25Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 564 ) · exit 0 · HEAD 2dc1cbd
+2026-11-21T07:32:24Z · red-web (deferred) · npm run e2e -- --ignore-snapshots on 9bfa40d in a temporary worktree (the file arguments did not narrow the run: the whole suite ran) ( passed 216 failed 56 did not run 19; the 56 are exactly F6's states: activity x13, admin-bookings x21, admin-utilisation x9, book nudge x2 + book axe, admin-resource ready/loading x4, booking ready/cancelled/already-cancelled x6; the 19 not run are the F6-era journeys project, which depends on parity ) · exit 1 · HEAD 7aa6fb7
+2026-11-21T07:35:26Z · red-web (deferred) · E2E_SKIP_BUILD=1 npm run e2e -- --ignore-snapshots --project=journeys --no-deps on 9bfa40d in the same temporary worktree ( passed 27 failed 15 did not run 4 ) · exit 1 · HEAD 7aa6fb7
+2026-11-21T07:35:37Z · ruling · deferred red evidence: every new F6 parity state and F6 journey test fails or does not run behind a failed serial step on 9bfa40d; the one F6 journey pass is admin-cancels' setup step (books through F4's POST /api/bookings), kept as a setup guard. app-shell 'Sam on /bookings at 1440 … landmark' (F11) failed on the red tree too; g4 on HEAD decides whether it is F6's · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:03Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:17Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:23Z · g1 · npm run lint (node@24) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:30Z · g1 · npm run build (node@24) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:34Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 271 ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:37Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 240 ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:41Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:54Z · g2 · npm test -- --reporters=json (node@24) ( Tests  471 passed (471) ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:36:54Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:37:14Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 564 ) · exit 0 · HEAD 7aa6fb7
+2026-11-21T07:41:07Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 255 passed (3.3m) ) · exit 1 · HEAD 7aa6fb7

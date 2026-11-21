@@ -222,7 +222,7 @@ nodes:
   migrations: true
   budget: 2h
   status: in_progress
-  attempts: 0
+  attempts: 1
   signed_off: null
   cut: []
   acceptance: [seeded past bookings give non-zero utilisation on the live app]
