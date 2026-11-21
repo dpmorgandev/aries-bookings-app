@@ -441,7 +441,7 @@ namespace Aries.Bookings.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_constraints_scope", "(resource_type_code IS NULL) <> (resource_id IS NULL)");
 
-                            t.HasCheckConstraint("ck_constraints_values", "(kind IN ('MaxDuration', 'MinNotice', 'Buffer') AND minutes > 0)\r\nOR (kind = 'Horizon' AND days > 0)\r\nOR (kind = 'Quota' AND count > 0)\r\nOR (kind = 'AvailabilityWindow' AND window_days IS NOT NULL AND cardinality(window_days) > 0\r\n    AND window_opens IS NOT NULL AND window_closes IS NOT NULL)\r\nOR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))\r\nOR kind = 'RequiresApproval'");
+                            t.HasCheckConstraint("ck_constraints_values", "(kind IN ('MaxDuration', 'MinNotice', 'Buffer') AND minutes > 0)\nOR (kind = 'Horizon' AND days > 0)\nOR (kind = 'Quota' AND count > 0)\nOR (kind = 'AvailabilityWindow' AND window_days IS NOT NULL AND cardinality(window_days) > 0\n    AND window_opens IS NOT NULL AND window_closes IS NOT NULL)\nOR (kind = 'WhoMayBook' AND (allowed_roles IS NOT NULL OR required_flag IS NOT NULL))\nOR kind = 'RequiresApproval'");
                         });
                 });
 
