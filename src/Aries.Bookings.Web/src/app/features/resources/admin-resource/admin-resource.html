@@ -231,7 +231,7 @@
           @if (retireStep() === 'done') {
             <div class="k-success-banner" data-comp="success-banner · pattern · default" role="status">
               <span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg></span><p class="k-success-banner__text"><strong class="k-success-banner__word">Retired</strong> {{ current.name }}. New bookings are refused; its history stays.</p>
-              <a class="k-link k-success-banner__link" routerLink="/activity" [queryParams]="{ resourceId: current.id }">See every change to {{ current.name }}</a>
+              <a class="k-link k-success-banner__link" routerLink="/activity" [queryParams]="{ entityId: current.id }">See every change to {{ current.name }}</a>
             </div>
             @if (retiredAffected().length > 0) {
               <section class="k-impact-list" data-comp="impact-list · pattern · some" aria-labelledby="rs-impact-retired">

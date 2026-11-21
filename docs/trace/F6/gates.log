@@ -185,3 +185,7 @@
 2026-11-21T13:21:58Z · red-F6/6-8 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 79bf7f2
 2026-11-21T13:22:13Z · red-F6/6-8 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 505 passed 499 failed 6 ) · exit 1 · HEAD 79bf7f2
 2026-11-21T13:22:22Z · ruling · red-F6/6-8: the two well-formed F6-6.1 cases pass at HEAD by design (guards); F6-8.2 (UiCheck) red deferred to g4 with the guard off · exit 0 · HEAD 79bf7f2
+2026-11-21T13:23:43Z · green-F6/6-8 · roles.mjs check web-builder (no baseline; changed paths: core/time/london-time.ts, admin-resource.html) ok · exit 0 · HEAD 33992b2
+2026-11-21T13:23:51Z · green-F6/6-8 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 33992b2
+2026-11-21T13:23:56Z · green-F6/6-8 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 33992b2
+2026-11-21T13:24:11Z · green-F6/6-8 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 505 passed 505 failed 0 ) · exit 0 · HEAD 33992b2
