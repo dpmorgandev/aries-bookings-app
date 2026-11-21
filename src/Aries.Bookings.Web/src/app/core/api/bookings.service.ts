@@ -83,6 +83,10 @@ export interface BookingChange {
 /** `GET /api/bookings` query (api-contract C8.6); `from` and `to` are London office dates `YYYY-MM-DD` (C1.4). */
 export interface BookingQuery {
   resourceId?: string;
+  /** UTIL-2 (Admin): one user's bookings. */
+  userId?: string;
+  /** UTIL-2: one resource type. */
+  type?: ResourceType;
   status?: BookingStatus;
   from?: string;
   to?: string;
@@ -122,5 +126,18 @@ export class BookingsService {
   /** `POST /api/bookings/{id}/cancellation` `{reason?}` (BOOK-4). */
   cancel(id: string, reason?: string): Observable<Booking> {
     return this.http.post<Booking>(`/api/bookings/${id}/cancellation`, reason ? { reason } : {});
+  }
+
+  /** `POST /api/bookings/{id}/approval` (CON-9, Admin). Red shell (F6): not built yet. */
+  approve(id: string): Observable<Booking> {
+    void id;
+    throw new Error('BookingsService.approve is not built yet (F6 red)');
+  }
+
+  /** `POST /api/bookings/{id}/rejection` `{reason}` (CON-9, Admin). Red shell (F6): not built yet. */
+  reject(id: string, reason: string): Observable<Booking> {
+    void id;
+    void reason;
+    throw new Error('BookingsService.reject is not built yet (F6 red)');
   }
 }

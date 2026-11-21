@@ -233,6 +233,13 @@ const states: Record<string, Reach> = {
     await bookLink(page, thames.name).click();
     await expect(bookingForm(page)).toContainText(RULES_DID_NOT_LOAD);
   },
+
+  // F6 (UTIL-4): the signed nudge page is the Member's Board Room (12 seats) for 2 on Tue 24/11/2026 10:00–11:00, the
+  // same opening as pending; the real API's availability for that slot names Focus Pod 2 as the smaller free room.
+  nudge: async (page) => {
+    await openBoardRoom(page);
+    await expect(page.locator('[data-region="nudge"] [data-comp^="nudge"]')).toBeVisible();
+  },
 };
 
 // Found at F5 green (B1): book · overflow's signed page shows two lines api-contract C2.8 rules otherwise, so check 7

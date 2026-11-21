@@ -14,3 +14,10 @@
 2026-11-21T03:23:13Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --filter-class  ( total: 0 failed: 0 succeeded: 0 ) · exit 8 · HEAD 2171885
 2026-11-21T03:23:26Z · red-api · dotnet run --project tests/Aries.Bookings.Architecture.Tests ( total: 37 failed: 0 succeeded: 37 ) · exit 0 · HEAD 2171885
 2026-11-21T03:23:26Z · ruling · UsageHistoryEndpointTests 6/6 pass at HEAD: they pin UTIL-2 and API-4 on GET /api/bookings, which F4 built (BOOK-6); kept as guards, as F5-2.3 was. UTIL-2 and API-4 also have failing tests on the activity route · exit 0 · HEAD 2171885
+2026-11-21T04:01:59Z · red-web · roles.mjs check web-tester (no baseline for the dispatch; changed paths: src/Aries.Bookings.Web specs, shells, testing helpers, routes; tests/Aries.Bookings.Web.UiCheck parity, journeys, support) · exit 2 · HEAD faae694
+2026-11-21T04:02:05Z · red-web · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD faae694
+2026-11-21T04:02:10Z · red-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD faae694
+2026-11-21T04:02:23Z · red-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 471 passed 393 failed 78 ) · exit 1 · HEAD faae694
+2026-11-21T04:02:23Z · red-gate · git grep rule IDs in tests and src/Aries.Bookings.Web --untracked ( missing: none ) · exit 0 · HEAD faae694
+2026-11-21T04:02:40Z · ruling · two new Vitest rule tests pass at red (UTIL-4 'no smallerAlternative from the API, no nudge' and 'the nudge can be ignored'): failure-side checks that hold with no nudge drawn and must hold at green; kept as guards, as F5-2.3 and the 03:23 ruling · exit 0 · HEAD faae694
+2026-11-21T04:02:40Z · red-web · UiCheck parity and journeys (27 new or extended files) NOT RUN: host web guard on, David away; deferred red run owed at g4 on the red-web commit in a temporary worktree (lesson F11/1) · exit n/a · HEAD faae694
