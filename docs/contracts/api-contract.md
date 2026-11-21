@@ -212,7 +212,8 @@ A block is a booking of kind `Block` (RES-5); it is lifted with `POST /api/booki
 resources free for `[start, end)` and allowed for this user (every CON rule passes). Sorted by seats ascending.
 `features` is comma-separated enum names (`Screen,VideoConference,Whiteboard`). Each result:
 `{resource, rules: RuleText[], smallerAlternative: ResourceSummary | null}`; `smallerAlternative` is set when
-`attendees ≤ 50%` of the resource's seats and a smaller free, allowed resource fits (UTIL-4).
+`attendees ÷ seats < 0.5` (fewer than half the resource's seats, as data-model C9 step 5) and a smaller free, allowed
+resource fits (UTIL-4). At exactly half (2 of 4, 3 of 6, 4 of 8, 6 of 12) it is null.
 
 **C8.5 Rules and constraints (CON-1..11)**
 | Route | Who | Success / errors |

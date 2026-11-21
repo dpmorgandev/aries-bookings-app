@@ -179,3 +179,4 @@
 2026-11-21T12:55:56Z · ruling · F6-5.3 red not run on the red tree (139c03e); its cause is shown red by F6-5.1 (Vitest, 12:45:11) and by app-shell.spec.ts:166 at d96f6cd (12:31:28); it passes at 9fcf6d8. Findings F6/1-F6/5 fixed: every criterion passes at g2-g4 · exit 0 · HEAD 9fcf6d8
 2026-11-21T13:06:42Z · review-1 · verdicts/1-reviewer.json FAIL (P1 R1, R2; P2 R3-R10) and verdicts/1-security.json FAIL (P1 S1; P2 S2-S4), head_sha both = HEAD · exit 1 · HEAD 9559eb4
 2026-11-21T13:06:42Z · review-1 · git diff main...HEAD | git patch-id --stable ( d374d0ca7ae6da280897837831ac367d76646368 ) · exit 0 · HEAD 9559eb4
+2026-11-21T13:20:32Z · ruling · SPEC FIX F6/7: David "procced with recomendations"; api-contract C8.4 nudge edge < 0.5 applied; extract-contracts run; B5 all criteria tighten; finding 7 open · exit 0 · HEAD 385ebb6
