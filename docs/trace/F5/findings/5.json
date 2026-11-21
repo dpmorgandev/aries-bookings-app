@@ -7,7 +7,7 @@
     "CON-6",
     "AUDIT-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1 (docs/trace/F5/verdicts/2-reviewer.json:31-39)",
   "what_failed": "Expected: PUT /api/resources/{id}/constraints and PUT /api/resource-types/{type}/constraints store the set and answer 200 with the set they store. Each kind whose stored value changes gets one constraint.set or constraint.removed entry (api-contract C8.5, data-model C3, C8). Found: a CON-6 who-may-book whose required flag differs from the stored one only by surrounding whitespace counts as unchanged. PUT {requiredFlag:'driver'} over a stored 'driver ' saves nothing and writes no audit entry, yet answers 200 with 'driver'. The row keeps 'driver ', and the CON-6 check then refuses real drivers with 'is not marked as a driver'. A padded flag gets into storage in the first place because it is written exactly as sent. That happens on a first CON-6 save, or when any other kind in the PUT changes, since the whole set is replaced. The reply echoes the flag as sent, so it can also differ from what GET reads back. The same happens with an empty allowedRoles list, which the reply shows as [] while the row and GET hold null.",
