@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "id": "F6/9",
+  "node": "F6",
+  "k": 9,
+  "rules": [
+    "AUDIT-2",
+    "API-4"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Expected: in the UiCheck test F6-8.2 (tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:127), after the Admin follows 'See every change to Hampstead', the one GET /api/activity-entries carries entityId=00000000-0000-4000-8000-200000000004 and no other filter. Actual: g4 failed at HEAD 7f58d35 (run 2026-11-21T13-29-59-319Z) on line 147. The assertion toStrictEqual({ entityId }) got { entityId: '00000000-0000-4000-8000-200000000004', page: '1' }. The URL assertion (line 142) and the request count (line 145) passed.",
+  "root_cause": "The test is wrong; the screen and the contract are right. admin-resource.spec.ts:146 builds the request's query with a raw Object.fromEntries(new URL(...).searchParams), and line 147 compares it exactly with { entityId }. So API-4's paging default counts as a filter. F6-8.2 (docs/trace/F6/findings/8.json, acceptance[1].then) asks for entityId 'with no other filter'. page is a paging parameter, not a filter. C8.8 lists the activity read's parameters as userId, entityType, entityId, action, channel, from and to, then page and pageSize (docs/contracts/api-contract.md:255). C9 Page<T> sets 'page from 1, pageSize default 25, max 100 (API-4)' (api-contract.md:274). Rule API-4 is 'Pagination and filters on lists': two separate things. The activity page always sends page. activity.ts:66 starts pageNumber at 1, and query() always ends with page: this.pageNumber() (src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts:108). ActivityService.list sets every defined key as a param (src/Aries.Bookings.Web/src/app/core/api/activity.service.ts:57-58). So every first read sends page=1, which is correct. The repo already compares queries this way in two places. The Vitest helper queryOf (src/Aries.Bookings.Web/src/testing/requests.ts:18-28, F3/8) drops page=1 and pageSize=25 'so a screen that sends them and one that leaves them to the API read the same'. With it, the component spec's exact entityId check passes (activity.spec.ts:108). The UiCheck journey activity-filters.spec.ts:38-41 deletes page and pageSize before its exact filter comparison. F6-8.2 did neither. Its raw parse is the same as the UiCheck support helper queryOf (tests/Aries.Bookings.Web.UiCheck/support/utilisation.ts:50), which keeps every key. Why it was not caught at red: at 283a830 the banner link still sent resourceId, so the test failed first at the URL assertion (line 142). Brief 24-web-tester.md:40 says not to run the UiCheck e2e, so line 147 first ran at this g4. The brief (24-web-tester.md:32-36) told the tester to assert 'as the criterion says', and the criterion says 'filter'. Neither the brief nor the criterion is the gap.",
+  "root_cause_kind": "test",
+  "root_cause_key": "f6-uicheck-f6-8-2-strict-query-counts-api-4-page-default-as-filter",
+  "layer": "web",
+  "files": [
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:146",
+    "tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts:147",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts:108",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts:66",
+    "src/Aries.Bookings.Web/src/app/core/api/activity.service.ts:57",
+    "src/Aries.Bookings.Web/src/testing/requests.ts:23",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/activity-filters.spec.ts:39",
+    "tests/Aries.Bookings.Web.UiCheck/support/utilisation.ts:50",
+    "docs/contracts/api-contract.md:255",
+    "docs/contracts/api-contract.md:274"
+  ],
+  "proposed_fix": "Correct only the last assertion of F6-8.2 in tests/Aries.Bookings.Web.UiCheck/parity/admin-resource.spec.ts. Before the exact comparison, take out API-4's paging defaults from the request's query, the same way the Vitest queryOf in src/testing/requests.ts does. Remove page only when it is '1' and pageSize only when it is '25'. Then compare what is left exactly with { entityId: Hampstead's id }. A non-default page or page size, or any stray filter such as resourceId, userId or entityType, would still fail the test. Do not just delete page and pageSize whatever their values. Do not assert page: '1' as part of the filter set either, because that would tie the test to the screen sending a default the API applies anyway. If a shared helper is clearer, add a defaults-dropping query helper to the UiCheck support and use it here. Leave the existing raw queryOf in support/utilisation.ts unchanged for its current callers. Keep the URL check (line 142) and the one-read check (line 145) as they are. Change no reach, parity check, fixture, baseline or screen. No production change: the activity page sending page=1 on its first read is correct under C8.8 and C9 Page<T>. This is a correction of a red test that never ran its last line before g4, so no builder round follows. The orchestrator re-runs g4 after the test change.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-9.1",
+      "rule_id": "AUDIT-2",
+      "effect": "tightens",
+      "given": "The UiCheck admin-resource success state on the seeded app: Hampstead's (00000000-0000-4000-8000-200000000004) retirement answered as variant retire-res2, the success banner visible in the retire region, and its parity check passed",
+      "when": "the Admin follows the banner link named exactly 'See every change to Hampstead' and the activity page finishes its read",
+      "then": "the URL is /activity with search params exactly { entityId: '00000000-0000-4000-8000-200000000004' }. Exactly one GET /api/activity-entries is sent. Its query, with API-4's defaults left out (page only when '1', pageSize only when '25'), equals exactly { entityId: '00000000-0000-4000-8000-200000000004' }. The read passes with the page=1 the screen sends today. It would still fail if the read carried resourceId, userId, entityType, action, channel, from or to, a page other than 1, or a pageSize other than 25",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "tests",
+    "uicheck",
+    "activity",
+    "audit-2",
+    "api-4",
+    "query-params",
+    "paging-defaults",
+    "c8-8"
+  ],
+  "lesson": "When a test asks for a read's query exactly, leave out API-4's paging defaults (page=1, pageSize=25) first, as src/testing/requests.ts queryOf does, so that paging never counts as a filter."
+}
