@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F5",
+  "round": 3,
+  "head_sha": "d261e087d0ddf12bba986376e625fc13610e9d75",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs",
+      "line": 118,
+      "what": "Carried round-1 S2 and round-2 S2: constraint values have no upper bound, so a huge horizon or minutes value saved by an admin can make later date arithmetic throw on every booking and search.",
+      "why": "InvalidValue only rejects values at or below 0, and ConstraintSetBody has no upper range. Admin-only and a spec gap that the packet records as not taken, so this is hardening."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs",
+      "line": 142,
+      "what": "Carried round-2 S1: the CON-4 walk does AddDays(-1) at the first date and AddDays(1) past the last, so a start or end at the DateTimeOffset limits throws and returns a generic 500.",
+      "why": "The cost cap holds, but the limit edges are unguarded on the slot read, availability and booking create. The 500 body is generic and nothing is amplified, so this is hardening."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API4:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Contracts/WhoMayBookBody.cs",
+      "line": 4,
+      "what": "Carried round-1 S3: RequiredFlag has no length limit. Only the 64 KB body cap bounds it, and Canonical() trims it before it is stored and written into the constraint audit values.",
+      "why": "Free text is stored and audited without a per-field bound. Admin-only, so this is hardening."
+    }
+  ],
+  "notes": [
+    "Head note: head_sha is the current HEAD, as the stop hook requires. The code reviewed is the packet commit 955a83c; later commits touch docs/trace only.",
+    "Row ids (the question asked): no request can choose or reuse a constraint row id. ConstraintSetBody and WhoMayBookBody carry no id. ConstraintService.RowsFor (lines 223-226) gives a kind the id of the row that GetRowsFor{Resource,Type}Async read for that same scope (resource_id or type code from the route, checked against the known types and the resource lookup). A new kind gets Guid.CreateVersion7(now). A kind the proposed set drops loses its row. An id from another scope or another resource cannot appear. Row ids are not returned in any response.",
+    "Row id reconcile: ConstraintRepository.Replace matches by id only against the tracked rows of the scope that the earlier read loaded, and the service always reads before it writes (the only callers are ConstraintService lines 46-53 and 83-90). A stray id would add a new row, not overwrite another scope's row, and the unique indexes ux_constraints_type_kind and ux_constraints_resource_kind plus the scope check constraint backstop that. UnitOfWork turns a concurrent unique conflict or a concurrency exception into a handled conflict, not a 500.",
+    "Row ids: v7 ids carry a 74-bit random part, so two kinds written at the same fixed clock instant (the E2e clock) still differ. Ids are not secrets and no authorisation depends on them.",
+    "Rows deleted on a removed kind: Replace calls RemoveRange for the scope's rows whose id is not in the proposed set. It is scoped by the tracked-rows filter, and both PUTs are Admin-only and run ForbiddenWriteAsync first, so a deactivated admin gets 403. audit_entries has no foreign key to constraints, so the delete does not touch the append-only history, and the removed entry names the deleted row's id (Stage line 241).",
+    "audit_entries.resource_type_code: the migration only does AddColumn (nullable text). The append-only triggers fire on UPDATE, DELETE and TRUNCATE, not on ALTER ADD COLUMN, and existing rows are not rewritten, so the trigger still holds. AuditLog writes the value from the Services-made AuditTarget. The type code is the ordinal-validated known type, never free text. EF parameterises every write; the migration SQL is column DDL with constants.",
+    "CON-6 canonical on write: ConstraintSet.Proposed trims the flag and nulls a blank flag or empty role set before validation. A whitespace-only flag with no roles therefore fails as the CON-6 422 and cannot become an empty rule. Both PUTs answer the stored set (proposed, or SetOf(before) on a no-op). Responses carry no ids, hash or token. The preview routes reuse Proposed.",
+    "API1:2023 In, checked. {id:guid} routes under /api/resources/{id}/constraints and constraint-previews are Admin. GET rules is signed-in only and returns type and resource words, not user data. No list or ownership path changed.",
+    "API3:2023 In, checked. Request bodies are Api/Contracts records (ConstraintSetBody, WhoMayBookBody) and carry no id, status or role. The response shapes are unchanged and list only contract fields.",
+    "API4:2023 In. The round-1 CON-4 walk cap still holds. The carried bounds gaps are S1-S3, all P2 and Admin-only or harmless.",
+    "API5:2023 In, checked. Get, Put and Preview on both constraint controllers carry Authorize(Roles = Admin), and the two writes also check ForbiddenWriteAsync in Services.",
+    "API6:2023 In, checked. No change to the CON-8 lock, idempotency or booking rollback. There is no raw SQL in this round's code, and no FromSqlRaw, ExecuteSqlRaw or SqlQueryRaw anywhere in src.",
+    "API8:2023 In, checked. No AddCors in src and no exception text in problem bodies (the handler is generic, as in round 2). The only new route surface is the optional start and end query on the existing type rules route.",
+    "Round-2 S4 (redaction of the e2e.json files): fixed. Both docs/trace/F5/findings/1-evidence/e2e.json and retry/e2e.json now show only repo placeholders and an npm-cache placeholder at lines 4-10 and later. Searching docs/trace/F5 for home, drive, app-data and user-folder patterns finds only the npm-cache placeholder on line 4 of each. No user or machine name is left in the F5 trail.",
+    "Always checked. There is no OpenAI-style key, GitHub token, PEM header, connection-string password or signing key literal under src or docs/trace/F5. The only long base64 strings are package-lock integrity hashes. The Web source has no innerHTML, bypassSecurityTrust, eval, document.write or document.cookie, and localStorage appears only in spec files that assert it stays empty. This round's diff adds no package or project reference that I could find.",
+    "Tooling note: I had no shell, so I could not run git diff. The change-since-round-2 list came from reading the changed files at HEAD and from the packet commit log.",
+    "API2:2023 Out: no auth, token, session or JWT change.",
+    "API7:2023 Out: no outbound HTTP and no URL built from request data.",
+    "API9:2023 Out: no new route this round. Both constraint PUTs and the rules routes were already documented, with ProducesResponseType attributes.",
+    "API10:2023 and LLM01/02/05/06/07:2025 Out: no assistant, tool handler or model output in this node."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F5",
+  "round": 3,
+  "head_sha": "d261e087d0ddf12bba986376e625fc13610e9d75",
+  "verdict": "PASS",
+  "rules_checked": [
+    "CON-1",
+    "CON-2",
+    "CON-3",
+    "CON-4",
+    "CON-5",
+    "CON-6",
+    "CON-7",
+    "CON-8",
+    "CON-10",
+    "BOOK-3",
+    "RES-4",
+    "CON-9",
+    "CON-11",
+    "BOOK-10",
+    "RES-3",
+    "BOOK-1",
+    "BOOK-5",
+    "AUDIT-1",
+    "UX-3"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "AUDIT-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/ConstraintRepository.cs",
+      "line": 68,
+      "what": "Replace sets updated_at = now on every proposed row, even for kinds that did not change and so get no audit entry. Such a row's updated_at then matches no entry.",
+      "why": "data-model C8 (2026-11-21): the entry and the row share one id and one instant. That holds for changed kinds only. An unchanged row looks updated without any history entry. This is polish, because no rule reads updated_at."
+    },
+    {
+      "id": "R2",
+      "rule_id": "CON-10",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintWords.cs",
+      "line": 54,
+      "what": "Green 1482c2c dropped the flag's trim and lower-casing in CON-10's words. No test pins the words for a mixed-case flag or one other than 'driver'.",
+      "why": "Finding F5/5's proposed fix, step 3, and lesson F5/5 ask the words to read the stored flag exactly, and they now do. But no F5/5 criterion tests it. review-checklist section 1 asks for a test of the outcome. This is polish, because CON-10's signed lines ('Drivers only') are tested and unchanged."
+    },
+    {
+      "id": "R3",
+      "rule_id": "CON-10",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/find.html",
+      "line": 192,
+      "what": "Round-2 R3 is still open. The rules-read failure alert ends 'If it fails again, quote the trace ID.' and gives no step to take and no retry control.",
+      "why": "design-system C9 voice: an error says what went wrong, then how to fix it."
+    },
+    {
+      "id": "R4",
+      "rule_id": "CON-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs",
+      "line": 142,
+      "what": "Round-2 R4 is still open. The walk's AddDays calls throw for a start on 0001-01-01 or 9999-12-31, so the type-rules slot route, availability and bookings answer 500.",
+      "why": "api-contract C2: only an unexpected fault is a 500. This sits with security's input-bound gap (S2/S3), which waits for David, so it stays P2."
+    },
+    {
+      "id": "R5",
+      "rule_id": "CON-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/find/open-hours.ts",
+      "line": 24,
+      "what": "Round-2 R5 is still open. A closes of '00:00' (midnight) becomes minute 0, so the strip draws no open quarter while the sub-line reads 'open 08:00–00:00'.",
+      "why": "api-contract C8.5 says the strip comes from opens and closes, and data-model C3 says closes 00:00 means midnight. This affects the display only."
+    },
+    {
+      "id": "R6",
+      "rule_id": "BOOK-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingService.cs",
+      "line": 39,
+      "what": "Round-2 R7 is still open. The F4 6-argument constructor and NoConstraintsOrCatering remain only for old tests, and green had to carry this round's port change into them.",
+      "why": "code-quality: dead code and speculative generality. dotnet-api: no implementation kept for testing, and ports are implemented in Persistence. The port change reached NoConstraintsOrCatering.cs:22-30."
+    },
+    {
+      "id": "R7",
+      "rule_id": "CON-8",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/Ports/IUnitOfWork.cs",
+      "line": 15,
+      "what": "Round-2 R8 is still open. RollbackAsync is a default interface method that does nothing.",
+      "why": "code-quality: speculative generality. An implementer that forgets it still compiles, and the CON-8 lock stays open."
+    },
+    {
+      "id": "R8",
+      "rule_id": "CON-11",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/ConstraintService.cs",
+      "line": 180,
+      "what": "Round-2 R9 is still open. The preview reads each user and their bookings inside the loop over bookings. The type preview reads bookings once per resource (line 162).",
+      "why": "dotnet-api EF Core: no N+1, never a query inside a loop over results."
+    },
+    {
+      "id": "R9",
+      "rule_id": "CON-1",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Constraints/ConstraintsEndpointTests.cs",
+      "line": 136,
+      "what": "Round-2 R11 is still open. None of F5's body routes is tested with a raw empty body or a literal null for a 400 keyed exactly $.",
+      "why": "Lesson F3/14. The behaviour is likely right, because ValidationProblems maps the root to $ for every route and F3's routes test it, so this stays P2."
+    }
+  ],
+  "notes": [
+    "head_sha: the prompt names 955a83c, the packet commit. The hook requires HEAD, which is d261e08 (refs/heads/feature/F5), the round-3 prompt commit. The prompt says that commit touches docs/trace only, so the code judged is the same at both.",
+    "Point 1 (F5-5.3 passed at red, kept as a guard): I accept it. Criterion F5-5.3 never claimed it fails at HEAD. Finding F5/5 lists it as a missing test: roles in another order had no test, though the behaviour existed. The test is not empty. It would fail if WhoMayBook.SameValueAs fell back to record Equals, which compares the role sets by reference. It would also fail on a stub, which throws. It asserts SaveCount 0 and no committed entry for the reorder. For the narrowing it asserts SaveCount 1, one constraint.set entry on Larch, and before naming Admin and Member while after names only Admin. F5-5.1, 5.2 and 5.4 failed on assertions at red (gates.log 01:02:47: 3 of 3), and they prove the F5/5 defect.",
+    "Point 2 (CON-10 words no longer lower-case the CON-6 flag): the change is correct. The CON-6 check (ConstraintChecks.cs:89) matches the flag ordinally against User.Flags, and IsDriversOnly (:118) compares exactly with 'driver'. Words that lower-cased the flag would describe a value other than the one checked, which lesson F5/5 forbids. The signed 'Drivers only' line is unchanged: it is asserted in Domain, Services and Api tests and in pinned-problems.ts. The only gap is that no test pins it (R2, P2).",
+    "Point 3 (Services fake changed in a separate Step: work commit after green): acceptable. Green builders cannot write tests, and the port change came from data-model C8's new rule that Services makes the row ids and now. gates.log 01:11:11 records that Services.Tests did not compile at the green tree. g1-g5 passed at 8f94427 with Services 221, which is 220 plus F5-5.3. At HEAD the fake only follows the port: seeded rows with stable ids, and SetFor* committing the rows' constraints. CommittedForResource and CommittedForType keep their meaning for the F5-3.x and ConstraintService tests. The fake ignores now, so the single-now rule is proven over HTTP only, by F5-6.2 with the clock auto-advancing 1 ms per read. That is enough. A cleaner order would change the port signature at red, with the fake updated by the tester then, so the green commit builds whole. I have no git tool in this dispatch, so I could not diff 8f94427 alone. That no assertion was weakened rests on reading the tests at HEAD against the criteria, plus the g5 ratchet.",
+    "Point 4 (round-2 P2s): none becomes P1 at HEAD. They are carried here as R3-R9. R4 is the only one near P1: client input reaching a 500 breaks api-contract C2. But it is the same input-bound gap as security S2/S3, which already waits for David, and nothing in round 3 makes it worse. Round-2 R6, the Finding trailers on 23fbf5f and 0507b21, is history and cannot change without a rewrite. This round's red 23b0a05 and green 1482c2c carry both Finding: F5/5 and F5/6. Round-2 R10 is closed: ConstraintRepository has no TimeProvider and makes no ids, and Persistence's F5 code has no GetUtcNow or CreateVersion7. ResourceRepository and UserRepository still read the clock, but they predate F5.",
+    "F5/5 at HEAD: WhoMayBook.Canonical (Constraint.cs:92) trims the flag, turns a blank flag into null and an empty role set into null. ConstraintSet.Proposed (ConstraintSet.cs:46) applies it on the write and preview paths only. Reads go through Create, so a padded row reads back as stored. SameValueAs compares roles by their contents (null and empty treated alike) and the flag ordinally. NormalisedFlag is gone. On no change, both PUTs answer SetOf(before), the stored set. On a change they answer the canonical proposed set, which is exactly what ConstraintMapper.Apply writes (roles sorted, empty roles null, flag as given). Criteria F5-5.1, 5.2 and 5.4 are tested with the 200 body, the row and a GET read-back; F5-5.3 at Services level.",
+    "F5/6 at HEAD: RowsFor (ConstraintService.cs:223) keeps each kind's read row id and makes Guid.CreateVersion7(now) for a new kind. Stage names that row: the after row for set, the before row for removed. The resource path sets ResourceId and the type path sets ResourceTypeCode. Migration 20261121010846 only adds audit_entries.resource_type_code. One SaveChangesAsync, one GetUtcNow. Removing a kind deletes its row, as data-model C6 now allows. Criteria F5-6.1 to 6.4 are tested on real Postgres. Each test reads the row id from the table, asserts entity_type, entity_id, resource_id and resource_type_code (the last after checking that the column exists), and 6.2 checks the v7 timestamp and that updated_at equals occurred_at.",
+    "For David, not a finding: api-contract C8.8 says a resource page links to activity with entityId set. A resource's constraint entries now carry the constraints row id as entity_id, so that link will not find them unless AUDIT-2 filters by resource_id. Finding F5/6 named this trade-off, and the data-model wording David approved takes the row-id path. AUDIT-2 is not built in F5.",
+    "Checked and clean at HEAD: no NotImplementedException, catch (Exception), banned clock call, innerHTML or bypassSecurityTrust in src. Actor comes first on every write. The round-3 red touched only tests/ and Postman (gates.log 01:02:23), and red came before green. No migration that exists on main changed, apart from EF's model snapshot."
+  ]
+}
