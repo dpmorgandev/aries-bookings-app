@@ -341,7 +341,7 @@
                 Cancel {{ whoFor(booking) }}’s booking
               }
             </button>
-            <button type="button" class="k-button" [disabled]="isWriting()" (click)="keepBooking()">Keep {{ whoFor(booking) }}’s booking</button>
+            <button type="button" class="k-button" [disabled]="isWriting()" [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="keepBooking()">Keep {{ whoFor(booking) }}’s booking</button>
           </div>
         </dialog>
       }
@@ -396,7 +396,7 @@
                   Reject {{ whoFor(booking) }}’s booking
                 }
               </button>
-              <button type="button" class="k-button" [disabled]="isWriting()" (click)="keepPending()">Keep {{ whoFor(booking) }}’s booking pending</button>
+              <button type="button" class="k-button" [disabled]="isWriting()" [attr.data-comp]="isWriting() ? 'button · primitive · disabled' : 'button · primitive · default'" (click)="keepPending()">Keep {{ whoFor(booking) }}’s booking pending</button>
             </div>
           </dialog>
         </div>

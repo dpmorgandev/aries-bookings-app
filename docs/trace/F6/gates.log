@@ -136,3 +136,7 @@
 2026-11-21T12:23:16Z · red-F6/4 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 4f55242
 2026-11-21T12:23:22Z · red-F6/4 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 4f55242
 2026-11-21T12:23:36Z · red-F6/4 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 495 passed 491 failed 4 ) · exit 1 · HEAD 4f55242
+2026-11-21T12:25:14Z · green-F6/4 · roles.mjs check web-builder (no baseline; changed path: admin-bookings.html only) ok · exit 0 · HEAD 21b74c9
+2026-11-21T12:25:21Z · green-F6/4 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 21b74c9
+2026-11-21T12:25:27Z · green-F6/4 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 21b74c9
+2026-11-21T12:25:41Z · green-F6/4 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 495 passed 495 failed 0 ) · exit 0 · HEAD 21b74c9
