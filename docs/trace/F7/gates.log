@@ -58,3 +58,8 @@
 2026-11-21T19:06:16Z · green-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 9209442
 2026-11-21T19:06:34Z · green-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 581 passed 549 failed 32 ) · exit 1 · HEAD 9209442
 2026-11-21T19:06:48Z · green-web · failures by file: proposal-card.spec.ts 21, assistant-panel.spec.ts 11 (the specs that need a working ab-proposal-card; the kit is the designer's, next dispatch) · exit 1 · HEAD 9209442
+2026-11-21T19:16:37Z · green-web · npm ci (.claude/scripts/design) exit 0; node .claude/scripts/design/audit-kit.mjs (all checks pass; text output equal to HEAD ignoring line endings; sink PNGs re-rendered, restored; no kit CSS, token or font change, so gD is not due) · exit 0 · HEAD bb969a7
+2026-11-21T19:16:39Z · green-web · roles check designer: ok · exit 0 · HEAD bb969a7
+2026-11-21T19:16:48Z · green-web · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD bb969a7
+2026-11-21T19:16:55Z · green-web · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD bb969a7
+2026-11-21T19:17:15Z · green-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 581 passed 581 failed 0 ) · exit 0 · HEAD bb969a7

@@ -1,0 +1,40 @@
+@let p = proposal();
+@let f = fit();
+<div class="k-proposal-card__head">
+  <p class="k-proposal-card__kind">{{ words().kind }}</p>
+  @switch (state()) {
+    @case ('confirmed') {
+      <p class="k-proposal-card__status" role="status"><span class="k-icon" data-icon="circle-check" aria-hidden="true"><svg class="lucide lucide-circle-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg></span>{{ words().done }}</p>
+    }
+    @case ('declined') {
+      <p class="k-proposal-card__status"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg></span>Dismissed</p>
+    }
+    @case ('refused') {
+      <p class="k-proposal-card__status" role="status"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Refused</p>
+    }
+    @default {
+      <p class="k-proposal-card__status"><span class="k-icon" data-icon="hourglass" aria-hidden="true"><svg class="lucide lucide-hourglass" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></svg></span>Waiting for you</p>
+    }
+  }
+</div>
+<p class="k-proposal-card__summary k-num" [id]="summaryId">{{ p.summary }}</p>
+@if (f || open()) {
+  <p class="k-proposal-card__facts">@if (f) {<span class="k-proposal-card__fit"><span>{{ f.people }}</span><span class="k-proposal-card__seats">/ {{ f.seats }}</span><span class="k-proposal-card__unit">people / seats</span></span>}@if (open()) {<span class="k-num">{{ openUntil() }}</span>}</p>
+}
+@switch (state()) {
+  @case ('refused') {
+    @let r = refusal();
+    @if (r) {
+      <p class="k-proposal-card__reason">{{ r.reason }} @for (rule of r.ruleIds; track $index) {<span class="k-rule-chip k-rule-chip--violated"><span class="k-icon" data-icon="circle-alert" aria-hidden="true"><svg class="lucide lucide-circle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg></span>{{ rule }}</span>}</p>
+    }
+  }
+  @case ('confirmed') {
+    @if (href(); as link) {
+      <div class="k-proposal-card__actions"><a class="k-link" [attr.href]="link" (click)="onOpen($event)">{{ linkText() }}</a></div>
+    }
+  }
+  @case ('declined') {}
+  @default {
+    <div class="k-proposal-card__actions"><button type="button" class="k-button k-button--primary" [disabled]="busy() || disabled()" [attr.aria-busy]="busy() ? 'true' : null" (click)="onConfirm()">@if (busy()) {<span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg class="lucide lucide-loader-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg></span></span>Confirming…} @else {<span class="k-icon" data-icon="check" aria-hidden="true"><svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ words().confirm }}}</button><button type="button" class="k-button" [disabled]="busy() || disabled()" (click)="onDismiss()">Dismiss</button></div>
+  }
+}

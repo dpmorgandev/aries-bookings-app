@@ -1,5 +1,7 @@
 @let cards = data.cards;
 @let alts = data.alternatives;
+@let props = data.proposals;
+@let res = data.proposalResources;
 <main class="s-page" id="main-kit">
   <div class="s-stack-loose">
     <header class="k-page-header">
@@ -100,6 +102,20 @@
           <tr ab-alternative-card [alternative]="alts['kew']" [attendees]="data.attendees" state="gone"></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="s-stack" aria-labelledby="kit-proposal-card">
+      <h2 class="s-section-title" id="kit-proposal-card">proposal-card</h2>
+      <div class="s-columns-3">
+        <ab-proposal-card [proposal]="props['kew']" [resource]="res['kew']" />
+        <ab-proposal-card [proposal]="props['kew']" [resource]="res['kew']" [busy]="true" />
+        <ab-proposal-card [proposal]="props['kew']" [resource]="res['kew']" [disabled]="true" />
+        <ab-proposal-card [proposal]="props['kewConfirmed']" [resource]="res['kew']" [href]="'/bookings/' + props['kewConfirmed'].bookingId"
+          (opened)="open('/bookings/' + props['kewConfirmed'].bookingId)" />
+        <ab-proposal-card [proposal]="props['kewRejected']" [resource]="res['kew']" />
+        <ab-proposal-card [proposal]="props['poolCarFailed']" [resource]="res['poolCar2']" [refusal]="data.poolCarRefusal" />
+        <ab-proposal-card [proposal]="props['hampsteadChange']" [resource]="res['hampstead']" />
+      </div>
     </section>
   </div>
 </main>
