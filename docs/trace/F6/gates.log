@@ -236,3 +236,17 @@
 2026-11-21T14:24:26Z · green-F6/10 · npm run build (src/Aries.Bookings.Web) · exit 0 · HEAD 93f352a
 2026-11-21T14:24:32Z · green-F6/10 · npm run lint (src/Aries.Bookings.Web) · exit 0 · HEAD 93f352a
 2026-11-21T14:24:47Z · green-F6/10 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 508 passed 508 failed 0 ) · exit 0 · HEAD 93f352a
+2026-11-21T14:25:20Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 55feae5
+2026-11-21T14:25:39Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 55feae5
+2026-11-21T14:25:45Z · g1 · npm run lint (node@24) · exit 0 · HEAD 55feae5
+2026-11-21T14:25:53Z · g1 · npm run build (node@24) · exit 0 · HEAD 55feae5
+2026-11-21T14:25:57Z · g2 · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml ( succeeded: 273 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:26:01Z · g2 · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml ( succeeded: 240 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:26:06Z · g2 · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml ( succeeded: 37 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:26:21Z · g2 · npm test -- --reporters=json (node@24) ( Tests  508 passed (508) ) · exit 0 · HEAD 55feae5
+2026-11-21T14:26:21Z · g2 · numFailedTests in artifacts/test-results/web.json ( 0 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:26:45Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 573 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:31:10Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 322 passed (3.4m) ) · exit 0 · HEAD 55feae5
+2026-11-21T14:31:10Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 55feae5
+2026-11-21T14:31:10Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 55feae5
+2026-11-21T14:33:02Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 55feae5
