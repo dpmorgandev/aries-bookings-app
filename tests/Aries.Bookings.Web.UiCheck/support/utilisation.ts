@@ -49,6 +49,18 @@ export const nextRead = (page: Page, path: string): Promise<Response> =>
 /** The query of a request or response's URL, as a record. */
 export const queryOf = (url: string) => Object.fromEntries(new URL(url).searchParams);
 
+/**
+ * A read's query as a record for exact comparison of its filters (F6/9): API-4's defaults, `page=1` and `pageSize=25`
+ * (api-contract C9 `Page<T>`), are left out, as src/testing/requests.ts queryOf does, so paging never counts as a
+ * filter; any other page or page size stays in and is compared.
+ */
+export function filtersOf(url: string): Record<string, string> {
+  const out = queryOf(url);
+  if (out['page'] === '1') delete out['page'];
+  if (out['pageSize'] === '25') delete out['pageSize'];
+  return out;
+}
+
 /** `method path` against the real API with the page's own session (the token the app stored) and, for a write, a JSON
  * body. A check of what the server holds or a write a journey owns; nothing on screen is taken from it. */
 export async function apiCall<T = unknown>(page: Page, method: string, path: string, body?: unknown): Promise<{ status: number; body: T }> {

@@ -206,3 +206,4 @@
 2026-11-21T13:28:37Z · g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml ( succeeded: 573 ) · exit 0 · HEAD 7f58d35
 2026-11-21T13:29:08Z · guard · David: "guard is off for 1 hour" · exit 0 · HEAD 7f58d35
 2026-11-21T13:33:32Z · g4 · npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck (node@24; /feature g4) ( 272 passed (3.2m) ) · exit 1 · HEAD 7f58d35
+2026-11-21T13:39:07Z · F6/9 · roles.mjs check web-tester (no baseline; changed paths: parity/admin-resource.spec.ts F6-8.2 last assertion, support/utilisation.ts filtersOf added) ok · exit 0 · HEAD e2ed260

@@ -4,6 +4,7 @@ import { apiResource, futureBookingsOf, page as pageOf, resource, variant } from
 import { ROLE_REFUSED_DETAIL, roleRefused } from '../support/pinned-problems';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 import { previewRows, readResponse, rulesResponse } from '../support/constraints';
+import { filtersOf } from '../support/utilisation';
 import { expectParity, regionsInScope } from '../parity';
 
 // docs/design/screens/admin-resource, F3 regions: resource-form, retire, block. `block` is drawn here but its
@@ -143,8 +144,9 @@ test('AUDIT-2 · F6-8.2 · admin-resource · success: See every change to Hampst
   await read;
   await expect(page.locator('[data-region="entries"]')).not.toHaveAttribute('aria-busy', 'true');
   expect(activityReads.length, 'GET /api/activity-entries requests').toBe(1);
-  const query = Object.fromEntries(new URL(activityReads[0]!.url()).searchParams);
-  expect(query, 'GET /api/activity-entries query').toStrictEqual({ entityId: hampstead.id });
+  // F6/9 (F6-9.1): API-4's paging defaults (page=1, pageSize=25) are not filters; any other value or filter still fails.
+  const query = filtersOf(activityReads[0]!.url());
+  expect(query, 'GET /api/activity-entries query, API-4 defaults left out').toStrictEqual({ entityId: hampstead.id });
 });
 
 // F3/10 (F3-10.5): the name and seats emptied are caught by the form's shape check before anything is sent, and its
