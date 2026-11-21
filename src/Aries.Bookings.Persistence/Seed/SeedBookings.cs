@@ -1,36 +1,40 @@
 using System.Globalization;
-using System.Text.Json;
+using System.Text.RegularExpressions;
 using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Persistence.Records;
 
 namespace Aries.Bookings.Persistence.Seed;
 
 /// <summary>
-/// DATA-2's bookings (data-model C10): <see cref="SeedBookingData"/>'s rows, shifted by whole weeks so the demo
-/// stays around the start's week, with the audit entries AUDIT-1 would hold for them. Written as records, so past
-/// rows need not pass BOOK-2; the C4 constraint still guards them.
+/// DATA-2's bookings, catering orders and audit log (data-model C10): <see cref="SeedBookingData"/>'s rows, shifted by
+/// whole weeks so the demo stays around the start's week. Written as records, so past rows need not pass BOOK-2; the C4
+/// constraint still guards them.
 /// </summary>
-internal static class SeedBookings
+internal static partial class SeedBookings
 {
-    private const string CreatedReason = "Seeded demo data";
     private const string DateFormat = "yyyy-MM-dd'T'HH:mm";
     private const string AuditInstantFormat = "yyyy-MM-dd'T'HH:mm:ss'Z'";
     private const int ColumnCount = 17;
+    private const int CateringColumnCount = 8;
+    private const int ActivityColumnCount = 11;
     private static readonly DateTimeOffset SeedNow = new(2026, 11, 23, 10, 0, 0, TimeSpan.Zero);
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private sealed record Change(string? Before, string? After);
-
-    public static (IReadOnlyList<BookingRecord> Bookings, IReadOnlyList<AuditEntryRecord> Audit) Build(DateTimeOffset now)
+    public static (IReadOnlyList<BookingRecord> Bookings, IReadOnlyList<CateringOrderRecord> Catering, IReadOnlyList<AuditEntryRecord> Audit)
+        Build(DateTimeOffset now)
     {
         var shiftDays = WholeWeeksFromSeedNow(now) * 7;
-        var bookings = SeedBookingData.Rows
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(line => ToRecord(line.Split('|'), shiftDays))
-            .ToList();
-        var audit = bookings.SelectMany(AuditOf).OrderBy(entry => entry.OccurredAt).ToList();
-        return (bookings, audit);
+        var bookings = Columns(SeedBookingData.Rows).Select(columns => ToRecord(columns, shiftDays)).ToList();
+        var catering = Columns(SeedBookingData.CateringRows).Select(columns => ToCateringRecord(columns, shiftDays)).ToList();
+        var audit = Columns(SeedBookingData.ActivityRows).Select(columns => ToAuditRecord(columns, shiftDays)).ToList();
+        return (bookings, catering, audit);
     }
+
+    private static IEnumerable<string[]> Columns(string rows) => rows
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(line => line.Split('|'));
+
+    [GeneratedRegex(@"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")]
+    private static partial Regex AuditInstant();
 
     /// <summary>The whole weeks between seed.json's London week (Monday to Sunday) and the start's.</summary>
     private static int WholeWeeksFromSeedNow(DateTimeOffset now) =>
@@ -50,12 +54,57 @@ internal static class SeedBookings
 
     private static TimeSpan LondonOffset(DateTimeOffset instant) => OfficeTime.ToLocal(instant) - instant.UtcDateTime;
 
+    private static void RequireColumns(string[] columns, int expected, string what)
+    {
+        if (columns.Length != expected)
+        {
+            throw new InvalidOperationException($"Seed {what} row has {columns.Length} columns, expected {expected}.");
+        }
+    }
+
+    private static CateringOrderRecord ToCateringRecord(string[] columns, int shiftDays)
+    {
+        RequireColumns(columns, CateringColumnCount, "catering");
+        return new CateringOrderRecord
+        {
+            Id = DemoSeed.SeedId(6, Number(columns[0])),
+            BookingId = DemoSeed.SeedId(4, Number(columns[1])),
+            CateringItemId = DemoSeed.SeedId(3, Number(columns[2])),
+            Headcount = Number(columns[3]),
+            Notes = Text(columns[4]),
+            Status = columns[5],
+            CreatedAt = Instant(columns[6], shiftDays),
+            CancelledAt = OptionalInstant(columns[7], shiftDays),
+        };
+    }
+
+    private static AuditEntryRecord ToAuditRecord(string[] columns, int shiftDays)
+    {
+        RequireColumns(columns, ActivityColumnCount, "activity");
+        return new AuditEntryRecord
+        {
+            OccurredAt = Instant(columns[0], shiftDays),
+            ActorUserId = UserId(columns[1]),
+            OnBehalfOfUserId = UserId(columns[2]),
+            Channel = columns[3],
+            Action = columns[4],
+            EntityType = columns[5],
+            EntityId = Guid.Parse(columns[6]),
+            ResourceId = Text(columns[7]) is { } resource ? Guid.Parse(resource) : null,
+            Reason = Text(columns[8]),
+            AssistantMessageId = Text(columns[9]) is { } message ? Guid.Parse(message) : null,
+            Changes = ShiftInstants(columns[10], shiftDays),
+        };
+    }
+
+    /// <summary>The instants inside an entry's <c>changes</c> JSON move with their booking.</summary>
+    private static string ShiftInstants(string changes, int shiftDays) => AuditInstant().Replace(changes, match => Shift(
+        DateTimeOffset.ParseExact(match.Value, AuditInstantFormat, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal),
+        shiftDays).ToString(AuditInstantFormat, CultureInfo.InvariantCulture));
+
     private static BookingRecord ToRecord(string[] columns, int shiftDays)
     {
-        if (columns.Length != ColumnCount)
-        {
-            throw new InvalidOperationException($"Seed booking row has {columns.Length} columns, expected {ColumnCount}.");
-        }
+        RequireColumns(columns, ColumnCount, "booking");
 
         var end = Instant(columns[4], shiftDays);
         var buffer = int.Parse(columns[5], CultureInfo.InvariantCulture);
@@ -95,70 +144,4 @@ internal static class SeedBookings
 
     private static DateTimeOffset? OptionalInstant(string column, int shiftDays) =>
         column.Length == 0 ? null : Instant(column, shiftDays);
-
-    /// <summary>A <c>booking.created</c> (or <c>block.created</c>) entry, and a <c>booking.cancelled</c> one for a cancelled booking (AUDIT-1).</summary>
-    private static IEnumerable<AuditEntryRecord> AuditOf(BookingRecord booking)
-    {
-        var isBlock = booking.Kind == "Block";
-        yield return new AuditEntryRecord
-        {
-            OccurredAt = booking.CreatedAt,
-            ActorUserId = booking.MadeByUserId,
-            Channel = "System",
-            Action = isBlock ? "block.created" : "booking.created",
-            EntityType = isBlock ? "Block" : "Booking",
-            EntityId = booking.Id,
-            ResourceId = booking.ResourceId,
-            Changes = ChangesJson(CreatedChanges(booking)),
-            Reason = isBlock ? booking.Reason : CreatedReason,
-        };
-
-        if (booking.Status == "Cancelled")
-        {
-            yield return new AuditEntryRecord
-            {
-                OccurredAt = booking.CancelledAt!.Value,
-                ActorUserId = booking.CancelledByUserId,
-                Channel = "System",
-                Action = "booking.cancelled",
-                EntityType = "Booking",
-                EntityId = booking.Id,
-                ResourceId = booking.ResourceId,
-                Changes = ChangesJson(CancelledChanges(booking)),
-                Reason = booking.CancellationReason,
-            };
-        }
-    }
-
-    private static Dictionary<string, Change> CreatedChanges(BookingRecord booking)
-    {
-        var changes = new Dictionary<string, Change>
-        {
-            ["status"] = new(null, booking.Status == "Pending" ? "Pending" : "Confirmed"),
-            ["start"] = new(null, booking.StartsAt.ToString(AuditInstantFormat, CultureInfo.InvariantCulture)),
-            ["end"] = new(null, booking.EndsAt.ToString(AuditInstantFormat, CultureInfo.InvariantCulture)),
-        };
-        AddIfSet(changes, "attendees", booking.Attendees?.ToString(CultureInfo.InvariantCulture));
-        AddIfSet(changes, "title", booking.Title);
-        AddIfSet(changes, "reason", booking.Reason);
-        return changes;
-    }
-
-    private static Dictionary<string, Change> CancelledChanges(BookingRecord booking) => new()
-    {
-        ["status"] = new("Confirmed", "Cancelled"),
-        ["cancelledAt"] = new(null, booking.CancelledAt!.Value.ToString(AuditInstantFormat, CultureInfo.InvariantCulture)),
-        ["cancelledBy"] = new(null, booking.CancelledByUserId?.ToString()),
-        ["cancellationReason"] = new(null, booking.CancellationReason),
-    };
-
-    private static void AddIfSet(Dictionary<string, Change> changes, string field, string? after)
-    {
-        if (after is not null)
-        {
-            changes[field] = new Change(null, after);
-        }
-    }
-
-    private static string ChangesJson(Dictionary<string, Change> changes) => JsonSerializer.Serialize(changes, Json);
 }

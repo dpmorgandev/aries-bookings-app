@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Aries.Bookings.Persistence.Seed;
 
 /// <summary>
-/// DATA-2, the part that exists so far: demo users, resources and bookings (data-model C10). Writes records directly and only
+/// DATA-2, the part that exists so far: demo users, resources, bookings, catering orders and the audit log (data-model C10). Writes records directly and only
 /// into an empty <c>users</c> table, so a restart never duplicates anything. Every account shares one password,
 /// stored hashed; later features add their own seed rows beside these.
 /// </summary>
@@ -95,10 +95,17 @@ internal static class DemoSeed
         db.Set<ResourceRecord>().AddRange(Resources.Select(resource => ToRecord(resource, now)));
         db.Set<ConstraintRecord>().AddRange(ConstraintRows(now));
         db.Set<CateringItemRecord>().AddRange(CateringItems.Select((item, index) => ToRecord(index + 1, item.Name, item.Description)));
-        var (bookings, audit) = SeedBookings.Build(now);
+        var (bookings, catering, audit) = SeedBookings.Build(now);
         db.Set<BookingRecord>().AddRange(bookings);
+        db.Set<CateringOrderRecord>().AddRange(catering);
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.SaveChangesAsync(ct);
+
+        // Saved alone, after the rows it points at, so EF inserts the entries in seed.json's order and the identity
+        // ids come out as its activity ids (a batch that also held the users and bookings would reorder them by foreign key).
         db.Set<AuditEntryRecord>().AddRange(audit);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
     }
 
     /// <summary>Fixed ids, so every fresh database looks the same and the design fixtures line up.</summary>

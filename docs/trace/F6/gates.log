@@ -101,3 +101,7 @@
 2026-11-21T10:42:46Z · red-F6/1 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class SeededCateringTests ( total: 2 ) · exit 2 · HEAD 29954fb
 2026-11-21T10:42:54Z · note · the two 'dotnet test --filter-class ( pass 0 fail 0 ) exit 1' lines at 10:41 are a wrong runner form in my script (no tests ran); the dotnet run lines after them are the red gate · exit 0 · HEAD 29954fb
 2026-11-21T11:36:53Z · red-F6/1 · REQUEST yes (David "Yes"): SeededBookingsTests booking.created test compares channel and reason with seed.json; dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-method *Every_seeded_booking_has_one_booking_created_entry* ( fails on 2 of 837: Assistant, Ui vs System ) · exit 2 · HEAD 3b7d3c8
+2026-11-21T11:47:57Z · green-F6/1 · roles.mjs check api-builder (no baseline; changed paths: 4 files under src/Aries.Bookings.Persistence/Seed, no test files) · exit 0 · HEAD c9e8759
+2026-11-21T11:47:59Z · green-F6/1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD c9e8759
+2026-11-21T11:48:15Z · green-F6/1 · dotnet format --verify-no-changes · exit 0 · HEAD c9e8759
+2026-11-21T11:49:01Z · green-F6/1 · dotnet run --project tests/Aries.Bookings.Api.Tests ( total: 572 succeeded: 572 ) · exit 0 · HEAD c9e8759
