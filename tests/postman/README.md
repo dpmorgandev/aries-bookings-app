@@ -68,7 +68,10 @@ meets the 400s for a range over 366 London dates, `to` before `from` and an unkn
 rooms for 2 three weeks ahead and checks any smaller free room offered (UTIL-4); reads the activity history newest
 first and paged, a Member's own only, and a Member's 403 for the Admin's (AUDIT-2, API-4); and lists the period's
 bookings with who cancelled them (UTIL-2). The demo seed's past bookings give the period non-zero utilisation (DATA-2)
-when the seed ran this week; the worked figures are pinned by the API tests, which fix the clock.
+when the seed ran this week; the worked figures are pinned by the API tests, which fix the clock. Its last three
+requests read what the seed writes beside the bookings (DATA-2, F6/1): seed booking 820's Sandwich platter order for 10,
+Lucy Evans's `user.deactivated` entry, and the System releases of seed bookings 770 and 771. They read by fixed seed
+ids, so they hold whatever the run's date; the seed's whole history (969 entries) is pinned by the API tests.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its

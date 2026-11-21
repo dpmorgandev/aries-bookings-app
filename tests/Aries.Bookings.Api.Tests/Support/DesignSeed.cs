@@ -53,6 +53,21 @@ public sealed record SeedBookingRow(
 public sealed record SeedActivityRow(string Action, string EntityType, Guid EntityId, Guid? ActorUserId, string Channel, string? Reason);
 
 /// <summary>
+/// An entry of seed.json's <c>activity</c> with every field api-contract C8.8's <c>ActivityEntry</c> reads (data-model C8,
+/// C10): its <c>id</c> (seed.json's order, oldest first), <c>occurredAt</c> as seed.json's own text, and the people.
+/// </summary>
+public sealed record SeedActivityEntryRow(
+    long Id,
+    string OccurredAt,
+    Guid? ActorUserId,
+    Guid? OnBehalfOfUserId,
+    string Channel,
+    string Action,
+    string EntityType,
+    Guid EntityId,
+    string? Reason);
+
+/// <summary>
 /// The design fixture the seeded app must equal (data-model C10, e2e C1 check 6): <c>docs/design/fixture/seed.json</c>
 /// and its variants, read from the solution root once per run. Tests take expected rows from here, never from
 /// copied literals, so the fixture and the tests cannot drift apart.
@@ -127,6 +142,25 @@ public static class DesignSeed
             entry.GetProperty("entityId").GetGuid(),
             OptionalGuid(entry, "actorUserId"),
             entry.GetProperty("channel").GetString()!,
+            OptionalString(entry, "reason"))),
+    ];
+
+    private static readonly Lazy<IReadOnlyList<SeedActivityEntryRow>> CachedActivityEntries = new(() => ReadActivityEntries());
+
+    /// <summary>seed.json's <c>activity</c> in its own order (ids ascending, oldest first), every field the wire reads.</summary>
+    public static IReadOnlyList<SeedActivityEntryRow> ActivityEntries => CachedActivityEntries.Value;
+
+    private static IReadOnlyList<SeedActivityEntryRow> ReadActivityEntries() =>
+    [
+        .. Seed.Value.GetProperty("activity").EnumerateArray().Select(entry => new SeedActivityEntryRow(
+            entry.GetProperty("id").GetInt64(),
+            entry.GetProperty("occurredAt").GetString()!,
+            OptionalGuid(entry, "actorUserId"),
+            OptionalGuid(entry, "onBehalfOfUserId"),
+            entry.GetProperty("channel").GetString()!,
+            entry.GetProperty("action").GetString()!,
+            entry.GetProperty("entityType").GetString()!,
+            entry.GetProperty("entityId").GetGuid(),
             OptionalString(entry, "reason"))),
     ];
 

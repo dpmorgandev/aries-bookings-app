@@ -93,3 +93,10 @@
 2026-11-21T08:11:29Z · green-F6/2 · npm test --reporters=json (src/Aries.Bookings.Web) ( total 491 passed 491 failed 0 ) · exit 0 · HEAD 2bc8764
 2026-11-21T09:00:02Z · ruling · SPEC FIX F6/1: David "Yes approve"; data-model C10 seed audit and catering wording applied; extract-contracts run · exit 0 · HEAD 48994c6
 2026-11-21T10:33:30Z · ruling · RULE CHANGE F6/1 (DATA-2, AUDIT-2): David "Yes approve"; requirements.md §7 line appended; finding 1 open · exit 0 · HEAD 7ffae62
+2026-11-21T10:41:46Z · red-F6/1 · roles.mjs check api-tester (no baseline; changed paths: 2 new test classes, 2 test support files, postman collection and README) · exit 0 · HEAD 29954fb
+2026-11-21T10:41:48Z · red-F6/1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 29954fb
+2026-11-21T10:41:48Z · red-F6/1 · dotnet test Api.Tests --filter-class SeededActivityTests ( pass 0 fail 0 ) · exit 1 · HEAD 29954fb
+2026-11-21T10:41:49Z · red-F6/1 · dotnet test Api.Tests --filter-class SeededCateringTests ( pass 0 fail 0 ) · exit 1 · HEAD 29954fb
+2026-11-21T10:42:36Z · red-F6/1 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class SeededActivityTests ( total: 6 ) · exit 2 · HEAD 29954fb
+2026-11-21T10:42:46Z · red-F6/1 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class SeededCateringTests ( total: 2 ) · exit 2 · HEAD 29954fb
+2026-11-21T10:42:54Z · note · the two 'dotnet test --filter-class ( pass 0 fail 0 ) exit 1' lines at 10:41 are a wrong runner form in my script (no tests ran); the dotnet run lines after them are the red gate · exit 0 · HEAD 29954fb

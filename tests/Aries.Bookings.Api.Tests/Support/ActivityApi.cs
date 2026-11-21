@@ -21,6 +21,7 @@ public sealed record WireActivityEntry(
     string? Action,
     string? EntityType,
     Guid EntityId,
+    string? EntityLabel,
     IReadOnlyList<WireChange> Changes,
     string? Reason,
     string? Channel,
@@ -41,6 +42,7 @@ public sealed record WireActivityEntry(
             Json.String(entry, "action"),
             Json.String(entry, "entityType"),
             Json.Property(entry, "entityId").GetGuid(),
+            Json.String(entry, "entityLabel"),
             [.. Json.Array(entry, "changes").Select(change => new WireChange(
                 Json.String(change, "field"), Json.String(change, "before"), Json.String(change, "after")))],
             Json.String(entry, "reason"),

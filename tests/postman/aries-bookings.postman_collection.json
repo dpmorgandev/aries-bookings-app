@@ -6510,6 +6510,165 @@
               ]
             }
           }
+        },
+        {
+          "name": "DATA-2 · Admin reads seed booking 820 → 200, its Sandwich platter order for 10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const catering = pm.response.json().catering;",
+                  "pm.test('the seeded Sandwich platter order for 10, Active', () => { pm.expect(catering).to.be.an('object'); pm.expect(catering.itemName).to.eql('Sandwich platter'); pm.expect(catering.headcount).to.eql(10); pm.expect(catering.status).to.eql('Active'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/00000000-0000-4000-8000-400000000820",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "bookings",
+                "00000000-0000-4000-8000-400000000820"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DATA-2 · Admin reads Lucy Evans's deactivation → 200, the seeded User entry",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "pm.test('one user.deactivated entry for Lucy Evans', () => { pm.expect(items.length).to.eql(1); pm.expect(items[0].entityType).to.eql('User'); pm.expect(items[0].entityLabel).to.eql('Lucy Evans'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/activity-entries?action=user.deactivated&entityId=00000000-0000-4000-8000-100000000008",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activity-entries"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "user.deactivated"
+                },
+                {
+                  "key": "entityId",
+                  "value": "00000000-0000-4000-8000-100000000008"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "DATA-2 · Admin reads the System releases → 200, the seeded 770 and 771 among them",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const items = pm.response.json().items;",
+                  "const seeded = ['00000000-0000-4000-8000-400000000770', '00000000-0000-4000-8000-400000000771'];",
+                  "pm.test('both seeded releases listed, not checked in within 15 min', () => seeded.forEach(id => { const e = items.find(i => i.entityId === id); pm.expect(e, id).to.be.an('object'); pm.expect(e.reason).to.eql('Not checked in within 15 min'); }));",
+                  "pm.test('every entry on channel System', () => items.forEach(e => pm.expect(e.channel).to.eql('System')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Sign-In-As",
+                "value": "Admin",
+                "disabled": true,
+                "description": "Never sent (disabled). The collection pre-request script reads it and signs this request in as Admin, whatever {{role}} is."
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/activity-entries?action=booking.released&channel=System&pageSize=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "activity-entries"
+              ],
+              "query": [
+                {
+                  "key": "action",
+                  "value": "booking.released"
+                },
+                {
+                  "key": "channel",
+                  "value": "System"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "100"
+                }
+              ]
+            }
+          }
         }
       ]
     },
