@@ -19,3 +19,4 @@
 2026-11-21T17:44:34Z · red-web · npm test --reporters=json (src/Aries.Bookings.Web) ( total 560 passed 508 failed 52 ) · exit 1 · HEAD 3d02eee
 2026-11-21T17:45:06Z · red-gate · rule IDs found in tests (AGENT-1:31 AGENT-2:30 AGENT-3:26 AGENT-4:22 AGENT-6:24 AUDIT-3:9 AUDIT-4:4 AGENT-5:16 AGENT-7:14) · missing: none · exit 0 · HEAD 3d02eee
 2026-11-21T17:45:15Z · red-web · the 52 new Vitest specs fail on assertions; the 72 passing matches are earlier UX-2, API-5 and AGENT-prefixed tests; UiCheck specs type-check, not run (web guard) · exit 0 · HEAD 3d02eee
+2026-11-21T17:57:07Z · red-web · npm test -- --include src/app/kit/proposal-card/proposal-card.spec.ts (src/Aries.Bookings.Web) ( 21 failed, 0 passed ) · exit 1 · HEAD 316cf0c
