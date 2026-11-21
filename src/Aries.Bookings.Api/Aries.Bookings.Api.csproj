@@ -15,4 +15,7 @@
     <PackageReference Include="Riok.Mapperly" PrivateAssets="all" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assistant/instructions.md" />
+  </ItemGroup>
 </Project>
