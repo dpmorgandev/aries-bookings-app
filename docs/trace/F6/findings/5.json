@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "id": "F6/5",
+  "node": "F6",
+  "k": 5,
+  "rules": [
+    "A11Y-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Gate g4 at HEAD d96f6cd: journeys/app-shell.spec.ts:166 (Sam on /bookings at 1440) expected axe to report no landmark-* violation. Axe reported landmark-unique on section[aria-labelledby=\"mb-upcoming\"] > .k-pagination[aria-label=\"Pages\"]. The page drew two navigation landmarks, both named \"Pages\": one under Upcoming · 6 (1–5 of 6, page 1 of 2) and one under Past · 111 (1–5 of 111, page 1 of 23). 317 tests passed and this one failed.",
+  "root_cause": "The defect is in the My bookings screen. The page reached it through an F6 test commit, not F6 screen code. src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:9 gives the one #pager template a fixed name, aria-label=\"Pages\". The template is drawn once for each list (my-bookings.html:91 for Upcoming, :104 for Past). my-bookings.ts:82 draws a pager only when a list's totalCount is more than its pageSize, which is PAGE_SIZE 5 (my-bookings.ts:12). So when a member has more than 5 upcoming and more than 5 past bookings, the page has two nav landmarks with the same name, and axe flags landmark-unique. What F6 changed is test data. Commit 9bfa40d (test(F6): red web; brief 02-web-tester.md:52-53, listed at 04-web-builder.md:41-42) added journeys/admin-cancels.spec.ts. Its setup step (:41-51) books Hampstead Tue 01/12/2026 16:00–17:00 for Sam, and it then cancels that booking. Cancelled bookings stay in Sam's lists, the same way the seed's cancelled Retrospective stays in Past (e2e.log:197). The journeys share one database, and files sort alphabetically: admin-cancels (e2e.log:319-325) runs before app-shell. Upcoming then holds the seed's 838, 819 and 836, app-shell's own 26/11 booking (app-shell.spec.ts:43-46), 832, and that cancelled Hampstead booking on page 2: 6 in all, so the Upcoming pager appears beside the Past pager. Before F6, no journey file sorting before app-shell wrote an upcoming booking for Sam, so Upcoming stayed at 5 and drew no pager. The deferred red run on 9bfa40d failed the same way (gates.log:72), and it had no F6 screen code. F6's builders never touched my-bookings: it is not among the regions in 04-web-builder.md:46-48, and 10-web-builder.md:28-39 names only admin-bookings, core/time and activity-words. The signed design does not decide the two-pager case. docs/design/screens/my-bookings/ready.html:44 signs Upcoming · 4 with no pager, and :200 names the one Past pager \"Pages\". Every signed my-bookings state draws exactly one pager (busy, cancelled, overflow, pending, released, ready). The kit pattern docs/design/stylekit/components/pagination/first.html:1 names its one-per-page pager \"Pages\", and design-system C7 (docs/contracts/design-system.md:101) says nothing about the name. So the kit is right for one pager per page, and the fix belongs in the screen. No other F6 screen draws two pagers on one page. activity.html:223 and admin-bookings.html:283 each write one inline nav.k-pagination, not a reused template, and admin-utilisation.html has none. The parity axe runs only WCAG-tagged rules (tests/Aries.Bookings.Web.UiCheck/support/app.ts:273), so landmark-unique is checked only by the app-shell journey (app-shell.spec.ts:147-149). That is why every my-bookings parity and axe state passed. The builder briefs that barred UiCheck (04-web-builder.md:42-43, 10-web-builder.md:44-45) did not let this through: neither builder touched my-bookings or the journeys. The bar that delayed it was the web-tester's (02-web-tester.md:72-74). The tester who added admin-cancels never saw app-shell go red, and the 07:35 ruling (gates.log:72) left the red failure for g4 to decide. That made it late, not wrong. The cause is the screen.",
+  "root_cause_kind": "code",
+  "root_cause_key": "my-bookings-two-pagers-share-landmark-name-pages",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:9",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:91",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html:104",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts:12",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts:82",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/admin-cancels.spec.ts:41",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/app-shell.spec.ts:147",
+    "tests/Aries.Bookings.Web.UiCheck/support/app.ts:273",
+    "docs/design/screens/my-bookings/ready.html:200",
+    "docs/design/stylekit/components/pagination/first.html:1",
+    "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.html:223",
+    "src/Aries.Bookings.Web/src/app/features/bookings/admin-bookings/admin-bookings.html:283"
+  ],
+  "proposed_fix": "In my-bookings.html, pass each pager's accessible name into the #pager template through its context, next to key and noun. The Upcoming pager is named \"Upcoming pages\". The Past pager keeps the signed name \"Pages\", so every signed my-bookings state (one Past pager, \"Pages\") stays as signed, and the two names differ whenever both pagers are drawn. Do not change data-comp, the summary text, the links or the kit pagination pattern. Parity does not compare aria-label, so no signed page, baseline or kit file changes. Naming both pagers after their lists (\"Past pages\" too) would read better, but it changes a signed attribute and is the designer's and David's call; offer it as a Backlog item, not this fix. Leave the admin-cancels journey and the seed alone: more than 5 upcoming and more than 5 past is a real member's page, and the screen must hold for it. Tests: add a Vitest test in my-bookings.spec.ts that draws both pagers. In UiCheck, add a check that reaches two pagers whatever order the journeys run in, because app-shell.spec.ts:166 now meets two pagers only when admin-cancels has run first.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F6-5.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "My bookings for Sam Okafor, with the upcoming read (from=2026-11-23, sort=start, page 1, pageSize 5) answering totalCount 6 and the past read (to=2026-11-22, sort=-start, page 1, pageSize 5) answering totalCount 111",
+      "when": "the screen renders in Vitest",
+      "then": "there are exactly two nav.k-pagination elements: one inside section[aria-labelledby=\"mb-upcoming\"] with aria-label \"Upcoming pages\", and one inside section[aria-labelledby=\"mb-past\"] with aria-label \"Pages\". The two names differ, both carry data-comp \"pagination · pattern · first\", and their summaries read \"1–5 of 6 upcoming bookings · page 1 of 2\" and \"1–5 of 111 past bookings · page 1 of 23\"",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-5.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "My bookings for Sam Okafor, with the upcoming read answering totalCount 4 and the past read answering totalCount 111 (the signed ready state)",
+      "when": "the screen renders in Vitest",
+      "then": "exactly one nav.k-pagination is drawn, inside section[aria-labelledby=\"mb-past\"], with aria-label \"Pages\" and data-comp \"pagination · pattern · first\", as docs/design/screens/my-bookings/ready.html:200 signs it, and section[aria-labelledby=\"mb-upcoming\"] holds no pager",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-5.3",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "Sam Okafor signed in on /bookings at 1440, with GET /api/bookings upcoming (from=2026-11-23, sort=start) answered through support/app.ts answer() with page 1 of totalCount 6 (pageSize 5), and the real past read giving 111",
+      "when": "axe runs with its default rules (not only WCAG tags) once both lists have drawn",
+      "then": "axe reports no landmark-* violation, and the page has exactly two navigation landmarks besides Primary, named \"Upcoming pages\" and \"Pages\". The result does not depend on whether admin-cancels has run",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F6-5.4",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the journeys project at HEAD after the fix, with admin-cancels having booked and cancelled Sam's Hampstead Tue 01/12/2026 16:00–17:00 London, so Sam's upcoming totalCount is 6",
+      "when": "journeys/app-shell.spec.ts:166 runs expectOneShellAroundTheScreen on /bookings at 1440",
+      "then": "it passes: axe finds no landmark-unique on either my-bookings pager",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "a11y-1",
+    "landmark-unique",
+    "pagination",
+    "my-bookings",
+    "axe-best-practice",
+    "journeys-shared-database",
+    "f6-exposed-latent"
+  ],
+  "lesson": "Give each landmark a screen can draw more than once (one pager per list) a name unique on the page, and test the page with every list over its page size."
+}
