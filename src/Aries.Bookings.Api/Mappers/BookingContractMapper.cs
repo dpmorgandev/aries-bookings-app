@@ -30,10 +30,12 @@ internal static class BookingContractMapper
             ToCatering(view.Catering),
             ToPerson(view.BookedFor),
             ToPerson(view.BookedBy)!,
-            booking.CancelledAt,
+            booking.Status == BookingStatus.Released ? null : booking.CancelledAt,
             ToPerson(view.CancelledBy),
             booking.CancellationReason,
-            booking.CreatedAt);
+            booking.CreatedAt,
+            booking.CheckedInAt,
+            booking.ReleasedAt);
     }
 
     public static PageResponse<BookingResponse> ToResponse(Page<BookingView> page) =>

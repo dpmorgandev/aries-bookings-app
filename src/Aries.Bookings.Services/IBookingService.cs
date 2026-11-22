@@ -10,6 +10,12 @@ public interface IBookingService
     /// <summary>Owner or Admin; anyone else is <c>Forbidden</c>.</summary>
     Task<Result<BookingView>> GetAsync(Actor actor, Guid id, CancellationToken ct);
 
+    /// <summary>
+    /// BOOK-8 (api-contract C8.6.2): the booking an invite is made from. Owner or Admin, else <c>Forbidden</c> (BOOK-4); a
+    /// block, which has no invitee, is <c>NotFound</c>. Nothing is written.
+    /// </summary>
+    Task<Result<BookingView>> GetForInviteAsync(Actor actor, Guid id, CancellationToken ct);
+
     /// <summary>BOOK-2 and RES-2 collected, then BOOK-1 (409 with BOOK-9's alternatives); one <c>booking.created</c> entry (AUDIT-1).</summary>
     Task<Result<BookingView>> CreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct);
 

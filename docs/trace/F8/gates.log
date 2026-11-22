@@ -19,3 +19,10 @@
 2026-11-22T00:38:28Z · red-web r2 · npm run build · exit 0 · HEAD 5d347b9
 2026-11-22T00:38:28Z · red-web r2 · npm run lint · exit 0 · HEAD 5d347b9
 2026-11-22T00:38:28Z · red-web r2 · npm test ( 616 tests, 34 failed: the two F8 specs; 1 F6/10 guard passes ) · exit 1 · HEAD 5d347b9
+2026-11-22T00:50:36Z · green-api · roles check api-builder (whole tree) · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --filter-trait Rule=BOOK-7 ( 29/29 ) · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-trait Rule=BOOK-7 ( 19/19 ) · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-trait Rule=BOOK-7 ( 34/34 ) · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-trait Rule=BOOK-8 ( 25/25 ) · exit 0 · HEAD 5c6f34c
+2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.FarFutureEndEndpointTests ( 2, failed 1: F5_2_5 counts 7 rooms after F5_2_4 inserted Test Aspen 70; out of F8 scope, to g3 ) · exit 2 · HEAD 5c6f34c

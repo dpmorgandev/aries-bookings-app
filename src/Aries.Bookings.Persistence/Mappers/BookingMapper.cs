@@ -11,12 +11,14 @@ internal static partial class BookingMapper
     [MapProperty(nameof(Booking.Start), nameof(BookingRecord.StartsAt))]
     [MapProperty(nameof(Booking.End), nameof(BookingRecord.EndsAt))]
     [MapperIgnoreSource(nameof(Booking.IsActive))]
+    [MapperIgnoreSource(nameof(Booking.ReleasedAt))]
     [MapperIgnoreTarget(nameof(BookingRecord.Version))]
     public static partial BookingRecord ToRecord(Booking booking);
 
     [MapProperty(nameof(Booking.Start), nameof(BookingRecord.StartsAt))]
     [MapProperty(nameof(Booking.End), nameof(BookingRecord.EndsAt))]
     [MapperIgnoreSource(nameof(Booking.IsActive))]
+    [MapperIgnoreSource(nameof(Booking.ReleasedAt))]
     [MapperIgnoreTarget(nameof(BookingRecord.Version))]
     public static partial void Apply(Booking booking, BookingRecord record);
 

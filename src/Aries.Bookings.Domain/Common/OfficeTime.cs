@@ -40,6 +40,9 @@ public static class OfficeTime
     public static bool IsOnGrid(DateTimeOffset instant) => ToLocal(instant).TimeOfDay.Ticks % Grid.Ticks == 0;
 
     /// <summary>An instant as a message shows it (UX-1): London time, for example <c>25/11/2026 10:00</c>.</summary>
+    /// <summary>The clock time in Europe/London as <c>HH:mm</c> (api-contract C2.8's <c>{at}</c>, <c>{opens}</c>, <c>{closes}</c>).</summary>
+    public static string DescribeTime(DateTimeOffset instant) => ToLocal(instant).ToString("HH:mm", CultureInfo.InvariantCulture);
+
     public static string Describe(DateTimeOffset instant) => ToLocal(instant).ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture);
 
     /// <summary>A slot as a message shows it (UX-1): <c>14:00–15:00 on 24/11/2026</c>, or both ends in full when it spans days.</summary>

@@ -35,11 +35,12 @@ internal static class BookingAudit
         ["attendees"] = booking.Attendees?.ToString(CultureInfo.InvariantCulture),
         ["title"] = booking.Title,
         ["reason"] = booking.Reason,
-        ["cancelledAt"] = booking.CancelledAt is { } at ? AuditEntries.Text(at) : null,
+        ["cancelledAt"] = booking.Status != BookingStatus.Released && booking.CancelledAt is { } at ? AuditEntries.Text(at) : null,
         ["cancelledBy"] = booking.CancelledByUserId?.ToString(),
         ["cancellationReason"] = booking.CancellationReason,
         ["decidedAt"] = booking.DecidedAt is { } decided ? AuditEntries.Text(decided) : null,
         ["decidedBy"] = booking.DecidedByUserId?.ToString(),
+        ["checkedInAt"] = booking.CheckedInAt is { } checkedIn ? AuditEntries.Text(checkedIn) : null,
     };
 
     private static Dictionary<string, string?> Fields(CateringOrder order) => new()

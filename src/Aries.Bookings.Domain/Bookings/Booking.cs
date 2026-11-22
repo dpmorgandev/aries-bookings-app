@@ -103,6 +103,9 @@ public sealed class Booking
 
     public DateTimeOffset? CheckedInAt { get; }
 
+    /// <summary>BOOK-7: the instant the auto-release freed the slot, kept in the cancellation instant; null unless <c>Released</c>.</summary>
+    public DateTimeOffset? ReleasedAt => Status == BookingStatus.Released ? CancelledAt : null;
+
     /// <summary><see cref="BookingStatus.Pending"/> or <see cref="BookingStatus.Confirmed"/>: the row holds its slot.</summary>
     public bool IsActive => Status is BookingStatus.Pending or BookingStatus.Confirmed;
 
@@ -318,14 +321,58 @@ public sealed class Booking
     /// minutes after it, both inclusive. A second check-in is a <c>Conflict</c>; too early, too late, a block, a booking
     /// on a resource that is not a room, or one that is not <c>Confirmed</c> is a business-rule violation.
     /// </summary>
-    public Result<Booking> CheckIn(Resource resource, DateTimeOffset now) => throw new NotImplementedException();
+    public Result<Booking> CheckIn(Resource resource, DateTimeOffset now)
+    {
+        if (CheckedInAt is { } first)
+        {
+            return CheckInRefused(
+                ViolationKind.Conflict,
+                $"You checked in to {resource.Name} at {OfficeTime.DescribeTime(first)}, so nothing changed.",
+                "Already checked in");
+        }
+
+        if (Kind == BookingKind.Block || Status != BookingStatus.Confirmed)
+        {
+            var status = Kind == BookingKind.Block ? "a block" : Status.ToString().ToLowerInvariant();
+            return CheckInRefused(ViolationKind.BusinessRule, $"This booking is {status}, so it can't be checked in. Only a confirmed booking can.");
+        }
+
+        if (resource.TypeCode != ResourceTypeCodes.Room)
+        {
+            return CheckInRefused(ViolationKind.BusinessRule, $"{resource.Name} is a car, and only room bookings are checked in. Nothing to do.");
+        }
+
+        if (now < Start - CheckInWindow)
+        {
+            return CheckInRefused(
+                ViolationKind.BusinessRule,
+                $"Check-in for {resource.Name} opens at {OfficeTime.DescribeTime(Start - CheckInWindow)}, 15 min before the start. Check in from then.",
+                "Check-in not open yet");
+        }
+
+        if (now > Start + CheckInWindow)
+        {
+            return CheckInRefused(
+                ViolationKind.BusinessRule,
+                $"Check-in for {resource.Name} closed at {OfficeTime.DescribeTime(Start + CheckInWindow)}, 15 min after the start. Book it again if you still need it.",
+                "Check-in closed");
+        }
+
+        return Result<Booking>.Success(With(Status, CancelledAt, now));
+    }
 
     /// <summary>
     /// BOOK-7's auto-release (api-contract C8.6.1.3): a <c>Confirmed</c> room booking not checked in that is still running,
     /// start + 15 minutes &lt; <paramref name="now"/> &lt; end (strict on both sides), becomes <c>Released</c> and frees its
     /// slot. Anything else is refused: at exactly start + 15 minutes it is not yet due, and an ended booking is history.
     /// </summary>
-    public Result<Booking> Release(Resource resource, DateTimeOffset now) => throw new NotImplementedException();
+    public Result<Booking> Release(Resource resource, DateTimeOffset now) =>
+        IsDueForRelease(resource, now)
+            ? Result<Booking>.Success(With(BookingStatus.Released, now, CheckedInAt))
+            : Result<Booking>.Failure(new RuleViolation(
+                RuleIds.Book7,
+                ViolationKind.BusinessRule,
+                $"This booking on {resource.Name} is not due for release: only a confirmed room booking not checked in that is still running more than 15 minutes after its start is."));
 
     /// <summary>
     /// BOOK-1 (domain half): the first active row on the same resource, other than this booking itself (BOOK-5), whose
@@ -381,6 +428,43 @@ public sealed class Booking
             decidedAt,
             decidedByUserId,
             checkedInAt);
+
+    private static readonly TimeSpan CheckInWindow = TimeSpan.FromMinutes(15);
+
+    private bool IsDueForRelease(Resource resource, DateTimeOffset now) =>
+        Kind == BookingKind.Booking
+        && Status == BookingStatus.Confirmed
+        && resource.TypeCode == ResourceTypeCodes.Room
+        && CheckedInAt is null
+        && Start + CheckInWindow < now
+        && now < End;
+
+    private static Result<Booking> CheckInRefused(ViolationKind kind, string message, string? title = null) =>
+        Result<Booking>.Failure(new RuleViolation(RuleIds.Book7, kind, message, Title: title));
+
+    /// <summary>This booking with a new status, cancellation instant (a release keeps its instant there) and check-in instant.</summary>
+    private Booking With(BookingStatus status, DateTimeOffset? cancelledAt, DateTimeOffset? checkedInAt) => new(
+        Id,
+        Kind,
+        ResourceId,
+        Start,
+        End,
+        BufferMinutes,
+        OccupiedUntil,
+        status,
+        ForUserId,
+        MadeByUserId,
+        Attendees,
+        SeatsAtBooking,
+        Title,
+        Reason,
+        CreatedAt,
+        cancelledAt,
+        CancelledByUserId,
+        CancellationReason,
+        DecidedAt,
+        DecidedByUserId,
+        checkedInAt);
 
     private static Booking Opened(
         Guid id,
