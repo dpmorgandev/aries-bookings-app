@@ -29,7 +29,8 @@ export interface BookingCatering {
   status: string;
 }
 
-/** api-contract C9 `Booking`; `start`, `end`, `createdAt` and `cancelledAt` are UTC instants (ISO 8601). */
+/** api-contract C9 `Booking`; `start`, `end`, `createdAt`, `cancelledAt`, `checkedInAt` and `releasedAt` are UTC
+ * instants (ISO 8601). A released row's `status` is `Cancelled` on the wire, told apart by `releasedAt` (C8.6.1.4). */
 export interface Booking {
   id: string;
   kind: BookingKind;
@@ -46,6 +47,11 @@ export interface Booking {
   cancelledBy: Person | null;
   cancelReason: string | null;
   createdAt: string;
+  /** Set by `POST /api/bookings/{id}/check-in` (BOOK-7), null otherwise. Optional only until `core/api`'s `Booking`
+   * carries it: the screens pass that one in. */
+  checkedInAt?: string | null;
+  /** The instant the auto-release job released it (BOOK-7), null otherwise. Optional as `checkedInAt`. */
+  releasedAt?: string | null;
 }
 
 /** One item of a 409 or 422's `alternatives[]` (api-contract C2.5, BOOK-9); `start` and `end` are UTC instants. */

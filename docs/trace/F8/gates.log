@@ -26,3 +26,6 @@
 2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-trait Rule=BOOK-7 ( 34/34 ) · exit 0 · HEAD 5c6f34c
 2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-trait Rule=BOOK-8 ( 25/25 ) · exit 0 · HEAD 5c6f34c
 2026-11-22T00:50:36Z · green-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.FarFutureEndEndpointTests ( 2, failed 1: F5_2_5 counts 7 rooms after F5_2_4 inserted Test Aspen 70; out of F8 scope, to g3 ) · exit 2 · HEAD 5c6f34c
+2026-11-22T00:58:22Z · green-web (kit) · roles check designer (whole tree) · exit 0 · HEAD 6f2f3b9
+2026-11-22T00:58:22Z · green-web (kit) · npm ci (.claude/scripts/design, its lockfile) · exit 0 · HEAD 6f2f3b9
+2026-11-22T00:58:22Z · green-web (kit) · node .claude/scripts/design/audit-kit.mjs ( 11/11 pass; its rewrites equal HEAD ignoring line endings, restored ) · exit 0 · HEAD 6f2f3b9

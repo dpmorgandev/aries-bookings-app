@@ -77,6 +77,7 @@
         <ab-booking-card [booking]="cards['pending']" [href]="'/bookings/' + cards['pending'].id" (opened)="open('/bookings/' + $event)" />
         <ab-booking-card [booking]="cards['past']" [past]="true" [href]="'/bookings/' + cards['past'].id" (opened)="open('/bookings/' + $event)" />
         <ab-booking-card [booking]="cards['cancelled']" [href]="'/bookings/' + cards['cancelled'].id" (opened)="open('/bookings/' + $event)" />
+        <ab-booking-card [booking]="cards['released']" [past]="true" [href]="'/bookings/' + cards['released'].id" (opened)="open('/bookings/' + $event)" />
         <ab-booking-card [booking]="cards['block']" [href]="'/bookings/' + cards['block'].id" (opened)="open('/bookings/' + $event)" />
       </div>
     </section>
