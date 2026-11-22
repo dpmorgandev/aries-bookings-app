@@ -15,6 +15,9 @@ import { requestsTo } from '../support/bookings';
 // database, so no other journey's data matters (F4/7, F11/3). Sam Okafor (Member) on /find.
 const TURNS = 5;
 
+/** The panel as a screen reader meets it: the complementary landmark named by its title, Assistant. */
+const assistantLandmark = (page: Page) => page.getByRole('complementary', { name: 'Assistant', exact: true });
+
 const assistantReplies = (page: Page) => panelRegion(page, 'chat-log').locator('[data-comp="chat-message · pattern · assistant"]');
 
 async function openAt(page: Page, size: { width: number; height: number }) {
@@ -51,26 +54,47 @@ async function resetScroll(page: Page, inner: 'start' | 'end') {
 
 /** The element is visible and its whole box lies inside the viewport, with the page not scrolled. */
 async function expectInsideTheViewport(page: Page, locator: Locator, what: string) {
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY, 'the page is not scrolled').toBe(0);
+  await expectWhollyInside(page, locator, what);
+}
+
+/** bug3/3 (David, 2026-11-22: "Panel = window minus bar"): the 'Assistant' complementary landmark's top edge is at 0
+ * or more and its bottom edge at the viewport's height or less, wherever the page is scrolled. */
+async function expectPanelInsideTheHeight(page: Page, what: string) {
+  const landmark = assistantLandmark(page);
+  await expect(landmark, `the Assistant landmark (${what})`).toBeVisible();
+  const viewport = page.viewportSize();
+  const box = await landmark.boundingBox();
+  expect(viewport, 'the viewport size').not.toBeNull();
+  expect(box, `the Assistant landmark (${what}): a box`).not.toBeNull();
+  if (!viewport || !box) return;
+  expect(box.y, `the Assistant landmark’s top edge (${what})`).toBeGreaterThanOrEqual(0);
+  expect(box.y + box.height, `the Assistant landmark’s bottom edge (${what}), viewport ${viewport.width} × ${viewport.height}`)
+    .toBeLessThanOrEqual(viewport.height);
+}
+
+/** The element is visible and its whole box lies inside the viewport, wherever the page is scrolled. */
+async function expectWhollyInside(page: Page, locator: Locator, what: string) {
   await expect(locator, what).toBeVisible();
   const viewport = page.viewportSize();
   const box = await locator.boundingBox();
-  const scrollY = await page.evaluate(() => window.scrollY);
   expect(viewport, 'the viewport size').not.toBeNull();
   expect(box, `${what}: a box`).not.toBeNull();
   if (!viewport || !box) return;
-  expect(scrollY, 'the page is not scrolled').toBe(0);
   expect(box.y, `${what}: top edge inside the viewport (${viewport.width} × ${viewport.height})`).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height, `${what}: bottom edge inside the viewport (${viewport.width} × ${viewport.height})`).toBeLessThanOrEqual(viewport.height);
   expect(box.x, `${what}: left edge inside the viewport`).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width, `${what}: right edge inside the viewport`).toBeLessThanOrEqual(viewport.width);
 }
 
-async function expectComposerInView(page: Page, when: string) {
+async function expectComposerInView(page: Page, when: string, panelToo = false) {
   for (const inner of ['start', 'end'] as const) {
     await resetScroll(page, inner);
     const where = `${when}, the conversation scrolled to its ${inner}`;
     await expectInsideTheViewport(page, messageBox(page), `the message box (${where})`);
     await expectInsideTheViewport(page, sendButton(page), `Send message (${where})`);
+    if (panelToo) await expectPanelInsideTheHeight(page, where);
   }
 }
 
@@ -97,7 +121,8 @@ test('A11Y-1 · at 1440 × 540 the message box and Send message are inside the v
 
   await talkPastTheFold(page);
 
-  await expectComposerInView(page, `after ${TURNS} turns`);
+  // bug3-3.3: the same five turns, and the panel's own bottom edge inside the window too.
+  await expectComposerInView(page, `after ${TURNS} turns`, true);
 });
 
 test('A11Y-1 · at 390 × 844 the message box and Send message are inside the viewport without scrolling the page after five turns', async ({ page }) => {
@@ -107,4 +132,37 @@ test('A11Y-1 · at 390 × 844 the message box and Send message are inside the vi
   await talkPastTheFold(page);
 
   await expectComposerInView(page, `after ${TURNS} turns`);
+});
+
+// bug3/3 (docs/trace/bug3/findings/3.json): from 48rem up the kit draws the panel as a sticky column 100vh tall, in the
+// shell's grid row under the 49 px header bar, so at scrollY 0 its foot hangs below the window. David's ruling,
+// 2026-11-22: "Panel = window minus bar (Recommended)": the panel is the viewport's height less the bar, and the bar
+// stays edge to edge.
+
+test('A11Y-1 · bug3-3.1 · at 1440 × 540 with no message sent, the Assistant landmark ends at 540 or above, and the message box and Send message are wholly inside the viewport at scrollY 0', async ({ page }) => {
+  await openAt(page, { width: 1440, height: 540 });
+  await resetScroll(page, 'start');
+
+  await expectPanelInsideTheHeight(page, 'at 1440 × 540, nothing sent, scrollY 0');
+  await expectInsideTheViewport(page, messageBox(page), 'the message box (at 1440 × 540, nothing sent)');
+  await expectInsideTheViewport(page, sendButton(page), 'Send message (at 1440 × 540, nothing sent)');
+  expect(await page.evaluate(() => window.scrollY), 'scrollY after measuring').toBe(0);
+});
+
+test('A11Y-1 · bug3-3.2 · at 1440 × 900 the Assistant landmark lies between 0 and 900 and Send message is wholly inside the viewport, at scrollY 0 and with the page scrolled to its end', async ({ page }) => {
+  await openAt(page, { width: 1440, height: 900 });
+
+  await resetScroll(page, 'start');
+  expect(await page.evaluate(() => window.scrollY), 'scrollY at the start').toBe(0);
+  await expectPanelInsideTheHeight(page, 'at 1440 × 900, scrollY 0');
+  await expectWhollyInside(page, sendButton(page), 'Send message (at 1440 × 900, scrollY 0)');
+
+  const end = await page.evaluate(() => {
+    const root = document.scrollingElement ?? document.documentElement;
+    window.scrollTo(0, root.scrollHeight);
+    return { scrollY: Math.round(window.scrollY), most: root.scrollHeight - root.clientHeight };
+  });
+  expect(end.scrollY, 'the page scrolled to its end').toBe(end.most);
+  await expectPanelInsideTheHeight(page, `at 1440 × 900, the page scrolled to its end (scrollY ${end.scrollY})`);
+  await expectWhollyInside(page, sendButton(page), `Send message (at 1440 × 900, the page scrolled to its end, scrollY ${end.scrollY})`);
 });
