@@ -52,7 +52,7 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, FirstInstant, FirstHourEnd), Ct);
 
-        await AssertRulesAsync(response, "BOOK-2", "CON-4");
+        await AssertRulesAsync(response, "CON-4", "BOOK-2");
         Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
     }
 
@@ -86,7 +86,7 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PutAsync(member.Client, $"/api/bookings/{mine.Id}", BookingApi.ChangeBody(FirstInstant, FirstHourEnd), Ct);
 
-        await AssertRulesAsync(response, "BOOK-2", "CON-4");
+        await AssertRulesAsync(response, "CON-4", "BOOK-2");
         await BookingReadBack.AssertBookingAsync(member.Client, KeptSlot(mine, room, member), Ct);
     }
 
@@ -109,7 +109,10 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
     }
 
     /// <summary>The booking as it was inserted: Wed 25/11/2026 10:00–11:00, 4 people, made at the builder's 23/11/2026 09:00.</summary>
-    private static ExpectedBooking KeptSlot(TestBooking booking, TestResource room, SignedInUser member) =>
-        BookingReadBack.Active(booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, booking.Title!, Person.Of(member))
-            with { CreatedAt = "2026-11-23T09:00:00Z" };
+    private static ExpectedBooking KeptSlot(TestBooking booking, TestResource room, SignedInUser member)
+    {
+        var kept = BookingReadBack.Active(
+            booking.Id, room, "2026-11-25T10:00:00Z", "2026-11-25T11:00:00Z", 4, booking.Title!, Person.Of(member));
+        return kept with { CreatedAt = "2026-11-23T09:00:00Z" };
+    }
 }

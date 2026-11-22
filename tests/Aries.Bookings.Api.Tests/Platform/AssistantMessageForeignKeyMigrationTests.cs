@@ -95,7 +95,7 @@ public sealed class AssistantMessageForeignKeyMigrationTests(ApiFactory factory)
 
         Assert.True(startUp is null, $"The app did not start on the F6 database: its migrations failed. {startUp}");
         Assert.Equal(1, await CountAsync(
-            $"SELECT count(*) FROM \"__EFMigrationsHistory\" WHERE \"MigrationId\" = '{AssistantMessagesMigration}'"));
+            $"SELECT count(*) FROM \"__EFMigrationsHistory\" WHERE migration_id = '{AssistantMessagesMigration}'"));
         Assert.Equal(1, await CountAsync(
             "SELECT count(*) FROM pg_constraint WHERE conname = 'fk_audit_entries_assistant_message'"));
         Assert.Equal(1, await CountAsync("SELECT count(*) FROM audit_entries WHERE entity_id = @id", SeededBooking));
