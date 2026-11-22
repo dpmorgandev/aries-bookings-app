@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "id": "bug3/3",
+  "node": "bug3",
+  "k": 3,
+  "rules": [
+    "A11Y-1",
+    "AGENT-1"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g4",
+  "what_failed": "Expected: at 1440 × 540, with the assistant panel open, no message sent and the page at scrollY 0, the Send message button lies wholly inside the viewport (bottom edge 540 or less). Got: its bottom edge is at 573, 33 px below the fold (journeys/assistant-composer.spec.ts:63, called from :73 and :96). The message box above it passed, because its bottom is about 533. The 390 × 844 test (:103) and the other 371 tests passed.",
+  "root_cause": "The cause is the kit's app-shell layout, not the chat log and not the test. At 48rem and wider, the panel is set to position: sticky, top: 0 and height: 100vh (src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:315-322; the height is at :321). It is placed in grid row 2 (:317) of a shell whose rows are 'auto 1fr' (:146). Row 1 is the header bar, which spans every column (:176), so the panel starts below the bar. The bar is 49 px tall: min-height 3rem = 48 px (:181) plus a 1 px bottom border (:183). At scrollY 0 the panel therefore runs from y = 49 to 49 + 540 = 589. top: 0 only pins it after the page has scrolled 49 px. The foot's bottom padding of var(--sp-4) = 16 px (:1587) puts Send's bottom edge at 589 - 16 = 573, which is exactly the number the gate measured. This is the same at every height: at the 1440 × 900 parity size Send's bottom is at about 933. Parity check 4 tests only the viewport width (docs/contracts/screens.md:172), so no parity test ever caught it. The signed screens load the same kit CSS (docs/design/screens/assistant/ready.html:9, with the panel at :132), so the signed 1440 states draw the same overflow. Below 48rem the panel is a fixed sheet with inset: 0 (data-assistant.css:353-359), which is why 390 × 844 passes. Green web 81d8d87 did not cause this. The assertion fails in the empty state, before any message is sent, where the log holds only the two-line empty block (assistant-panel.html:73-79). The body is flex: 1, min-height: 0 and overflow-y: auto (data-assistant.css:1574-1582), so the log cannot push the composer down anyway. The test is right: the node's own acceptance (docs/plans/build.dag.yaml:404) asks that 'Send is in view without scrolling the page' at 1440x540. The fix is a change to the kit CSS, and under docs/contracts/design-system.md:192 and docs/contracts/screens.md:155-160 that is a design change David must re-sign. bug3 is 'design: false' (build.dag.yaml:392). Also: the green-web brief (docs/trace/bug3/prompts/07-web-builder.md:28-48) gave the builder only the Vitest composer spec and told it not to run the e2e. It never named the 540 px symptom, or that its fix sits in the kit CSS outside a builder's own remit (screens.md:155). So green could not, and did not, address it.",
+  "root_cause_kind": "code",
+  "root_cause_key": "kit-assistant-panel-100vh-below-header-bar",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:321",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:315",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:176",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:146",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:181",
+    "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css:1587",
+    "tests/Aries.Bookings.Web.UiCheck/journeys/assistant-composer.spec.ts:63",
+    "docs/design/screens/assistant/ready.html:9",
+    "docs/contracts/design-system.md:192",
+    "docs/contracts/screens.md:155"
+  ],
+  "proposed_fix": "Change the side-column panel rule in the kit, src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css, in the 48rem-and-up block at lines 315-322. The goal: the panel's whole box, head, scrolling body and composer foot, lies inside the viewport at every page scroll position, including scrollY 0 with the header bar showing. Two ways to do it, for the designer to choose. One: the panel spans both shell rows in column 2 and the bar spans column 1 only, keeping sticky, top 0 and the full viewport height. Two: keep the bar edge to edge and size the panel to the viewport height minus the bar, so it neither runs past the bottom at scrollY 0 nor leaves a gap once the bar has scrolled away. Leave the below-48rem sheet (lines 353-359) and the panel's inner layout (lines 1507-1609) unchanged. The panel component, the chat log and the journey test need no change. This is a design change under design-system C12 and screens C9, and bug3 is design: false, so the orchestrator stops for David first. The designer owns src/Aries.Bookings.Web/src/app/kit/**. audit-kit.mjs and audit-screens.mjs re-run over every screen with the app shell and the panel open (the assistant states at 1440, and any other signed page drawn with the panel). David re-signs the screens whose shots changed, and the assistant parity baselines are regenerated from the built app. Then g4 re-runs the UiCheck e2e.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-3.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member) signed in on /find at a 1440 × 540 viewport, with the assistant panel open, no message sent, and the page and every scroller at scroll position 0",
+      "when": "the boxes of the assistant panel (the complementary landmark 'Assistant'), the Message box and the Send message button are measured",
+      "then": "the panel's bottom edge is 540 or less, and the Message box and Send message each lie wholly inside the viewport (top 0 or more, bottom 540 or less), with window.scrollY still 0",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-3.2",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "the same Member on /find at 1440 × 900 (the parity size) with the panel open and no message sent",
+      "when": "Send message's box is measured first at scrollY 0 and then after the page is scrolled to its end",
+      "then": "at both positions the panel's top edge is 0 or more and its bottom edge is 900 or less, and Send message lies wholly inside the viewport (today its bottom is about 933 at scrollY 0)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-3.3",
+      "rule_id": "AGENT-1",
+      "effect": "tightens",
+      "given": "the same Member at 1440 × 540 with the panel open, after five sent messages have each been answered, so the conversation is taller than the panel body",
+      "when": "the conversation's own scroller is set to its start and then to its end, with the page at scrollY 0",
+      "then": "in both cases the Message box and Send message lie wholly inside the viewport, and only the conversation scrolls (the page's scrollY stays 0)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "web",
+    "kit",
+    "app-shell",
+    "assistant-panel",
+    "layout",
+    "sticky",
+    "viewport",
+    "a11y-1",
+    "agent-1",
+    "design-change"
+  ],
+  "lesson": "Size a sticky side panel to the viewport left below the header bar, never 100vh in a grid row under it, and measure the composer at scrollY 0 at a short height; a kit CSS fix is a design change that needs David's re-sign."
+}
