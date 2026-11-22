@@ -28,6 +28,7 @@ public sealed class BookingBuilder
     private DateTimeOffset? cancelledAt;
     private Guid? cancelledByUserId;
     private string? cancellationReason;
+    private DateTimeOffset? checkedInAt;
 
     public BookingBuilder WithId(Guid value)
     {
@@ -89,6 +90,13 @@ public sealed class BookingBuilder
         return this;
     }
 
+    /// <summary>BOOK-7: checked in at <paramref name="at"/> (api-contract C8.6.1).</summary>
+    public BookingBuilder CheckedIn(DateTimeOffset at)
+    {
+        checkedInAt = at;
+        return this;
+    }
+
     /// <summary>A block (RES-5): for nobody, no attendees or title, a reason, made by <paramref name="adminId"/>.</summary>
     public BookingBuilder AsBlock(Guid adminId, string why)
     {
@@ -123,5 +131,5 @@ public sealed class BookingBuilder
         cancellationReason,
         decidedAt: null,
         decidedByUserId: null,
-        checkedInAt: null);
+        checkedInAt);
 }

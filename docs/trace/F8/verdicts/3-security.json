@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F8",
+  "round": 3,
+  "head_sha": "4e814c8a9a12fe01319b88898fc4dc819cbc7f2e",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [],
+  "notes": [
+    "Finding 5 fix, src/Aries.Bookings.Api/Background/BookingReleaseService.cs:39. The Error log now passes SecretRedactor.Redact(exception.ToString()) as a template value and attaches no exception object. This is the same pattern as UnexpectedExceptionHandler.cs:24. Program.cs:19 configures the redactor with Auth:SigningKey, OpenAI:ApiKey, Seed:DemoPassword and both connection strings, plus the sk- shape. The Warning line logs only a RuleId and the Information line only a count. The shutdown filter (when !ct.IsCancellationRequested) adds no new log path. Round 2's S1 is fixed.",
+    "Residual, not a finding: the EF Core framework logger (Warning and above in appsettings.json) attaches exception objects itself when a query or save fails, outside SecretRedactor. Sensitive-data logging is not enabled and Npgsql messages do not carry connection-string values, so no configured secret is expected there. The request path has the same exposure. Worth a look in the Backlog bundle only.",
+    "Test probe values. ReleaseRunFactories.cs:157 makes the sk- probe at run time from a new Guid, never a literal. The connection string comes from the Testcontainers postgres container at run time (PostgresFixture) and is not committed. ApiFactory.TestSigningKey is a documented test-only literal that existed before this node and is not in this diff. It signs nothing outside the test run, so I do not treat it as a committed secret. Other sk- literals in tests (ProbeController.cs:18, TestSecrets.cs:28) are fake, were there before F8, and are not in the diff.",
+    "Committed trail since round 2: finding 5.json and 5-evidence.md, prompts 21-25, gates.log, packet-3.md and docs/context/*f8* hold no sk- value, ghp_/github_pat_ token, JWT, connection-string password, local drive path, home path or machine or user name. The only paths are repo-relative. The only hit is the pre-existing findings/1-evidence/Api.log (round 1), which uses a <repo> placeholder, so it is clean too. A search for secret patterns over src/ and tests found only the fake test values above.",
+    "Round 2 scope re-checked. The invite read order is not-found, then Block as 404 for every caller, then MayAct (owner or Admin), else 403 BOOK-4, so no booking leaks (BookingAttendance.cs:83). Check-in is owner-only (ForUserId or MadeByUserId), is refused with 403 for a deactivated user via ForbiddenWriteAsync, and a non-owner Admin gets 403 BOOK-4. The invite escapes CR and LF and folds lines, so a title cannot inject properties (CalendarInvite.cs:56). The filename comes from a Guid only. The new Postman requests use {{baseUrl}} and variable tokens with no literal secret. The web download goes through the app's HTTP client, so the bearer token rides in the interceptor and nowhere else, and it uses a Blob object URL with no innerHTML, bypassSecurityTrust, localStorage, absolute URL or Authorization in the changed web files.",
+    "Round 1 and 2 P2s, not repeated: the incomplete .ics control-character escape, and ReleaseDueAsync never checking actor.IsSystem. Only the hosted job reaches ReleaseDueAsync, since no route or assistant tool does.",
+    "Out, API4:2023: no new list, search or upload. The release query selects only unchecked, Confirmed room bookings due for release, once a minute, and is not request-driven.",
+    "Out, API7:2023: no outbound call or URL built from request data. The invite is generated locally and nothing is sent.",
+    "Out, API10:2023: no assistant adapter or tool handler is touched.",
+    "Out, LLM01, LLM02, LLM05, LLM06 and LLM07:2025: F8 is not the assistant node and no assistant file changed.",
+    "Always: no raw SQL (the new repository query is LINQ), no AddCors or UseCors, no package or project reference change seen in the diff. /api responses keep Cache-Control: no-store through the existing Program.cs middleware. The three new routes (POST check-in, GET calendar-invite, plus the changed Booking shape) are all under /api, all carry [ProducesResponseType] and are covered by OpenApiCheckInAndInviteTests."
+  ]
+}

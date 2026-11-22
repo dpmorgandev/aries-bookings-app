@@ -1,5 +1,6 @@
 using Aries.Bookings.Api.Assistant;
 using Aries.Bookings.Api.Auth;
+using Aries.Bookings.Api.Background;
 using Aries.Bookings.Api.Configuration;
 using Aries.Bookings.Api.Errors;
 using Aries.Bookings.Persistence;
@@ -31,6 +32,7 @@ services.AddScoped<IUtilisationService, UtilisationService>();
 services.AddScoped<IActivityService, ActivityService>();
 services.AddScoped<IAssistantMessagesService, AssistantMessagesService>();
 services.AddAssistant();
+services.AddHostedService<BookingReleaseService>();
 
 services.AddDemoAndSeedOptions();
 services.AddAuth();

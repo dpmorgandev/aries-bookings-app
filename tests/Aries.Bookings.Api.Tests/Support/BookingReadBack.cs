@@ -31,7 +31,9 @@ public sealed record ExpectedBooking(
     Person? CancelledBy,
     string? CancelReason,
     string CreatedAt,
-    ExpectedCatering? Catering = null);
+    ExpectedCatering? Catering = null,
+    string? CheckedInAt = null,
+    string? ReleasedAt = null);
 
 /// <summary>Api-contract C9 amendment AC's <c>Booking.catering</c> = <c>{itemId, itemName, headcount, notes, status}</c> (RES-4).</summary>
 public sealed record ExpectedCatering(Guid ItemId, string ItemName, int Headcount, string? Notes, string Status);
@@ -39,11 +41,14 @@ public sealed record ExpectedCatering(Guid ItemId, string ItemName, int Headcoun
 /// <summary>Testing C2's shared read-back helper for bookings and blocks.</summary>
 public static class BookingReadBack
 {
-    /// <summary>Every field api-contract C9 gives a <c>Booking</c> (BOOK-7's <c>checkedInAt</c> belongs to its own node).</summary>
+    /// <summary>
+    /// Every field api-contract C9 gives a <c>Booking</c>, BOOK-7's <c>checkedInAt</c> and <c>releasedAt</c> included
+    /// (amendment AC; C8.6.1.4): null on a booking never checked in or released, but always on the wire.
+    /// </summary>
     public static readonly string[] BookingFields =
     [
         "id", "kind", "status", "resource", "start", "end", "attendees", "title", "catering", "bookedFor", "bookedBy",
-        "cancelledAt", "cancelledBy", "cancelReason", "createdAt",
+        "cancelledAt", "cancelledBy", "cancelReason", "createdAt", "checkedInAt", "releasedAt",
     ];
 
     /// <summary>A Member's booking made at the test clock and not cancelled.</summary>
@@ -97,6 +102,8 @@ public static class BookingReadBack
         AssertPerson(Json.Property(booking, "cancelledBy"), expected.CancelledBy);
         Assert.Equal(expected.CancelReason, Json.String(booking, "cancelReason"));
         Assert.Equal(expected.CreatedAt, Json.String(booking, "createdAt"));
+        Assert.Equal(expected.CheckedInAt, Json.String(booking, "checkedInAt"));
+        Assert.Equal(expected.ReleasedAt, Json.String(booking, "releasedAt"));
     }
 
     /// <summary>The booking's catering order (RES-4), or null when it has none.</summary>

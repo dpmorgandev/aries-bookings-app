@@ -1,4 +1,5 @@
-// Generated from docs/design/fixture/seed.json (seed rows 819, 774, 740, 821, 818, 820; the Room horizon and CON-4 window; the design now)
+// Generated from docs/design/fixture/seed.json (seed rows 819, 774, 740, 770, 821, 818, 820, with 770 released as
+// api-contract C8.6.1.4 puts it on the wire; the Room horizon and CON-4 window; the design now)
 // and api-contract C2.8's clash-409 alternatives; the proposals from variants/proposal.json, assistant-confirmed.json,
 // assistant-refused.json and assistant-change.json, their resources from seed.json; as the kit's API shapes. The /kit
 // page's data only.
@@ -51,7 +52,9 @@ export const sinkData = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      createdAt: '2026-11-23T09:13:00Z'
+      createdAt: '2026-11-23T09:13:00Z',
+      checkedInAt: null,
+      releasedAt: null
     },
     past: {
       id: '00000000-0000-4000-8000-400000000774',
@@ -80,7 +83,9 @@ export const sinkData = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      createdAt: '2026-11-14T17:30:00Z'
+      createdAt: '2026-11-14T17:30:00Z',
+      checkedInAt: null,
+      releasedAt: null
     },
     cancelled: {
       id: '00000000-0000-4000-8000-400000000740',
@@ -112,7 +117,40 @@ export const sinkData = {
         name: 'Sam Okafor'
       },
       cancelReason: 'Meeting moved online',
-      createdAt: '2026-11-13T09:15:00Z'
+      createdAt: '2026-11-13T09:15:00Z',
+      checkedInAt: null,
+      releasedAt: null
+    },
+    released: {
+      id: '00000000-0000-4000-8000-400000000770',
+      kind: 'Booking',
+      status: 'Cancelled',
+      resource: {
+        id: '00000000-0000-4000-8000-200000000002',
+        name: 'Thames',
+        type: 'Room',
+        seats: 8,
+        plate: null
+      },
+      start: '2026-11-20T10:15:00Z',
+      end: '2026-11-20T12:15:00Z',
+      attendees: 4,
+      title: 'Sprint planning',
+      catering: null,
+      bookedFor: {
+        id: '00000000-0000-4000-8000-100000000003',
+        name: 'Maya Chen'
+      },
+      bookedBy: {
+        id: '00000000-0000-4000-8000-100000000003',
+        name: 'Maya Chen'
+      },
+      cancelledAt: null,
+      cancelledBy: null,
+      cancelReason: null,
+      createdAt: '2026-11-14T10:15:00Z',
+      checkedInAt: null,
+      releasedAt: '2026-11-20T10:30:00Z'
     },
     pending: {
       id: '00000000-0000-4000-8000-400000000821',
@@ -141,7 +179,9 @@ export const sinkData = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      createdAt: '2026-11-22T16:00:00Z'
+      createdAt: '2026-11-22T16:00:00Z',
+      checkedInAt: null,
+      releasedAt: null
     },
     block: {
       id: '00000000-0000-4000-8000-400000000818',
@@ -167,7 +207,9 @@ export const sinkData = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      createdAt: '2026-11-16T09:00:00Z'
+      createdAt: '2026-11-16T09:00:00Z',
+      checkedInAt: null,
+      releasedAt: null
     },
     catering: {
       id: '00000000-0000-4000-8000-400000000820',
@@ -202,7 +244,9 @@ export const sinkData = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
-      createdAt: '2026-11-23T09:30:00Z'
+      createdAt: '2026-11-23T09:30:00Z',
+      checkedInAt: null,
+      releasedAt: null
     }
   },
   alternatives: {

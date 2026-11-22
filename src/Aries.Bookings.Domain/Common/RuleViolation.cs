@@ -4,4 +4,5 @@ public sealed record RuleViolation(
     string RuleId,
     ViolationKind Kind,
     string Message,
-    IReadOnlyDictionary<string, object?>? Extensions = null);
+    IReadOnlyDictionary<string, object?>? Extensions = null,
+    string? Title = null);

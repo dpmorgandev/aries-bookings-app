@@ -150,7 +150,7 @@ alternatives are worth offering.
    | 409 BOOK-4, `POST /api/bookings/{id}/cancellation` twice | `Booking already cancelled` | `This booking was already cancelled, so nothing changed.` (fixture `already-cancelled-409`) |
    | 409 RES-5, `PUT /api/bookings/{id}` on a block | `Conflict` | `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` (F4/8) |
    | 422 BOOK-4, an admin cancels another's booking without a reason | `Rule not met` | `A reason is needed to cancel someone else's booking. Add the reason and try again.` |
-   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change` or `cancel`) |
+   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change`, `cancel` or `download the invite for`) |
    | 422 BOOK-2, one violation each | `Rule not met` | `The start {at} has already passed. Choose a start from now on.` · `The booking ends at {end}, which is not after its start at {start}. Choose an end after the start.` (a block: `The block ends at …`) · `The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.` · the same for `The end {at}` ({at} = London `24/11/2026 14:10`) |
    | 422 RES-2, a booking or block on a retired resource | `Rule not met` | `{name} is retired, so it can't be booked. Pick a resource that is still active.` |
    | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
@@ -167,6 +167,12 @@ alternatives are worth offering.
    | 409 CON-9, approval or rejection of a booking that is not pending | `Conflict` | `This booking is {status}, so it can't be approved or rejected. Only a pending booking can.` |
    | 409 RES-4, `POST /api/catering-items/{id}/retirement` twice | `Conflict` | `{item} is already retired, so nothing changed.` |
    | CON-11 preview violations | — | the same rows' details, with the proposed values. A single violation's top-level `detail` is its own message (C2.4); fixture `car-422`'s "1 rule failed." is a known difference. Fixture `overflow`'s BOOK-2 "ends on another day" has no rule behind it and is dropped from that state |
+   | 409 BOOK-7, `POST /api/bookings/{id}/check-in` twice (F8, David 2026-11-22) | `Already checked in` | `You checked in to {resource} at {at}, so nothing changed.` ({at} = `checkedInAt` in London time, HH:mm) |
+   | 422 BOOK-7, check-in too early | `Check-in not open yet` | `Check-in for {resource} opens at {opens}, 15 min before the start. Check in from then.` ({opens} = start − 15 min, London HH:mm) |
+   | 422 BOOK-7, check-in too late | `Check-in closed` | `Check-in for {resource} closed at {closes}, 15 min after the start. Book it again if you still need it.` ({closes} = start + 15 min, London HH:mm) |
+   | 422 BOOK-7, check-in on a car | `Rule not met` | `{resource} is a car, and only room bookings are checked in. Nothing to do.` |
+   | 422 BOOK-7, check-in on a booking that is not Confirmed | `Rule not met` | `This booking is {status}, so it can't be checked in. Only a confirmed booking can.` ({status} = `pending`, `cancelled`, `rejected` or `released`; a Block is the same row with `a block` for `{status}`) |
+   | 403 BOOK-4, check-in on another user's booking | `Not allowed` | `This booking belongs to someone else, so only its booker can check in to it.` |
 
 **409 example** (BOOK-1):
 ```json
@@ -323,11 +329,42 @@ resource fits (UTIL-4). At exactly half (2 of 4, 3 of 6, 4 of 8, 6 of 12) it is 
 | `POST /api/bookings` `{resourceId, start, end, attendees, title, catering?, forUserId?}` (`Idempotency-Key`, C11) | Any (`forUserId` Admin only, BOOK-10) | 201 `Booking`, `Location`; 409 BOOK-1 + alternatives; 422 + violations (+ alternatives per C2.5) |
 | `PUT /api/bookings/{id}` same body minus `resourceId`, `forUserId` | Owner/Admin | 200; same errors, the booking itself ignored in the overlap (BOOK-5) |
 | `POST /api/bookings/{id}/cancellation` `{reason?}` | Owner/Admin (reason required when an admin cancels another's) | 200 `Booking`; 409 BOOK-4 already cancelled; 422 BOOK-4 no reason |
-| `POST /api/bookings/{id}/check-in` | Owner | 200 (BOOK-7, COULD) |
+| `POST /api/bookings/{id}/check-in` | Owner | 200 `Booking` with `checkedInAt` set; 403 BOOK-4 another user's booking; 404; 409 BOOK-7 already checked in (C5.2); 422 BOOK-7 outside the window, not a room, or not Confirmed (BOOK-7, COULD; C8.6.1) |
 | `POST /api/bookings/{id}/approval`, `/rejection` `{reason}` | Admin | 200 (CON-9, COULD) |
-| `GET /api/bookings/{id}/calendar-invite` | Owner/Admin | 200 `text/calendar` (BOOK-8, COULD) |
+| `GET /api/bookings/{id}/calendar-invite` | Owner/Admin | 200 `text/calendar`; 403 BOOK-4 another user's booking; 404, a Block included (BOOK-8, COULD; C8.6.2) |
 
 `catering` = `{itemId, headcount, notes}` (RES-4). COULD routes are built only if their node survives the cut order.
+
+**C8.6.1 Check-in and auto-release (BOOK-7, COULD)** (amended 2026-11-21, F8, David: "Yes, as proposed")
+1. **Window.** Check-in is open from 15 minutes before a booking's start to 15 minutes after it, both inclusive,
+   on the API's clock (`TimeProvider`). Only a `Booking` (not a `Block`) on a **room**, with stored status
+   `Confirmed`, can be checked in. "Owner" here is the booking's `forUser` or its booker.
+2. **Check-in.** Sets `checked_in_at` to now and writes one `booking.checked_in` activity entry (AUDIT-1, the
+   request's channel), in the same transaction. A second check-in is 409 BOOK-7 (C5.2). Too early, too late, a car,
+   or a booking that is not `Confirmed` is 422 BOOK-7, its `detail` saying which in plain words.
+3. **Auto-release.** A hosted background service runs once a minute on `TimeProvider`, starting one interval after
+   the host starts (never at start-up). Each run, every `Confirmed` room `Booking` with `checked_in_at` null that is
+   **still running** — start + 15 minutes < now < end, strictly on both sides, so a check-in at exactly start + 15
+   minutes still wins and a booking that has ended is history and is never touched (amended 2026-11-21, F8, David:
+   "Only bookings still running (Recommended)") — is set to `Released`: its slot is
+   free (it no longer holds the slot, data-model C2), its open catering orders are cancelled with it, and one
+   `booking.released` entry is written per booking, channel `System`, no actor, in the same transaction. Car bookings
+   are never released. A run that finds nothing writes nothing; a booking released once is never released again.
+4. **Wire.** `Booking.status` for a released row stays `Cancelled` (C9's mapping of stored `Released`, so the
+   C8.6 `status` filter is unchanged); C9 adds `Booking.releasedAt`, the release instant or null, beside
+   `Booking.checkedInAt`. A released booking's `cancelledAt`, `cancelledBy` and `cancelReason` stay null, so the
+   screens tell "Released 10:30: not checked in" from a cancellation by `releasedAt` alone.
+
+**C8.6.2 Calendar invite (BOOK-8, COULD)** (amended 2026-11-21, F8, David: "Yes, as proposed")
+1. `GET /api/bookings/{id}/calendar-invite` answers `text/calendar; charset=utf-8` with
+   `Content-Disposition: attachment; filename="aries-booking-<id>.ics"`. It is mocked: nothing is sent anywhere.
+2. The body is one `VCALENDAR` (`VERSION:2.0`, `PRODID:-//Aries bookings//EN`, `METHOD:PUBLISH`, CRLF line
+   endings, lines folded at 75 octets) holding one `VEVENT`: `UID:<id>@aries-bookings`, `DTSTAMP` now,
+   `DTSTART` and `DTEND` the booking's start and end in UTC (`yyyyMMddTHHmmssZ`), `SUMMARY:<title> · <resource
+   name>` (just the resource name when there is no title), `LOCATION:<resource name>, <resource location>`, and
+   `STATUS:CONFIRMED` for Confirmed, `TENTATIVE` for Pending, `CANCELLED` for Cancelled, Rejected or Released.
+   Text values are escaped per RFC 5545 (`\\`, `\;`, `\,`, `\n`).
+3. A `Block` is 404 (it has no invitee); another member's booking is 403 BOOK-4; an admin may download any booking's.
 
 **C8.7 Utilisation (UTIL-1, UTIL-3, UTIL-4)** — Admin
 - `GET /api/utilisation?from=&to=&type=&resourceId=` → 200 `[{resourceId, resourceName, type, availableHours,
@@ -369,6 +406,8 @@ data and stand as written. C9 adds and sharpens these shapes, each named by the 
   name the item ("Sandwich platter for 10"); `status` is the order's own (data-model `CateringOrder`).
 - `Booking.cancelledBy` = `{id, name}` or null: admin-bookings "Cancelled by". `Booking.checkedInAt` (BOOK-7,
   COULD) is set by `POST /api/bookings/{id}/check-in` and null otherwise: my-bookings.check-in.
+  `Booking.releasedAt` (BOOK-7, COULD) is the instant the C8.6.1 job released it, null otherwise: the released
+  states of my-bookings and booking.
 - `CateringItem` = `{id, name, description, retired}`: admin-resources.catering-items ("Status", "Retire").
 - `AvailabilityResult` and `RuleText` are as C8.4 and C8.5 give them; `ConstraintSet` stays data-model's.
 

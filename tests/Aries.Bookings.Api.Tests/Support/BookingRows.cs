@@ -126,6 +126,39 @@ public static class BookingRows
         return await command.ExecuteScalarAsync(ct) as string;
     }
 
+    /// <summary>Every row in the class's database with this stored status, any kind (BOOK-7: how many are <c>Released</c>).</summary>
+    public static async Task<long> CountWithStatusAsync(ApiFactory factory, string status, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("bookings", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT count(*) FROM bookings WHERE status = @status", connection);
+        command.Parameters.AddWithValue("status", status);
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
+
+    /// <summary>BOOK-7: sets the row's <c>checked_in_at</c> (data-model C6), for a booking a test needs already checked in.</summary>
+    public static async Task SetCheckedInAtAsync(ApiFactory factory, Guid id, DateTimeOffset at, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("bookings", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("UPDATE bookings SET checked_in_at = @at WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("at", at);
+        Assert.Equal(1, await command.ExecuteNonQueryAsync(ct));
+    }
+
+    /// <summary>BOOK-7: the row's stored <c>checked_in_at</c>, or null when it was never checked in.</summary>
+    public static async Task<DateTimeOffset?> CheckedInAtAsync(ApiFactory factory, Guid id, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("bookings", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand("SELECT checked_in_at FROM bookings WHERE id = @id", connection);
+        command.Parameters.AddWithValue("id", id);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        Assert.True(await reader.ReadAsync(ct), $"No bookings row {id}.");
+        return reader.IsDBNull(0) ? null : reader.GetFieldValue<DateTimeOffset>(0);
+    }
+
     /// <summary>The row's stored CON-7 buffer and <c>occupied_until</c> (data-model C4), or null when there is no such row.</summary>
     public static async Task<(int BufferMinutes, DateTimeOffset OccupiedUntil)?> BufferAsync(ApiFactory factory, Guid id, CancellationToken ct)
     {

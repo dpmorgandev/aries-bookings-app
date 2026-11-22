@@ -103,6 +103,9 @@ public sealed class Booking
 
     public DateTimeOffset? CheckedInAt { get; }
 
+    /// <summary>BOOK-7: the instant the auto-release freed the slot, kept in the cancellation instant; null unless <c>Released</c>.</summary>
+    public DateTimeOffset? ReleasedAt => Status == BookingStatus.Released ? CancelledAt : null;
+
     /// <summary><see cref="BookingStatus.Pending"/> or <see cref="BookingStatus.Confirmed"/>: the row holds its slot.</summary>
     public bool IsActive => Status is BookingStatus.Pending or BookingStatus.Confirmed;
 
@@ -289,29 +292,76 @@ public sealed class Booking
             return Refused(ViolationKind.BusinessRule, "A reason is needed to cancel someone else's booking. Add the reason and try again.");
         }
 
-        return Result<Booking>.Success(new Booking(
-            Id,
-            Kind,
-            ResourceId,
-            Start,
-            End,
-            BufferMinutes,
-            OccupiedUntil,
-            BookingStatus.Cancelled,
-            ForUserId,
-            MadeByUserId,
-            Attendees,
-            SeatsAtBooking,
-            Title,
-            Reason,
-            CreatedAt,
-            now,
-            byUserId,
-            string.IsNullOrWhiteSpace(reason) ? null : reason,
-            DecidedAt,
-            DecidedByUserId,
-            CheckedInAt));
+        return Result<Booking>.Success(With(draft =>
+        {
+            draft.Status = BookingStatus.Cancelled;
+            draft.CancelledAt = now;
+            draft.CancelledByUserId = byUserId;
+            draft.CancellationReason = string.IsNullOrWhiteSpace(reason) ? null : reason;
+        }));
     }
+
+    /// <summary>
+    /// BOOK-7 (api-contract C8.6.1): checked in at <paramref name="now"/>, open from 15 minutes before the start to 15
+    /// minutes after it, both inclusive. A second check-in is a <c>Conflict</c>; too early, too late, a block, a booking
+    /// on a resource that is not a room, or one that is not <c>Confirmed</c> is a business-rule violation.
+    /// </summary>
+    public Result<Booking> CheckIn(Resource resource, DateTimeOffset now)
+    {
+        if (CheckedInAt is { } first)
+        {
+            return CheckInRefused(
+                ViolationKind.Conflict,
+                $"You checked in to {resource.Name} at {OfficeTime.DescribeTime(first)}, so nothing changed.",
+                "Already checked in");
+        }
+
+        if (Kind == BookingKind.Block || Status != BookingStatus.Confirmed)
+        {
+            var status = Kind == BookingKind.Block ? "a block" : Status.ToString().ToLowerInvariant();
+            return CheckInRefused(ViolationKind.BusinessRule, $"This booking is {status}, so it can't be checked in. Only a confirmed booking can.");
+        }
+
+        if (resource.TypeCode != ResourceTypeCodes.Room)
+        {
+            return CheckInRefused(ViolationKind.BusinessRule, $"{resource.Name} is a car, and only room bookings are checked in. Nothing to do.");
+        }
+
+        if (now < Start - CheckInWindow)
+        {
+            return CheckInRefused(
+                ViolationKind.BusinessRule,
+                $"Check-in for {resource.Name} opens at {OfficeTime.DescribeTime(Start - CheckInWindow)}, 15 min before the start. Check in from then.",
+                "Check-in not open yet");
+        }
+
+        if (now > Start + CheckInWindow)
+        {
+            return CheckInRefused(
+                ViolationKind.BusinessRule,
+                $"Check-in for {resource.Name} closed at {OfficeTime.DescribeTime(Start + CheckInWindow)}, 15 min after the start. Book it again if you still need it.",
+                "Check-in closed");
+        }
+
+        return Result<Booking>.Success(With(draft => draft.CheckedInAt = now));
+    }
+
+    /// <summary>
+    /// BOOK-7's auto-release (api-contract C8.6.1.3): a <c>Confirmed</c> room booking not checked in that is still running,
+    /// start + 15 minutes &lt; <paramref name="now"/> &lt; end (strict on both sides), becomes <c>Released</c> and frees its
+    /// slot. Anything else is refused: at exactly start + 15 minutes it is not yet due, and an ended booking is history.
+    /// </summary>
+    public Result<Booking> Release(Resource resource, DateTimeOffset now) =>
+        IsDueForRelease(resource, now)
+            ? Result<Booking>.Success(With(draft =>
+            {
+                draft.Status = BookingStatus.Released;
+                draft.CancelledAt = now;
+            }))
+            : Result<Booking>.Failure(new RuleViolation(
+                RuleIds.Book7,
+                ViolationKind.BusinessRule,
+                $"This booking on {resource.Name} is not due for release: only a confirmed room booking not checked in that is still running more than 15 minutes after its start is."));
 
     /// <summary>
     /// BOOK-1 (domain half): the first active row on the same resource, other than this booking itself (BOOK-5), whose
@@ -367,6 +417,78 @@ public sealed class Booking
             decidedAt,
             decidedByUserId,
             checkedInAt);
+
+    private static readonly TimeSpan CheckInWindow = TimeSpan.FromMinutes(15);
+
+    private bool IsDueForRelease(Resource resource, DateTimeOffset now) =>
+        Kind == BookingKind.Booking
+        && Status == BookingStatus.Confirmed
+        && resource.TypeCode == ResourceTypeCodes.Room
+        && CheckedInAt is null
+        && Start + CheckInWindow < now
+        && now < End;
+
+    private static Result<Booking> CheckInRefused(ViolationKind kind, string message, string? title = null) =>
+        Result<Booking>.Failure(new RuleViolation(RuleIds.Book7, kind, message, Title: title));
+
+    /// <summary>A copy of this booking with <paramref name="change"/> applied; the one place a changed booking is built.</summary>
+    private Booking With(Action<Draft> change)
+    {
+        var draft = new Draft(this);
+        change(draft);
+        return new Booking(
+            Id,
+            Kind,
+            ResourceId,
+            draft.Start,
+            draft.End,
+            draft.BufferMinutes,
+            draft.OccupiedUntil,
+            draft.Status,
+            ForUserId,
+            MadeByUserId,
+            draft.Attendees,
+            SeatsAtBooking,
+            draft.Title,
+            Reason,
+            CreatedAt,
+            draft.CancelledAt,
+            draft.CancelledByUserId,
+            draft.CancellationReason,
+            draft.DecidedAt,
+            draft.DecidedByUserId,
+            draft.CheckedInAt);
+    }
+
+    /// <summary>The fields a change may alter, starting as this booking's own.</summary>
+    private sealed class Draft(Booking from)
+    {
+        public DateTimeOffset Start { get; set; } = from.Start;
+
+        public DateTimeOffset End { get; set; } = from.End;
+
+        public int BufferMinutes { get; set; } = from.BufferMinutes;
+
+        public DateTimeOffset OccupiedUntil { get; set; } = from.OccupiedUntil;
+
+        public BookingStatus Status { get; set; } = from.Status;
+
+        public int? Attendees { get; set; } = from.Attendees;
+
+        public string? Title { get; set; } = from.Title;
+
+        public DateTimeOffset? CancelledAt { get; set; } = from.CancelledAt;
+
+        public Guid? CancelledByUserId { get; set; } = from.CancelledByUserId;
+
+        public string? CancellationReason { get; set; } = from.CancellationReason;
+
+        public DateTimeOffset? DecidedAt { get; set; } = from.DecidedAt;
+
+        public Guid? DecidedByUserId { get; set; } = from.DecidedByUserId;
+
+        public DateTimeOffset? CheckedInAt { get; set; } = from.CheckedInAt;
+    }
 
     private static Booking Opened(
         Guid id,
@@ -439,32 +561,16 @@ public sealed class Booking
                 $"This booking is {Status.ToString().ToLowerInvariant()}, so it can't be changed. Make a new booking instead.");
     }
 
-    private Booking Rescheduled(DateTimeOffset start, DateTimeOffset end, int? attendees, string? title, int bufferMinutes)
-    {
-        var utcEnd = end.ToUniversalTime();
-        return new Booking(
-            Id,
-            Kind,
-            ResourceId,
-            start.ToUniversalTime(),
-            utcEnd,
-            bufferMinutes,
-            utcEnd.AddMinutes(bufferMinutes),
-            Status,
-            ForUserId,
-            MadeByUserId,
-            attendees,
-            SeatsAtBooking,
-            title,
-            Reason,
-            CreatedAt,
-            CancelledAt,
-            CancelledByUserId,
-            CancellationReason,
-            DecidedAt,
-            DecidedByUserId,
-            CheckedInAt);
-    }
+    private Booking Rescheduled(DateTimeOffset start, DateTimeOffset end, int? attendees, string? title, int bufferMinutes) =>
+        With(draft =>
+        {
+            draft.Start = start.ToUniversalTime();
+            draft.End = end.ToUniversalTime();
+            draft.BufferMinutes = bufferMinutes;
+            draft.OccupiedUntil = draft.End.AddMinutes(bufferMinutes);
+            draft.Attendees = attendees;
+            draft.Title = title;
+        });
 
     /// <summary>CON-9: only a pending booking is decided; anything else is a conflict naming its status as the wire shows it (api-contract C2.8).</summary>
     private Result<Booking> Decided(BookingStatus decision, Guid adminId, DateTimeOffset now)
@@ -477,28 +583,12 @@ public sealed class Booking
                 $"This booking is {WireStatus(Status)}, so it can't be approved or rejected. Only a pending booking can."));
         }
 
-        return Result<Booking>.Success(new Booking(
-            Id,
-            Kind,
-            ResourceId,
-            Start,
-            End,
-            BufferMinutes,
-            OccupiedUntil,
-            decision,
-            ForUserId,
-            MadeByUserId,
-            Attendees,
-            SeatsAtBooking,
-            Title,
-            Reason,
-            CreatedAt,
-            CancelledAt,
-            CancelledByUserId,
-            CancellationReason,
-            now,
-            adminId,
-            CheckedInAt));
+        return Result<Booking>.Success(With(draft =>
+        {
+            draft.Status = decision;
+            draft.DecidedAt = now;
+            draft.DecidedByUserId = adminId;
+        }));
     }
 
     /// <summary>The status as api-contract C9 writes it in lower case: <c>pending</c>, <c>active</c>, or <c>cancelled</c> for every row that gave up its slot.</summary>

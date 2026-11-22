@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F8",
+  "round": 2,
+  "head_sha": "73ea768e3fbbdee8eb5ef8cddec625c277e95bdd",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API2:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Background/BookingReleaseService.cs",
+      "line": 36,
+      "what": "The per-run catch logs the raw exception at Error with no SecretRedactor, and the test checks only the message, not the exception text.",
+      "why": "Architecture C10 and C15 want no secret or raw exception text logged, redacted by SecretRedactor. A DB exception with Detail could carry row values. Hardening only: none of the data the run touches is secret."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingAttendance.cs",
+      "line": 56,
+      "what": "ReleaseDueAsync takes any Actor and never checks actor.IsSystem. Only the hosted job calls it today, and no route or assistant tool does.",
+      "why": "Function-level authorisation lives in Services (architecture C3). A later caller passing a member Actor could release every member's bookings. Hardening only."
+    }
+  ],
+  "notes": [
+    "HEAD read from the worktree ref file (refs/heads/feature/F8) because I had no git command. It is 73ea768, one commit after the packet commit 3ae59f5, and the commits between them are trace-only.",
+    "Release job per-run catch: it runs in a fresh scope per tick (using), carries Actor.System (Member role, empty user id, channel System), and adds no new route or tool. The catch filter excludes shutdown. The loop is paced by a 1-minute PeriodicTimer with no hot loop. A failed run gains no reach. The log template holds only the rule id and a count: no connection string, key, token or personal data. The exception object is attached, which is S1. No EnableSensitiveDataLogging anywhere in src.",
+    "Invite read order (BookingAttendance.GetForInviteAsync): unknown id is 404; a Block is 404 for every caller (member, non-owner, admin) before the ownership check; another member's booking is 403 BOOK-4; an admin may read any. No booking content leaks on the 404 or 403 path. The Block 404 detail says the id is a block, which tells any signed-in caller it is a block, but blocks are not secret and the contract (C8.6.2.3) requires the 404.",
+    "Check-in (BookingAttendance.CheckInAsync): deactivated writers are refused first (USER-3); a missing booking is 404; a non-owner is 403 BOOK-4. Owner means for-user or booker, so an admin who is neither is refused. A Block by a non-owner gets 403, by its maker 422, as C2.8 says. The actor comes from the caller's claims (HttpActorAccessor sets only Ui or Api), so a client cannot select Channel.System. No AllowAnonymous on the new routes: the fallback policy applies.",
+    "API1 In: GET calendar-invite and POST check-in, both {id:guid}, loaded in Services and compared with the actor. API2 In: the new routes sit under the fallback [Authorize]; no AllowAnonymous added. API3 In: no new request body; the response gains only releasedAt per C9; the .ics holds only the booking's title, resource name and location, shown to its owner or an admin. API4 In: the .ics body is small. The release query ListDueForReleaseAsync has no Take, but it is a server job bounded to running, unchecked room bookings, and not a request path (not raised). API5 In: S2. API6 In: check-in and release are not quota flows. The release save is one transaction, and a stale xmin is refused and retried on the next run. API8 In: Program.cs adds only AddHostedService; no AddCors; Cache-Control no-store still applies to /api; the problem bodies are unchanged. API9 In: both routes are under /api with ProducesResponseType, and an OpenApi test file covers them; no debug route.",
+    "API7 Out: no outbound call; the invite is mocked and sends nothing. API10 Out: the assistant adapter and tool handlers are untouched.",
+    "ICS body: Escape handles backslash, semicolon, comma and CR/LF, so title or resource text cannot inject a property line. The filename is a GUID and Content-Disposition is set by File(). The media type is text/calendar, which browsers do not render.",
+    "Web: save-text-file.ts uses a short-lived blob URL and a hidden link with a fixed aries-booking-<guid>.ics name. The invite fetch goes through HttpClient, so the bearer token rides the interceptor only. A search of the changed web files and the booking card found no innerHTML, bypassSecurityTrust, localStorage, cookie, eval, absolute URL or Authorization outside the interceptor. No new package or project reference in the diff.",
+    "Secrets in the diff: no sk-, ghp_, github_pat_, PEM header, connection-string password, bearer literal or JWT in the F8 test files, Postman requests or UiCheck support. The new test factories use an in-process stand-in exception with a fixed message. The UiCheck accounts helper reads E2E_SEED_PASSWORD from the environment. Postman signs in through the demo picker with a disabled X-Sign-In-As header and keeps tokens in collection variables. The test-only constants already in the tests (the API test signing key, the probe key, the unreachable connection string) are not in this diff.",
+    "Committed trail: the F8 prompts, gates.log, packet-1 and packet-2, findings 1 to 4 with their evidence, the F8 context files and the F8 plan lines hold no local path, OS user name or machine name, key or token. The only path-like hits are the repo-relative worktree note and the Docker pipe address in findings/1-evidence/Api.log, which round 1 already judged.",
+    "Raw SQL: none added. The release query is LINQ (EF) with constants and the injected clock. Round 1's S1 and S2 are in the Backlog and not repeated."
+  ]
+}

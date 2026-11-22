@@ -34,6 +34,14 @@ public interface IBookingRepository
     /// </summary>
     Task<IReadOnlyList<Booking>> ListActiveFutureForUserOfTypeAsync(Guid userId, string typeCode, DateTimeOffset now, CancellationToken ct);
 
+    /// <summary>
+    /// BOOK-7's auto-release (api-contract C8.6.1): the <c>Confirmed</c> bookings (not blocks) on rooms with
+    /// <c>checked_in_at</c> null that are still running: start + 15 minutes &lt; <paramref name="now"/> &lt; end, strictly
+    /// (C8.6.1.3); an ended booking is never listed. Tracked, as
+    /// <see cref="GetByIdAsync"/>, so a later <see cref="Update"/> changes these very records.
+    /// </summary>
+    Task<IReadOnlyList<BookingView>> ListDueForReleaseAsync(DateTimeOffset now, CancellationToken ct);
+
     /// <summary>Stages the insert; the use case's one <c>IUnitOfWork.SaveChangesAsync</c> writes it.</summary>
     void Add(Booking booking);
 

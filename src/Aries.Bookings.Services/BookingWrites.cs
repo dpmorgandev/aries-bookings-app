@@ -41,6 +41,25 @@ internal sealed class BookingWrites(
         ViolationKind.NotFound,
         $"No booking {id} exists. Check the id, or pick the booking from your bookings list."));
 
+    public static bool MayAct(Actor actor, Booking booking) => actor.Role == Role.Admin || booking.ForUserId == actor.UserId;
+
+    public static RuleViolation NotYours(string message) => new(RuleIds.Book4, ViolationKind.Forbidden, message);
+
+    public static RuleViolation NotYoursToAct(string verb) => NotYours(
+        $"This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.");
+
+    /// <summary>A booking for its owner or an admin; <paramref name="verb"/> completes BOOK-4's refusal (api-contract C2.8's <c>{verb}</c>).</summary>
+    public async Task<Result<BookingView>> ReadAsync(Actor actor, Guid id, string verb, CancellationToken ct)
+    {
+        var view = await bookings.GetByIdAsync(id, ct);
+        if (view is null)
+        {
+            return UnknownBooking<BookingView>(id);
+        }
+
+        return MayAct(actor, view.Booking) ? Result<BookingView>.Success(view) : Result<BookingView>.Failure(NotYoursToAct(verb));
+    }
+
     /// <summary>
     /// BOOK-10: who the booking is for. An Admin may name another user (404 when there is none); anyone else naming
     /// someone other than themselves is <c>Forbidden</c>.

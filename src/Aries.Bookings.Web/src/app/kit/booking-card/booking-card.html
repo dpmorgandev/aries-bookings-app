@@ -21,6 +21,9 @@
     @case ('cancelled') {
       <p class="k-booking-card__note k-num">{{ cancelledNote() }}</p>
     }
+    @case ('released') {
+      <p class="k-booking-card__note k-num">{{ releasedNote() }}</p>
+    }
     @case ('pending') {
       <p class="k-booking-card__note">Needs an admin’s approval <span class="k-rule-chip">CON-9</span></p>
     }
@@ -30,6 +33,9 @@
   @switch (state()) {
     @case ('cancelled') {
       <span class="k-status-tag k-status-tag--cancelled"><span class="k-icon" data-icon="ban" aria-hidden="true"><svg class="lucide lucide-ban" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M4.929 4.929 19.07 19.071"></path></svg></span>Cancelled</span>
+    }
+    @case ('released') {
+      <span class="k-status-tag k-status-tag--released"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg class="lucide lucide-circle-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12h8"></path></svg></span>Released</span>
     }
     @case ('block') {
       <span class="k-status-tag k-status-tag--block"><span class="k-icon" data-icon="lock" aria-hidden="true"><svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>Block</span>

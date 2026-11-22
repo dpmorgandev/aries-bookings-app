@@ -1,5 +1,6 @@
 using Aries.Bookings.Domain.Bookings;
 using Aries.Bookings.Domain.Common;
+using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Persistence.Mappers;
 using Aries.Bookings.Persistence.Records;
 using Aries.Bookings.Services;
@@ -16,6 +17,8 @@ namespace Aries.Bookings.Persistence.Repositories;
 internal sealed class BookingRepository(BookingsDbContext db) : IBookingRepository
 {
     private static readonly string[] ActiveStatuses = [nameof(BookingStatus.Pending), nameof(BookingStatus.Confirmed)];
+
+    private static readonly TimeSpan ReleaseGrace = TimeSpan.FromMinutes(15);
 
     private static readonly string Active = nameof(CateringOrderStatus.Active);
 
@@ -129,6 +132,20 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
             orderby booking.StartsAt
             select booking).ToListAsync(ct);
         return [.. records.Select(BookingMapper.ToDomain)];
+    }
+
+    /// <summary>BOOK-7 (api-contract C8.6.1.3): tracked, so the release changes these very records; rooms only, start + 15 min &lt; now &lt; end.</summary>
+    public async Task<IReadOnlyList<BookingView>> ListDueForReleaseAsync(DateTimeOffset now, CancellationToken ct)
+    {
+        var confirmed = nameof(BookingStatus.Confirmed);
+        var kind = nameof(BookingKind.Booking);
+        var graceEnded = now - ReleaseGrace;
+        var rows = await Rows()
+            .Where(row => row.Booking.Kind == kind && row.Booking.Status == confirmed && row.Resource.TypeCode == ResourceTypeCodes.Room)
+            .Where(row => row.Booking.CheckedInAt == null && row.Booking.StartsAt < graceEnded && row.Booking.EndsAt > now)
+            .OrderBy(row => row.Booking.StartsAt)
+            .ToListAsync(ct);
+        return await ToViewsAsync(rows, ct);
     }
 
     public void Add(Booking booking) => db.Set<BookingRecord>().Add(BookingMapper.ToRecord(booking));

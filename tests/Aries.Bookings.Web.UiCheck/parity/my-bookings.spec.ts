@@ -1,6 +1,7 @@
 import { Page, expect, test } from '@playwright/test';
+import { signedInAsSeedUser } from '../support/accounts';
 import { answer, api, hold, preparePage, problem, signedInAs } from '../support/app';
-import { apiBookingOf } from '../support/bookings';
+import { apiBookingOf, requestsTo } from '../support/bookings';
 import { seed, variant } from '../support/fixture';
 import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite';
 
@@ -8,8 +9,13 @@ import { Reach, accessibilityOfEveryState, parityTests } from '../support/suite'
 // his own bookings from the seeded app: four upcoming (from Mon 23/11/2026, soonest first) and 111 past, five a page,
 // newest first. States taken: ready, loading, error (a 500 the seeded app can't give), empty (variant
 // empty-bookings: a member with no bookings is not in the seed), cancelled (the past list's page 2, reached with
-// Next: Sam's Retrospective, 740, cancelled 17/11/2026 23:15, BOOK-4). Left to later nodes: busy and released
-// (check-in, BOOK-7), pending (CON-9, F5), overflow (Tom Hughes, not a demo account; API-4 paging, F6).
+// Next: Sam's Retrospective, 740, cancelled 17/11/2026 23:15, BOOK-4). Left to later nodes: pending (CON-9, F5),
+// overflow (Tom Hughes, not a demo account; API-4 paging, F6).
+// F8 region: check-in (BOOK-7; signed in ready, busy, released). Ready is F4's reach, unchanged: at the design now
+// (10:00) Sam's seeded 838 (Focus Pod 1, 10:15) is inside its window, so the region is drawn from the real API. Busy:
+// the same, with Check in to Focus Pod 1 pressed and the POST held at this worker's sink, so 838 is never checked in.
+// Released: Maya Chen (not a demo account; the seed's email sign-in) reads her own lists from the real API; her past
+// page 1 holds 770 (Thames, Fri 20/11/2026 10:15–12:15), which the seed released at 10:30. Nothing is routed.
 const SCREEN = 'my-bookings';
 const emptyPage = variant<{ page: unknown }>('empty-bookings').page;
 
@@ -18,6 +24,23 @@ const cards = (page: Page) => list(page).locator('[data-comp^="booking-card"]');
 
 async function openMine(page: Page) {
   await signedInAs(page, 'Member');
+  await page.goto('/bookings');
+}
+
+// --- F8 (BOOK-7) ---------------------------------------------------------------------------------------------------
+
+/** Seed 838: Focus Pod 1, Mon 23/11/2026 10:15–11:15, Sam Okafor's Interview prep; never checked in by a test. */
+const SAMS_INTERVIEW_PREP = '00000000-0000-4000-8000-400000000838';
+/** Seed 770: Thames, Fri 20/11/2026 10:15–12:15, Maya Chen's Sprint planning, released by the seed at 10:30. */
+const MAYAS_RELEASED = '00000000-0000-4000-8000-400000000770';
+
+const checkInRegion = (page: Page) => page.locator('[data-region="check-in"]');
+const checkInOf = (id: string) => api('POST', `/api/bookings/${id}/check-in`);
+const cardOf = (page: Page, id: string) => cards(page).filter({ has: page.locator(`a[href="/bookings/${id}"]`) });
+
+/** Maya Chen's /bookings, through the seed's email sign-in. */
+async function openMayas(page: Page) {
+  await signedInAsSeedUser(page, 'maya-chen');
   await page.goto('/bookings');
 }
 
@@ -113,6 +136,21 @@ const states: Record<string, Reach> = {
     expect(withoutCatering(seen), 'every field but items[].catering is the API’s own').toEqual(withoutCatering(api));
     expect(seen.items.map((item) => item['catering']), 'items[].catering is seed.json’s').toEqual(api.items.map((item) => seedCateringOf(item['id'])));
   },
+
+  busy: async (page) => {
+    await openMine(page);
+    await expect(cards(page)).toHaveCount(9);
+    const post = await hold(page, checkInOf(SAMS_INTERVIEW_PREP));
+    await checkInRegion(page).getByRole('button', { name: 'Check in to Focus Pod 1', exact: true }).click();
+    await post.sent;
+    await expect(checkInRegion(page).getByRole('button', { name: 'Checking in…', exact: true })).toBeDisabled();
+  },
+
+  released: async (page) => {
+    await openMayas(page);
+    await expect(cards(page)).toHaveCount(8);
+    await expect(checkInRegion(page)).toContainText('Released');
+  },
 };
 
 parityTests(SCREEN, states);
@@ -152,4 +190,83 @@ test('BOOK-4 · my-bookings · Sam’s cancelled Retrospective stays in the past
 
   await expect(cards(page).filter({ hasText: 'Retrospective' }))
     .toContainText('Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online');
+});
+
+// BOOK-7 on the seeded app (F8): at 10:00 Sam's 838 (10:15) is the one booking of his inside the check-in window (from
+// 15 min before the start to 15 min after it, api-contract C8.6.1.1). The region says so in the signed ready words. The
+// expectParity checks do not read these words (they are no message line, e2e C1.7), so this test does.
+test('BOOK-7 · my-bookings · at 10:00 Sam’s 838 is the one booking offered check-in: Check in to Focus Pod 1, with the signed check-in line', async ({ page }) => {
+  await preparePage(page);
+  await states.ready(page);
+
+  const region = checkInRegion(page);
+  await expect(region).toHaveAttribute('data-req', 'BOOK-7');
+  await expect(region.getByRole('button', { name: /^Check in to / })).toHaveCount(1);
+  await expect(region.getByRole('button', { name: 'Check in to Focus Pod 1', exact: true })).toBeEnabled();
+  await expect(region).toContainText(
+    'Focus Pod 1 · Mon 23/11/2026 · 10:15–11:15. Not checked in yet. If you don’t check in within 15 min of the start, the booking is released.');
+});
+
+// David's ruling, 2026-11-22, "Data decides": the check-in region shows for every qualifying row in every state. The
+// cancelled state (F4's reach, unchanged: Sam's past page 2) still lists 838 in Upcoming, so it is offered check-in
+// there too. expectParity does not check the region in cancelled (screen.json does not list it there), so this does.
+test('BOOK-7 · my-bookings · data decides: on the cancelled state Sam’s 838 still offers Check in to Focus Pod 1, with the signed check-in line', async ({ page }) => {
+  await preparePage(page);
+  await states.cancelled(page);
+
+  const region = checkInRegion(page);
+  await expect(region).toHaveCount(1);
+  await expect(region).toHaveAttribute('data-req', 'BOOK-7');
+  await expect(region.getByRole('button', { name: /^Check in to / })).toHaveCount(1);
+  await expect(region.getByRole('button', { name: 'Check in to Focus Pod 1', exact: true })).toBeEnabled();
+  await expect(region).toContainText('Focus Pod 1 · Mon 23/11/2026 · 10:15–11:15. Not checked in yet.');
+});
+
+// UX-2 and BOOK-7: a double click sends one check-in, held at the sink so the seeded 838 is never checked in (bug1).
+// api-contract C8.6 gives the route no body and C11 does not list it, so no Idempotency-Key. No optimistic change: the
+// line still says Not checked in yet. while the POST is in flight.
+test('UX-2 · my-bookings · a double click on Check in to Focus Pod 1 sends one POST /api/bookings/838/check-in, with no body and no Idempotency-Key; the button is busy', async ({ page }) => {
+  const posts = requestsTo(page, 'POST', /^\/api\/bookings\/[^/]+\/check-in$/);
+  await preparePage(page);
+  await openMine(page);
+  await expect(cards(page)).toHaveCount(9);
+  const post = await hold(page, checkInOf(SAMS_INTERVIEW_PREP));
+  await checkInRegion(page).getByRole('button', { name: 'Check in to Focus Pod 1', exact: true }).dblclick();
+  await post.sent;
+
+  const busy = checkInRegion(page).getByRole('button', { name: 'Checking in…', exact: true });
+  await expect(busy).toBeDisabled();
+  await expect(busy).toHaveAttribute('aria-busy', 'true');
+  await expect(checkInRegion(page)).toContainText('Not checked in yet.');
+  expect(posts.map((r) => new URL(r.url()).pathname), 'check-in POSTs').toStrictEqual([`/api/bookings/${SAMS_INTERVIEW_PREP}/check-in`]);
+  expect(posts[0].postData(), 'the check-in POST body').toBeNull();
+  expect(posts[0].headers()['idempotency-key'], 'an Idempotency-Key header').toBeUndefined();
+});
+
+// BOOK-7 auto-release on the seeded app: the real API's past list for Maya holds 770 as api-contract C8.6.1.4 puts it
+// (status Cancelled, releasedAt the seed's release instant, no cancellation fields), and the screen tells it from a
+// cancellation by releasedAt alone: the card's "Released 10:30: not checked in." and the region's signed line.
+test('BOOK-7 · my-bookings · Maya’s 770, released at 10:30 by the seed, reads Released 10:30: not checked in. on its card and the signed released line in check-in', async ({ page }) => {
+  await preparePage(page);
+  const past = page.waitForResponse((r) => {
+    const url = new URL(r.url());
+    return r.request().method() === 'GET' && url.pathname === '/api/bookings' && url.searchParams.get('sort') === '-start';
+  });
+  await states.released(page);
+
+  const body = (await (await past).json()) as { items: Record<string, unknown>[] };
+  const sent = body.items.find((item) => item['id'] === MAYAS_RELEASED);
+  expect(sent, 'the past read holds 770').toBeDefined();
+  expect(sent?.['status']).toBe('Cancelled');
+  expect(sent?.['releasedAt']).toBe('2026-11-20T10:30:00Z');
+  expect(sent?.['cancelledAt']).toBeNull();
+  const card = cardOf(page, MAYAS_RELEASED);
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute('data-comp', 'booking-card · pattern · released');
+  await expect(card).toContainText('Released 10:30: not checked in.');
+  await expect(card.locator('.k-status-tag')).toHaveText('Released');
+  const region = checkInRegion(page);
+  await expect(region).toContainText('Thames · Fri 20/11/2026 · 10:15–12:15. Released 10:30: not checked in within 15 min of the start.');
+  await expect(region.locator('[data-comp^="status-tag"]')).toHaveText('Released');
+  await expect(region.getByRole('button', { name: /^Check in to / })).toHaveCount(0);
 });

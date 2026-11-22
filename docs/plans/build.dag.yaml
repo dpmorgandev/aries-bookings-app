@@ -266,9 +266,9 @@ nodes:
   parallel_safe: false
   migrations: true
   budget: 2h
-  status: pending
-  attempts: 0
-  signed_off: null
+  status: done
+  attempts: 3
+  signed_off: {on: '2026-11-22T03:26:33Z', words: "Sign off"}
   cut: []
   acceptance: ['every built screen passes its parity spec and matches its signed screen at 1440 and 390, every state']
 - id: F10

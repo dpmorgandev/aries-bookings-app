@@ -25,7 +25,7 @@ A refused sign-in is never stored as a token. On a 429 the script waits for `Ret
 is refused too, the later requests go without a token until `Retry-After` has passed, instead of each signing in
 again. Demo sign-ins per run: `F2 skeleton` 2, `F3 users and resources` 2, `F4 bookings` 2,
 `F5 constraints and catering` 2, `F6 utilisation and activity` 2, `F7 assistant` 2,
-`F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
+`F8 check-in and invite` 2, `F10 skeleton live` 2, the whole collection 4. No password or key is stored in these files.
 
 ## From the command line (QA)
 
@@ -83,6 +83,15 @@ confirming and rejecting an unknown proposal (the confirmation sends `Idempotenc
 malformed key (API-5), and the status's 401 without a token (USER-2). It confirms no proposal, so it writes no booking
 and can run again. The tools, confirm-before-write, the caps and the expiries are pinned by the API tests against a
 scripted model, not here.
+
+`F8 check-in and invite` runs as Admin or Member through `X-Sign-In-As`, one sign-in each, and writes nothing, so it can
+run again and in any order. It uses seeded rows only, by fixed seed ids: the Admin's check-in on seed booking 820 (Board
+Room, booked by Priya Shah for Jordan Lee, days after the seed's start) is 422 BOOK-7 too early, and still 422 BOOK-7 on
+older data where 820 has started and been released; the Member's is 403 BOOK-4; an unknown id is 404 (BOOK-7). It reads
+seed booking 770 as `Cancelled` with `releasedAt` and no cancellation fields. It downloads 820's calendar invite as the
+Admin (200 `text/calendar`, the `aries-booking-<id>.ics` attachment, CRLF lines, its `UID` and `SUMMARY`), meets the
+Member's 403 BOOK-4 and the 404s for the seeded Kew block and an unknown id (BOOK-8). The check-in window, the release
+job and every field of the invite are pinned by the API tests, which fix the clock.
 
 `F10 skeleton live` is for the `live` environment, by hand: `/health` answers `{"status":"ok"}` without the database
 (UptimeRobot pings it every 5 minutes, so Neon stays idle), the live link serves the web app with no OpenAI key in its

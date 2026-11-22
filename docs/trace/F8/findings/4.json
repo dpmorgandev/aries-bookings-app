@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "id": "F8/4",
+  "node": "F8",
+  "k": 4,
+  "rules": [
+    "BOOK-8"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R3",
+  "what_failed": "Expected: GET /api/bookings/{id}/calendar-invite on a Block returns 404 for every caller (api-contract C8.6.2.3: 'A Block is 404 (it has no invitee)'). Actual: a Member gets 403 BOOK-4 'This booking belongs to someone else'. Only the admin who made the Block is tested, and that path gets 404.",
+  "root_cause": "src/Aries.Bookings.Services/BookingAttendance.cs:85 starts the invite read with the shared owner-or-admin read, BookingWrites.ReadAsync. The Block check comes only after that read succeeds (BookingAttendance.cs:86). ReadAsync returns 403 NotYoursToAct when MayAct is false (src/Aries.Bookings.Services/BookingWrites.cs:60). MayAct allows Admin or ForUserId == actor (BookingWrites.cs:44), and a Block's forUserId is always null (src/Aries.Bookings.Domain/Bookings/Booking.cs:193). So every Member gets 403 BOOK-4 before the Block check runs. Every Admin gets 404, whether or not they made the Block. The code is wrong, not the contract. C8.6.2.3 (docs/contracts/api-contract.md:280) gives the Block's 404 without naming a caller, and the route row (api-contract.md:247) lists '404, a Block included' as its own case beside '403 BOOK-4 another user's booking'. Architecture C4 (docs/contracts/architecture.md:76-77) puts 404 before 403 ownership. Security found that the 403 leaks nothing GET /api/bookings/{id} does not. That is true, since GET also answers 403 to a Member asking for a Block. But security calls it 'not a finding', so it does not overrule the contract. It also does not make the 404-for-everyone rule ambiguous. Why the gates missed it: the only Block test, tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs:286, signs in as the Block's own admin (line 294). That is the one caller ReadAsync already lets through. The tester brief, docs/trace/F8/prompts/01-api-tester.md:50, said only '404 for a Block' and named no callers, even though it carried lesson F4/8 (line 68).",
+  "root_cause_kind": "code",
+  "root_cause_key": "invite-block-404-checked-after-ownership-read",
+  "layer": "services",
+  "files": [
+    "src/Aries.Bookings.Services/BookingAttendance.cs:85",
+    "src/Aries.Bookings.Services/BookingAttendance.cs:86",
+    "src/Aries.Bookings.Services/BookingWrites.cs:44",
+    "src/Aries.Bookings.Services/BookingWrites.cs:60",
+    "src/Aries.Bookings.Domain/Bookings/Booking.cs:193",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs:286",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs:294",
+    "docs/contracts/api-contract.md:247",
+    "docs/contracts/api-contract.md:280",
+    "docs/contracts/architecture.md:76"
+  ],
+  "proposed_fix": "In BookingAttendance.GetForInviteAsync, change the order. First load the booking: 404 BOOK-4 'No booking {id} exists' when there is none. Then check its kind: a Block is 404 BOOK-8 with the existing 'a block has no invite' message, whoever asks. Only then apply the owner-or-admin check: 403 BOOK-4 for another member's Booking. Do this by loading through the repository and reusing BookingWrites.MayAct and NotYoursToAct inside the invite method, not by changing ReadAsync. ReadAsync also serves GET /api/bookings/{id}, which this finding does not change. In CalendarInviteEndpointTests, extend the Block case so it is asked once per caller: the Block's admin, a different admin, and a Member. Each answer is 404 with ruleId BOOK-8. Keep the existing tests for another member's Booking (403 BOOK-4) and for an unknown id (404).",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F8-4.1",
+      "rule_id": "BOOK-8",
+      "effect": "tightens",
+      "given": "Admin A has made a Block 'Refit: new carpet' on room Tawa Court for tomorrow 10:00-13:00 Europe/London, and Member M exists",
+      "when": "Member M sends GET /api/bookings/{blockId}/calendar-invite",
+      "then": "404 application/problem+json with ruleId BOOK-8 and no text/calendar body; not 403 BOOK-4",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-4.2",
+      "rule_id": "BOOK-8",
+      "effect": "tightens",
+      "given": "Admin A has made a Block on room Tawa Court for tomorrow 10:00-13:00 Europe/London, and Admin B is a second admin who did not make it",
+      "when": "Admin B sends GET /api/bookings/{blockId}/calendar-invite",
+      "then": "404 application/problem+json with ruleId BOOK-8",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-4.3",
+      "rule_id": "BOOK-8",
+      "effect": "tightens",
+      "given": "Admin A has made a Block on room Tawa Court for tomorrow 10:00-13:00 Europe/London",
+      "when": "Admin A sends GET /api/bookings/{blockId}/calendar-invite",
+      "then": "404 application/problem+json with ruleId BOOK-8",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-4.4",
+      "rule_id": "BOOK-8",
+      "effect": "tightens",
+      "given": "Member O has a Confirmed Booking on room Rata Court for tomorrow 10:00-11:00 Europe/London, and Member M is a different member",
+      "when": "Member M sends GET /api/bookings/{bookingId}/calendar-invite, and separately GET /api/bookings/{unknownId}/calendar-invite for an id with no row",
+      "then": "the Booking is still 403 with ruleId BOOK-4, and the unknown id is 404 with ruleId BOOK-4; the reordering changes only the Block case",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "services",
+    "api",
+    "book-8",
+    "block-kind",
+    "evaluation-order",
+    "authorisation",
+    "tests"
+  ],
+  "lesson": "When a route answers 404 for a kind (a Block), check the kind before the owner-or-admin check, and test that 404 as a Member, another Admin and the maker."
+}

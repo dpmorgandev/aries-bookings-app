@@ -107,4 +107,49 @@
       }
     }
   </section>
+
+  @if (checkInRows().length > 0 || checkInProblem()) {
+    <section class="s-stack-tight" data-region="check-in" data-req="BOOK-7" aria-labelledby="mb-check-in">
+      <h2 class="s-section-title" id="mb-check-in">Check in</h2>
+      @if (checkInProblem(); as problem) {
+        <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+          <ng-container *ngTemplateOutlet="alertIcon" />
+          <div class="k-inline-alert__body">
+            <p class="k-inline-alert__title">{{ problem.title }}</p>
+            @if (problem.detail) {
+              <p class="k-inline-alert__text">{{ problem.detail }}@if (problem.ruleId) { <span class="k-rule-chip k-rule-chip--violated">{{ problem.ruleId }}</span>}</p>
+            }
+            @if (problem.traceId) {
+              <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
+            }
+          </div>
+        </div>
+      }
+      @for (row of checkInRows(); track row.booking.id) {
+        <div class="s-stack-tight">
+          @switch (row.state) {
+            @case ('open') {
+              <p><strong>{{ row.booking.resource.name }}</strong> · <span class="k-num">{{ whenOf(row.booking) }}</span>. Not checked in yet. If you don’t check in within 15 min of the start, the booking is released.</p>
+              <div class="s-cluster">
+                @if (checkingIn() === row.booking.id) {
+                  <button type="button" class="k-button k-button--primary" disabled aria-busy="true" data-comp="button · primitive · busy"><span class="k-spinner"><span class="k-icon" data-icon="loader-circle" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56" /></svg></span></span>Checking in…</button>
+                } @else {
+                  <button type="button" class="k-button k-button--primary" [disabled]="checkIn.busy()" data-comp="button · primitive · default" (click)="checkInTo(row.booking)">Check in to {{ row.booking.resource.name }}</button>
+                }
+              </div>
+            }
+            @case ('checked-in') {
+              <p><strong>{{ row.booking.resource.name }}</strong> · <span class="k-num">{{ whenOf(row.booking) }}</span>. Checked in <span class="k-num">{{ timeOf(row.booking.checkedInAt) }}</span>.</p>
+            }
+            @case ('released') {
+              <div class="s-cluster">
+                <span class="k-status-tag k-status-tag--released" data-comp="status-tag · primitive · released"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Released</span>
+              </div>
+              <p><strong>{{ row.booking.resource.name }}</strong> · <span class="k-num">{{ whenOf(row.booking) }}</span>. Released <span class="k-num">{{ timeOf(row.booking.releasedAt) }}</span>: not checked in within 15 min of the start.</p>
+            }
+          }
+        </div>
+      }
+    </section>
+  }
 </div>

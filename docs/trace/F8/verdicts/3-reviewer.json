@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F8",
+  "round": 3,
+  "head_sha": "4e814c8a9a12fe01319b88898fc4dc819cbc7f2e",
+  "verdict": "PASS",
+  "rules_checked": [
+    "BOOK-7",
+    "BOOK-8"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Bookings/ReleaseRunFailureTests.cs",
+      "line": 110,
+      "what": "The test is still named '..._logs_one_Error_with_its_exception_and_no_secret_...', but since F8/5 it asserts Exception is null (line 131). The name now says the opposite of what the test checks.",
+      "why": "code-quality Names (intention-revealing) and tdd (the method name is a sentence that states the behaviour). After the C10 ruling the Error entry carries the redacted text, not the exception."
+    }
+  ],
+  "notes": [
+    "head_sha is HEAD at my start: 4e814c8, review prompts round 3, read from refs/heads/feature/F8. The code reviewed is the packet commit 649a643. Per the commit list, only the round-3 review prompts commit comes after it. I had no git tools, so I could not diff the two commits myself.",
+    "Round-2 P1 R1 (finding F8/5) is fixed. BookingReleaseService.cs:12 now takes the app's SecretRedactor. Line 39 logs at Error with a constant template, and its {Details} value is redactor.Redact(exception.ToString()). No exception object is attached. This is the same pattern as UnexpectedExceptionHandler.cs:24 and matches architecture C10 (Redaction). The shutdown filter, the BOOK-7 Warning and the Information line are unchanged. The comment on line 38 says why (C10), so it does not just restate the code.",
+    "F8-5.1 is tested by A_release_run_that_throws_leaves_no_secret_in_any_captured_line_or_exception_text. It reads every CapturingLoggerProvider line and every entry's Message and Exception text written since before the step, and checks each probe secret is absent. It also asserts the lines are not empty, so the check cannot pass on nothing. Against round-2 code it fails: the attached exception's ToString() put the whole connection string into the line.",
+    "F8-5.2 is tested by A_release_run_that_throws_logs_one_Error_with_no_exception_attached_and_the_redacted_exception_text. It checks: exactly one Error from the job, Exception null, and a Message holding the marker, 'InvalidOperationException' and '[redacted]'. The booking is Confirmed after the run at +16 and Released at +17. So the error can still be diagnosed with the secrets removed. gates.log red r3 records it failing at 1cb7b85 and passing at green 3f4cc25.",
+    "Probe secrets (ReleaseRunFactories.cs:151-178). The thrown message is made at run time: the marker, the class's whole ConnectionStrings:Migrations value, ApiFactory.TestSigningKey, and 'sk-' plus 16 hex characters from a new Guid (never a literal). SecretRedactor replaces the first two because Program.cs:19-21 configures them. It replaces the third through the sk- pattern. The test passing therefore shows that the configured value really is the class's connection string. Any secret that survived would show in the lines.",
+    "First orchestrator ruling (gates.log 02:41:48): does not weaken the test. Comparing packet-2 lines 6362-6368 with HEAD lines 130-136, two assertions went: that the attached exception is an InvalidOperationException, and that its Message equals the thrown text. Exception-is-null replaces them. The thrown text survives as a check: the sibling F8-5.2 test asserts the marker and the exception type in the logged Message. The secret loop on error.Message now also covers the probe secrets. The old assertions pinned what C10 forbids, so this tightens.",
+    "Second orchestrator ruling (gates.log 02:44:47): does not weaken the test either. The F8-5.1 text said 'the password', and the probe throws the whole configured connection string instead. That change came before red commit 1cb7b85, so no red assertion was loosened. The bare password is still asserted absent from the Error message at line 133, through ReleaseRunSteps.Secrets. In this probe the password appears only inside the whole connection string, which is checked in every line. The ruling is right that SecretRedactor is not configured with a bare password, so throwing one would test a list the contract does not name. Residual risk, stated plainly: a future exception holding only a bare password would not be redacted. That is a question about C10's list, not about this node's code.",
+    "TDD order for round 3, from the packet log: work 4a90a96, red 1cb7b85 (Rule BOOK-7, Finding F8/5), work 12d3ce0, green 3f4cc25 (Rule BOOK-7, Finding F8/5). No refactor. I could not check with git that 1cb7b85 touched only tests. gates.log records roles.mjs check api-tester ok at red r3, and brief 22 allowed tests only. The round-3 src diff is BookingReleaseService.cs alone.",
+    "No NotImplementedException is left in src/ (grep). No new package, project reference or migration this round. The catch (Exception) at BookingReleaseService.cs:36 is the per-run isolation finding F8/2 asked for, and its doc comment says why. I accepted it in round 2 and it is not a finding here.",
+    "Lessons. F8/5 is applied: briefs 22 and 23 name C10, the redacted ToString() and no exception object, and the probe holds secrets that are checked in every line and in every exception's text. F8/2 is applied: a throwing run and a stale-refused run, each followed by a working run. F8/1 is applied: each test arranges and checks its own booking ids and its own log offsets, never a total. F8/3 and F8/4 have been unchanged since round 2. I did not repeat the Backlog P2s from rounds 1 and 2."
+  ]
+}

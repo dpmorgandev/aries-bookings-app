@@ -60,6 +60,11 @@ internal static class ProblemCatalog
             return "Bookings clash with the block";
         }
 
+        if (violation.Title is { } own)
+        {
+            return own;
+        }
+
         if (RuleTitles.TryGetValue(violation.RuleId, out var title))
         {
             return title;

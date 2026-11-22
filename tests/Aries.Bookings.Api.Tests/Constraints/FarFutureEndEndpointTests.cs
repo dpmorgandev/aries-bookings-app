@@ -83,7 +83,17 @@ public sealed class FarFutureEndEndpointTests(ApiFactory factory) : IClassFixtur
 
         var warmUp = await member.Client.GetAsync("/api/availability?type=Room&start=2026-11-25T10:00:00Z&end=2026-11-25T11:00:00Z", Ct);
         Assert.Equal(HttpStatusCode.OK, warmUp.StatusCode);
-        Assert.Equal(Rooms.Length, (await Json.ReadAsync(warmUp, Ct)).GetArrayLength());
+        // The class shares one database (IClassFixture<ApiFactory>), so F5_2_4's room may be listed too: find this
+        // test's own six rooms by id, never by a total count (F8/1).
+        var warmUpBody = await Json.ReadAsync(warmUp, Ct);
+        Assert.Equal(JsonValueKind.Array, warmUpBody.ValueKind);
+        var warmUpIds = warmUpBody.EnumerateArray()
+            .Select(result => Json.Property(Json.Property(result, "resource"), "id").GetGuid())
+            .ToList();
+        for (var n = 0; n < Rooms.Length; n++)
+        {
+            Assert.Contains(Id(10 + n), warmUpIds);
+        }
 
         var (response, elapsed) = await TimedAsync(() =>
             member.Client.GetAsync($"/api/availability?type=Room&start={WednesdayMorning}&end={Year9999}", Ct));

@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "F8/5",
+  "node": "F8",
+  "k": 5,
+  "rules": [
+    "BOOK-7"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R1,S1",
+  "what_failed": "Expected: when a BOOK-7 release run throws, the job logs one Error that holds no secret and no raw exception text (architecture C10 Redaction, C15). What happened: the per-run catch passes the raw exception object to LogError without SecretRedactor, so every sink prints the exception's ToString() unredacted. The F8-2.2 test checks only the fixed message template, which cannot hold a secret, so its secret check proves nothing.",
+  "root_cause": "The code is as the reviewer says. src/Aries.Bookings.Api/Background/BookingReleaseService.cs:36 calls logger.LogError(exception, ...) with a constant template and the raw exception. The class takes no SecretRedactor (:10). docs/contracts/architecture.md:171-175 says no code logs a raw SDK exception message, and that every logged message goes through Api/Errors/SecretRedactor.cs. SecretRedactor is registered once at src/Aries.Bookings.Api/Program.cs:19-21 with both connection strings, the signing key, the OpenAI key and the demo password. src/Aries.Bookings.Api/Errors/UnexpectedExceptionHandler.cs:24 and :33-34 already show the right way: it logs redactor.Redact(exception.ToString()) as a template value and attaches no exception object. The test cannot catch this. tests/Aries.Bookings.Api.Tests/Support/ReleaseRunFactories.cs:26 and :73-74 throw a constant message with no secret in it. tests/Aries.Bookings.Api.Tests/Bookings/ReleaseRunFailureTests.cs:128-129 asserts the entry carries the raw InvalidOperationException. Lines 131-134 look for secrets only in error.Message, which is the constant template. CapturingLoggerProvider.Lines (tests/Aries.Bookings.Api.Tests/Support/CapturingLoggerProvider.cs:36) appends the exception text to each line, but no test reads it, and no test reads CapturedLogEntry.Exception for secrets. tests/Aries.Bookings.Api.Tests/Errors/ProblemDetailsTests.cs:155-166 already tests the handler properly: the exception carries a secret, and every captured line is checked for it. Which side wins: C10. A finding's criterion cannot override a contract. 'Carrying the thrown exception' would mean the raw exception object is attached, and an attached exception object cannot be redacted, because the sink calls its ToString(). So the Error entry must attach no exception, and its message must hold the redacted exception text, so the failure can still be diagnosed. Where the cause started: in finding F8/2, not first in the briefs. docs/trace/F8/findings/2.json:50 (F8-2.2) asked for an entry 'carrying the thrown exception' whose 'message contains no connection string, signing key or token'. That puts the check on the message only and asks for the raw exception, against C10. The same finding's proposed_fix (2.json:31) did say 'architecture redaction', so the finding contradicts itself. The briefs then made it worse in different ways. docs/trace/F8/prompts/18-api-builder.md:28-29 told the builder to pass 'the thrown exception itself and no secret in the message'. It dropped the redaction words and named neither C10 nor SecretRedactor, so the builder did exactly what it was told. Brief 17 did not say 'the exception itself': docs/trace/F8/prompts/17-api-tester.md:27-33 asks only for the wrapper and the capturing provider and sends the tester to F8-2.2, whose wording the tester followed. So the cause is a wrong instruction in a criterion and a brief, not the agents' work. This is not the same cause as F8/2 (hosted-release-job-run-failure-not-isolated-or-briefed). That fix worked: each run is isolated and the host stays up. This is a new fault in how the isolated run logs, introduced by F8/2's own criterion, so it gets a new key and no different_approach.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "release-job-error-log-skips-secret-redactor",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Background/BookingReleaseService.cs:10",
+    "src/Aries.Bookings.Api/Background/BookingReleaseService.cs:36",
+    "src/Aries.Bookings.Api/Errors/UnexpectedExceptionHandler.cs:24",
+    "src/Aries.Bookings.Api/Errors/UnexpectedExceptionHandler.cs:33",
+    "src/Aries.Bookings.Api/Errors/SecretRedactor.cs:18",
+    "src/Aries.Bookings.Api/Program.cs:19",
+    "tests/Aries.Bookings.Api.Tests/Bookings/ReleaseRunFailureTests.cs:128",
+    "tests/Aries.Bookings.Api.Tests/Bookings/ReleaseRunFailureTests.cs:131",
+    "tests/Aries.Bookings.Api.Tests/Support/ReleaseRunFactories.cs:26",
+    "tests/Aries.Bookings.Api.Tests/Support/ReleaseRunFactories.cs:73",
+    "tests/Aries.Bookings.Api.Tests/Support/CapturingLoggerProvider.cs:36",
+    "tests/Aries.Bookings.Api.Tests/Errors/ProblemDetailsTests.cs:155",
+    "docs/contracts/architecture.md:171",
+    "docs/trace/F8/findings/2.json:50",
+    "docs/trace/F8/prompts/18-api-builder.md:28",
+    "docs/trace/F8/prompts/17-api-tester.md:27"
+  ],
+  "proposed_fix": "Tester (API side): in ReleaseRunFactories, let the armed run throw an InvalidOperationException whose message is made at run time. It holds a plain marker text, the class's Migrations connection string password, ApiFactory.TestSigningKey and a secret-shaped value made at run time: 'sk-' followed by 16 hex characters from a new Guid, never a literal, per brief 01's rule. Keep the throw that F8-2.1 and F8-2.5 already use. In ReleaseRunFailureTests, add the two criteria below and check them the way ProblemDetailsTests.cs:155-166 does. Read every captured line (Logs.Lines), every entry's Message and every entry's Exception text written since the run began. Lines 128-129 assert that the raw exception is attached. C10 forbids that, so those two lines give way to criterion F8-5.2. This replaces a wrong assertion with a stronger one and weakens nothing, but it does edit a test after its red commit, so the orchestrator rules on it under the no-weakening rule. Builder (API side): inject the app's SecretRedactor into BookingReleaseService. In the per-run catch, log at Error with a message template whose details value is the exception's ToString() passed through SecretRedactor.Redact, and attach no exception object, the same way UnexpectedExceptionHandler.cs:24 does. Keep the shutdown filter, the BOOK-7 Warning and the Information line as they are. Orchestrator: the wording of F8-2.2 that wins is C10's. Read 'carrying the thrown exception' as 'carrying the redacted exception text'. Future briefs carry the brief_fix below.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F8-5.1",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "An Api.Tests factory like ThrowingReleaseRunApiFactory, with a capturing logger provider. Its first release run from start + 16 min throws an InvalidOperationException whose message is 'Release run probe failure', the class's Migrations connection string password, ApiFactory.TestSigningKey and a secret-shaped value made at run time ('sk-' plus 16 hex characters from a new Guid). A Confirmed room Booking of the test's own starts at the next quarter-hour on the app's FakeTimeProvider, lasts 1 hour and is not checked in.",
+      "when": "The clock moves to start + 16 min, the run throws, and the release job's Error entry has been written.",
+      "then": "No captured line (CapturingLoggerProvider.Lines) and no captured entry's Message or Exception text written since the step contains the password, the signing key or the sk- value. On current HEAD this fails, because BookingReleaseService.cs:36 attaches the raw exception and the captured line includes its ToString().",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-5.2",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The same factory and booking as F8-5.1.",
+      "when": "The run at start + 16 min throws, and the clock then moves to start + 17 min.",
+      "then": "Exactly one Error entry is logged under the BookingReleaseService category for that run. Its Exception is null, so no raw exception object is attached (architecture C10). Its Message contains 'Release run probe failure', 'InvalidOperationException' and '[redacted]', so the failure can still be diagnosed with the secrets removed. The booking is still Confirmed after the run at start + 16 min and is Released by the run at start + 17 min. On current HEAD this fails: the entry's Exception is the InvalidOperationException and its Message holds neither the exception text nor '[redacted]'.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F8/prompts/18-api-builder.md",
+    "what_was_missing": "Lines 28-29 told the builder to log at Error 'passing the thrown exception itself and no secret in the message'. That asks for the raw exception object, which C10 forbids, and it checks only the message. The brief dropped the 'architecture redaction' that finding F8/2's proposed_fix (findings/2.json:31) asked for, and it named neither architecture C10 Redaction nor SecretRedactor nor UnexpectedExceptionHandler.cs:24 as the pattern to follow. The brief copied the wrong text from F8/2's own criterion F8-2.2 (findings/2.json:50). The red brief (17, lines 27-33) passed F8-2.2 on as it stood, and it did not ask for a thrown message holding a secret or for a check of every captured line and exception text."
+  },
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "hosted-service",
+    "background-job",
+    "logging",
+    "redaction",
+    "secrets",
+    "architecture-c10",
+    "book-7",
+    "error-path"
+  ],
+  "lesson": "When a brief or criterion asks for a caught exception to be logged, name architecture C10. Tell the builder to log SecretRedactor.Redact(exception.ToString()) with no exception object attached, and the tester to throw a message that holds a secret and check every captured line and exception text for it."
+}

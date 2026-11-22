@@ -166,3 +166,19 @@ David, 2026-11-21: "add to backlog any bugs that can be added so we have a short
 - 2026-11-21 · from the live walkthrough after F7 (P2) · proposal cards collect at the end of the conversation log instead of under the reply that made them (the first booking's card moved below the second reply).
 - 2026-11-21 · from the live walkthrough after F7 (P2) · after "Confirm cancellation" in the panel, the booking page already open behind it still shows Confirmed until reloaded.
 - 2026-11-21 · from the live walkthrough after F7 (P2) · Activity opened by the assistant with a resource id as entityId labels the filter chip "Record: Board Room 23/11/2026 15:00–17:00" (one booking) though the filter is the whole room.
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R4) · the .ics fold tests use near-ASCII text, so a writer folding at 75 UTF-16 chars would also pass; add a case with a multi-octet character at octet 74–76 (api-contract C8.6.2.2).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R5) · no test pins the release job's first run one interval after host start; the host-start test checks only ended bookings, which a run never releases anyway (C8.6.1.3).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R6) · the invite's DTSTAMP is read from TimeProvider in BookingsController, not in the use case (architecture C6).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R7) · RuleViolation gained a Title, so the domain holds C2.8 titles that belong to ProblemCatalog (architecture C3, C5.3).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R8) · the release loop cancels catering with one query per due booking (no N+1).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R9) · my-bookings decides the check-in window, ownership, type and status on the client; an API-computed "can check in" field would move BOOK-7 out of the component (web-architecture C4.3).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R10) · the my-bookings check-in region lists every row with releasedAt, with no owner or age check, so an admin's list or old past pages fill it with Released lines.
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R11) · a 422 BOOK-7 on check-in shows as an inline alert, not ab-violation-list over violations[] (web-architecture C7).
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R12) · Content-Disposition writes the filename unquoted (plus filename*); C8.6.2.1 gives it quoted, and the test accepts both.
+- 2026-11-22 · from F8 review round 1 (P2, reviewer R13) · the kit's Booking keeps checkedInAt and releasedAt optional with a stale comment now core/api carries both (designer's).
+- 2026-11-22 · from F8 review round 1 (P2, security S1) · the .ics escaping covers backslash, ; , CR and LF only; other control characters (VT, FF, NEL, U+2028/9, NUL) in a title or location pass through.
+- 2026-11-22 · from F8 review round 1 (P2, security S2) · ReleaseDueAsync never checks its actor is Actor.System; only the hosted service calls it today.
+- 2026-11-22 · from F8 green web (P2) · the booking page keeps the previous booking's change, cancel and history regions on screen while the next id loads or fails.
+- 2026-11-22 · from F8 green web (P2) · the check-in window is read only when the lists load; a window that opens while the page is open shows after the next read (a once-a-minute tick would fix it).
+- 2026-11-22 · from F8 review round 2 (P2, security S2, repeat of round 1 S2) · ReleaseDueAsync still never checks actor.IsSystem.
+- 2026-11-22 · from F8 review round 3 (P2, reviewer R1) · ReleaseRunFailureTests' test named '..._logs_one_Error_with_its_exception_and_no_secret_...' now asserts Exception is null: rename it to say the redacted text.

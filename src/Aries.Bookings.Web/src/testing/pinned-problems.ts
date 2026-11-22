@@ -195,4 +195,49 @@ export const PINNED_PROBLEMS = {
     detail: "This booking is active, so it can't be approved or rejected. Only a pending booking can.",
     instance: '/api/bookings/00000000-0000-4000-8000-400000000821/approval', ruleId: 'CON-9', traceId: '00-c2-8-con-9-409',
   },
+
+  // --- F8 (api-contract C2.8, commit 3b9f505): check-in (BOOK-7) and the invite's 403 verb (BOOK-8). Seed 838 is Sam
+  // Okafor's Focus Pod 1, Mon 23/11/2026 10:15–11:15 (opens 10:00, closes 10:30, London HH:mm); a 422 carries its one
+  // violation at the top level and in `violations[]` (C2.4). --------------------------------------------------------
+
+  /** 409 BOOK-7, 838 checked in a second time; it was checked in at 10:00. */
+  alreadyCheckedIn: {
+    type: '/problems/book-7', title: 'Already checked in', status: 409,
+    detail: 'You checked in to Focus Pod 1 at 10:00, so nothing changed.',
+    instance: `/api/bookings/${bookings.interviewPrep.id}/check-in`, ruleId: 'BOOK-7', traceId: '00-c2-8-book-7-409',
+  },
+  /** 422 BOOK-7, 838 checked in before 10:00. */
+  checkInNotOpen: {
+    type: '/problems/book-7', title: 'Check-in not open yet', status: 422,
+    detail: 'Check-in for Focus Pod 1 opens at 10:00, 15 min before the start. Check in from then.',
+    instance: `/api/bookings/${bookings.interviewPrep.id}/check-in`, ruleId: 'BOOK-7',
+    violations: [{ ruleId: 'BOOK-7', detail: 'Check-in for Focus Pod 1 opens at 10:00, 15 min before the start. Check in from then.' }],
+    traceId: '00-c2-8-book-7-422-early',
+  },
+  /** 422 BOOK-7, 838 checked in after 10:30. */
+  checkInClosed: {
+    type: '/problems/book-7', title: 'Check-in closed', status: 422,
+    detail: 'Check-in for Focus Pod 1 closed at 10:30, 15 min after the start. Book it again if you still need it.',
+    instance: `/api/bookings/${bookings.interviewPrep.id}/check-in`, ruleId: 'BOOK-7',
+    violations: [{ ruleId: 'BOOK-7', detail: 'Check-in for Focus Pod 1 closed at 10:30, 15 min after the start. Book it again if you still need it.' }],
+    traceId: '00-c2-8-book-7-422-late',
+  },
+  /** 422 BOOK-7, a check-in on a Pool Car 1 booking. */
+  checkInCar: oneViolation('BOOK-7', 'Pool Car 1 is a car, and only room bookings are checked in. Nothing to do.',
+    '/api/bookings/00000000-0000-4000-8000-4000000f8004/check-in', '00-c2-8-book-7-422-car'),
+  /** 422 BOOK-7, a check-in on seed 770, which the job released. */
+  checkInNotConfirmed: oneViolation('BOOK-7', "This booking is released, so it can't be checked in. Only a confirmed booking can.",
+    '/api/bookings/00000000-0000-4000-8000-400000000770/check-in', '00-c2-8-book-7-422-status'),
+  /** 403 BOOK-4, Priya Shah checking in to Sam Okafor's 838. */
+  checkInNotYours: {
+    type: '/problems/book-4', title: 'Not allowed', status: 403,
+    detail: 'This booking belongs to someone else, so only its booker can check in to it.',
+    instance: `/api/bookings/${bookings.interviewPrep.id}/check-in`, ruleId: 'BOOK-4', traceId: '00-c2-8-book-4-403-check-in',
+  },
+  /** 403 BOOK-4, a member asking for another user's invite, 820 ({verb} = download the invite for). */
+  inviteNotYours: {
+    type: '/problems/book-4', title: 'Not allowed', status: 403,
+    detail: 'This booking belongs to someone else, so only its booker or an admin can download the invite for it. Sign in as the booker, or as an Admin.',
+    instance: `/api/bookings/${bookings.boardMeeting.id}/calendar-invite`, ruleId: 'BOOK-4', traceId: '00-c2-8-book-4-403-invite',
+  },
 } as const;

@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text;
 using Aries.Bookings.Api.Auth;
+using Aries.Bookings.Api.Calendar;
 using Aries.Bookings.Api.Contracts;
 using Aries.Bookings.Api.Errors;
 using Aries.Bookings.Api.Filters;
@@ -14,7 +16,7 @@ namespace Aries.Bookings.Api.Controllers;
 
 [ApiController]
 [Route("api/bookings")]
-public sealed class BookingsController(IBookingService bookings, HttpActorAccessor actors) : ControllerBase
+public sealed class BookingsController(IBookingService bookings, HttpActorAccessor actors, TimeProvider clock) : ControllerBase
 {
     private const int DefaultPageSize = 25;
     private const int MaxPageSize = 100;
@@ -108,6 +110,35 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
     {
         var result = await bookings.CancelAsync(actors.Current, id, request.Reason, ct);
         return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
+    }
+
+    /// <summary>BOOK-7: the booking's owner checks in from 15 minutes before its start to 15 minutes after it.</summary>
+    [HttpPost("{id:guid}/check-in")]
+    [ProducesResponseType<BookingResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity, ProblemCatalog.MediaType)]
+    public async Task<IActionResult> CheckIn(Guid id, CancellationToken ct)
+    {
+        var result = await bookings.CheckInAsync(actors.Current, id, ct);
+        return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
+    }
+
+    /// <summary>BOOK-8: the mocked calendar invite, an <c>.ics</c> download of the booking.</summary>
+    [HttpGet("{id:guid}/calendar-invite")]
+    [ProducesResponseType<string>(StatusCodes.Status200OK, CalendarInvite.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden, ProblemCatalog.MediaType)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound, ProblemCatalog.MediaType)]
+    public async Task<IActionResult> CalendarInviteFor(Guid id, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var result = await bookings.GetForInviteAsync(actors.Current, id, ct);
+        return result.IsSuccess
+            ? File(Encoding.UTF8.GetBytes(CalendarInvite.Write(result.Value, now)), $"{CalendarInvite.MediaType}; charset=utf-8", CalendarInvite.FileName(id))
+            : this.ToProblem(result.Violations);
     }
 
     /// <summary>CON-9: an admin approves a pending booking, which becomes Active.</summary>

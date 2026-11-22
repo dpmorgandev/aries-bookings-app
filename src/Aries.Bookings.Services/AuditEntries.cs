@@ -15,7 +15,7 @@ internal static class AuditEntries
         Guid? onBehalfOfUserId = null) =>
         new(
             now,
-            actor.UserId,
+            actor.IsSystem ? null : actor.UserId,
             onBehalfOfUserId,
             actor.Channel,
             target.Action,
