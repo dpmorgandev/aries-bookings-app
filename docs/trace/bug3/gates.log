@@ -81,3 +81,19 @@
 2026-11-22T15:09:06Z · red-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 3 failed 2 passed; bottoms 573, 589, 949 ) · exit 1 · HEAD 5a7cbb9
 2026-11-22T15:16:12Z · green-web r2 (bug3/3) · roles check designer (whole tree) · exit 0 · HEAD 52a7063
 2026-11-22T15:16:12Z · green-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 5 passed ) · exit 0 · HEAD 52a7063
+2026-11-22T15:16:33Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5e9986b
+2026-11-22T15:16:49Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 5e9986b
+2026-11-22T15:16:55Z · g1 · npm run lint (node@24) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:01Z · g1 · npm run build (node@24) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:04Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:06Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:09Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:23Z · g2 · npm test -- --reporters=json (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:48Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 787  failed: 0  succeeded: 786  skipped: 1 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:49Z · g4 · C: free before the run · 27.3 GB · HEAD 5e9986b
+2026-11-22T15:21:48Z · g4 · npm run e2e -- --ignore-snapshots (node@24), after bug3/3 (  374 passed (3.4m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.3 GB ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:05Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:12Z · g4 · rule check: each of the 15 node rules has a test in xml, web.json or e2e.json, and none failed (artifacts/gates-bug3/rulecheck.txt) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:33Z · gD · npm ci (.claude/scripts/design) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:48Z · gD · node .claude/scripts/design/audit-kit.mjs · exit 0 · HEAD 5e9986b
+2026-11-22T15:27:27Z · gD · node .claude/scripts/design/audit-screens.mjs --shots · exit 0 · HEAD 5e9986b
