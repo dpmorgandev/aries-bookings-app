@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Aries.Bookings.Api.Contracts;
 using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Common;
+using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Services;
 
 namespace Aries.Bookings.Api.Assistant;
@@ -19,6 +20,11 @@ public sealed class OversightTools(
     private const string UtilisationRefPrefix = "U";
     private const int MaxUsers = 10;
 
+    /// <summary>AUDIT-2: the use case gives a Member their own entries only, whatever was asked; the model must not present them as everyone's.</summary>
+    private const string OwnActivityOnlyNote =
+        "This search was narrowed to the person's own entries, because a Member can read only your own activity (AUDIT-2). "
+        + "Say so in your answer: it covers only their own activity, not everyone's.";
+
     public async Task<string> GetUtilisationAsync(UtilisationArguments arguments, ToolContext context, CancellationToken ct)
     {
         var query = ToQuery(arguments);
@@ -30,7 +36,7 @@ public sealed class OversightTools(
 
         var rows = result.Value.Select(UtilisationContractMapper.ToResponse).ToList();
         var items = rows.Select(row => ToolJson.Object(row)).ToList();
-        var listing = ToolOutputs.Listing(items, rows.Count, () => context.Effects.NextRef(UtilisationRefPrefix));
+        var listing = ToolOutputs.Listing(items, rows.Count, _ => context.Effects.NextRef(UtilisationRefPrefix));
         for (var index = 0; index < listing.Kept; index++)
         {
             context.Effects.Citations.Add(new CitationResponse(RefOf(items[index]), "UtilisationRow", rows[index].ResourceId, Label(rows[index])));
@@ -77,7 +83,9 @@ public sealed class OversightTools(
 
         var entries = result.Value.Items;
         var items = entries.Select(Item).ToList();
-        var listing = ToolOutputs.Listing(items, result.Value.TotalCount, () => context.Effects.NextRef(ActivityRefPrefix));
+        var narrowed = context.Actor.Role != Role.Admin && arguments.UserId is null;
+        var listing = ToolOutputs.Listing(
+            items, result.Value.TotalCount, _ => context.Effects.NextRef(ActivityRefPrefix), narrowed ? OwnActivityOnlyNote : null);
         for (var index = 0; index < listing.Kept; index++)
         {
             context.Effects.Citations.Add(new CitationResponse(RefOf(items[index]), "ActivityEntry", entries[index].Id, Label(entries[index])));

@@ -134,8 +134,12 @@ export class Book {
     if (!known || type === 'Catering' || !Number.isInteger(people) || people < 1) return '';
     return JSON.stringify({ type, start, end, attendees: people, features: [] } satisfies AvailabilityQuery);
   });
-  /** The signed book screen lists the nudge region only in its nudge state: never beside a refusal (F6/10). */
-  protected readonly isNudging = computed(() => this.nudge() !== null && !this.nudgeKept() && this.booked() === null && this.problem() === null);
+  /** The signed book screen lists the nudge region only in its nudge state: never while a write is in flight, beside the
+   * error summary or a refusal, or after the booking (F6/10). */
+  private readonly isNudgeState = computed(() => this.booked() === null && this.problem() === null && !this.isWriting() && !this.showSummary());
+  protected readonly isNudging = computed(() => this.isNudgeState() && this.nudge() !== null && !this.nudgeKept());
+  /** The nudge's own failed read is shown in the same state and no other. */
+  protected readonly nudgeFailure = computed(() => (this.isNudgeState() ? this.nudgeProblem() : null));
 
   protected readonly clash = computed(() => {
     const problem = this.problem();

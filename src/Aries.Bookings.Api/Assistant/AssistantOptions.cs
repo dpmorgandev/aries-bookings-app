@@ -13,6 +13,10 @@ public sealed record AssistantOptions(string? ApiKey, string Model, int DailyCap
     /// <summary>AGENT-6: with no key the assistant is off and says so.</summary>
     public bool IsEnabled => !string.IsNullOrWhiteSpace(ApiKey);
 
+    /// <summary>AGENT-6: the compiler's own <c>ToString</c> prints every member, so it would print the key into any log line.</summary>
+    public override string ToString() =>
+        $"{nameof(AssistantOptions)} {{ {nameof(IsEnabled)} = {IsEnabled}, {nameof(Model)} = {Model}, {nameof(DailyCapPerUser)} = {DailyCapPerUser}, {nameof(DailyCapGlobal)} = {DailyCapGlobal} }}";
+
     public static AssistantOptions From(IConfiguration configuration) => new(
         configuration["OpenAI:ApiKey"],
         configuration["OpenAI:Model"] is { Length: > 0 } model ? model : DefaultModel,

@@ -26,7 +26,7 @@ public sealed class AssistantStoredPromptTests(AssistantApiFactory factory) : IC
         factory.Model.Script(
             Turn.Call("resp_79_1", "call_79_1", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2026-11-25T14:00",
                 endLocal = "2026-11-25T15:00",
                 attendees = 6,

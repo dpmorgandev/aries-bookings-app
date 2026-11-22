@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug3",
+  "round": 1,
+  "head_sha": "d18a45b012e4654eb7fc06f651e59617ecd8c6ad",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API10:2023",
+    "LLM01:2025",
+    "LLM02:2025",
+    "LLM05:2025",
+    "LLM06:2025",
+    "LLM07:2025"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API10:2023",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs",
+      "line": 66,
+      "what": "The assistant's list_my_bookings can pass toDate 9999-12-31; the repository adds a day to it, which throws uncaught, so the turn ends in a 500.",
+      "why": "Only the REST controller refuses a 'to' of 9999-12-31 (BookingsController.cs). The assistant tool reaches the same repository query with no such guard. Model output is untrusted, and tool arguments must get the same 400/422 as a REST call, never a 500. The node's acceptance names this class (extreme dates never 500). Activity and utilisation are guarded for the tool path; bookings is not. An ordinary request such as 'all my future bookings' can trigger it. The guard belongs in Services or the repository, with a test through the assistant."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API8:2023",
+      "severity": "P1",
+      "file": "docs/trace/bug3/findings/2-evidence/e2e.log",
+      "line": 22,
+      "what": "The committed e2e logs hold absolute local paths (drive, profile folder, project and worktree directories). The OS user name is a placeholder, but the paths remain.",
+      "why": "CLAUDE.md hard rule: nothing private ships, no local paths. Hits: findings/2-evidence/e2e.log lines 22-40 and 380 (8 lines); findings/3-evidence/e2e.log lines 22-40 and 434-436 (10 lines). Other nodes' traces have none. The pre-commit scan did not stop them. Replace the paths with repo-relative text before the trail ships."
+    },
+    {
+      "id": "S3",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingConflicts.cs",
+      "line": 74,
+      "what": "AlternativesAsync does day.AddDays(1) on the asked start's date. A start on 31/12/9999 with a clash or only CON-4..7 refusals throws a 500. BookingAlternatives was fixed; this was not.",
+      "why": "Same extreme-instant class the node set out to close. Reachable only when the resource has no horizon: seeded rooms and cars default to 60 days, so CON-3 blocks the alternatives path. Admin configuration can still open it. The new tests always add a horizon, so they miss it."
+    },
+    {
+      "id": "S4",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Bookings/Booking.cs",
+      "line": 514,
+      "what": "End.AddMinutes(buffer) in Opened (and line 570 in Rescheduled) overflows for an end at the calendar's last quarter hour with a buffer of 15+ minutes: an unhandled exception, so a 500.",
+      "why": "Services guards this sum for searches (EndPlusBuffer), but the create and change paths do not. Needs a resource with a buffer and no horizon, which Admin configuration allows. CON-7 accepts any positive minutes, and only the horizon is capped."
+    },
+    {
+      "id": "S5",
+      "rule_id": "API10:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Calendar/CalendarInvite.cs",
+      "line": 20,
+      "what": "Escape's line-break set omits U+001C to U+001E, which some readers (for example Python's splitlines) treat as line boundaries. Other control characters also pass through raw.",
+      "why": "Hardening of the .ics escaping. The seven characters the node lists (CR, LF, VT, FF, NEL, U+2028, U+2029) are handled correctly. RFC 5545 forbids control characters in TEXT except tab, so a stricter strip would close injection of extra lines into the invite for a reader that splits on those."
+    }
+  ],
+  "notes": [
+    "Checked and met: the release job's actor check. Actor.IsSystem is now record equality with Actor.System, ReleaseDueAsync refuses anything else with 403 USER-2 before any work, and the only caller is the background host with Actor.System. No controller exposes it (API5).",
+    "Checked and met: AssistantOptions.ToString prints IsEnabled, Model and the caps, not the key. The key is read only in Api/Assistant and Program.cs's secret list, and nothing logs the options (LLM02, API8).",
+    "Checked and met: resource refs. They live in the Conversation object, found only through FindConversation(id, ownerUserId), under a lock. A ref the conversation never gave is refused with a 404 RES-1 violation. A raw GUID still passes through PreviewCreate under the caller's own Actor with every rule re-run, and proposals are owner-bound (API1, LLM01, LLM06).",
+    "Checked and met: search_activity. ActivityService forces a Member's query to their own user id, or refuses another id with 403 AUDIT-2. The note reaches the model only when a non-admin passes no userId, and is server-written (API1, API5).",
+    "Checked and met: CitationMarkers keeps a [A..]/[U..] marker only when a citation with that exact ref exists this turn. The panel renders every reply with interpolation only; I found no innerHTML, bypassSecurity, localStorage, eval or off-site absolute URL in the Web app (LLM05).",
+    "Checked and met: Proposal.TryClaim is an Interlocked compare-exchange taken before any write, after the owner lookup, so exactly one confirm or dismiss wins. Side effect, not a security hole: a claimed proposal whose write throws stays claimed until it expires (the context file already lists this) (API6, LLM06).",
+    "Checked and met: page is capped at int.MaxValue/100 so the Skip offset fits an int, and pageSize at 100 on every list route; no list route still allows page up to int.MaxValue. Query dates must be exactly yyyy-MM-dd, with 'to' of 9999-12-31 refused as 400 on the REST bookings list; activity and utilisation guard it in the repository and service (API4).",
+    "Checked and met: the migration's raw SQL is a constant backfill with no user or request input. The Persistence and Services code I read has no FromSqlRaw or ExecuteSqlRaw.",
+    "Checked and met: the secrets scan over docs/trace/bug3 and the Web source found no key, token, PEM, connection-string password or long base64. The only hits are the e2e script's per-run generated database password and the paths in S2.",
+    "CitationMarkers' regex has no match timeout, and its leading whitespace repeat is quadratic only on a whitespace-only reply. Replies are model-capped, so I take it as negligible and raise no finding.",
+    "Out: API2:2023, no sign-in, token, JWT or Program.cs auth change in the diff.",
+    "Out: API7:2023, no outbound call or URL handling was added; the one OpenAI client is unchanged.",
+    "Out: API9:2023, no route was added or removed; controllers only changed their paging constants and the bookings from/to binding.",
+    "Out for the Web bundle: no secret, no new package, no token handling change, and ui-follow navigates only through router.navigate with server-derived routes."
+  ]
+}

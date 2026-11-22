@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "id": "bug3/4",
+  "node": "bug3",
+  "k": 4,
+  "rules": [
+    "AGENT-1",
+    "API-3"
+  ],
+  "status": "fixed",
+  "source": "security",
+  "source_ref": "S1",
+  "what_failed": "Expected: a list_my_bookings tool call with toDate 9999-12-31 gets the same safe answer as any other date: a listing, or a refusal the model can read, and never a 500. Got: the assistant turn ends in a 500. The REST route GET /api/bookings?to=9999-12-31 is guarded and answers 400 keyed 'to'. The tool path that reaches the same repository query has no guard (security verdict 1, S1, P1, API10:2023).",
+  "root_cause": "The repository line that throws has no guard. The guard was put in one caller instead. In src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:66, ListAsync calls DateOnly.AddDays(1) on query.To, then OfficeTime.StartOfDay. For To = 9999-12-31 (DateOnly.MaxValue), AddDays throws ArgumentOutOfRangeException. The only guard is in the REST controller, src/Aries.Bookings.Api/Controllers/BookingsController.cs:41-45, which adds a ModelState error before Services is called. The assistant passes the model's toDate straight through. src/Aries.Bookings.Api/Assistant/AssistantToolbox.cs:76 builds a BookingQuery with arguments.ToDate. BookingService.ListAsync (src/Aries.Bookings.Services/BookingService.cs:57-66) only adds the owner and Now. The toolbox catches only bad JSON, through ToolArgumentReader (AssistantToolbox.cs:38-41). The orchestrator awaits toolbox.RunAsync with no handler (src/Aries.Bookings.Api/Assistant/AssistantOrchestrator.cs:93). The controller catches only AssistantUnavailableException (AssistantController.cs:82). So the exception becomes a 500. The codebase already has the safe pattern for this edge. src/Aries.Bookings.Persistence/Repositories/ActivityRepository.cs:25 leaves the upper bound off when To is DateOnly.MaxValue. src/Aries.Bookings.Domain/Common/OfficeTime.cs:35-36 (StartOfNextDay) exists for exactly this, and the bug3 refactor brief applied it elsewhere (docs/trace/bug3/prompts/08-api-builder.md:23). Why no test caught it: the red brief named only the REST route (docs/trace/bug3/prompts/01-api-tester.md:49), and the green brief gave the fix as a REST outcome, '400 keyed to' (docs/trace/bug3/prompts/05-api-builder.md:53). The only test is REST: tests/Aries.Bookings.Api.Tests/Errors/OutOfRangeQueryTests.cs:78-86. The other date tools: (1) search_activity is safe, because the guard is in the repository (ActivityRepository.cs:25), so the last day means no upper bound. ActivityService.cs:10-26 adds no date arithmetic. (2) get_utilisation and get_utilisation_insights are safe, because the guard is in Services. UtilisationService.cs:51 refuses To == DateOnly.MaxValue with a 422 (UTIL-1 for GetAsync at :25, UTIL-3 for insights at :39) before the AddDays at :60. (3) search_availability takes office-local instants, not dates, so no date gets a day added. BookingService.cs:218-219 caps the end plus the buffer at DateTimeOffset.MaxValue, and src/Aries.Bookings.Domain/Constraints/ConstraintChecks.cs:79 and :146-147 guard the horizon and the CON-4 day walk. Only list_my_bookings is unguarded. propose_booking's alternatives path (BookingConflicts.cs:74) is a different cause, the security verdict's S3, and is outside this finding.",
+  "root_cause_kind": "code",
+  "root_cause_key": "booking-list-to-date-adddays-guard-in-controller-not-repository",
+  "layer": "persistence",
+  "files": [
+    "src/Aries.Bookings.Persistence/Repositories/BookingRepository.cs:66",
+    "src/Aries.Bookings.Api/Controllers/BookingsController.cs:41",
+    "src/Aries.Bookings.Api/Assistant/AssistantToolbox.cs:76",
+    "src/Aries.Bookings.Api/Assistant/AssistantOrchestrator.cs:93",
+    "src/Aries.Bookings.Services/BookingService.cs:57",
+    "src/Aries.Bookings.Persistence/Repositories/ActivityRepository.cs:25",
+    "src/Aries.Bookings.Services/UtilisationService.cs:51",
+    "src/Aries.Bookings.Domain/Common/OfficeTime.cs:36",
+    "src/Aries.Bookings.Services/BookingService.cs:218",
+    "tests/Aries.Bookings.Api.Tests/Errors/OutOfRangeQueryTests.cs:78",
+    "docs/trace/bug3/prompts/01-api-tester.md:49",
+    "docs/trace/bug3/prompts/05-api-builder.md:53"
+  ],
+  "proposed_fix": "Put the guard on the line that throws, BookingRepository.ListAsync at line 66 in Persistence. Then every caller of IBookingRepository.ListAsync is safe, whether it is the REST route, the assistant tool or a future caller. Mirror ActivityRepository.cs:25: when To is the calendar's last day (DateOnly.MaxValue), leave the 'before' bound off, so an inclusive toDate of 9999-12-31 means 'up to the end of the calendar'. Using OfficeTime.StartOfNextDay is equivalent, but keeping DateTimeOffset.MaxValue out of the SQL parameter is the simpler match with the activity read. Do not add a tool-only guard in AssistantToolbox: that would repeat the mistake of guarding one caller. Leave the REST controller's 400 at BookingsController.cs:41-45 as it is, still pinned by OutOfRangeQueryTests.cs:78. Changing that wire answer is a contract question and outside this finding. search_activity (guard in its repository), get_utilisation and get_utilisation_insights (guard in UtilisationService), and search_availability (guards in Services and Domain) need no code change. Add regression tests through the assistant's scripted fake model (assistant C12) so each tool's guard is pinned on the tool path, not only on REST.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-4.1",
+      "rule_id": "AGENT-1",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member) holds one Confirmed booking of Room 3 on Tuesday 01/12/2026 10:00–11:00 London time (GMT), and the scripted fake model (assistant C12) is set to call list_my_bookings with fromDate '2026-11-22', toDate '9999-12-31' and includeCancelled false",
+      "when": "Sam sends 'show me all my future bookings' to the assistant turn route",
+      "then": "the turn answers 200, not 500, and the tool output the fake model receives is ok: true, a listing holding that one booking (Room 3, 01/12/2026 10:00–11:00) with totalCount 1",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-4.2",
+      "rule_id": "API-3",
+      "effect": "tightens",
+      "given": "the same Member and booking, in the Api test host on real Postgres",
+      "when": "IBookingService.ListAsync is called directly as Sam (no controller in between) with a BookingQuery whose From is 0001-01-01 and To is 9999-12-31, and then with From null and To 9999-12-31",
+      "then": "both calls return success with that one booking, and no exception escapes",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-4.3",
+      "rule_id": "AGENT-1",
+      "effect": "tightens",
+      "given": "an Admin, and the scripted fake model set to call, in three separate turns: search_activity with userId, entityType, entityId, action and channel all null, fromDate '2026-11-01' and toDate '9999-12-31'; get_utilisation with fromDate '9999-01-01', toDate '9999-12-31' and type null; get_utilisation_insights with the same arguments",
+      "when": "each turn is sent",
+      "then": "each turn answers 200, not 500. search_activity's tool output is ok: true, a listing. get_utilisation's is ok: false with one violation, ruleId UTIL-1. get_utilisation_insights' is ok: false with one violation, ruleId UTIL-3. Each detail matches the REST 422 detail for the same range word for word. (These pass at HEAD and pin the existing guards on the tool path.)",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-4.4",
+      "rule_id": "AGENT-1",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member), and the scripted fake model set to call search_availability in two separate turns: type 'Room', startLocal '9999-12-31T23:00', endLocal '9999-12-31T23:45', attendees 2, features []; and type 'Room', startLocal '0001-01-01T00:00', endLocal '0001-01-01T01:00', attendees 2, features []",
+      "when": "each turn is sent",
+      "then": "each turn answers 200, not 500, and the tool output is ok: true, a listing (empty is allowed, since the seeded rooms' 60-day horizon refuses both slots)",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "persistence",
+    "assistant",
+    "time-range",
+    "extreme-dates",
+    "api-3",
+    "agent-1",
+    "book-6",
+    "api10-2023",
+    "defence-in-depth"
+  ],
+  "lesson": "Guard an edge-of-calendar date on the shared line that does the arithmetic (repository or Services), never in one controller, and pin it with a test through every caller, including each assistant tool that reaches it."
+}

@@ -17,7 +17,7 @@ import { refusedWords } from './proposal-refusal';
 /** One line of the chat log. A refusal and a clash come from a confirmation the server refused (AGENT-2). */
 export type LogItem =
   | { kind: 'user'; text: string }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'assistant'; text: string; proposals: readonly ProposalEntry[] }
   | { kind: 'refused'; text: string; ruleIds: readonly string[] }
   | { kind: 'clash'; problem: ApiProblem; proposal: Proposal };
 
@@ -33,7 +33,8 @@ export class AssistantChat implements ProposalOutcomes {
   readonly status = signal<AssistantStatus | null>(null);
   readonly statusProblem = signal<ApiProblem | null>(null);
   readonly log = signal<readonly LogItem[]>([]);
-  readonly proposals = signal<readonly ProposalEntry[]>([]);
+  /** The proposals the log already shows a card for: a proposal the server repeats gets none. */
+  private readonly shownProposals = new Set<string>();
   readonly citations = signal<readonly CitationLink[]>([]);
   /** The last message the server refused. */
   readonly refusedMessage = signal<ApiProblem | null>(null);
@@ -72,7 +73,7 @@ export class AssistantChat implements ProposalOutcomes {
     this.conversationId = null;
     this.lastText = '';
     this.log.set([]);
-    this.proposals.set([]);
+    this.shownProposals.clear();
     this.citations.set([]);
     this.refusedMessage.set(null);
     this.attempt.set(null);
@@ -97,6 +98,7 @@ export class AssistantChat implements ProposalOutcomes {
   }
 
   confirmed(done: Confirmation): void {
+    this.follow.bookingConfirmed(done.booking);
     this.follow.apply(done.uiActions);
   }
 
@@ -137,17 +139,19 @@ export class AssistantChat implements ProposalOutcomes {
   }
 
   private receive(turn: AssistantTurn): void {
-    this.append({ kind: 'assistant', text: turn.reply });
-    this.addProposals(turn.proposals);
+    this.append({ kind: 'assistant', text: turn.reply, proposals: this.addProposals(turn.proposals) });
     this.citations.set(turn.citations.map((citation) => citationLink(citation, turn.uiActions)));
     this.follow.apply(turn.uiActions);
   }
 
-  private addProposals(arrived: readonly Proposal[]): void {
-    const fresh = arrived.filter((proposal) => !this.proposals().some((entry) => entry.proposal().id === proposal.id));
-    if (fresh.length === 0) return;
-    this.proposals.update((entries) => [...entries, ...fresh.map((proposal) => new ProposalEntry(proposal, this.api, this))]);
+  /** The cards of the proposals this turn brought, which the log keeps under its reply (AGENT-4). */
+  private addProposals(arrived: readonly Proposal[]): readonly ProposalEntry[] {
+    const fresh = arrived.filter((proposal) => !this.shownProposals.has(proposal.id));
+    if (fresh.length === 0) return [];
+    const added = fresh.map((proposal) => new ProposalEntry(proposal, this.api, this));
+    for (const proposal of fresh) this.shownProposals.add(proposal.id);
     this.readResources();
+    return added;
   }
 
   /** The proposal's resource name and seats are reference data (UX-3): the session cache has them. */

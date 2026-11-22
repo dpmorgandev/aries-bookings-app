@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Aries.Bookings.Api.Contracts;
 using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Bookings;
+using Aries.Bookings.Domain.Common;
 using Aries.Bookings.Services;
 
 namespace Aries.Bookings.Api.Assistant;
@@ -63,8 +64,9 @@ public sealed class AssistantToolbox(
             return ToolOutputs.Refused(result.Violations);
         }
 
-        var items = result.Value.Items.Select(ToolItems.Resource).ToList();
-        return ToolOutputs.Listing(items, result.Value.TotalCount).Json;
+        var found = result.Value.Items;
+        var items = found.Select(ToolItems.Resource).ToList();
+        return ToolOutputs.Listing(items, result.Value.TotalCount, index => context.Conversation.RefFor(found[index].Id)).Json;
     }
 
     private async Task<string> ListMyBookingsAsync(ListMyBookingsArguments arguments, ToolContext context, CancellationToken ct)
@@ -84,13 +86,27 @@ public sealed class AssistantToolbox(
 
     private async Task<string> ProposeBookingAsync(ProposeBookingArguments arguments, ToolContext context, CancellationToken ct)
     {
+        if (ResolveResource(arguments.Resource, context.Conversation) is not { } resourceId)
+        {
+            return ToolOutputs.Refused([UnknownResourceRef(arguments.Resource)]);
+        }
+
         var catering = arguments.Catering is { } asked ? new CateringDetails(asked.ItemId, asked.Headcount, asked.Notes) : null;
         var details = new BookingDetails(arguments.StartLocal.Utc, arguments.EndLocal.Utc, arguments.Attendees, arguments.Title, catering);
-        var previewed = await bookings.PreviewCreateAsync(context.Actor, arguments.ResourceId, details, ct);
+        var previewed = await bookings.PreviewCreateAsync(context.Actor, resourceId, details, ct);
         return previewed.IsSuccess
-            ? Propose(new CreateBookingAction(arguments.ResourceId, details), previewed.Value, context)
+            ? Propose(new CreateBookingAction(resourceId, details), previewed.Value, context)
             : ToolOutputs.Refused(previewed.Violations);
     }
+
+    /// <summary>A resource's id, or a ref (<c>R1</c>…) this conversation gave it; null for a ref it never gave.</summary>
+    private static Guid? ResolveResource(string resource, Conversation conversation) =>
+        Guid.TryParse(resource, out var id) ? id : conversation.ResourceOf(resource.Trim());
+
+    private static RuleViolation UnknownResourceRef(string reference) => new(
+        RuleIds.Res1,
+        ViolationKind.NotFound,
+        $"No resource {reference.Trim()} exists in this conversation. Use a ref from find_resources in this conversation, or the resource's id.");
 
     private async Task<string> ProposeChangeAsync(ProposeBookingChangeArguments arguments, ToolContext context, CancellationToken ct)
     {

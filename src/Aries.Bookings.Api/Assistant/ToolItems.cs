@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Aries.Bookings.Api.Contracts;
+using Aries.Bookings.Api.Mappers;
 using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Domain.Users;
 using Aries.Bookings.Services;
@@ -43,6 +44,7 @@ public static class ToolItems
         type = resource.TypeCode,
         seats = resource.Seats,
         location = resource.Location,
+        features = ContractMapper.FeaturesOf(resource),
     });
 
     public static JsonObject User(User user) => ToolJson.Object(new

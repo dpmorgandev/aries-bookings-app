@@ -15,9 +15,6 @@ namespace Aries.Bookings.Api.Controllers;
 [Authorize(Roles = "Admin")]
 public sealed class UsersController(IUserService users, HttpActorAccessor actors) : ControllerBase
 {
-    private const int DefaultPageSize = 25;
-    private const int MaxPageSize = 100;
-
     [HttpGet]
     [ProducesResponseType<PageResponse<UserResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
@@ -27,8 +24,8 @@ public sealed class UsersController(IUserService users, HttpActorAccessor actors
         [FromQuery] string? search,
         [FromQuery, AllowedValues(nameof(UserRole.Admin), nameof(UserRole.Member), null)] string? role,
         [FromQuery] bool? active,
-        [FromQuery, Range(1, int.MaxValue)] int page = 1,
-        [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
+        [FromQuery, Range(1, PageLimits.MaxPage)] int page = 1,
+        [FromQuery, Range(1, PageLimits.MaxPageSize)] int pageSize = PageLimits.DefaultPageSize,
         CancellationToken ct = default)
     {
         var result = await users.ListAsync(actors.Current, ContractMapper.ToQuery(search, role, active, page, pageSize), ct);

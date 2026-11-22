@@ -53,6 +53,18 @@ public static class AuditRows
         return await ReadAsync(command, ct);
     }
 
+    /// <summary>The entries on the resource with this action (e.g. <c>booking.created</c>), oldest first.</summary>
+    public static async Task<IReadOnlyList<AuditRow>> OnResourceAsync(ApiFactory factory, Guid resourceId, string action, CancellationToken ct)
+    {
+        await factory.AssertTableExistsAsync("audit_entries", ct);
+        await using var connection = await factory.OpenDatabaseAsync(ct);
+        await using var command = new NpgsqlCommand(
+            $"SELECT {Columns} FROM audit_entries WHERE resource_id = @resource AND action = @action ORDER BY id", connection);
+        command.Parameters.AddWithValue("resource", resourceId);
+        command.Parameters.AddWithValue("action", action);
+        return await ReadAsync(command, ct);
+    }
+
     /// <summary>Reads every row of a <c>SELECT {<see cref="Columns"/>} FROM audit_entries …</c> command as <see cref="AuditRow"/>s.</summary>
     public static async Task<IReadOnlyList<AuditRow>> ReadAsync(NpgsqlCommand command, CancellationToken ct)
     {

@@ -1,0 +1,139 @@
+2026-11-22T13:01:05Z · red-api · roles check api-tester (whole tree; no baseline file for the agent id) · exit 0 · HEAD e181ccd
+2026-11-22T13:01:07Z · red-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD e181ccd
+2026-11-22T13:01:26Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantConfirmationRaceTests (  total: 2  failed: 2  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:01:41Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantOptionsKeyTests (  total: 3  failed: 1  succeeded: 2  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:02:00Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantWordsTests (  total: 5  failed: 4  succeeded: 1  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:02:17Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantLastWeekAtLondonMidnightTests (  total: 1  failed: 1  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:02:34Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.BookingsQueryDateFormatTests (  total: 6  failed: 6  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:02:51Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.ExtremeInstantBookingTests (  total: 4  failed: 4  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:03:08Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Constraints.OverflowingConstraintValueTests (  total: 4  failed: 4  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:03:26Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Errors.OutOfRangeQueryTests (  total: 5  failed: 5  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:03:41Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Platform.AssistantMessageForeignKeyMigrationTests (  total: 1  failed: 1  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:04:00Z · red-api · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Bookings.CalendarInviteEndpointTests (  total: 39  failed: 10  succeeded: 29  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:04:04Z · red-api · dotnet run --project tests/Aries.Bookings.Services.Tests -- --filter-class Aries.Bookings.Services.Tests.Bookings.BookingServiceReleaseActorTests (  total: 3  failed: 3  succeeded: 0  skipped: 0 ) · exit 2 · HEAD e181ccd
+2026-11-22T13:04:28Z · red-api · ruling (orchestrator): 5 Rule-traited tests pass at HEAD as pins of already-correct behaviour named by the tester (2 fold rows, admin not-narrowed, 2 key holders), not stub passes; kept, named in the red commit · exit 0 · HEAD e181ccd
+2026-11-22T13:04:28Z · red-api · REQUEST protected-file 20261121181046_AssistantMessages: David "Yes: backfill in that migration (Recommended)" · exit 0 · HEAD e181ccd
+2026-11-22T13:17:10Z · red-api r2 · roles check api-tester (whole tree; no baseline file for the agent id) · exit 0 · HEAD a6ecd26
+2026-11-22T13:17:12Z · red-api r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD a6ecd26
+2026-11-22T13:17:20Z · red-api r2 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantResourceRefsTests (  total: 7  failed: 7  succeeded: 0  skipped: 0 ) · exit 2 · HEAD a6ecd26
+2026-11-22T13:17:28Z · red-api r2 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantToolSchemaTests (  total: 3  failed: 2  succeeded: 1  skipped: 0 ) · exit 2 · HEAD a6ecd26
+2026-11-22T13:34:46Z · red-web · roles check web-tester (whole tree) · exit 0 · HEAD fca990a
+2026-11-22T13:34:54Z · red-web · npm run build (node@24) · exit 0 · HEAD fca990a
+2026-11-22T13:35:02Z · red-web · npm run lint (node@24) · exit 0 · HEAD fca990a
+2026-11-22T13:35:05Z · red-web · npm test -- <6 new specs> (node@24) (  ) · exit 1 · HEAD fca990a
+2026-11-22T13:35:41Z · red-web · npm test -- --include <6 new specs> (node@24) ( Tests  26 failed | 2 passed (28) ) · exit 1 · HEAD fca990a
+2026-11-22T13:52:27Z · red-web · npm test -- --include <6 new specs> (node@24) ( Tests  29 failed | 2 passed (31) ) · exit 1 · HEAD 92a5e82
+2026-11-22T13:52:48Z · red-web r2 · roles check web-tester (whole tree) · exit 0 · HEAD 92a5e82
+2026-11-22T13:52:48Z · red-web r2 · npm run build (node@24) · exit 0 · HEAD 92a5e82
+2026-11-22T13:52:48Z · red-web r2 · npm run lint (node@24) · exit 0 · HEAD 92a5e82
+2026-11-22T14:10:48Z · green-api · roles check api-builder (whole tree) · exit 0 · HEAD 1a35483
+2026-11-22T14:10:52Z · green-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 1a35483
+2026-11-22T14:10:53Z · green-api · Aries.Bookings.Services.Tests --filter-class Aries.Bookings.Services.Tests.Bookings.BookingServiceReleaseActorTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:11Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Errors.OutOfRangeQueryTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:29Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.BookingsQueryDateFormatTests (  total: 6  failed: 0  succeeded: 6 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:46Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.ExtremeInstantBookingTests (  total: 4  failed: 2  succeeded: 2 ) · exit 2 · HEAD 1a35483
+2026-11-22T14:12:05Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Constraints.OverflowingConstraintValueTests (  total: 4  failed: 0  succeeded: 4 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:12:23Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantConfirmationRaceTests (  total: 2  failed: 0  succeeded: 2 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:12:39Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Platform.AssistantMessageForeignKeyMigrationTests (  total: 1  failed: 1  succeeded: 0 ) · exit 2 · HEAD 1a35483
+2026-11-22T14:12:59Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantWordsTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:20Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantLastWeekAtLondonMidnightTests (  total: 1  failed: 0  succeeded: 1 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:39Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.CalendarInviteEndpointTests (  total: 39  failed: 0  succeeded: 39 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:57Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantOptionsKeyTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:14:15Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantResourceRefsTests (  total: 7  failed: 0  succeeded: 7 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:14:34Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantToolSchemaTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · roles check api-tester (whole tree) · exit 1 · HEAD 1a35483 · the one flagged path is the orchestrator's own migration edit (REQUEST applied with David's yes); the tester's files are the two test files
+2026-11-22T14:18:36Z · red-api r2 · dotnet format Aries.Bookings.sln --verify-no-changes · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class ExtremeInstantBookingTests ( total 4 failed 0 succeeded 4 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class AssistantMessageForeignKeyMigrationTests ( total 1 failed 0 succeeded 1 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:26:20Z · green-web · roles check web-builder (whole tree) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:27Z · green-web · npm run build (node@24) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:34Z · green-web · npm run lint (node@24) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:49Z · green-web · npm test (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:30:04Z · refactor-api · roles check api-builder (whole tree) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:06Z · refactor-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:24Z · refactor-api · dotnet format --verify-no-changes · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:26Z · refactor-api · Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:29Z · refactor-api · Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:31Z · refactor-api · Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:40Z · refactor-api · Api.Tests --filter-class Errors.OutOfRangeQueryTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:49Z · refactor-api · Api.Tests --filter-class Assistant.AssistantResourceRefsTests (  total: 7  failed: 0  succeeded: 7 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:30:57Z · refactor-api · Api.Tests --filter-class Utilisation.UtilisationEndpointTests (  total: 25  failed: 0  succeeded: 25 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:32:52Z · refactor-web · roles check web-builder (whole tree) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:01Z · refactor-web · npm run build (node@24) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:09Z · refactor-web · npm run lint (node@24) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:33Z · refactor-web · npm test (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 14c34c4
+2026-11-22T14:34:11Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 33f0564
+2026-11-22T14:34:28Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 33f0564
+2026-11-22T14:34:37Z · g1 · npm run lint (node@24) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:46Z · g1 · npm run build (node@24) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:50Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:53Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:57Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:35:23Z · g2 · npm test -- --reporters=json (node@24) ( Tests  7 failed | 640 passed (647) ) · exit 1 · HEAD 33f0564
+2026-11-22T14:42:20Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 1 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:42:38Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 2 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:42:51Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 3 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:43:18Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 787  failed: 0  succeeded: 786  skipped: 1 ) · exit 0 · HEAD 88e769c
+2026-11-22T14:47:31Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  3 failed  313 passed (3.6m) ) · exit 1 · HEAD 88e769c
+2026-11-22T14:56:09Z · g4 · C: free before the run · 27.31 GB · HEAD 88e769c
+2026-11-22T15:00:09Z · g4 · npm run e2e -- --ignore-snapshots (node@24), finding bug3/2 rerun (  1 failed  371 passed (3.5m) · ENOSPC lines 0 · run folder 5.5M · C: free after 27.31 GB ) · exit 1 · HEAD 88e769c
+2026-11-22T15:09:06Z · red-web r2 (bug3/3) · roles check web-tester (whole tree) · exit 0 · HEAD 5a7cbb9
+2026-11-22T15:09:06Z · red-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 3 failed 2 passed; bottoms 573, 589, 949 ) · exit 1 · HEAD 5a7cbb9
+2026-11-22T15:16:12Z · green-web r2 (bug3/3) · roles check designer (whole tree) · exit 0 · HEAD 52a7063
+2026-11-22T15:16:12Z · green-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 5 passed ) · exit 0 · HEAD 52a7063
+2026-11-22T15:16:33Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5e9986b
+2026-11-22T15:16:49Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 5e9986b
+2026-11-22T15:16:55Z · g1 · npm run lint (node@24) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:01Z · g1 · npm run build (node@24) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:04Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:06Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:09Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:23Z · g2 · npm test -- --reporters=json (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:48Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 787  failed: 0  succeeded: 786  skipped: 1 ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:17:49Z · g4 · C: free before the run · 27.3 GB · HEAD 5e9986b
+2026-11-22T15:21:48Z · g4 · npm run e2e -- --ignore-snapshots (node@24), after bug3/3 (  374 passed (3.4m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.3 GB ) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:05Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:12Z · g4 · rule check: each of the 15 node rules has a test in xml, web.json or e2e.json, and none failed (artifacts/gates-bug3/rulecheck.txt) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:33Z · gD · npm ci (.claude/scripts/design) · exit 0 · HEAD 5e9986b
+2026-11-22T15:22:48Z · gD · node .claude/scripts/design/audit-kit.mjs · exit 0 · HEAD 5e9986b
+2026-11-22T15:27:27Z · gD · node .claude/scripts/design/audit-screens.mjs --shots · exit 0 · HEAD 5e9986b
+2026-11-22T15:57:56Z · review r1 · reviewer FAIL (P1 R1, R2; P2 R3-R12) · security FAIL (P1 S1, S2; P2 S3-S5) · patch-id 7c9d0bf80a9bd33e366f283d8f633dc7234c0796 · exit 1 · HEAD d18a45b
+2026-11-22T16:20:09Z · red-api (bug3/4, bug3/6) · roles check api-tester (whole tree) · exit 0 · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/4, bug3/6) · dotnet build -warnaserror · exit 0 · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/4) · --filter-class AssistantExtremeDateToolTests · 3 failed, 5 guards passed · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/6) · --filter-class AssistantConfirmationWriteFailureTests · 4 failed · HEAD b285170
+2026-11-22T16:30:21Z · red-api (bug3/8) · roles check api-tester (whole tree) · exit 0 · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/8) · dotnet build -warnaserror · exit 0 · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/8) · --filter-class BookingWriteFailureIdempotencyTests · 2 failed, 1 guard passed · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/6 after helper move) · --filter-class AssistantConfirmationWriteFailureTests · 4 failed · HEAD b062e5a
+2026-11-22T16:35:03Z · green-api (bug3/4, 6, 8) · roles check api-builder (whole tree) · exit 0 · HEAD 5b44115
+2026-11-22T16:35:03Z · green-api (bug3/4, 6, 8) · dotnet build -warnaserror · exit 0 · HEAD 5b44115
+2026-11-22T16:35:03Z · green-api · --filter-class AssistantExtremeDateToolTests 8/8, AssistantConfirmationWriteFailureTests 4/4, BookingWriteFailureIdempotencyTests 3/3, AssistantConfirmationRaceTests 2/2 · exit 0 · HEAD 5b44115
+2026-11-22T16:39:12Z · red-web (reviewer R4) · roles check web-tester ok; npm test --include activity.booking-chip.spec.ts · 1 failed, 1 guard passed · HEAD 31c777f
+2026-11-22T16:40:43Z · green-web (reviewer R4) · roles check web-builder ok · HEAD 8777c71
+2026-11-22T16:41:02Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 57232d1
+2026-11-22T16:41:19Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 57232d1
+2026-11-22T16:41:25Z · g1 · npm run lint (node@24) · exit 0 · HEAD 57232d1
+2026-11-22T16:42:11Z · g1 · npm run build (node@24) · exit 0 · HEAD 57232d1
+2026-11-22T16:42:14Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 57232d1
+2026-11-22T16:42:16Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 57232d1
+2026-11-22T16:42:21Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 57232d1
+2026-11-22T16:42:36Z · g2 · npm test -- --reporters=json (node@24) ( Tests  649 passed (649) ) · exit 0 · HEAD 57232d1
+2026-11-22T16:43:00Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 802  failed: 0  succeeded: 801  skipped: 1 ) · exit 0 · HEAD 57232d1
+2026-11-22T18:33:04Z · g4 · C: free before the run · 27.18 GB · HEAD 4375069
+2026-11-22T18:37:17Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  374 passed (3.6m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.17 GB ) · exit 0 · HEAD 4375069
+2026-11-22T18:37:20Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 4375069
+2026-11-22T18:43:49Z · review r2 · reviewer PASS (P2 R1-R3) · security PASS (P2 S1) · patch-id d4da00cb54d1a434db4cb14b2b1deba8323559e9 · exit 0 · HEAD 160f168
+2026-11-22T18:44:41Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 141fbb4
+2026-11-22T18:44:57Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:03Z · g1 · npm run lint (node@24) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:10Z · g1 · npm run build (node@24) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:13Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:15Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:18Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:33Z · g2 · npm test -- --reporters=json (node@24) ( Tests  649 passed (649) ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:58Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 802  failed: 0  succeeded: 801  skipped: 1 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:58Z · g4 · C: free before the run · 27.17 GB · HEAD 141fbb4
+2026-11-22T18:50:06Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  374 passed (3.5m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.16 GB ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:50:10Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 141fbb4
+2026-11-22T19:10:50Z · qa g5 · node scripts/test-ratchet.mjs artifacts/test-results (with e2e.json) · exit 0 · HEAD 141fbb4

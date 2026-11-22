@@ -16,7 +16,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 {
     public async Task<Result<ConfirmationResponse>> ConfirmAsync(Actor caller, Guid proposalId, CancellationToken ct)
     {
-        var opened = Open(caller, proposalId);
+        var opened = Claim(caller, proposalId);
         if (!opened.IsSuccess)
         {
             return Result<ConfirmationResponse>.Failure([.. opened.Violations]);
@@ -24,7 +24,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 
         var proposal = opened.Value;
         var actor = caller with { Channel = Channel.Assistant, AssistantMessageId = proposal.OriginMessageId };
-        var made = await RunAsync(actor, proposal.Command, ct);
+        var made = await RunAsync(actor, proposal, ct);
         if (!made.IsSuccess)
         {
             var broken = string.Join("; ", made.Violations.Select(violation => $"{violation.RuleId} {violation.Message}"));
@@ -40,7 +40,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 
     public Result<RejectionResponse> Reject(Actor caller, Guid proposalId)
     {
-        var opened = Open(caller, proposalId);
+        var opened = Claim(caller, proposalId);
         if (!opened.IsSuccess)
         {
             return Result<RejectionResponse>.Failure([.. opened.Violations]);
@@ -51,8 +51,12 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
         return Result<RejectionResponse>.Success(new RejectionResponse(AssistantContractMapper.ToResponse(proposal)));
     }
 
-    /// <summary>The owner's proposal if it is still open: another user's is not found (404), a closed or expired one is AGENT-3 (409).</summary>
-    private Result<Proposal> Open(Actor caller, Guid proposalId)
+    /// <summary>
+    /// The owner's proposal, claimed for this one confirmation or dismissal: another user's is not found (404); one that is closed,
+    /// expired or already claimed (a confirmation still writing, or a second press) is AGENT-3 (409), so exactly one caller wins.
+    /// The claim is held until the confirmation ends, and released if its write throws.
+    /// </summary>
+    private Result<Proposal> Claim(Actor caller, Guid proposalId)
     {
         if (store.FindProposal(proposalId, caller.UserId) is not { } proposal)
         {
@@ -62,12 +66,29 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
                 $"No proposal {proposalId} exists for you. It may have expired or the assistant may have restarted; ask the assistant again."));
         }
 
-        return proposal.IsOpen(clock.GetUtcNow())
+        return proposal.IsOpen(clock.GetUtcNow()) && proposal.TryClaim()
             ? Result<Proposal>.Success(proposal)
             : Result<Proposal>.Failure(new RuleViolation(
                 RuleIds.Agent3,
                 ViolationKind.Conflict,
                 "This proposal is no longer open: it was already confirmed or dismissed, or it expired after 10 minutes. Ask the assistant again."));
+    }
+
+    /// <summary>
+    /// The write. When it throws (a dropped connection, a cancelled request), nothing was stored, so the claim is released and
+    /// the proposal stays Pending for a retry (assistant C5.4); the exception goes on unchanged to the 500 path. No note is queued.
+    /// </summary>
+    private async Task<Result<BookingView>> RunAsync(Actor actor, Proposal proposal, CancellationToken ct)
+    {
+        try
+        {
+            return await RunAsync(actor, proposal.Command, ct);
+        }
+        catch
+        {
+            proposal.ReleaseClaim();
+            throw;
+        }
     }
 
     private Task<Result<BookingView>> RunAsync(Actor actor, ProposedAction command, CancellationToken ct) => command switch

@@ -36,15 +36,19 @@ function pageLinks(current: number, last: number): (number | null)[] {
   return shown.flatMap((n, i) => (i > 0 && n - (shown[i - 1] ?? 0) > 1 ? [null, n] : [n]));
 }
 
-/** Whether `booking` is a room booking the member owns (as the one it is for or its booker) and that is Confirmed. */
+/** Whether the caller owns `booking`, as the one it is for or its booker (api-contract C8.6.1.1); an admin's list holds everyone's. */
+function isOwn(booking: Booking, userId: string | undefined): boolean {
+  return booking.bookedFor?.id === userId || booking.bookedBy?.id === userId;
+}
+
+/** Whether `booking` is a room booking the caller owns and that is Confirmed. */
 function isOwnConfirmedRoom(booking: Booking, userId: string | undefined): boolean {
-  const owns = booking.bookedFor?.id === userId || booking.bookedBy?.id === userId;
-  return owns && booking.kind === 'Booking' && booking.status === 'Active' && booking.resource.type === 'Room';
+  return isOwn(booking, userId) && booking.kind === 'Booking' && booking.status === 'Active' && booking.resource.type === 'Room';
 }
 
 /** The check-in region's row for `booking` at `now`, or null when it has nothing to say about it. */
 function checkInRowOf(booking: Booking, userId: string | undefined, now: number): CheckInRow | null {
-  if (booking.releasedAt) return { booking, state: 'released' };
+  if (booking.releasedAt) return isOwn(booking, userId) ? { booking, state: 'released' } : null;
   if (!isOwnConfirmedRoom(booking, userId)) return null;
   const start = Date.parse(booking.start);
   if (booking.checkedInAt) return Date.parse(booking.end) > now ? { booking, state: 'checked-in' } : null;

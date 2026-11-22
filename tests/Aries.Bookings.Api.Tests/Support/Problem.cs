@@ -31,6 +31,19 @@ public static class Problem
         return body;
     }
 
+    /// <summary>
+    /// The 500 api-contract C2.7 gives any unexpected failure: generic, a traceId, no ruleId, nothing of the exception
+    /// (no Npgsql name, no <c>57P01</c> from a terminated backend).
+    /// </summary>
+    public static async Task<JsonElement> AssertGenericServerErrorAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        var problem = await AssertAsync(response, HttpStatusCode.InternalServerError, ct);
+        Assert.False(Json.Has(problem, "ruleId"), $"An unexpected failure carries no ruleId (api-contract C2.7): {problem}.");
+        Assert.DoesNotContain("Npgsql", problem.GetRawText(), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("57P01", problem.GetRawText(), StringComparison.Ordinal);
+        return problem;
+    }
+
     /// <summary>Api-contract C2.8: the problem's <c>title</c> and <c>detail</c>, each exactly.</summary>
     public static void AssertWords(JsonElement problem, string title, string detail)
     {

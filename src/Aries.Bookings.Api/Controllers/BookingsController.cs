@@ -10,7 +10,6 @@ using Aries.Bookings.Domain.Resources;
 using Aries.Bookings.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace Aries.Bookings.Api.Controllers;
 
@@ -18,9 +17,6 @@ namespace Aries.Bookings.Api.Controllers;
 [Route("api/bookings")]
 public sealed class BookingsController(IBookingService bookings, HttpActorAccessor actors, TimeProvider clock) : ControllerBase
 {
-    private const int DefaultPageSize = 25;
-    private const int MaxPageSize = 100;
-
     [HttpGet]
     [ProducesResponseType<PageResponse<BookingResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
@@ -32,23 +28,34 @@ public sealed class BookingsController(IBookingService bookings, HttpActorAccess
         [FromQuery, AllowedValues(ResourceTypeCodes.Room, ResourceTypeCodes.Car, null)] string? type,
         [FromQuery] string? status,
         [FromQuery, AllowedValues(nameof(Domain.Bookings.BookingKind.Booking), nameof(Domain.Bookings.BookingKind.Block), null)] string? kind,
-        [FromQuery] DateOnly? from,
-        [FromQuery] DateOnly? to,
+        [FromQuery] string? from,
+        [FromQuery] string? to,
         [FromQuery, AllowedValues(BookingContractMapper.SortByStart, BookingContractMapper.SortByNewest, null)] string? sort,
         [FromQuery] bool startsAfterNow = false,
-        [FromQuery, Range(1, int.MaxValue)] int page = 1,
-        [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
+        [FromQuery, Range(1, PageLimits.MaxPage)] int page = 1,
+        [FromQuery, Range(1, PageLimits.MaxPageSize)] int pageSize = PageLimits.DefaultPageSize,
         CancellationToken ct = default)
     {
-        if (!BookingContractMapper.TryParseStatuses(status, out var statuses))
+        var fromDate = QueryDates.Read(ModelState, nameof(from), from, isRequired: false);
+        var toDate = QueryDates.Read(ModelState, nameof(to), to, isRequired: false);
+        if (toDate == DateOnly.MaxValue)
         {
-            var modelState = new ModelStateDictionary();
-            modelState.AddModelError(
-                nameof(status), $"status '{status}' is not a list of Active, Pending and Cancelled. Send them comma-separated, for example Active,Pending.");
-            return ValidationProblems.ForWireKeys(ControllerContext, modelState);
+            // 'to' is inclusive, so the day after the calendar's last day does not exist.
+            ModelState.AddModelError(nameof(to), $"'{to}' is the calendar's last day, so nothing can follow it. Send a 'to' before 9999-12-31.");
         }
 
-        var query = BookingContractMapper.ToQuery(resourceId, userId, type, statuses, kind, from, to, sort, page, pageSize, startsAfterNow);
+        if (!BookingContractMapper.TryParseStatuses(status, out var statuses))
+        {
+            ModelState.AddModelError(
+                nameof(status), $"status '{status}' is not a list of Active, Pending and Cancelled. Send them comma-separated, for example Active,Pending.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return ValidationProblems.ForWireKeys(ControllerContext, ModelState);
+        }
+
+        var query = BookingContractMapper.ToQuery(resourceId, userId, type, statuses, kind, fromDate, toDate, sort, page, pageSize, startsAfterNow);
         var result = await bookings.ListAsync(actors.Current, query, ct);
         return result.IsSuccess ? Ok(BookingContractMapper.ToResponse(result.Value)) : this.ToProblem(result.Violations);
     }

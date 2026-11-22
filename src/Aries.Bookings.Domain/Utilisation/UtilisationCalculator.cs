@@ -113,7 +113,7 @@ public static class UtilisationCalculator
             }
 
             var opens = OfficeTime.ToUtc(date, window.Opens);
-            var closes = window.Closes == TimeOnly.MinValue ? OfficeTime.StartOfDay(date.AddDays(1)) : OfficeTime.ToUtc(date, window.Closes);
+            var closes = window.Closes == TimeOnly.MinValue ? OfficeTime.StartOfNextDay(date) : OfficeTime.ToUtc(date, window.Closes);
             if (Clip(new Span(opens, closes), from, to) is { } span)
             {
                 spans.Add(span);

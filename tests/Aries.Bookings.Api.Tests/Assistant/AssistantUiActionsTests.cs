@@ -171,7 +171,7 @@ public sealed class AssistantUiActionsTests(AssistantApiFactory factory) : IClas
         factory.Model.Script(
             Turn.Call("resp_81_13", "call_81_13", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2027-06-15T10:00",
                 endLocal = "2027-06-15T11:30",
                 attendees = 4,

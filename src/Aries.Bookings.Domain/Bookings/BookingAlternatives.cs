@@ -69,7 +69,7 @@ public static class BookingAlternatives
 
         var day = OfficeTime.DateOf(start);
         var dayStart = OfficeTime.StartOfDay(day);
-        var dayEnd = OfficeTime.StartOfDay(day.AddDays(1));
+        var dayEnd = OfficeTime.StartOfNextDay(day);
         var slotCount = (int)((dayEnd - dayStart - length) / OfficeTime.Grid) + 1;
         return Enumerable.Range(0, Math.Max(slotCount, 0))
             .Select(step => dayStart + (step * OfficeTime.Grid))

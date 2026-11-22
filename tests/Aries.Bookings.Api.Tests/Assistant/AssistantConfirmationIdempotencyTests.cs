@@ -21,7 +21,7 @@ public sealed class AssistantConfirmationIdempotencyTests(AssistantApiFactory fa
         factory.Model.Script(
             Turn.Call($"resp_78_{n}_1", $"call_78_{n}_1", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2026-11-26T09:15",
                 endLocal = "2026-11-26T10:45",
                 attendees = 3,

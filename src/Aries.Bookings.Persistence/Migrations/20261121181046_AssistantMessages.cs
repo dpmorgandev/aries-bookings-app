@@ -47,6 +47,17 @@ namespace Aries.Bookings.Persistence.Migrations
                 table: "assistant_messages",
                 columns: new[] { "user_id", "created_at" });
 
+            migrationBuilder.Sql(string.Join("\n",
+                "INSERT INTO assistant_messages (id, user_id, conversation_id, text, created_at)",
+                "SELECT DISTINCT ON (entry.assistant_message_id)",
+                "       entry.assistant_message_id, entry.actor_user_id, entry.assistant_message_id,",
+                "       '(this message was not recorded)', entry.occurred_at",
+                "FROM audit_entries AS entry",
+                "WHERE entry.assistant_message_id IS NOT NULL",
+                "  AND entry.actor_user_id IS NOT NULL",
+                "  AND NOT EXISTS (SELECT 1 FROM assistant_messages AS message WHERE message.id = entry.assistant_message_id)",
+                "ORDER BY entry.assistant_message_id, entry.occurred_at;"));
+
             migrationBuilder.AddForeignKey(
                 name: "fk_audit_entries_assistant_message",
                 table: "audit_entries",

@@ -43,6 +43,18 @@ public sealed class Proposal
 
     public ProposalStatus Status { get; set; } = ProposalStatus.Pending;
 
+    private int claimed;
+
+    /// <summary>
+    /// AGENT-3: the one atomic step from open to being acted on. Exactly one confirmation or dismissal gets true, before
+    /// anything is written, so a second press, or a dismissal during the write, finds the proposal taken. The claim is
+    /// kept until the confirmation ends; a write that throws gives it back through <see cref="ReleaseClaim"/>.
+    /// </summary>
+    public bool TryClaim() => Interlocked.CompareExchange(ref claimed, 1, 0) == 0;
+
+    /// <summary>Only for the confirmation that holds the claim, when its write threw: nothing was written, so the proposal stays Pending and a retry may run it.</summary>
+    public void ReleaseClaim() => Volatile.Write(ref claimed, 0);
+
     /// <summary>Assistant C9: a proposal can be confirmed or dismissed only while pending and for 10 minutes.</summary>
     public bool IsOpen(DateTimeOffset now) => Status == ProposalStatus.Pending && now < ExpiresAt;
 }

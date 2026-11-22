@@ -56,7 +56,7 @@
     "parameters": {
       "type": "object",
       "properties": {
-        "resourceId": { "type": "string", "description": "The room's or car's id, from search_availability or find_resources." },
+        "resource": { "type": "string", "description": "The room or car: a ref from find_resources in this conversation (R1, R2, …), or its id from search_availability." },
         "startLocal": { "type": "string", "description": "The start in office time (Europe/London) as YYYY-MM-DDTHH:mm, on a quarter hour." },
         "endLocal": { "type": "string", "description": "The end in office time (Europe/London) as YYYY-MM-DDTHH:mm, after the start." },
         "attendees": { "type": "integer", "description": "How many people, 1 or more." },
@@ -73,7 +73,7 @@
           "description": "Catering for a room booking, or null for none."
         }
       },
-      "required": ["resourceId", "startLocal", "endLocal", "attendees", "title", "catering"],
+      "required": ["resource", "startLocal", "endLocal", "attendees", "title", "catering"],
       "additionalProperties": false
     }
   },

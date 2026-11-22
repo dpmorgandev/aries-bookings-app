@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { ActivityEntry, ActivityQuery, ActivityService, Channel, EntityType } from '../../../core/api/activity.service';
 import { Page } from '../../../core/api/page';
+import { Resource, ResourcesService } from '../../../core/api/resources.service';
 import { UsersService } from '../../../core/api/users.service';
 import { SessionStore, User } from '../../../core/auth/session.store';
 import { Pager, pagerOf } from '../../../core/format/pagination';
@@ -56,6 +57,7 @@ const offered = (choices: Choices, picked: string): Choices =>
 export class Activity {
   private readonly activity = inject(ActivityService);
   private readonly users = inject(UsersService);
+  private readonly resources = inject(ResourcesService);
   protected readonly me = inject(SessionStore).user;
   private loadNumber = 0;
 
@@ -98,6 +100,9 @@ export class Activity {
   protected readonly isFiltered = computed(() => this.recordId() !== '' || JSON.stringify(this.applied()) !== JSON.stringify(NO_FILTERS));
   protected readonly userOptions = signal<User[]>([]);
   protected readonly userProblem = signal<ApiProblem | null>(null);
+  /** The resources list from the session cache (UX-3), read when a link names one record, to name that record's chip. */
+  private readonly resourceList = signal<readonly Resource[]>([]);
+  protected readonly resourceProblem = signal<ApiProblem | null>(null);
 
   private readonly link = computed<Link>(() => ({
     userId: this.userId() ?? '', entityType: this.entityType() ?? '', entityId: this.entityId() ?? '',
@@ -128,6 +133,7 @@ export class Activity {
     this.recordId.set(link.entityId);
     this.pageNumber.set(1);
     this.load();
+    if (link.entityId !== '') this.loadResources();
   }
 
   protected load(): void {
@@ -164,6 +170,13 @@ export class Activity {
       ...(to ? { to } : {}),
       page: this.pageNumber(),
     };
+  }
+
+  private loadResources(): void {
+    this.resources.list().subscribe({
+      next: (page) => this.resourceList.set(page.items),
+      error: (problem: ApiProblem) => this.resourceProblem.set(problem),
+    });
   }
 
   private loadUsers(): void {
@@ -219,8 +232,18 @@ export class Activity {
       { key: 'Channel', value: channel },
       { key: 'From', value: from ? formatDate(from) : '' },
       { key: 'To', value: to ? formatDate(to) : '' },
-      { key: 'Record', value: this.recordId() ? (this.result()?.items[0]?.entityLabel ?? 'one record') : '' },
+      this.recordChip(),
     ];
     return chips.filter((chip) => chip.value !== '');
+  }
+
+  /** The record a link named: a resource by its name, from the cached list; any other record by the first listed
+   * entry's label, or "one record" when nothing is listed. */
+  private recordChip(): { key: string; value: string } {
+    const id = this.recordId();
+    if (id === '') return { key: 'Record', value: '' };
+    const resource = this.resourceList().find((candidate) => candidate.id === id);
+    if (resource) return { key: 'Resource:', value: resource.name };
+    return { key: 'Record', value: this.result()?.items[0]?.entityLabel ?? 'one record' };
   }
 }

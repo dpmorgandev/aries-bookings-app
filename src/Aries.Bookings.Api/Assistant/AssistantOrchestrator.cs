@@ -34,7 +34,7 @@ public sealed class AssistantOrchestrator(
 
         store.Touch(conversation);
         var notes = conversation.PendingNotes();
-        var context = new ToolContext(caller.ActorFor(recorded.Value), conversation.Id, new TurnEffects());
+        var context = new ToolContext(caller.ActorFor(recorded.Value), conversation, new TurnEffects());
         IReadOnlyList<ModelInput> inputs = [.. notes.Select(note => new DeveloperNote(note)), new UserText(text)];
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -46,7 +46,8 @@ public sealed class AssistantOrchestrator(
             conversation.Sent(notes.Count);
             var effects = context.Effects;
             return Result<AssistantTurnResponse>.Success(
-                new AssistantTurnResponse(conversation.Id, finished.Reply, effects.Proposals, effects.UiActions, effects.Citations));
+                new AssistantTurnResponse(
+                    conversation.Id, CitationMarkers.Only(finished.Reply, effects.Citations), effects.Proposals, effects.UiActions, effects.Citations));
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {

@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "bug3/1",
+  "node": "bug3",
+  "k": 1,
+  "rules": [
+    "AGENT-4",
+    "UTIL-4",
+    "A11Y-1"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g2 (gates.log line 2026-11-22T14:35:23Z, HEAD 33f0564), findings/1-evidence.md, 1-evidence/webtest.log, 1-evidence/web.json",
+  "what_failed": "Expected the web unit run (npx -y -p node@24 npm test -- --reporters=default --reporters=json) to pass 647 of 647, as it did at 14:26:49Z (green-web, 7fe1b82) and 14:33:33Z (refactor-web). It passed 640 and 7 tests failed with 'Test timed out in 5000ms'. They are in 7 spec files: app.routes.spec.ts:96 (10351 ms), shell.spec.ts:147 (6059 ms), assistant-panel.follow.spec.ts:208 (8244 ms), book.nudge-states.spec.ts:172 (10098 ms), admin-bookings.spec.ts:258 (8041 ms), booking.spec.ts:301 (5588 ms) and my-bookings.spec.ts:161 (8987 ms).",
+  "root_cause": "The cause is the machine, not bug3's web code or the tests. For about 11 s the vitest workers' own event loops were starved and could not run their timers. Six readings show this. (1) The timeouts fired late. A test that hangs on a promise that never settles, in a worker that is free, fails at about 5000 ms. These failed at 5588 to 10351 ms (web.json:1; webtest.log:55, :67, :74, :99, :121, :141, :217), so each worker's 5000 ms setTimeout ran up to 5.35 s late. (2) Three tests ran past the timeout and still passed: 'AUDIT-2 · a Member's read asks for no other user's entries' 6809 ms (webtest.log:188), 'UX-2 · the retire confirm…' 7875 ms (webtest.log:248) and 'UTIL-4 · seats used…' 7979 ms (webtest.log:244). A test can only pass after its timeout if the worker's thread did not run the timer callback when it was due, which means the worker was blocked or not scheduled. None of these three files was changed by bug3. (3) The same steps finish in milliseconds next door. my-bookings F6-5.2 runs the same answerTotals and settle as the failed F6-5.1 (my-bookings.spec.ts:151-159, :161, :182) and took 9 ms (webtest.log:68). The test after the failed nudge test took 61 ms (webtest.log:100). The routes before app.routes.spec.ts:96 took 43 to 75 ms (webtest.log:49-54). Many trivial tests in untouched files took about 1.0 to 1.1 s or about 2.1 to 2.6 s (for example time-field webtest.log:79-83, admin-users :86-91, ui-follow :28-30). (4) All the failures fall in one window. web.json:1 has about 20 spec files starting together between 1795358110322 and 1795358111265. The heavy files, failed and passed alike, end together between 1795358120472 and 1795358122811. The queued small files only start at 1795358121799 to 1795358122023. So one shared hold covered the run from about 14:35:10 to 14:35:22, whatever each test was doing. (5) The same code passed two minutes earlier. The refactor-web npm test at 14:33:33Z passed 647/647 (gates.log:64) on the uncommitted working tree that became 33f0564, because the refactor brief said 'Nothing staged or committed' (prompts/09-web-builder.md:26). green-web passed 647/647 at 7fe1b82 (gates.log:51). (6) The refactor added no timer and no new read. I had no shell to run git diff 1a35483..33f0564, so I read the one changed file at HEAD. assistant-chat.ts has no setTimeout, interval or retry. The Set (assistant-chat.ts:37) is a local, synchronous de-duplication (:148-155). The only reads are the existing status read (:57) and resources read (:160), and only the panel's flows use them. admin-bookings, my-bookings and booking.spec do not reach them. The test timeout is vitest's default 5000 ms, because angular.json:70-72 gives the unit-test builder no options; that is unchanged. The NG0406 'ApplicationRef has already been destroyed' on stderr (webtest.log:38-39) is the follow spec tearing down after its timeout. It is a result, not the cause. This is not the e2e key 'e2e-host-cross-process-stall-on-10s-grid-not-api-code' (bug2/5, F11/2). That cause is loopback HTTP held by a network filter on a 10 s grid. These tests make no network calls (HttpTestingController, app.routes.spec.ts:100-104), and no 10 s grid shows. What is still unknown: what loaded the host in that window. gates.log has no line for the 14:35:05 to 14:35:23 window other than this run, and the evidence has no process or CPU sample. Possible sources are a leftover gate process from an earlier run, Docker or WSL, or a scan, but none is proven.",
+  "root_cause_kind": "environment",
+  "root_cause_key": "web-unit-run-host-cpu-starvation-late-timers-not-web-code",
+  "layer": "tests",
+  "files": [
+    "docs/trace/bug3/findings/1-evidence/web.json:1",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:55",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:67",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:68",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:99",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:188",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:244",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:248",
+    "docs/trace/bug3/findings/1-evidence/webtest.log:38",
+    "docs/trace/bug3/gates.log:51",
+    "docs/trace/bug3/gates.log:64",
+    "docs/trace/bug3/gates.log:72",
+    "docs/trace/bug3/prompts/09-web-builder.md:26",
+    "src/Aries.Bookings.Web/src/app/features/assistant/assistant-chat.ts:37",
+    "src/Aries.Bookings.Web/src/app/features/assistant/assistant-chat.ts:148",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:161",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.spec.ts:182",
+    "src/Aries.Bookings.Web/src/app/app.routes.spec.ts:96",
+    "src/Aries.Bookings.Web/angular.json:70"
+  ],
+  "proposed_fix": "Do not change bug3's web code or the specs. Do not raise testTimeout, add retries or mark the seven tests flaky. The timeouts came from a starved host, and a longer limit would only hide the next stall. Step 1 (orchestrator, before the rerun): list the running processes on the host. Look for a leftover node, dotnet or test-runner process from an earlier gate, and for Docker or WSL or a scan using CPU. Stop any leftover process tree. Step 2: rerun g2's web command at HEAD 33f0564, unchanged, with nothing else running. Do this three times. Keep each web.json and compare the per-test durations with this run's. Step 3, only if a quiet host still shows a passing test over 5000 ms, or a failure later than 5000 ms: the cause has moved to oversubscription inside the run. About 20 jsdom workers start at once (web.json:1). Open a new finding with that evidence to cap the unit-test builder's workers in angular.json. Do not change it now, because the same settings passed 647/647 twice that day. Step 4 (evidence): in later g2 runs, save a process and CPU snapshot with the web.json when the web run fails, so a host stall can be named and not only inferred.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-1.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "HEAD 33f0564 on the host, with no leftover gate process and no other heavy process running",
+      "when": "g2's web command (npx -y -p node@24 npm test -- --reporters=default --reporters=json --output-file=../../artifacts/test-results/web.json) runs three times in a row",
+      "then": "each run passes 647 of 647. No test in web.json has a duration over 5000 ms. 'A11Y-1 · F6-5.1 · with 6 upcoming and 111 past, two pagers…', 'UTIL-4 · a failed nudge read, then a 409 BOOK-1…' and 'AGENT-4 · in the signed proposal state's data, exactly one [data-region=\"proposal\"]…' each take under 1000 ms",
+      "testable": false,
+      "untestable_reason": "The cause is CPU starvation on the host during the run, outside the repo. Only reruns of the gate on David's machine can show it is gone, not a failing test a tester can write against HEAD."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "web",
+    "vitest",
+    "environment",
+    "windows-host",
+    "cpu-starvation",
+    "timeout",
+    "flaky",
+    "parallel-workers",
+    "evidence"
+  ],
+  "lesson": "When unit tests time out later than their limit, or pass after it, treat it as a starved host: compare each test with the next test's time and with the same code's last green run before you suspect the code, and never raise the timeout to hide it."
+}

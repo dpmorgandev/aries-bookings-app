@@ -239,20 +239,47 @@ public sealed class BookingService(
 
     /// <summary>
     /// CON-8 (Q14, architecture C7): begin the transaction, lock the for user's row, then run the use case, which counts
-    /// their bookings only now. Whatever the use case refuses, the lock is let go at once.
+    /// their bookings only now. However the use case ends, a refusal or an exception (a cancelled request included),
+    /// the transaction and the lock are let go at once.
     /// </summary>
     private async Task<Result<BookingView>> UnderUserLockAsync(
         Writing writing, Func<Writing, CancellationToken, Task<Result<BookingView>>> useCase, CancellationToken ct)
     {
-        await unitOfWork.BeginAsync(ct);
-        await users.LockAsync(writing.ForUser.Id, ct);
-        var result = await useCase(writing, ct);
+        Result<BookingView> result;
+        try
+        {
+            await unitOfWork.BeginAsync(ct);
+            await users.LockAsync(writing.ForUser.Id, ct);
+            result = await useCase(writing, ct);
+        }
+        catch
+        {
+            await RollbackAfterFailureAsync();
+            throw;
+        }
+
         if (!result.IsSuccess)
         {
             await unitOfWork.RollbackAsync(ct);
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// The request's token may be the one that fired, so the rollback ignores it. A rollback that fails (the connection is
+    /// gone) must not hide the exception being rethrown, which is the one architecture C10 answers 500 for.
+    /// </summary>
+    private async Task RollbackAfterFailureAsync()
+    {
+        try
+        {
+            await unitOfWork.RollbackAsync(CancellationToken.None);
+        }
+        catch (Exception)
+        {
+            // Deliberately dropped: the caller rethrows the original failure, and the transaction is already unusable.
+        }
     }
 
     /// <summary>What a create or change does once its own checks are done: <see cref="BookingWrites.CommitAsync"/> saves, <see cref="BookingWrites.PreviewAsync"/> only answers.</summary>
