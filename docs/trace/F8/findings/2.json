@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "id": "F8/2",
+  "node": "F8",
+  "k": 2,
+  "rules": [
+    "BOOK-7"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "Expected: the BOOK-7 auto-release job runs once a minute and each run decides again (api-contract C8.6.1.3), so one failed run is followed by the next. What happened: an exception thrown during a release run escapes BookingReleaseService.ExecuteAsync. The host's default BackgroundServiceExceptionBehavior.StopHost then stops the whole API, and the job never runs again. No test covers a run that throws, the stale-xmin branch of BookingAttendance.ReleaseDueAsync, or the job's warning log.",
+  "root_cause": "Confirmed in the code. src/Aries.Bookings.Api/Background/BookingReleaseService.cs:18-21 awaits ReleaseDueAsync inside the PeriodicTimer loop with no try/catch. Anything thrown at :27 (a dropped Npgsql connection, any save error that is not a concurrency conflict, or a catering failure from src/Aries.Bookings.Services/BookingAttendance.cs:71) leaves the while loop and faults ExecuteAsync. src/Aries.Bookings.Api/Program.cs:35 registers the service with no HostOptions anywhere in src/, so the host uses the default StopHost and stops. BookingAttendance.cs:98-108 turns only ConflictReason.Concurrency into a false return, and :75-80 turns that into a BOOK-7 Conflict result, which the job logs at BookingReleaseService.cs:30. Every other exception escapes. The tests have no case for any of this. tests/Aries.Bookings.Api.Tests/Bookings/AutoReleaseEndpointTests.cs:62-80 and every fact in it only advance the clock and wait for a successful release. tests/Aries.Bookings.Services.Tests/Bookings/BookingServiceReleaseTests.cs:90-226 has no case where the save fails, even though tests/Aries.Bookings.Services.Tests/Fakes/FakeUnitOfWork.cs:30 already offers FailSaveWith. The gap starts in the brief. docs/trace/F8/prompts/01-api-tester.md:40-47 lists every release case the tester must write, and all of them are successes or rows left untouched: no run that throws, no stale save, no next run after a failure. docs/trace/F8/prompts/05-api-builder.md:35-37 describes the hosted service (TimeProvider, every minute, first run one interval after start, a new scope each run, ReleaseDueAsync(Actor.System)) but never says that one run's failure must be caught and logged so the loop goes on. The orchestrator raised 'what happens when a run throws' only at review (docs/trace/F8/prompts/12-reviewer.md:26-27), after red and green had been written without it. The contract does cover this: C8.6.1.3 (docs/contracts/api-contract.md:258) says the job 'runs once a minute', and a job that stops the host does not. So the fix tightens the rule and needs no spec change. The tester and builder followed briefs that left the failing-run case out.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "hosted-release-job-run-failure-not-isolated-or-briefed",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Background/BookingReleaseService.cs:18",
+    "src/Aries.Bookings.Api/Background/BookingReleaseService.cs:20",
+    "src/Aries.Bookings.Api/Background/BookingReleaseService.cs:30",
+    "src/Aries.Bookings.Api/Program.cs:35",
+    "src/Aries.Bookings.Services/BookingAttendance.cs:75",
+    "src/Aries.Bookings.Services/BookingAttendance.cs:105",
+    "tests/Aries.Bookings.Api.Tests/Bookings/AutoReleaseEndpointTests.cs:62",
+    "tests/Aries.Bookings.Services.Tests/Bookings/BookingServiceReleaseTests.cs:90",
+    "tests/Aries.Bookings.Services.Tests/Fakes/FakeUnitOfWork.cs:30",
+    "tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs:71",
+    "docs/trace/F8/prompts/01-api-tester.md:42",
+    "docs/trace/F8/prompts/05-api-builder.md:35"
+  ],
+  "proposed_fix": "Tester (API side): add the failing-run cases below. Api.Tests: an ApiFactory subclass uses the ConfigureExtraTestServices hook (ApiFactory.cs:71) to wrap IBookingService. The wrapper can throw on the first ReleaseDueAsync call, or return a BOOK-7 Conflict on it, and passes every later call to the real service. It also adds a small capturing ILoggerProvider, so no new package is needed. Services.Tests: a release run whose save fails with PersistenceConflictException(ConflictReason.Concurrency) through FakeUnitOfWork.FailSaveWith, then a second run with the failure cleared. Builder (API side): in BookingReleaseService, isolate each run. Catch any exception from one run, log it at Error with the exception and with nothing secret in the message (architecture redaction), and let the timer loop go on to the next tick. The cancellation from stoppingToken still ends the loop normally, is not logged as an error, and does not keep the loop alive after shutdown. Keep the BOOK-7 Conflict warning at :30 as it is. Do not rely on changing HostOptions.BackgroundServiceExceptionBehavior to Ignore: that would leave the faulted job dead with the host still up, and the job would still never run again. Orchestrator: future briefs carry the brief_fix below.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F8-2.1",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "An Api.Tests factory whose IBookingService is wrapped so the first ReleaseDueAsync call throws InvalidOperationException (standing in for a dropped database connection) and every later call goes to the real service. A Confirmed room Booking of the test's own, 1 hour long, starts at the next quarter-hour on the app's FakeTimeProvider (e.g. 10:00-11:00 London), with checked_in_at null.",
+      "when": "The clock moves to start + 16 min (10:16, the first run, which throws), then one more minute to start + 17 min (10:17, the next run).",
+      "then": "The host is still running: GET /health is 200 and IHostApplicationLifetime.ApplicationStopping has not fired. Within 10 s the booking's stored status is Released, GET /api/bookings/{id} shows status Cancelled with releasedAt = start + 17 min, and exactly one booking.released entry exists for it. On current HEAD the first run's exception stops the host, so this fails.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-2.2",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The same throwing-first-run factory as F8-2.1, with a capturing logger provider registered.",
+      "when": "The first run throws at start + 16 min.",
+      "then": "Exactly one Error-level entry is logged under the BookingReleaseService category, carrying the thrown exception. Its message contains no connection string, signing key or token. No booking was released by that run (status still Confirmed, no booking.released entry) until the next run.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-2.3",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "In Services.Tests, two Confirmed room Bookings, each 10:00-11:00 London tomorrow and not checked in, one with an open catering order. FakeUnitOfWork.FailSaveWith is set to a PersistenceConflictException with ConflictReason.Concurrency (a stale xmin).",
+      "when": "IBookingService.ReleaseDueAsync(Actor.System) runs at 10:16 London.",
+      "then": "The result is a failure with a single violation, ruleId BOOK-7, kind Conflict. Nothing is committed: both bookings stay Confirmed, no booking.released entry exists, and the catering order stays open. When FailSaveWith is cleared and the run repeats at 10:17, both bookings are Released, each has one booking.released entry on channel System with no actor, and the order is cancelled.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-2.4",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "An Api.Tests factory whose IBookingService wrapper makes the first ReleaseDueAsync call return a failure with ruleId BOOK-7, kind Conflict (the stale-save refusal), and every later call goes to the real service, with a capturing logger provider. A due Confirmed room Booking of the test's own, as in F8-2.1.",
+      "when": "The clock reaches start + 16 min, then start + 17 min.",
+      "then": "One Warning-level entry under the BookingReleaseService category names BOOK-7, no Error-level entry is logged for that run, the host stays up, and the booking is Released with releasedAt = start + 17 min.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-2.5",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "An Api.Tests factory that has started its host, with the release job waiting for its next tick and a capturing logger provider.",
+      "when": "The factory is disposed, so the host stops and stoppingToken is cancelled.",
+      "then": "The host stops within 5 s and no Error-level entry is logged under the BookingReleaseService category, so the per-run catch does not treat shutdown as a failed run or keep the loop going.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F8/prompts/01-api-tester.md",
+    "what_was_missing": "The red brief (01, lines 40-47) listed only success cases and rows left untouched for the release job. It did not ask for a run that throws followed by a next run that still releases, for the stale-xmin save (ConflictReason.Concurrency through FakeUnitOfWork.FailSaveWith) followed by a clean run, for the logs of those runs, or for a clean shutdown. The green brief (docs/trace/F8/prompts/05-api-builder.md, lines 35-37) described the hosted service without saying that each run's failure must be caught and logged so the loop goes on and the host never stops (the default BackgroundServiceExceptionBehavior is StopHost). The point was raised only in the reviewer brief (12, lines 26-27), after red and green were already written."
+  },
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "services",
+    "hosted-service",
+    "background-job",
+    "book-7",
+    "error-path",
+    "concurrency",
+    "logging",
+    "failing-path-test"
+  ],
+  "lesson": "In every red and green brief for a hosted or timed job, ask for a run that throws and a run whose save is stale, each followed by a next run that still works, and tell the builder to catch and log each run so one failure never stops the host."
+}

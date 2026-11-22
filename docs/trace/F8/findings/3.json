@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "id": "F8/3",
+  "node": "F8",
+  "k": 3,
+  "rules": [
+    "BOOK-7",
+    "BOOK-8"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R2",
+  "what_failed": "api-contract C2.8 pins exact words for each BOOK-7 check-in problem and for the invite's 403 BOOK-4 {verb}. The expected .NET tests would assert each title and detail exactly. Instead, no .NET test compares any of those words. The 422 helper only checks that the detail is not empty. One test only checks that four details differ. The 403 and 409 tests only check status, ruleId, type and that some title exists. A wrong title, a UTC HH:mm instead of a London one, or a wrong {verb} would pass all gates. Only the web mocks hold these words.",
+  "root_cause": "The words were signed after the API red step, and no API tester was ever briefed on them. The packet log (docs/trace/F8/packet-1.md:220 then :198) shows the order: red api f1e5972 was committed first, and the C2.8 check-in rows landed later in 3b9f505 'spec(F8): C2.8 check-in problem words' (David 2026-11-22, api-contract.md:83-88, and the {verb} 'download the invite for' at api-contract.md:66). When the api-tester was briefed (docs/trace/F8/prompts/01-api-tester.md:42-43), the only words in the contract were C8.6.1.2's 'its detail saying which in plain words' (api-contract.md:256-257). So the brief asked only for each 422 BOOK-7 case 'all application/problem+json with ruleId', and the tester's distinct-details check (CheckInEndpointTests.cs:292) matched the contract of that moment. After 3b9f505 the orchestrator sent the web-tester a follow-up to move its mocks to the C2.8 words (prompts/04-web-tester.md:15-17, 27-28). It wrote no matching API-tester follow-up. Instead it gave the words straight to the api-builder as acceptance, 'word for word' (prompts/05-api-builder.md:19-21), and green was judged only on the red tests at f1e5972 (05-api-builder.md:15). So the tests at HEAD pin nothing. AssertRefused422Async (tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:54-62) checks only that the detail is not blank (:58). The 409 test (:172) and the 403 tests (:129, :145) call Problem.AssertRuleAsync, which checks only that the title is not blank (tests/Aries.Bookings.Api.Tests/Support/Problem.cs:30). The invite 403 test does the same (tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs:263). Problem.AssertWords (Problem.cs:35) and AssertSingleViolation (Problem.cs:45) are used in no F8 test. Every class runs on TestClock.Now = Tue 24/11/2026 09:00Z, a GMT date (tests/Aries.Bookings.Api.Tests/Support/TestClock.cs:6), so London and UTC HH:mm are identical and a UTC {at}/{opens}/{closes} cannot fail. The production words do exist (src/Aries.Bookings.Domain/Bookings/Booking.cs:315-316, 334-335, 342-343; src/Aries.Bookings.Services/BookingAttendance.cs:41, 85), but nothing proves them. This is a different cause from F5's problem-word keys: there the contract or the parsing was wrong; here the contract is right and the API tester was never briefed on it.",
+  "root_cause_kind": "brief",
+  "root_cause_key": "signed-problem-words-added-after-red-api-never-briefed-to-api-tester",
+  "layer": "tests",
+  "files": [
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:54",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:58",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:129",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:145",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:172",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs:292",
+    "tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs:263",
+    "tests/Aries.Bookings.Api.Tests/Support/Problem.cs:30",
+    "tests/Aries.Bookings.Api.Tests/Support/Problem.cs:35",
+    "tests/Aries.Bookings.Api.Tests/Support/TestClock.cs:6",
+    "docs/contracts/api-contract.md:66",
+    "docs/contracts/api-contract.md:83",
+    "docs/contracts/api-contract.md:88",
+    "docs/trace/F8/prompts/01-api-tester.md:42",
+    "docs/trace/F8/prompts/05-api-builder.md:19",
+    "docs/trace/F8/prompts/04-web-tester.md:15"
+  ],
+  "proposed_fix": "Send the API tester a red brief that names the C2.8 check-in rows (api-contract.md:83-88) and the 403 BOOK-4 {verb} row (api-contract.md:66), and asks for every title and detail to be compared exactly with Problem.AssertWords, or Problem.AssertSingleViolation for the 422s. In CheckInEndpointTests, have the 422 helper take the expected title and detail and assert them exactly, with violations[] holding BOOK-7 and that same detail. Give each existing refusal test (too early, too late, car, pending, cancelled, released, block) and the 409 and both 403 tests their C2.8 words, using the test's own resource names and London HH:mm. Add a rejected booking for the not-Confirmed row. In CalendarInviteEndpointTests, assert the invite 403's exact title and detail with the verb 'download the invite for'. Add one check-in test class with its own factory whose clock is set to a BST instant, so London HH:mm differs from UTC. Its too-early, too-late and second-check-in details must show the BST times. Production code should already pass. If any assertion fails, the builder fixes the words in Booking.cs or BookingAttendance.cs, not the test.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F8-3.1",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The app clock is at Tue 24/11/2026 09:00 London (GMT, 09:00Z). A member owns a Confirmed booking on room 'Fir' starting 09:15 London, already checked in at 08:50 London (08:50Z).",
+      "when": "The member sends POST /api/bookings/{id}/check-in",
+      "then": "409, application/problem+json, ruleId BOOK-7, type /problems/book-7, title exactly 'Already checked in', detail exactly 'You checked in to Fir at 08:50, so nothing changed.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.2",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The app clock is at Tue 24/11/2026 09:00 London (GMT). A member owns a Confirmed booking on room 'Ginkgo' starting 09:30 London.",
+      "when": "The member checks in",
+      "then": "422 BOOK-7, title exactly 'Check-in not open yet', top-level detail and the single violations[] entry (BOOK-7) both exactly 'Check-in for Ginkgo opens at 09:15, 15 min before the start. Check in from then.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.3",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The app clock is at Tue 24/11/2026 09:00 London (GMT). A member owns a Confirmed, unchecked booking on room 'Hawthorn' starting 08:30 London, and the release job has not run.",
+      "when": "The member checks in",
+      "then": "422 BOOK-7, title exactly 'Check-in closed', top-level detail and the single violation's detail exactly 'Check-in for Hawthorn closed at 08:45, 15 min after the start. Book it again if you still need it.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.4",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "A member owns a booking on the car 'Test Runabout' starting 09:15 London on 24/11/2026, with the clock at 09:00",
+      "when": "The member checks in",
+      "then": "422 BOOK-7, title exactly 'Rule not met', detail and the single violation's detail exactly 'Test Runabout is a car, and only room bookings are checked in. Nothing to do.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.5",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "Four room bookings owned by the member, each starting 09:15 London on 24/11/2026 (clock 09:00): one Pending, one Cancelled, one Rejected, one Released. Also an admin's Block on a room starting 09:15.",
+      "when": "The owner (the admin, for the Block) checks in to each",
+      "then": "Each is 422 BOOK-7 with title exactly 'Rule not met'. The details are exactly 'This booking is pending, so it can't be checked in. Only a confirmed booking can.', then the same sentence with 'cancelled', 'rejected' and 'released', and for the Block 'This booking is a block, so it can't be checked in. Only a confirmed booking can.' Each has violations[] equal to [BOOK-7] with that same detail.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.6",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "A Confirmed room booking starting 09:15 London on 24/11/2026 whose for user and booker are another member",
+      "when": "The signed-in member checks in to it, and separately an admin who is neither for user nor booker checks in to it",
+      "then": "Both are 403 BOOK-4, title exactly 'Not allowed', detail exactly 'This booking belongs to someone else, so only its booker can check in to it.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.7",
+      "rule_id": "BOOK-8",
+      "effect": "tightens",
+      "given": "A Confirmed room booking owned by another member",
+      "when": "The signed-in member sends GET /api/bookings/{id}/calendar-invite",
+      "then": "403 BOOK-4, application/problem+json, title exactly 'Not allowed', detail exactly 'This booking belongs to someone else, so only its booker or an admin can download the invite for it. Sign in as the booker, or as an Admin.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.8",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "A test class whose own factory clock is set to Tue 15/06/2027 08:00Z (09:00 London, BST). A member owns a Confirmed booking on room 'Quince' starting 08:30Z (09:30 BST).",
+      "when": "The member checks in",
+      "then": "422 BOOK-7, title 'Check-in not open yet', detail exactly 'Check-in for Quince opens at 09:15, 15 min before the start. Check in from then.' The detail says 09:15, not the UTC 08:15.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.9",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The same BST clock, Tue 15/06/2027 08:00Z (09:00 BST). A member owns a Confirmed, unchecked booking on room 'Rowan' starting 07:30Z (08:30 BST), and the release job has not run.",
+      "when": "The member checks in",
+      "then": "422 BOOK-7, title 'Check-in closed', detail exactly 'Check-in for Rowan closed at 08:45, 15 min after the start. Book it again if you still need it.' The detail says 08:45, not the UTC 07:45.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-3.10",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "The same BST clock, Tue 15/06/2027 08:00Z. A member owns a Confirmed booking on room 'Sorrel' starting 08:15Z (09:15 BST), already checked in at 07:50Z (08:50 BST).",
+      "when": "The member checks in again",
+      "then": "409 BOOK-7, title 'Already checked in', detail exactly 'You checked in to Sorrel at 08:50, so nothing changed.' The detail says 08:50, not the UTC 07:50.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": {
+    "prompt_file": "docs/trace/F8/prompts/01-api-tester.md",
+    "what_was_missing": "C2.8's check-in rows and the 'download the invite for' verb were signed in 3b9f505, after red api f1e5972. The orchestrator then wrote a follow-up for the web-tester (04-web-tester.md) but none for the api-tester. It put the words only in the api-builder's acceptance (05-api-builder.md:19-21), while green was judged on the red tests alone. The missing follow-up red brief should have named api-contract C2.8 rows 83-88 and the BOOK-4 {verb} row 66. It should have asked for an exact title and detail check (Problem.AssertWords / AssertSingleViolation) on every 409, 422 and 403 check-in test and on the invite's 403, and for a BST-dated case so that London HH:mm differs from UTC."
+  },
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "api",
+    "problem-words",
+    "c2-8",
+    "book-7",
+    "book-8",
+    "london-time",
+    "bst",
+    "brief"
+  ],
+  "lesson": "When a C2.8 words row is signed after a red step, re-brief that side's tester to assert each title and detail exactly with Problem.AssertWords, with a BST date for any London HH:mm, before the builder is dispatched."
+}
