@@ -41,6 +41,18 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
         return problem;
     }
 
+    /// <summary>
+    /// As <see cref="AssertRulesAsync"/>, but each rule once: how many BOOK-2 lines 01/01/0001 earns depends on the
+    /// host's zone data. Linux (IANA) gives London in year 1 its local mean time, −00:01:15, so 01:00Z falls off the
+    /// 15-minute grid and adds a BOOK-2 line; Windows has no such offset. The rules broken, and their order, are the
+    /// same everywhere.
+    /// </summary>
+    private static async Task AssertRuleSetAsync(HttpResponseMessage response, params string[] ruleIds)
+    {
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, ruleIds[0], Ct);
+        Assert.Equal(ruleIds, Problem.ViolationRuleIds(problem).Distinct());
+    }
+
     [Fact]
     [Trait("Rule", "API-3")]
     [Trait("Rule", "BOOK-2")]
@@ -52,7 +64,7 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PostAsync(member.Client, "/api/bookings", BookingApi.CreateBody(room.Id, FirstInstant, FirstHourEnd), Ct);
 
-        await AssertRulesAsync(response, "CON-4", "BOOK-2");
+        await AssertRuleSetAsync(response, "CON-4", "BOOK-2");
         Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, room.Id, Ct));
     }
 
@@ -86,7 +98,7 @@ public sealed class ExtremeInstantBookingTests(ApiFactory factory) : IClassFixtu
 
         var response = await Http.PutAsync(member.Client, $"/api/bookings/{mine.Id}", BookingApi.ChangeBody(FirstInstant, FirstHourEnd), Ct);
 
-        await AssertRulesAsync(response, "CON-4", "BOOK-2");
+        await AssertRuleSetAsync(response, "CON-4", "BOOK-2");
         await BookingReadBack.AssertBookingAsync(member.Client, KeptSlot(mine, room, member), Ct);
     }
 
