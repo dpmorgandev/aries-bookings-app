@@ -7,7 +7,7 @@
     "A11Y-1",
     "AGENT-1"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g4",
   "what_failed": "Expected: at 1440 × 540, with the assistant panel open, no message sent and the page at scrollY 0, the Send message button lies wholly inside the viewport (bottom edge 540 or less). Got: its bottom edge is at 573, 33 px below the fold (journeys/assistant-composer.spec.ts:63, called from :73 and :96). The message box above it passed, because its bottom is about 533. The 390 × 844 test (:103) and the other 371 tests passed.",
