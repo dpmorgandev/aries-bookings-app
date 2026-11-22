@@ -150,7 +150,7 @@ alternatives are worth offering.
    | 409 BOOK-4, `POST /api/bookings/{id}/cancellation` twice | `Booking already cancelled` | `This booking was already cancelled, so nothing changed.` (fixture `already-cancelled-409`) |
    | 409 RES-5, `PUT /api/bookings/{id}` on a block | `Conflict` | `This is a block on {resource}, so it can't be changed. Cancel the block to lift it, then add a new block for the new period.` (F4/8) |
    | 422 BOOK-4, an admin cancels another's booking without a reason | `Rule not met` | `A reason is needed to cancel someone else's booking. Add the reason and try again.` |
-   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change` or `cancel`) |
+   | 403 BOOK-4, another user's booking (get, change, cancel) | `Not allowed` | `This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.` ({verb} = `view`, `change`, `cancel` or `download the invite for`) |
    | 422 BOOK-2, one violation each | `Rule not met` | `The start {at} has already passed. Choose a start from now on.` · `The booking ends at {end}, which is not after its start at {start}. Choose an end after the start.` (a block: `The block ends at …`) · `The start {at} is not on the 15-minute grid. Choose a start at :00, :15, :30 or :45.` · the same for `The end {at}` ({at} = London `24/11/2026 14:10`) |
    | 422 RES-2, a booking or block on a retired resource | `Rule not met` | `{name} is retired, so it can't be booked. Pick a resource that is still active.` |
    | 422 RES-1 attributes, one violation each | `Rule not met` | `A {type} needs at least 1 seat; none was given.` or `…; {seats} was given.`, then ` Give its seats as a whole number of 1 or more.` · `A {type} has no seats, but {seats} was given. Remove the seats.` · `A {type} has no features, but {features} was given. Remove the features.` · `A {type} needs a plate. Give its number plate.` · `A {type} has no plate, but "{plate}" was given. Remove the plate.` |
@@ -167,6 +167,12 @@ alternatives are worth offering.
    | 409 CON-9, approval or rejection of a booking that is not pending | `Conflict` | `This booking is {status}, so it can't be approved or rejected. Only a pending booking can.` |
    | 409 RES-4, `POST /api/catering-items/{id}/retirement` twice | `Conflict` | `{item} is already retired, so nothing changed.` |
    | CON-11 preview violations | — | the same rows' details, with the proposed values. A single violation's top-level `detail` is its own message (C2.4); fixture `car-422`'s "1 rule failed." is a known difference. Fixture `overflow`'s BOOK-2 "ends on another day" has no rule behind it and is dropped from that state |
+   | 409 BOOK-7, `POST /api/bookings/{id}/check-in` twice (F8, David 2026-11-22) | `Already checked in` | `You checked in to {resource} at {at}, so nothing changed.` ({at} = `checkedInAt` in London time, HH:mm) |
+   | 422 BOOK-7, check-in too early | `Check-in not open yet` | `Check-in for {resource} opens at {opens}, 15 min before the start. Check in from then.` ({opens} = start − 15 min, London HH:mm) |
+   | 422 BOOK-7, check-in too late | `Check-in closed` | `Check-in for {resource} closed at {closes}, 15 min after the start. Book it again if you still need it.` ({closes} = start + 15 min, London HH:mm) |
+   | 422 BOOK-7, check-in on a car | `Rule not met` | `{resource} is a car, and only room bookings are checked in. Nothing to do.` |
+   | 422 BOOK-7, check-in on a booking that is not Confirmed | `Rule not met` | `This booking is {status}, so it can't be checked in. Only a confirmed booking can.` ({status} = `pending`, `cancelled`, `rejected` or `released`; a Block is the same row with `a block` for `{status}`) |
+   | 403 BOOK-4, check-in on another user's booking | `Not allowed` | `This booking belongs to someone else, so only its booker can check in to it.` |
 
 **409 example** (BOOK-1):
 ```json
