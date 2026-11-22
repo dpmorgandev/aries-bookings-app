@@ -124,3 +124,16 @@
 2026-11-22T18:37:17Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  374 passed (3.6m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.17 GB ) · exit 0 · HEAD 4375069
 2026-11-22T18:37:20Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 4375069
 2026-11-22T18:43:49Z · review r2 · reviewer PASS (P2 R1-R3) · security PASS (P2 S1) · patch-id d4da00cb54d1a434db4cb14b2b1deba8323559e9 · exit 0 · HEAD 160f168
+2026-11-22T18:44:41Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 141fbb4
+2026-11-22T18:44:57Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:03Z · g1 · npm run lint (node@24) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:10Z · g1 · npm run build (node@24) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:13Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:15Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:18Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:33Z · g2 · npm test -- --reporters=json (node@24) ( Tests  649 passed (649) ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:58Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 802  failed: 0  succeeded: 801  skipped: 1 ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:45:58Z · g4 · C: free before the run · 27.17 GB · HEAD 141fbb4
+2026-11-22T18:50:06Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  374 passed (3.5m) · ENOSPC lines 0 · run folder 3.7M · C: free after 27.16 GB ) · exit 0 · HEAD 141fbb4
+2026-11-22T18:50:10Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 141fbb4
+2026-11-22T19:10:50Z · qa g5 · node scripts/test-ratchet.mjs artifacts/test-results (with e2e.json) · exit 0 · HEAD 141fbb4
