@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "id": "bug3/7",
+  "node": "bug3",
+  "k": 7,
+  "rules": [
+    "BOOK-7"
+  ],
+  "status": "fixed",
+  "source": "reviewer",
+  "source_ref": "R2",
+  "what_failed": "Expected: the my-bookings check-in region lists only the caller's own room bookings that were released, or are open for check-in, in the last day (build.dag.yaml:404). What happened: the region lists the caller's released bookings of any age. No code limits their age (my-bookings.ts:51) and no test pins a limit. Only the owner check is tested.",
+  "root_cause": "No contract or signed screen defines 'the last day', so it cannot be tested yet. The signed screen also contradicts every reading of it. Here is the evidence. api-contract C8.6.1 (docs/contracts/api-contract.md:251-269) defines the check-in window, auto-release and Booking.releasedAt, but says nothing about how long a release stays in the check-in region. The my-bookings screen.json:68-80 signs the check-in region for the states ready, busy and released, with no age rule. The signed released state (docs/design/screens/my-bookings/released.html:203) shows in the check-in region 'Thames · Fri 20/11/2026 · 10:15–12:15. Released 10:30'. That is seed 770, released 2026-11-20T10:30Z (src/Aries.Bookings.Persistence/Seed/SeedBookingData.g.cs:783). The e2e app runs at Clock:FixedNow=2026-11-23T10:00:00Z (docs/contracts/e2e.md:44), and the unit spec uses the same now (my-bookings.check-in.spec.ts:53). So the signed release is about 71.5 h old at the design now. Two tests pin that row in the region: tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts:269 and src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.check-in.spec.ts:315. Both readings the task names would remove it: '24 h from the release instant' keeps only releases after 22/11 10:00Z, and 'the London calendar day' keeps only 23/11. Either one would empty the signed released state and break the two pinned tests, which this node may not weaken (brief 03 line 21). The code at my-bookings.ts:51 is therefore not wrong against any signed artefact. The acceptance line at build.dag.yaml:404 adds a limit that the screens and contracts don't define and the signed state contradicts. This is a spec gap for David, not a choice for a builder. Also: brief 03 (docs/trace/bug3/prompts/03-web-tester.md:57-58) told the tester, when neither source defines 'recent', to test only the owner check and note the gap. It should have stopped for David before red, as lesson F6/7 in the same brief says (line 81). So the gap went through red, green and review without a ruling.",
+  "root_cause_kind": "spec",
+  "root_cause_key": "check-in-region-released-age-undefined-conflicts-signed-released-state",
+  "layer": "web",
+  "files": [
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts:51",
+    "docs/contracts/api-contract.md:251",
+    "docs/contracts/api-contract.md:269",
+    "docs/design/screens/my-bookings/screen.json:68",
+    "docs/design/screens/my-bookings/released.html:203",
+    "src/Aries.Bookings.Persistence/Seed/SeedBookingData.g.cs:783",
+    "docs/contracts/e2e.md:44",
+    "tests/Aries.Bookings.Web.UiCheck/parity/my-bookings.spec.ts:269",
+    "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.check-in.spec.ts:315",
+    "docs/plans/build.dag.yaml:404",
+    "docs/trace/bug3/prompts/03-web-tester.md:57"
+  ],
+  "proposed_fix": "Stop for David before any red step. He needs to decide what 'the last day' means for released rows in the my-bookings check-in region. There are three options. (a) Recommended: a release stays in the region on the London office day it happened and on the next office day (Mon–Fri, read through London dates). This keeps the signed released state (Fri 20/11 release, seen Mon 23/11) and both pinned tests as they are, and still drops old past pages. (b) 24 h from releasedAt. (c) The London calendar day of releasedAt. Options b and c both mean re-signing the released state, or moving seed 770 or the e2e clock, so they change signed behaviour. (d) No age limit: drop that clause from the acceptance line and keep only the owner check that is already pinned. After David's ruling, add the wording to api-contract C8.6.1 item 4 and rerun extract-contracts. Then the web tester pins the edge cases below, and the web builder adds an age test to the released branch of checkInRowOf in my-bookings.ts:51 that reads releasedAt and now as London dates through core/time/london-time, and leaves the open and checked-in branches alone. The released booking card in the past list stays as it is whatever the age. Separately, a brief that meets an undefined threshold must stop for David before red and not let the tester pin only part of it.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-7.1",
+      "rule_id": "BOOK-7",
+      "effect": "adds",
+      "given": "Under ruling (a), Maya Chen's past page 1 holds 770 (Thames, Fri 20/11/2026 10:15–12:15 London, releasedAt 2026-11-20T10:30:00Z), and now is Mon 23/11/2026 10:00 London (2026-11-23T10:00:00Z)",
+      "when": "my-bookings loads",
+      "then": "the check-in region shows 'Thames · Fri 20/11/2026 · 10:15–12:15. Released 10:30: not checked in within 15 min of the start.' with the Released status tag, so the signed released state is unchanged",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-7.2",
+      "rule_id": "BOOK-7",
+      "effect": "adds",
+      "given": "Under ruling (a), the same 770 and nothing else Maya can check in, and now is Tue 24/11/2026 10:00 London",
+      "when": "my-bookings loads",
+      "then": "no check-in region is drawn, and 770 still shows in the past list as a released card reading 'Released 10:30: not checked in.'",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-7.3",
+      "rule_id": "BOOK-7",
+      "effect": "adds",
+      "given": "Under ruling (a), now is Tue 24/11/2026 00:00 London. The caller owns a room booking released Mon 23/11/2026 23:45 London and another released Fri 20/11/2026 10:30 London",
+      "when": "my-bookings loads",
+      "then": "the check-in region lists the 23/11 release and not the 20/11 one",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-7.4",
+      "rule_id": "BOOK-7",
+      "effect": "tightens",
+      "given": "Whatever the age ruling, an Admin (Priya) whose list holds Maya's released 770 and Priya's own Hampstead booking inside its check-in window at Mon 23/11/2026 10:00 London",
+      "when": "my-bookings loads",
+      "then": "the check-in region offers Check in to Hampstead and says nothing about Thames 770",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": {
+    "file": "docs/contracts/api-contract.md",
+    "quote": "screens tell \"Released 10:30: not checked in\" from a cancellation by `releasedAt` alone.",
+    "new_wording": "screens tell \"Released 10:30: not checked in\" from a cancellation by `releasedAt` alone. The my-bookings check-in region lists a released booking (the caller's own, as its forUser or booker) only on the London office day of its `releasedAt` and on the next office day (Mon–Fri, London dates), read on the browser's clock; after that it shows only as a released card in the past list. (Ruling for David: this option keeps the signed released state, a Fri 20/11 release seen Mon 23/11 10:00. '24 h from releasedAt' or 'the London calendar day of releasedAt' would need the released state re-signed.)"
+  },
+  "tags": [
+    "web",
+    "my-bookings",
+    "check-in",
+    "book-7",
+    "time-range",
+    "london-time",
+    "spec-gap",
+    "acceptance-vs-signed-screen"
+  ],
+  "lesson": "Before red, check each acceptance threshold against the signed screen states at the e2e FixedNow, and take any threshold that no contract defines, or that a signed state contradicts, to David instead of pinning only part of it."
+}
