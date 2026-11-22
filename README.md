@@ -1,0 +1,130 @@
+# Aries bookings
+
+Book meeting rooms (with catering) and pool cars under the rules each one has; see how they are used; and ask an
+in-app assistant to do it for you. A .NET 10 API over Postgres, and an Angular app.
+
+## Try it
+
+**Live:** <https://aries-bookings.onrender.com> (Render's free tier sleeps when idle, so the first load can take about a minute).
+
+Sign in from the demo picker on the sign-in page; no password is needed. The two demo accounts:
+
+| Account | Role | What to try |
+|---|---|---|
+| Priya Shah | Admin | Users, resources and their rules, maintenance blocks, utilisation, the activity history, and the assistant's admin questions ("Which rooms were least used last month?") |
+| Sam Okafor | Member | Find and book a room or car, change or cancel it, check in, download the calendar invite, and book by asking the assistant ("Book a room for 6 tomorrow 2–3pm with a screen") |
+
+The demo data is seeded on start. The OpenAI key is **not** in this repo: the live app holds it as a Render secret.
+Run locally without one and the assistant says it is unavailable while the rest of the app works (AGENT-6).
+
+## The film
+
+The product demo film (one chapter per user flow, from scripted captures of the running app) is attached to the
+repo's GitHub release. Its link, length and chapter list are added here when it is finished.
+
+## What it does
+
+The brief asked for: admins add users and resources (rooms, cars, catering); users book; double bookings are
+prevented; constraints apply to resources and bookings; utilisation and usage history can be seen. All of that is
+built (USER-1, RES-1, RES-2, BOOK-1 to BOOK-6, CON-1 to CON-5, UTIL-1, UTIL-2). Double booking is refused twice
+over: in the domain, and by a Postgres exclusion constraint, so two simultaneous requests can't both win.
+
+### Features beyond the brief, and why each is there
+
+| Feature | Rule | Benefit |
+|---|---|---|
+| Find a resource by need and time | RES-3 | The user's question is "what can I have at 2pm", not "is room 3 free". |
+| Catering as an add-on to a room booking | RES-4 | Matches how offices order food, and adds a second kind of rule beyond "no overlaps". |
+| Maintenance blocks | RES-5 | Nobody books a room being refitted or a car in for service. |
+| Deactivate users, never delete | USER-3 | Utilisation history stays true. |
+| Who may book (for example, cars need a driver) | CON-6 | Compliance without manual checks. |
+| Buffers between bookings | CON-7 | A car's turnaround time is counted in the overlap check. |
+| A quota per user per resource type, guarded in the database | CON-8 | Stops hoarding, even under simultaneous requests. |
+| Bookings that need approval | CON-9 | Scarce resources (the Board Room) are held while an admin decides. |
+| The rules shown before you submit | CON-10 | The user avoids the error instead of being told about it. |
+| Preview a constraint change | CON-11 | Policy changes are safe, and constraints visibly apply to existing bookings, not only new ones. |
+| Check-in and auto-release | BOOK-7 | Ghost bookings are the main reason rooms look full and sit empty. |
+| Calendar invite (.ics) | BOOK-8 | The booking lands in the user's own calendar. |
+| Alternatives on a clash | BOOK-9 | A refusal becomes a booking. |
+| Book on behalf of someone | BOOK-10 | Matches how PAs and office managers work. |
+| Utilisation insight: most and least used, peak hours | UTIL-3 | The real decision is "do we need more rooms or fewer cars". |
+| Seat utilisation and a right-size nudge | UTIL-4 | Finds rooms that are "always booked, half empty", and frees big rooms for big meetings. |
+| The booking assistant: search, propose, book on your confirmation | AGENT-1 to AGENT-6 | Booking by asking, with no extra powers: the assistant calls the same services as the signed-in user, under the same rules, and writes nothing until the user confirms. |
+| Change and cancel by text | AGENT-7 | The assistant covers the whole lifecycle, not only new bookings. |
+| An activity history of every change | AUDIT-1, AUDIT-2 | The company can answer "who cancelled the board-room booking and why" without asking around. |
+| Ask the assistant about the history | AUDIT-3 | Oversight without learning a filter screen; the answer is backed by the real entries, cited. |
+| Assistant changes record what was asked | AUDIT-4 | An admin can see why the agent did something, which keeps trust in AI-made changes. |
+| No duplicate writes on retry | API-5 | A double click or a dropped connection never books twice. |
+| UK dates and times, accessible to WCAG 2.2 AA | UX-1, A11Y-1 | Everyone reads the same 24-hour London times, and the app works by keyboard and screen reader. |
+
+Every rule, its tests, its commits and who signed it off are in
+[docs/trace/requirements-matrix.md](docs/trace/requirements-matrix.md).
+
+## How AI was used
+
+The code, tests, specs and designs were written by Claude (Anthropic), working in this repo under a small harness
+that ships with it in `.claude/`. David directed the work and made every decision; nothing merged without his words.
+
+- **One input.** [requirements.md](requirements.md) holds every rule with an ID. Decided specs in `docs/specs/` turn
+  rules into contracts, and `docs/contracts/` holds just those contract sections, which is all the agents read.
+- **A plan David approved.** [docs/plans/build.dag.yaml](docs/plans/build.dag.yaml) lists each feature node, its
+  rules, acceptance criteria and budget.
+- **Ten single-purpose agents.** For each node: a tester writes failing tests first (red), a builder makes them pass
+  (green) and refactors, then a reviewer and a security agent judge the diff blind, in fresh contexts. An investigator
+  finds the root cause of any failure before a fix is attempted. Designers, a creative director and researchers made
+  the design system and every screen, which David signed.
+- **Checks the agents can't skip.** The main session runs every gate itself (build, unit, Postgres integration, web,
+  Playwright parity, accessibility and journey tests, and a test ratchet that never lets a rule's test count fall),
+  then a QA run against the real app. Hooks block secrets, private paths and scope creep at commit time.
+- **David closes each node.** He reads a QA table and types "sign off"; nothing else merges a node.
+
+The trail for every node, including every prompt sent to an agent, every gate result, every finding and both
+review verdicts, is in `docs/trace/<node>/`, with the QA tables in [docs/qa/](docs/qa/).
+
+## How the time was spent
+
+From [docs/trace/time.md](docs/trace/time.md), generated from commit times (commit time is not effort):
+
+- Calendar span: 17/11/2026 to 22/11/2026, about 124 hours. Active build time about 71 hours; design about 8 hours;
+  specs and harness under half an hour each.
+- 17 nodes, from the specs and the harness through the design system, nine feature nodes and three bug nodes.
+  Most feature nodes ran over their budget; the overruns were review findings fixed inside the node rather than left
+  for later.
+
+## Cuts and known gaps
+
+- **Nothing in the plan was cut.** HAND-5 (a separate motion intro) was absorbed into the film by David's ruling.
+- **Known gaps:** the minor (P2) review findings that arrived after the last bundle of fixes are listed, dated, in
+  the Backlog section of [docs/plans/build.plan.md](docs/plans/build.plan.md). Among them: a NUL character in a
+  booking title answers 500 instead of 400; booking at the calendar's very last instant can overflow when an
+  alternative or a buffer is computed; and two simultaneous retries of a request abandoned for over two minutes
+  can both take over its idempotency key (bounded by the database's overlap constraint). None was judged blocking.
+
+## Run it locally
+
+Needs the .NET 10 SDK, Node 24, and Docker.
+
+```sh
+cp .env.example .env            # then set the values it lists; add OpenAI__ApiKey=… only if you want the assistant
+docker compose up --build       # app on http://localhost:8080, Postgres alongside, demo data seeded
+```
+
+Or run the parts directly: set `Auth:SigningKey`, `Seed:DemoPassword` and (optionally) `OpenAI:ApiKey` with
+`dotnet user-secrets` for `src/Aries.Bookings.Api`, start Postgres, then `dotnet run --project src/Aries.Bookings.Api`
+and, in `src/Aries.Bookings.Web`, `npm start`.
+
+Tests:
+
+```sh
+dotnet build Aries.Bookings.sln -warnaserror
+dotnet test --project tests/Aries.Bookings.Domain.Tests       # also Services.Tests and Architecture.Tests
+dotnet test --project tests/Aries.Bookings.Api.Tests          # real Postgres; needs Docker
+cd src/Aries.Bookings.Web && npm test
+cd tests/Aries.Bookings.Web.UiCheck && npm run e2e            # Playwright parity, accessibility and journeys
+```
+
+## Layout
+
+- `src/`: `Aries.Bookings.Domain` → `Services` → `Persistence` → `Api`, and `Aries.Bookings.Web` (Angular).
+- `tests/`: domain, services, API (Postgres) and architecture tests; `Aries.Bookings.Web.UiCheck` (Playwright); `postman/`.
+- `docs/`: specs, contracts, the plan, the design work, the trace and QA tables.
