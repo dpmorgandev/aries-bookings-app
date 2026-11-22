@@ -391,6 +391,99 @@ public sealed class CalendarInviteEndpointTests(ApiFactory factory) : IClassFixt
         await Problem.AssertRuleAsync(response, HttpStatusCode.Unauthorized, "USER-2", Ct, "/problems/unauthenticated");
     }
 
+    /// <summary>The owner's 200 invite body, as the octets the API sent, for a booking of the test's own.</summary>
+    private async Task<byte[]> OwnersInviteBodyAsync(int n, string roomName, Func<TestBookingBuilder, TestBookingBuilder>? shape = null, string location = "Test floor 3")
+    {
+        var member = await factory.SharedMemberAsync();
+        var (_, booking) = await BookedAsync(n, roomName, member.User.Id, shape, location);
+        var response = await InviteAsync(member.Client, booking.Id);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadAsByteArrayAsync(Ct);
+    }
+
+    /// <summary>
+    /// Bug 3, item 12: the body still reads as one calendar holding one event, with CRLF lines only, and the character
+    /// appears nowhere in it raw (a reader would take VT, FF, NEL, U+2028 or U+2029 as a break or reject the file).
+    /// </summary>
+    private static Ics AssertNoRawControl(byte[] body, char control)
+    {
+        var text = Encoding.UTF8.GetString(body);
+        Assert.False(
+            text.Contains(control, StringComparison.Ordinal),
+            $"U+{(int)control:X4} appears raw in the invite; RFC 5545 TEXT carries no control character.");
+        var ics = Ics.Read(body);
+        ics.AssertCrlfOnly();
+        Assert.Single(ics.Lines, line => line == "BEGIN:VCALENDAR");
+        Assert.Single(ics.Lines, line => line == "BEGIN:VEVENT");
+        Assert.Single(ics.Lines, line => line == "END:VEVENT");
+        Assert.Equal("END:VCALENDAR", ics.Lines[^1]);
+        return ics;
+    }
+
+    [Theory]
+    [Trait("Rule", "BOOK-8")]
+    [InlineData(101, 0x000B)]
+    [InlineData(102, 0x000C)]
+    [InlineData(103, 0x0085)]
+    [InlineData(104, 0x2028)]
+    [InlineData(105, 0x2029)]
+    public async Task A_control_character_in_the_title_never_reaches_SUMMARY_raw_and_the_invite_stays_one_VEVENT(int n, int codePoint)
+    {
+        var control = (char)codePoint;
+
+        var body = await OwnersInviteBodyAsync(n, $"Tansy Court {n}", builder => builder.WithTitle($"Stand-up{control}notes"));
+
+        var summary = AssertNoRawControl(body, control).EventValue("SUMMARY");
+        Assert.StartsWith("Stand-up", summary, StringComparison.Ordinal);
+        Assert.EndsWith($"notes {Dot} Tansy Court {n}", summary, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [Trait("Rule", "BOOK-8")]
+    [InlineData(111, 0x000B)]
+    [InlineData(112, 0x000C)]
+    [InlineData(113, 0x0085)]
+    [InlineData(114, 0x2028)]
+    [InlineData(115, 0x2029)]
+    public async Task A_control_character_in_the_location_never_reaches_LOCATION_raw_and_the_invite_stays_one_VEVENT(int n, int codePoint)
+    {
+        var control = (char)codePoint;
+
+        var body = await OwnersInviteBodyAsync(n, $"Teasel Court {n}", location: $"Floor 2{control}east wing");
+
+        var location = Ics.Unescape(AssertNoRawControl(body, control).EventValue("LOCATION"));
+        Assert.StartsWith($"Teasel Court {n}, Floor 2", location, StringComparison.Ordinal);
+        Assert.EndsWith("east wing", location, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// "SUMMARY:" is 8 octets; 66 letters take the line to 74, so the next character's octets would run from 75 past the
+    /// 75-octet limit: the fold goes before the character, never inside it (RFC 5545 3.1).
+    /// </summary>
+    [Theory]
+    [Trait("Rule", "BOOK-8")]
+    [InlineData(121, "é")]
+    [InlineData(122, "🌿")]
+    public async Task A_multi_octet_character_on_the_75_octet_boundary_is_never_split_by_the_fold(int n, string character)
+    {
+        var title = new string('a', 66) + character + " herb planning";
+
+        var body = await OwnersInviteBodyAsync(n, $"Thyme Court {n}", builder => builder.WithTitle(title));
+
+        var strict = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
+        var start = 0;
+        foreach (var octets in Ics.Read(body).PhysicalLineOctets)
+        {
+            var line = body.AsSpan(start, octets).ToArray();
+            Assert.True(octets <= 75, $"A content line of {octets} octets is not folded at 75.");
+            var decoded = Record.Exception(() => strict.GetString(line));
+            Assert.True(decoded is null, $"A physical line ending at octet {start + octets} splits a UTF-8 character: {decoded?.Message}");
+            start += octets + 2;
+        }
+
+        Assert.Equal($"{title} {Dot} Thyme Court {n}", Ics.Read(body).EventValue("SUMMARY"));
+    }
+
     /// <summary>
     /// An RFC 5545 body: its physical lines (octets each, CRLF excluded), how many folds it has, and its content lines
     /// unfolded at the octet level (a CRLF followed by a space or a tab removed before UTF-8 decoding, so a fold inside a
