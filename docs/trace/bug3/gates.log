@@ -102,3 +102,7 @@
 2026-11-22T16:20:09Z · red-api (bug3/4, bug3/6) · dotnet build -warnaserror · exit 0 · HEAD b285170
 2026-11-22T16:20:09Z · red-api (bug3/4) · --filter-class AssistantExtremeDateToolTests · 3 failed, 5 guards passed · HEAD b285170
 2026-11-22T16:20:09Z · red-api (bug3/6) · --filter-class AssistantConfirmationWriteFailureTests · 4 failed · HEAD b285170
+2026-11-22T16:30:21Z · red-api (bug3/8) · roles check api-tester (whole tree) · exit 0 · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/8) · dotnet build -warnaserror · exit 0 · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/8) · --filter-class BookingWriteFailureIdempotencyTests · 2 failed, 1 guard passed · HEAD b062e5a
+2026-11-22T16:30:21Z · red-api (bug3/6 after helper move) · --filter-class AssistantConfirmationWriteFailureTests · 4 failed · HEAD b062e5a

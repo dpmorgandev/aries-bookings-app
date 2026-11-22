@@ -1,11 +1,9 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Net;
 using Aries.Bookings.Api.Assistant;
 using Aries.Bookings.Api.Tests.Builders;
 using Aries.Bookings.Api.Tests.Support;
 using Aries.Bookings.Domain.Users;
-using Npgsql;
 
 namespace Aries.Bookings.Api.Tests.Assistant;
 
@@ -22,8 +20,6 @@ namespace Aries.Bookings.Api.Tests.Assistant;
 public sealed class AssistantConfirmationWriteFailureTests(AssistantApiFactory factory) : IClassFixture<AssistantApiFactory>
 {
     private const int Class = 98;
-
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
 
     private static readonly DateTimeOffset SlotStart = new(2026, 11, 27, 11, 0, 0, TimeSpan.Zero);
 
@@ -59,126 +55,21 @@ public sealed class AssistantConfirmationWriteFailureTests(AssistantApiFactory f
         return new Proposed(conversationId, Assert.Single(turn.Proposals), room, text);
     }
 
-    /// <summary>Holds the owner's row in an open transaction: the booking write's <c>FOR UPDATE</c> waits on it.</summary>
-    private static async Task HoldUserRowAsync(NpgsqlConnection holder, NpgsqlTransaction transaction, Guid userId)
-    {
-        await using var command = new NpgsqlCommand("SELECT 1 FROM users WHERE id = @id FOR NO KEY UPDATE", holder, transaction);
-        command.Parameters.AddWithValue("id", userId);
-        Assert.Equal(1, await command.ExecuteScalarAsync(Ct));
-    }
-
-    private async Task<IReadOnlyList<int>> LockWaiterPidsAsync(NpgsqlConnection probe)
-    {
-        await using var command = new NpgsqlCommand(
-            "SELECT pid FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'", probe);
-        var pids = new List<int>();
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        while (await reader.ReadAsync(Ct))
-        {
-            pids.Add(reader.GetInt32(0));
-        }
-
-        return pids;
-    }
-
     /// <summary>
     /// Sam's confirmation with <paramref name="key"/>, while the test holds his row: once it waits on the lock, the test
     /// ends its backend (waiting at most 5 s for it to go), then commits the hold. Returns the confirmation's answer.
     /// </summary>
-    private async Task<HttpResponseMessage> ConfirmWhileItsBackendIsEndedAsync(SignedInUser sam, Guid proposalId, string key)
-    {
-        await using var holder = await factory.OpenDatabaseAsync(Ct);
-        await using var transaction = await holder.BeginTransactionAsync(Ct);
-        await HoldUserRowAsync(holder, transaction, sam.User.Id);
-
-        var confirmation = AssistantApi.ConfirmAsync(sam.Client, proposalId, Ct, key);
-        await LockWaits.AssertApiWaitsOnALockAsync(factory, confirmation, Ct);
-        await using (var probe = await factory.OpenDatabaseAsync(Ct))
-        {
-            var waiter = Assert.Single(await LockWaiterPidsAsync(probe));
-            await using var terminate = new NpgsqlCommand("SELECT pg_terminate_backend(@pid, 5000)", probe);
-            terminate.Parameters.AddWithValue("pid", waiter);
-            Assert.True((bool)(await terminate.ExecuteScalarAsync(Ct))!, "The confirmation's waiting backend ended within 5 s.");
-        }
-
-        await transaction.CommitAsync(Ct);
-        return await confirmation;
-    }
+    private Task<HttpResponseMessage> ConfirmWhileItsBackendIsEndedAsync(SignedInUser sam, Guid proposalId, string key) =>
+        LockWaits.SendWhileItsBackendIsEndedAsync(factory, sam.User.Id, () => AssistantApi.ConfirmAsync(sam.Client, proposalId, Ct, key), Ct);
 
     /// <summary>The 500 C2.7 gives any unexpected failure: generic, a traceId, no ruleId, nothing of the exception.</summary>
-    private static async Task AssertGeneric500Async(HttpResponseMessage response)
-    {
-        var problem = await Problem.AssertAsync(response, HttpStatusCode.InternalServerError, Ct);
-        Assert.False(Json.Has(problem, "ruleId"), $"An unexpected failure carries no ruleId (api-contract C2.7): {problem}.");
-        Assert.DoesNotContain("Npgsql", problem.GetRawText(), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("57P01", problem.GetRawText(), StringComparison.Ordinal);
-    }
-
-    /// <summary>Polls (at most 10 s) until no session on the class's database waits on a lock.</summary>
-    private async Task AwaitNoLockWaiterAsync(string because)
-    {
-        await using var probe = await factory.OpenDatabaseAsync(Ct);
-        var clock = Stopwatch.StartNew();
-        while (clock.Elapsed < Limit)
-        {
-            if ((await LockWaiterPidsAsync(probe)).Count == 0)
-            {
-                return;
-            }
-
-            await Task.Delay(50, Ct);
-        }
-
-        Assert.Fail(because);
-    }
+    private static Task AssertGeneric500Async(HttpResponseMessage response) => Problem.AssertGenericServerErrorAsync(response, Ct);
 
     /// <summary>The <c>idempotency_keys</c> rows for Sam's key: (status_code) each, null while in progress (data-model C12).</summary>
-    private async Task<IReadOnlyList<int?>> KeyRowsAsync(Guid userId, string key)
-    {
-        await factory.AssertTableExistsAsync("idempotency_keys", Ct);
-        await using var connection = await factory.OpenDatabaseAsync(Ct);
-        await using var command = new NpgsqlCommand(
-            "SELECT status_code FROM idempotency_keys WHERE user_id = @user AND key = @key", connection);
-        command.Parameters.AddWithValue("user", userId);
-        command.Parameters.AddWithValue("key", key);
-        var rows = new List<int?>();
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        while (await reader.ReadAsync(Ct))
-        {
-            rows.Add(reader.IsDBNull(0) ? null : reader.GetInt32(0));
-        }
-
-        return rows;
-    }
-
-    /// <summary>Polls (at most 10 s) until the failed first request's key is free again (api-contract C11.7: its row deleted).</summary>
-    private async Task AwaitKeyFreedAsync(Guid userId, string key)
-    {
-        var clock = Stopwatch.StartNew();
-        while (clock.Elapsed < Limit)
-        {
-            if ((await KeyRowsAsync(userId, key)).Count == 0)
-            {
-                return;
-            }
-
-            await Task.Delay(50, Ct);
-        }
-
-        Assert.Fail($"The cancelled confirmation's key {key} was never freed within 10 s (api-contract C11.7).");
-    }
+    private Task<IReadOnlyList<int?>> KeyRowsAsync(Guid userId, string key) => IdempotencyRows.StatusCodesAsync(factory, userId, key, Ct);
 
     /// <summary>The <c>booking.created</c> entries on the room (AUDIT-1), oldest first.</summary>
-    private async Task<IReadOnlyList<AuditRow>> CreatedEntriesOnAsync(Guid roomId)
-    {
-        await factory.AssertTableExistsAsync("audit_entries", Ct);
-        await using var connection = await factory.OpenDatabaseAsync(Ct);
-        await using var command = new NpgsqlCommand(
-            $"SELECT {AuditRows.Columns} FROM audit_entries WHERE resource_id = @resource AND action = 'booking.created' ORDER BY id",
-            connection);
-        command.Parameters.AddWithValue("resource", roomId);
-        return await AuditRows.ReadAsync(command, Ct);
-    }
+    private Task<IReadOnlyList<AuditRow>> CreatedEntriesOnAsync(Guid roomId) => AuditRows.OnResourceAsync(factory, roomId, "booking.created", Ct);
 
     /// <summary>Status first, with the body in the message, so a 409 shows whether it is AGENT-3 or the key still in progress (C11).</summary>
     private static async Task AssertOkAsync(HttpResponseMessage response)
@@ -240,21 +131,12 @@ public sealed class AssistantConfirmationWriteFailureTests(AssistantApiFactory f
         var sam = await SamAsync();
         var proposed = await ProposeAsync(sam, 2, "Xanthe");
         const string key = "cancel-98-k2";
-        await using (var holder = await factory.OpenDatabaseAsync(Ct))
-        {
-            await using var transaction = await holder.BeginTransactionAsync(Ct);
-            await HoldUserRowAsync(holder, transaction, sam.User.Id);
-            using var hangUp = CancellationTokenSource.CreateLinkedTokenSource(Ct);
-
-            var confirmation = AssistantApi.ConfirmAsync(sam.Client, proposed.Proposal.Id, hangUp.Token, key);
-            await LockWaits.AssertApiWaitsOnALockAsync(factory, confirmation, Ct);
-            await hangUp.CancelAsync();
-
-            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => confirmation);
-            await AwaitNoLockWaiterAsync("The cancelled confirmation still waits on Sam's row after 10 s: its CancellationToken never reached the write.");
-            await AwaitKeyFreedAsync(sam.User.Id, key);
-            await transaction.CommitAsync(Ct);
-        }
+        await LockWaits.CancelWhileItWaitsAsync(
+            factory,
+            sam.User.Id,
+            hangUp => AssistantApi.ConfirmAsync(sam.Client, proposed.Proposal.Id, hangUp, key),
+            () => IdempotencyRows.AwaitFreedAsync(factory, sam.User.Id, key, Ct),
+            Ct);
 
         Assert.Equal(0, await BookingRows.CountOnResourceAsync(factory, proposed.Room.Id, Ct));
 
