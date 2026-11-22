@@ -7,7 +7,7 @@
     "RES-3",
     "CON-4"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "g3",
   "what_failed": "At g3 (HEAD 8a626b2), FarFutureEndEndpointTests.F5_2_5_A_Room_search_ending_in_year_9999_is_200_with_an_empty_array_in_under_2_s expected its warm-up Room search (Wed 25/11/2026 10:00-11:00 UTC) to return 6 rooms. It returned 7 (Assert.Equal at FarFutureEndEndpointTests.cs:86). The class also fails 2 tests, 1 failed, when run alone with --filter-class. The method passes when run alone. 722 of 724 succeeded.",
