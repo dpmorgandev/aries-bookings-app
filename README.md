@@ -19,8 +19,24 @@ Run locally without one and the assistant says it is unavailable while the rest 
 
 ## The film
 
-The product demo film (one chapter per user flow, from scripted captures of the running app) is attached to the
-repo's GitHub release. Its link, length and chapter list are added here when it is finished.
+**[Watch the product demo film](https://github.com/dpmorgandev/aries-bookings-app/releases/download/film/aries-bookings-film.mp4)**
+(6 min 16 s, 1080p, MP4 on the repo's [film release](https://github.com/dpmorgandev/aries-bookings-app/releases/tag/film)).
+Each flow is a scripted capture of the running app on the demo seed, and the assistant chapter uses the real model.
+
+| Time | Chapter |
+|---|---|
+| 0:00 | 1 Sign in |
+| 0:11 | 2 Find and book |
+| 0:33 | 3 Double booking |
+| 1:01 | 4 Rules before booking |
+| 1:25 | 5 My bookings (desktop, then phone) |
+| 1:53 | 6 Book a car |
+| 2:15 | 7 Admin: users, rules, approval, book for, block, cancel, right-size |
+| 3:52 | 8 Utilisation |
+| 4:13 | 9 The same, by asking the assistant |
+
+Captions are burned in, and an [SRT file](https://github.com/dpmorgandev/aries-bookings-app/releases/download/film/aries-bookings-film.srt)
+is attached beside the MP4. The MP4 also carries these chapters as markers. The voice is generated (ElevenLabs).
 
 ## What it does
 
