@@ -122,7 +122,18 @@ describe('BookingDetail · F8 calendar invite (BOOK-8) and released (BOOK-7)', (
     await openAs(users.priya, f8.boardMeeting);
     expect(inviteLinks().length, 'invite links on 820').toBe(1);
 
-    await show(f8.boardMeetingCancelled);
+    // 820 becomes cancelled the way the signed cancelled state does: Cancel booking, confirm, the server's 200 with the
+    // cancelled booking, then any fresh read of it answered the same. (setInput('id') with 820's own id changes nothing.)
+    s.button(s.region('cancel'), /^Cancel booking$/).click();
+    await s.settle();
+    const dialog = s.mustFind(s.region('cancel')?.querySelector('[data-comp^="confirm-dialog"]'), 'the confirm dialog');
+    s.button(dialog, /^Cancel booking$/).click();
+    await s.settle();
+    const cancellations = backend.match((r) => r.method === 'POST' && r.url === `/api/bookings/${f8.boardMeeting.id}/cancellation`);
+    s.mustFind(cancellations[0], 'the cancellation POST').flush(f8.boardMeetingCancelled);
+    await s.settle();
+    for (const read of backend.match(readOf(f8.boardMeeting.id))) read.flush(f8.boardMeetingCancelled);
+    await s.settle();
 
     expect(words(s.region('booking-detail'))).toContain('Cancelled');
     expect(inviteLinks().length, 'invite links on the cancelled 820').toBe(0);
