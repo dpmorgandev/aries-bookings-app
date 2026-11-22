@@ -133,9 +133,9 @@ with the same office-time helper Services uses. Members are sent only the tools 
 | Tool | Roles | Use case (rule) | Arguments | Returns to the model |
 |---|---|---|---|---|
 | `search_availability` | M, A | availability search (RES-3, UTIL-4) | `type, startLocal, endLocal, attendees, features[]` | ≤ 10 results: id, name, seats, features, rules text, smallerAlternative |
-| `find_resources` | M, A | resource list (RES-1) | `name?, type?` | ≤ 20 `{id, name, type, seats, location}` |
+| `find_resources` | M, A | resource list (RES-1) | `name?, type?` | ≤ 20 `{ref, id, name, type, seats, location, features}` (`ref` = `R1…`, valid for this conversation; SPEC FIX bug3) |
 | `list_my_bookings` | M, A | bookings list, own only (BOOK-6) | `fromDate, toDate, includeCancelled` | ≤ 20 bookings |
-| `propose_booking` | M, A | `IBookingsService.PreviewCreateAsync` (BOOK-1..3, RES-4) | `resourceId, startLocal, endLocal, attendees, title, catering?` | `{ok: true, proposalId, summary}` or `{ok: false, violations[], alternatives[]}` |
+| `propose_booking` | M, A | `IBookingsService.PreviewCreateAsync` (BOOK-1..3, RES-4) | `resource, startLocal, endLocal, attendees, title, catering?` (`resource` = a ref `R1…` from this conversation or the resource id; the toolbox resolves it; SPEC FIX bug3) | `{ok: true, proposalId, summary}` or `{ok: false, violations[], alternatives[]}` |
 | `propose_booking_change` | M, A | `IBookingsService.PreviewChangeAsync` (BOOK-5, AGENT-7) | `bookingId, startLocal, endLocal, attendees, title` | as above |
 | `propose_cancellation` | M, A | `IBookingsService.PreviewCancelAsync` (BOOK-4, AGENT-7) | `bookingId, reason?` | as above |
 | `get_utilisation` | A | utilisation query (UTIL-1, UTIL-4) | `fromDate, toDate, type?` | rows as api-contract C8.7, each with `ref` `U1…` |
