@@ -237,12 +237,13 @@ export class Activity {
     return chips.filter((chip) => chip.value !== '');
   }
 
-  /** The record a link named: a resource by its name, from the cached list; any other record without a name, since the
-   * first entry shown may be one of its bookings'. */
+  /** The record a link named: a resource by its name, from the cached list; any other record by the first listed
+   * entry's label, or "one record" when nothing is listed. */
   private recordChip(): { key: string; value: string } {
     const id = this.recordId();
     if (id === '') return { key: 'Record', value: '' };
     const resource = this.resourceList().find((candidate) => candidate.id === id);
-    return resource ? { key: 'Resource:', value: resource.name } : { key: 'Record', value: 'one record' };
+    if (resource) return { key: 'Resource:', value: resource.name };
+    return { key: 'Record', value: this.result()?.items[0]?.entityLabel ?? 'one record' };
   }
 }
