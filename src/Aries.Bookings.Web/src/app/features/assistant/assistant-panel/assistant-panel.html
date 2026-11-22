@@ -92,6 +92,18 @@
                     <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="botIcon" />Assistant</p>&ngsp;
                     <p class="k-chat-message__text">{{ item.text }}</p>
                   </div>
+                  @if (item.proposals.length > 0) {
+                    <section class="s-stack" data-region="proposal" data-req="AGENT-3 AGENT-4 AGENT-7">
+                      @for (entry of item.proposals; track entry) {
+                        <ab-proposal-card [proposal]="entry.proposal()" [resource]="chat.resourceOf(entry.proposal())" [busy]="entry.confirming()"
+                          [disabled]="entry.dismissing()" [refusal]="entry.refusal()" [href]="hrefOf(entry.proposal())"
+                          (confirm)="entry.confirm()" (dismiss)="entry.dismiss()" (opened)="open(entry.proposal())" />
+                        @if (entry.notice(); as failed) {
+                          <ng-container *ngTemplateOutlet="inlineAlert; context: { kind: 'error', icon: alertIcon, title: failed.title, text: failed.detail ?? noAnswerWords, traceId: failed.traceId }" />
+                        }
+                      }
+                    </section>
+                  }
                 } @else if (item.kind === 'refused') {
                   <div class="k-chat-message k-chat-message--assistant k-chat-message--refused" data-comp="chat-message · pattern · refused">
                     <p class="k-chat-message__who"><ng-container *ngTemplateOutlet="botIcon" />Assistant</p>&ngsp;
@@ -153,19 +165,9 @@
       }
     </section>
 
-    @if (chat.proposals().length > 0) {
-      <section class="s-stack" data-region="proposal" data-req="AGENT-3 AGENT-4 AGENT-7">
-        @for (entry of chat.proposals(); track entry) {
-          <ab-proposal-card [proposal]="entry.proposal()" [resource]="chat.resourceOf(entry.proposal())" [busy]="entry.confirming()"
-            [disabled]="entry.dismissing()" [refusal]="entry.refusal()" [href]="hrefOf(entry.proposal())"
-            (confirm)="entry.confirm()" (dismiss)="entry.dismiss()" (opened)="open(entry.proposal())" />
-          @if (entry.notice(); as failed) {
-            <ng-container *ngTemplateOutlet="inlineAlert; context: { kind: 'error', icon: alertIcon, title: failed.title, text: failed.detail ?? noAnswerWords, traceId: failed.traceId }" />
-          }
-        }
-        @if (chat.resourcesProblem(); as failed) {
-          <ng-container *ngTemplateOutlet="inlineAlert; context: { kind: 'error', icon: alertIcon, title: 'The resource details didn’t load.', text: 'The seats and names beside a proposal are missing. The proposal itself is as the server wrote it.', traceId: failed.traceId }" />
-        }
+    @if (chat.resourcesProblem(); as failed) {
+      <section class="s-stack">
+        <ng-container *ngTemplateOutlet="inlineAlert; context: { kind: 'error', icon: alertIcon, title: 'The resource details didn’t load.', text: 'The seats and names beside a proposal are missing. The proposal itself is as the server wrote it.', traceId: failed.traceId }" />
       </section>
     }
 
@@ -203,7 +205,7 @@
       <form class="k-assistant-panel__composer" (submit)="submit($event)" novalidate>
         <div class="k-field">
           <label class="k-field__label" for="ap-side-msg">Message</label>
-          <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2" [formControl]="message"
+          <textarea class="k-textarea" id="ap-side-msg" name="message" rows="2" [formControl]="message" (keydown)="typeKey($event)"
             [attr.aria-invalid]="messageError() !== null ? 'true' : null" [attr.aria-describedby]="messageError() !== null ? 'ap-side-msg-error' : null"></textarea>
           @if (messageError(); as shape) {
             <p class="k-field__error" id="ap-side-msg-error"><ng-container *ngTemplateOutlet="alertIcon" />{{ shape }}</p>

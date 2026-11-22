@@ -1,6 +1,7 @@
 import { Injectable, Signal, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import type { UiAction } from '../api/assistant.service';
+import type { Booking } from '../api/bookings.service';
 
 // web-architecture C8 (AGENT-4): the one place assistant output touches the rest of the UI. Screens read its signals;
 // they don't know the assistant exists.
@@ -19,6 +20,7 @@ export class UiFollowStore {
   private readonly slot = signal<SlotHighlight | null>(null);
   private readonly open = signal(false);
   private readonly question = signal<string | null>(null);
+  private readonly confirmed = signal<Booking | null>(null);
 
   /** The slot to outline, or null. */
   readonly highlight: Signal<SlotHighlight | null> = this.slot.asReadonly();
@@ -28,6 +30,15 @@ export class UiFollowStore {
 
   /** A question a screen puts in the panel's message box (AGENT-5's ask-assistant), not yet sent. */
   readonly draft: Signal<string | null> = this.question.asReadonly();
+
+  /** The booking the assistant's last confirmation left, as the server returned it: the booking page open for it shows it
+   * without a reload (AGENT-4). */
+  readonly confirmedBooking: Signal<Booking | null> = this.confirmed.asReadonly();
+
+  /** Records the booking a confirmed proposal changed or cancelled. */
+  bookingConfirmed(booking: Booking): void {
+    this.confirmed.set(booking);
+  }
 
   /** Applies each action in order: navigate, highlightSlot, openBooking; an unknown type is ignored and logged. */
   apply(actions: readonly UiAction[]): void {
@@ -50,6 +61,7 @@ export class UiFollowStore {
     this.open.set(false);
     this.question.set(null);
     this.slot.set(null);
+    this.confirmed.set(null);
   }
 
   private applyOne(action: UiAction): void {

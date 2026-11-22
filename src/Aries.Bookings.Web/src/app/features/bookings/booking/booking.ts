@@ -5,6 +5,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Booking, BookingChange, BookingsService } from '../../../core/api/bookings.service';
 import { SessionStore } from '../../../core/auth/session.store';
+import { UiFollowStore } from '../../../core/follow/ui-follow.store';
 import { saveTextFile } from '../../../core/download/save-text-file';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { Alternative, ApiProblem } from '../../../core/problem/problem';
@@ -37,6 +38,7 @@ interface Notice {
 export class BookingDetail {
   private readonly bookings = inject(BookingsService);
   private readonly injector = inject(Injector);
+  private readonly follow = inject(UiFollowStore);
   private readonly reasonEl = viewChild<ElementRef<HTMLElement>>('reasonField');
   private loadNumber = 0;
 
@@ -117,6 +119,19 @@ export class BookingDetail {
     effect(() => {
       const id = this.id();
       untracked(() => this.load(id));
+    });
+    this.followConfirmations();
+  }
+
+  /** AGENT-4: a proposal the assistant confirmed for this booking shows here as the server returned it, with no reload.
+   * One confirmed before the page opened is not shown again: the page's own read is newer. */
+  private followConfirmations(): void {
+    let seen = this.follow.confirmedBooking();
+    effect(() => {
+      const confirmed = this.follow.confirmedBooking();
+      if (confirmed === null || confirmed === seen) return;
+      seen = confirmed;
+      if (confirmed.id === untracked(() => this.id())) untracked(() => this.shown(confirmed));
     });
   }
 
@@ -362,10 +377,22 @@ export class BookingDetail {
     });
   }
 
+  /** A read for another booking starts from nothing: the card, its notice and the cancel dialog of the one before go (BOOK-6). */
+  private forgetBooking(): void {
+    this.booking.set(null);
+    this.notice.set(null);
+    this.isAsking.set(false);
+    this.needsReason.set(false);
+    this.reason.set('');
+    this.reasonError.set(null);
+    this.cancelProblem.set(null);
+  }
+
   private load(id: string): void {
     const thisLoad = ++this.loadNumber;
     this.isLoading.set(true);
     this.loadProblem.set(null);
+    this.forgetBooking();
     this.bookings.get(id).subscribe({
       next: (current) => {
         if (thisLoad !== this.loadNumber) return;

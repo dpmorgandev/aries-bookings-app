@@ -16,6 +16,8 @@ const MESSAGE_SHAPE = 'Enter a message of 1 to 1,000 characters';
 const NO_ANSWER_WORDS = 'The server didn’t answer. Try again; if it fails again, quote the trace ID.';
 const NO_KEY_WORDS = 'The assistant is off because no OpenAI key is set. Everything else works.';
 
+const IME_KEY_CODE = 229;
+
 type ClashItem = Extract<LogItem, { kind: 'clash' }>;
 
 /** The row a clash names as asked for: the resource, the taken slot and the people against its seats. */
@@ -81,6 +83,13 @@ export class AssistantPanel {
     if (!fits || this.chat.sending()) return;
     this.message.reset('');
     this.chat.send(text);
+  }
+
+  /** AGENT-1: Enter sends, Shift+Enter adds a line. A key that belongs to an input method's composition is left alone;
+   * Safari reports the Enter that ends one as keyCode 229. */
+  protected typeKey(event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.keyCode === IME_KEY_CODE) return;
+    this.submit(event);
   }
 
   protected tryAgain(): void {

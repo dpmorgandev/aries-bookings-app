@@ -17,7 +17,7 @@ import { refusedWords } from './proposal-refusal';
 /** One line of the chat log. A refusal and a clash come from a confirmation the server refused (AGENT-2). */
 export type LogItem =
   | { kind: 'user'; text: string }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'assistant'; text: string; proposals: readonly ProposalEntry[] }
   | { kind: 'refused'; text: string; ruleIds: readonly string[] }
   | { kind: 'clash'; problem: ApiProblem; proposal: Proposal };
 
@@ -97,6 +97,7 @@ export class AssistantChat implements ProposalOutcomes {
   }
 
   confirmed(done: Confirmation): void {
+    this.follow.bookingConfirmed(done.booking);
     this.follow.apply(done.uiActions);
   }
 
@@ -137,17 +138,19 @@ export class AssistantChat implements ProposalOutcomes {
   }
 
   private receive(turn: AssistantTurn): void {
-    this.append({ kind: 'assistant', text: turn.reply });
-    this.addProposals(turn.proposals);
+    this.append({ kind: 'assistant', text: turn.reply, proposals: this.addProposals(turn.proposals) });
     this.citations.set(turn.citations.map((citation) => citationLink(citation, turn.uiActions)));
     this.follow.apply(turn.uiActions);
   }
 
-  private addProposals(arrived: readonly Proposal[]): void {
+  /** The cards of the proposals this turn brought, which the log keeps under its reply (AGENT-4). */
+  private addProposals(arrived: readonly Proposal[]): readonly ProposalEntry[] {
     const fresh = arrived.filter((proposal) => !this.proposals().some((entry) => entry.proposal().id === proposal.id));
-    if (fresh.length === 0) return;
-    this.proposals.update((entries) => [...entries, ...fresh.map((proposal) => new ProposalEntry(proposal, this.api, this))]);
+    if (fresh.length === 0) return [];
+    const added = fresh.map((proposal) => new ProposalEntry(proposal, this.api, this));
+    this.proposals.update((entries) => [...entries, ...added]);
     this.readResources();
+    return added;
   }
 
   /** The proposal's resource name and seats are reference data (UX-3): the session cache has them. */

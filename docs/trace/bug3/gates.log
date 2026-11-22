@@ -45,3 +45,7 @@
 2026-11-22T14:18:36Z · red-api r2 · dotnet format Aries.Bookings.sln --verify-no-changes · exit 0 · HEAD 1a35483
 2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class ExtremeInstantBookingTests ( total 4 failed 0 succeeded 4 ) · exit 0 · HEAD 1a35483
 2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class AssistantMessageForeignKeyMigrationTests ( total 1 failed 0 succeeded 1 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:26:20Z · green-web · roles check web-builder (whole tree) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:27Z · green-web · npm run build (node@24) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:34Z · green-web · npm run lint (node@24) · exit 0 · HEAD 7fe1b82
+2026-11-22T14:26:49Z · green-web · npm test (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 7fe1b82
