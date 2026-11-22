@@ -36,7 +36,7 @@ public sealed class OversightTools(
 
         var rows = result.Value.Select(UtilisationContractMapper.ToResponse).ToList();
         var items = rows.Select(row => ToolJson.Object(row)).ToList();
-        var listing = ToolOutputs.Listing(items, rows.Count, () => context.Effects.NextRef(UtilisationRefPrefix));
+        var listing = ToolOutputs.Listing(items, rows.Count, _ => context.Effects.NextRef(UtilisationRefPrefix));
         for (var index = 0; index < listing.Kept; index++)
         {
             context.Effects.Citations.Add(new CitationResponse(RefOf(items[index]), "UtilisationRow", rows[index].ResourceId, Label(rows[index])));
@@ -85,7 +85,7 @@ public sealed class OversightTools(
         var items = entries.Select(Item).ToList();
         var narrowed = context.Actor.Role != Role.Admin && arguments.UserId is null;
         var listing = ToolOutputs.Listing(
-            items, result.Value.TotalCount, () => context.Effects.NextRef(ActivityRefPrefix), narrowed ? OwnActivityOnlyNote : null);
+            items, result.Value.TotalCount, _ => context.Effects.NextRef(ActivityRefPrefix), narrowed ? OwnActivityOnlyNote : null);
         for (var index = 0; index < listing.Kept; index++)
         {
             context.Effects.Citations.Add(new CitationResponse(RefOf(items[index]), "ActivityEntry", entries[index].Id, Label(entries[index])));

@@ -66,8 +66,7 @@ public sealed class AssistantToolbox(
 
         var found = result.Value.Items;
         var items = found.Select(ToolItems.Resource).ToList();
-        var shown = 0;
-        return ToolOutputs.Listing(items, result.Value.TotalCount, () => context.Conversation.RefFor(found[shown++].Id)).Json;
+        return ToolOutputs.Listing(items, result.Value.TotalCount, index => context.Conversation.RefFor(found[index].Id)).Json;
     }
 
     private async Task<string> ListMyBookingsAsync(ListMyBookingsArguments arguments, ToolContext context, CancellationToken ct)

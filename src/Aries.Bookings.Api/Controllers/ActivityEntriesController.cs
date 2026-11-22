@@ -13,12 +13,6 @@ namespace Aries.Bookings.Api.Controllers;
 [Route("api/activity-entries")]
 public sealed class ActivityEntriesController(IActivityService activity, HttpActorAccessor actors) : ControllerBase
 {
-    private const int DefaultPageSize = 25;
-    private const int MaxPageSize = 100;
-
-    /// <summary>The last page whose offset, (page - 1) × pageSize, still fits an int (API-4).</summary>
-    private const int MaxPage = int.MaxValue / MaxPageSize;
-
     [HttpGet]
     [ProducesResponseType<PageResponse<ActivityEntryResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
@@ -32,8 +26,8 @@ public sealed class ActivityEntriesController(IActivityService activity, HttpAct
         [FromQuery, AllowedValues("Ui", "Api", "Assistant", "System", null)] string? channel,
         [FromQuery] string? from,
         [FromQuery] string? to,
-        [FromQuery, Range(1, MaxPage)] int page = 1,
-        [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
+        [FromQuery, Range(1, PageLimits.MaxPage)] int page = 1,
+        [FromQuery, Range(1, PageLimits.MaxPageSize)] int pageSize = PageLimits.DefaultPageSize,
         CancellationToken ct = default)
     {
         var fromDate = QueryDates.Read(ModelState, nameof(from), from, isRequired: false);
