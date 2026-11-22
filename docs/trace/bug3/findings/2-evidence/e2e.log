@@ -19,15 +19,15 @@ Application bundle generation complete. [5.017 seconds] - 2026-11-22T14:43:27.21
 ▲ [WARNING] bundle initial exceeded maximum budget. Budget 650.00 kB was not met by 163.96 kB with a total of 813.96 kB.
 
 
-Output location: C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\src\Aries.Bookings.Web\dist\aries-bookings-web
+Output location: <repo>\src\Aries.Bookings.Web\dist\aries-bookings-web
 
   Determining projects to restore...
   All projects are up-to-date for restore.
-  Aries.Bookings.Domain -> C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\src\Aries.Bookings.Domain\bin\Release\net10.0\Aries.Bookings.Domain.dll
-  Aries.Bookings.Services -> C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\src\Aries.Bookings.Services\bin\Release\net10.0\Aries.Bookings.Services.dll
-  Aries.Bookings.Persistence -> C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\src\Aries.Bookings.Persistence\bin\Release\net10.0\Aries.Bookings.Persistence.dll
-  Aries.Bookings.Api -> C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\src\Aries.Bookings.Api\bin\Release\net10.0\Aries.Bookings.Api.dll
-  Aries.Bookings.Api -> C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\artifacts\e2e-app\
+  Aries.Bookings.Domain -> <repo>\src\Aries.Bookings.Domain\bin\Release\net10.0\Aries.Bookings.Domain.dll
+  Aries.Bookings.Services -> <repo>\src\Aries.Bookings.Services\bin\Release\net10.0\Aries.Bookings.Services.dll
+  Aries.Bookings.Persistence -> <repo>\src\Aries.Bookings.Persistence\bin\Release\net10.0\Aries.Bookings.Persistence.dll
+  Aries.Bookings.Api -> <repo>\src\Aries.Bookings.Api\bin\Release\net10.0\Aries.Bookings.Api.dll
+  Aries.Bookings.Api -> <repo>\artifacts\e2e-app\
 (node:42760) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 info: Microsoft.Hosting.Lifetime[14]
@@ -37,7 +37,7 @@ info: Microsoft.Hosting.Lifetime[0]
 info: Microsoft.Hosting.Lifetime[0]
       Hosting environment: E2e
 info: Microsoft.Hosting.Lifetime[0]
-      Content root path: C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\artifacts\e2e-app
+      Content root path: <repo>\artifacts\e2e-app
 
 Running 372 tests using 2 workers
 
@@ -377,7 +377,7 @@ Running 372 tests using 2 workers
 
     Error: browserContext.close: ENOSPC: no space left on device, write
 
-    Error: ENOSPC: no space left on device, mkdir 'C:\Users\<user>\Documents\Jobs\aries-bookings-app\.claude\worktrees\bug3\artifacts\e2e-runs\2026-11-22T14-43-31-947Z\test-results\parity-assistant-assistant-·-member-own-·-1440-1440'
+    Error: ENOSPC: no space left on device, mkdir '<repo>\artifacts\e2e-runs\2026-11-22T14-43-31-947Z\test-results\parity-assistant-assistant-·-member-own-·-1440-1440'
 
     attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
     ..\..\artifacts\e2e-runs\2026-11-22T14-43-31-947Z\test-results\parity-assistant-assistant-·-member-own-·-1440-1440\trace.zip

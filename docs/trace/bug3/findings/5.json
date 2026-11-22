@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "id": "bug3/5",
+  "node": "bug3",
+  "k": 5,
+  "rules": [
+    "G8"
+  ],
+  "status": "fixed",
+  "source": "security",
+  "source_ref": "S2",
+  "what_failed": "Expected the committed raw gate logs in docs/trace/bug3 to contain no local paths (CLAUDE.md hard rule, harness G8). Instead, findings/2-evidence/e2e.log lines 22-40 and 380 (8 lines) and findings/3-evidence/e2e.log lines 22-40 and 434-436 (10 lines) shipped at d18a45b. They hold full drive and profile paths such as '<repo>\\...'. Only the OS user name was replaced, and the pre-commit scan let them through.",
+  "root_cause": "When the orchestrator copied the raw logs, it applied only one of the three substitutions that .claude/skills/feature/SKILL.md:174 lists. It changed the OS user name to <user> but did not change the path prefix to <repo>. The proof is docs/trace/bug3/findings/2-evidence/e2e.log:22, :26-30, :40 and :380, and 3-evidence/e2e.log:22, :40 and :434-436. The hand-written summary in the same commit did use <repo> (docs/trace/bug3/findings/2-evidence.md:12), so only the raw copy was left half-done. Nothing caught it, for two reasons. First, SKILL.md:174 only asks for a search for 'both names' (machine and user) before commit. It never asks for a check that no absolute path is left, so a copy with only the name replaced passes that search. Second, the mechanical guard passes this shape by design. The Windows pattern at .claude/hooks/privacy.txt:6 is '[a-z]:[\\/]+users[\\/]+[a-z0-9._-]+'. It needs a real name segment after Users, so the '<' of '<user>' does not match, and .githooks/pre-commit:32 finds nothing. docs/contracts/harness.md:266 says this on purpose: 'each needs a real segment after the root, so `<user>` placeholders don't match'. So a user-only scrub turns a path the scan would block into one it passes. The scrub step has no mechanical check that the path prefix was removed. Earlier nodes (for example F11's evidence logs) used <repo> correctly, so the gap only bites when the prefix step is skipped. Other committed files in docs/trace/bug3: I found no other local path. I searched for drive-letter roots, the profile folder, 'file:///<drive>:', the Git Bash and WSL forms and the OS user name. findings/1-evidence/web.json line 1 already uses '<repo>/src/...'. findings/1-evidence/webtest.log, findings/3-evidence/error-context.md, gates.log, packet-1.md, findings/1.json to 3.json, verdicts/ and prompts/01 to 20 have no drive or profile path. The prompts and packet only show the relative '.claude/worktrees/bug3', and packet-1.md's other drive-letter matches are 'https:' in the Claude-Session trailers. The uncommitted 4- to 7-evidence.md files are clean too.",
+  "root_cause_kind": "harness",
+  "root_cause_key": "evidence-scrub-user-only-placeholder-passes-privacy-scan",
+  "layer": "harness",
+  "files": [
+    ".claude/skills/feature/SKILL.md:174",
+    ".claude/hooks/privacy.txt:6",
+    ".githooks/pre-commit:32",
+    "docs/contracts/harness.md:266",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:22",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:380",
+    "docs/trace/bug3/findings/3-evidence/e2e.log:22",
+    "docs/trace/bug3/findings/3-evidence/e2e.log:434",
+    "docs/trace/bug3/findings/2-evidence.md:12"
+  ],
+  "proposed_fix": "1) Data fix now, inside the node's scope (docs/trace/bug3): in findings/2-evidence/e2e.log and findings/3-evidence/e2e.log, rewrite every '<repo>' prefix to '<repo>', in the same format F11's evidence logs use. Then search docs/trace/bug3 again for drive-letter roots and the profile folder before the commit. 2) Harness fix through /harness-change: change SKILL.md:174 so the scrub is ordered and checked. Replace the worktree root first, then the main checkout root, both with <repo>. Then replace the home folder with <home>, then the machine and user names. Run this as a small script, not by hand. After the copy, require a check over findings/<k>-evidence/**: it must find no drive-letter absolute path, no 'file:///' drive URL and no /Users/, /c/users/, /mnt/ or /home/ root, whether the user segment is a real name or a placeholder. Any hit stops the commit. 3) Ask David whether to close the same hole in G8 as well. One option is a privacy.txt pattern for a drive path under the users folder that goes on past a placeholder segment. That changes the C12 wording at harness.md:266, so it needs his approval and the contract edit together. Without it, the skill check in step 2 is the only guard.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-5.1",
+      "rule_id": "G8",
+      "effect": "tightens",
+      "given": "The committed docs/trace/bug3 tree at the fix commit",
+      "when": "every tracked file under docs/trace/bug3 is searched, case-insensitively, for a drive-letter root followed by a users folder (for example '<drive>\\Users\\') and for the worktree folder written as an absolute path",
+      "then": "there are zero hits. findings/2-evidence/e2e.log lines 22, 26-30, 40 and 380 and findings/3-evidence/e2e.log lines 22, 26-30, 40 and 434-436 read '<repo>\\...' (for example line 30 reads '  Aries.Bookings.Api -> <repo>\\artifacts\\e2e-app\\')",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-5.2",
+      "rule_id": "G8",
+      "effect": "adds",
+      "given": "A raw e2e log copied for a finding has the line '  Aries.Bookings.Api -> <repo>\\artifacts\\e2e-app\\' and the stack line '    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\assistant-composer.spec.ts:96:3', with the worktree root set as the repo root",
+      "when": "the FAIL-1 evidence scrub that SKILL.md step 1 names runs on the copy",
+      "then": "the lines read '  Aries.Bookings.Api -> <repo>\\artifacts\\e2e-app\\' and '    at <repo>\\tests\\Aries.Bookings.Web.UiCheck\\journeys\\assistant-composer.spec.ts:96:3'. Neither the real user name nor '<user>' is left inside any path",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-5.3",
+      "rule_id": "G8",
+      "effect": "adds",
+      "given": "A findings/<k>-evidence/ file whose path prefix was left in place and whose user name was replaced, such as 'Content root path: <repo>\\artifacts\\e2e-app'",
+      "when": "the post-scrub check that FAIL-1 step 1 requires runs over the evidence folder before the commit",
+      "then": "it exits non-zero and prints the file:line of that line, so the evidence is not committed until the prefix is <repo>",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "harness",
+    "privacy",
+    "g8",
+    "evidence",
+    "fail-1",
+    "pre-commit"
+  ],
+  "lesson": "When you scrub gate evidence, replace the repo root with <repo> before the user name, then grep the copy for any drive-letter path: a <user> placeholder alone passes the privacy scan."
+}
