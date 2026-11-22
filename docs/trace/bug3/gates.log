@@ -109,3 +109,4 @@
 2026-11-22T16:35:03Z · green-api (bug3/4, 6, 8) · roles check api-builder (whole tree) · exit 0 · HEAD 5b44115
 2026-11-22T16:35:03Z · green-api (bug3/4, 6, 8) · dotnet build -warnaserror · exit 0 · HEAD 5b44115
 2026-11-22T16:35:03Z · green-api · --filter-class AssistantExtremeDateToolTests 8/8, AssistantConfirmationWriteFailureTests 4/4, BookingWriteFailureIdempotencyTests 3/3, AssistantConfirmationRaceTests 2/2 · exit 0 · HEAD 5b44115
+2026-11-22T16:39:12Z · red-web (reviewer R4) · roles check web-tester ok; npm test --include activity.booking-chip.spec.ts · 1 failed, 1 guard passed · HEAD 31c777f
