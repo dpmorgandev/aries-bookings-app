@@ -182,3 +182,37 @@ David, 2026-11-21: "add to backlog any bugs that can be added so we have a short
 - 2026-11-22 · from F8 green web (P2) · the check-in window is read only when the lists load; a window that opens while the page is open shows after the next read (a once-a-minute tick would fix it).
 - 2026-11-22 · from F8 review round 2 (P2, security S2, repeat of round 1 S2) · ReleaseDueAsync still never checks actor.IsSystem.
 - 2026-11-22 · from F8 review round 3 (P2, reviewer R1) · ReleaseRunFailureTests' test named '..._logs_one_Error_with_its_exception_and_no_secret_...' now asserts Exception is null: rename it to say the redacted text.
+
+## bug3
+
+2026-11-22. The Backlog bundle. David, 2026-11-21: "if we can bundle the bugs into a single node that we can run when
+the project is completed that would be ideal"; scope ruled 2026-11-22: "User-facing + safety (Recommended)". The
+symptoms, as recorded in the Backlog above (each line there is the verbatim source):
+
+> 1. Assistant panel: Enter adds a newline instead of sending; at about 540 px high the Send button sits below the fold.
+> 2. Proposal cards collect at the end of the conversation log instead of under the reply that made them.
+> 3. After "Confirm cancellation" in the panel, the booking page already open behind it still shows Confirmed.
+> 4. Activity opened with a resource id as entityId labels the chip "Record: Board Room 23/11/2026 15:00–17:00".
+> 5. A huge `page` wraps the OFFSET and answers 500; GET /api/bookings `to=9999-12-31` answers 500; a start or end at the
+>    DateTimeOffset limits throws in the CON-4 walk (500); constraint values and free text have no upper bound.
+> 6. Two simultaneous confirmations of one proposal both run; the loser's BOOK-1 can overwrite Confirmed with Failed.
+> 7. fk_audit_entries_assistant_message has no backfill, so a database seeded before the seed's assistant-message row
+>    refuses the migration (check live before release).
+> 8. The assistant copies 36-character resource ids (RES-1 once); list_resources has no features ("I can't tell");
+>    "last week" read as this week; a Member asking about others' activity is told "no recorded cancellations".
+> 9. BookingsController from/to use the lenient DateOnly binding: 05/11/2026 reads as 11 May.
+> 10. book: the nudge region draws beside a 422, 409 or success, and returns while a write is in flight.
+> 11. my-bookings' check-in region lists every row with releasedAt, no owner or age check; the booking page keeps the
+>     previous booking's change, cancel and history regions while the next id loads or fails.
+> 12. The .ics escaping lets VT, FF, NEL, U+2028/9 and NUL through in a title or location.
+> 13. ReleaseDueAsync never checks its actor is Actor.System.
+> 14. AssistantOptions is a positional record holding ApiKey, so its ToString would print the key if logged.
+> 15. Postman "F7 assistant / AGENT-6 … resources → 200" asserts an array; /api/resources answers a page.
+
+Rules and owners (the node that wrote the code is the one each Backlog line names): 1–3 AGENT-1, AGENT-3, AGENT-4,
+A11Y-1 (F7) · 4 AUDIT-2 (F6) · 5 API-3 (F2), API-4 (F6) · 6 AGENT-3 (F7) · 7 AUDIT-4 (F7) · 8 AGENT-1, AGENT-5 (F7) · 9
+UX-1 (F4) · 10 UTIL-4 (F6) · 11 BOOK-7, BOOK-6 (F8, F4) · 12 BOOK-8 (F8) · 13 BOOK-7 (F8) · 14 AGENT-6 (F7) · 15 AGENT-6
+(F7). Introducing commits are not blamed line by line for a bundle of fifteen; the red step's reproductions pin each.
+EXISTING: bug1 fixed A11Y-1 (CI baselines), not this cause, so 1 is not a regression of bug1; related fixed findings
+F5/2 and F6/6 (date limits), F6/7 and F6/10 (the nudge). Everything else in the Backlog stays out and is listed in
+the README as known limits.

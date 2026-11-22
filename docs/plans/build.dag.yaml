@@ -380,11 +380,33 @@ nodes:
       admin-users, admin-resources, admin-resource, not-found) returns [], every first Tab on a signed-in screen focuses
       "Skip to main content", and test-ratchet passes (F4-6.5)', 'Given /sign-in and /kit, When opened, Then no shell is
       drawn']
+- id: bug3
+  title: "Backlog bundle: user-facing and safety fixes before handover"
+  kind: bug
+  owner: loop
+  depends_on: [F8]
+  rules: []
+  cuttable: []
+  touches: [AGENT-1, AGENT-3, AGENT-4, AGENT-5, AGENT-6, AUDIT-2, AUDIT-4, API-3, API-4, UX-1, UTIL-4, BOOK-6, BOOK-7, BOOK-8, A11Y-1]
+  fixes: [AGENT-1, AGENT-3, AGENT-4, AGENT-5, AGENT-6, AUDIT-2, AUDIT-4, API-3, API-4, UX-1, UTIL-4, BOOK-6, BOOK-7, BOOK-8, A11Y-1]
+  design: false
+  screens: [assistant, booking, my-bookings, book, activity]
+  regions_in_scope: [chat-log, proposal, composer, booking-detail, change-form, cancel, history-link, check-in, nudge, filters]
+  gates: []
+  release: false
+  parallel_safe: false
+  migrations: true
+  budget: 5h
+  status: pending
+  attempts: 0
+  signed_off: null
+  cut: []
+  acceptance: ["t1: a failing test reproduces each of the fifteen symptoms in the bug3 plan section, tagged with its Rule", "Given the assistant panel at 1440x540 or 390 px, When the user types a message and presses Enter, Then it is sent (Shift+Enter adds a newline) and Send is in view without scrolling the page", "Given a reply that made a proposal, When later replies arrive, Then its card stays under that reply", "Given the booking page open behind the panel, When a cancellation is confirmed in the panel, Then the page shows Cancelled without a reload", "Given Activity opened with a resource id as entityId, Then the chip names the resource, not one booking", "Given a huge page, to=9999-12-31, a start or end at the DateTimeOffset limits, or an over-long value or text, When the request is made, Then it answers 400 or 422 naming the rule, never 500", "Given two simultaneous confirmations of one proposal, Then exactly one runs and the booking's final status is the winner's", "Given a database seeded before the assistant-message seed row, When the migrations run, Then they apply", "Given the assistant tools, Then a booking tool takes a short resource ref or a name, list_resources returns features, 'last week' is the previous Monday to Sunday, and a Member is told he sees only his own activity", "Given from=05/11/2026 on GET /api/bookings, Then 400 API-3 (only yyyy-MM-dd binds)", "Given the book page, Then the nudge shows only in its signed state, never beside a 422, 409, success or a write in flight", "Given my-bookings, Then the check-in region lists only the caller's own room bookings released or open in the last day; Given the booking page loading the next id, Then the previous booking's regions are gone", "Given a title or location with VT, FF, NEL, U+2028/9 or NUL, Then the .ics carries none of them raw", "Given an actor that is not Actor.System, When ReleaseDueAsync runs, Then it refuses and releases nothing", "Given AssistantOptions, Then its ToString never contains the key; and the Postman F7 resources request asserts a page"]
 - id: F9
   title: Handover
   kind: docs
   owner: session
-  depends_on: [F8, F10, bug1, bug2, F11]
+  depends_on: [F8, F10, bug1, bug2, F11, bug3]
   rules: [HAND-1, HAND-2, HAND-3, HAND-4]
   cuttable: [HAND-5]
   touches: []
