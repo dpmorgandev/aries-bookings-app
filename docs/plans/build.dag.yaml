@@ -419,7 +419,7 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 2h
-  status: pending
+  status: in_progress
   attempts: 0
   signed_off: null
   cut: []
