@@ -73,7 +73,7 @@
           </div>
         </div>
       }
-      <article class="k-booking-card" [class.k-booking-card--cancelled]="state() === 'cancelled'" [class.k-booking-card--block]="state() === 'block'"
+      <article class="k-booking-card" [class.k-booking-card--cancelled]="state() === 'cancelled'" [class.k-booking-card--released]="state() === 'released'" [class.k-booking-card--block]="state() === 'block'"
         [attr.data-comp]="'booking-card · pattern · ' + state()" role="article" aria-labelledby="bk-card-name">
         <div class="k-booking-card__when">
           <p class="k-booking-card__date k-num">{{ when(current).date }}</p>
@@ -95,6 +95,8 @@
           }
           @if (state() === 'cancelled') {
             <p class="k-booking-card__note k-num">{{ cancelledNote(current) }}</p>
+          } @else if (state() === 'released') {
+            <p class="k-booking-card__note k-num">{{ releasedNote(current) }}</p>
           } @else if (state() === 'pending') {
             <p class="k-booking-card__note">Needs an admin’s approval <span class="k-rule-chip">CON-9</span></p>
           }
@@ -103,6 +105,9 @@
           @switch (state()) {
             @case ('cancelled') {
               <span class="k-status-tag k-status-tag--cancelled"><ng-container *ngTemplateOutlet="banIcon" />Cancelled</span>
+            }
+            @case ('released') {
+              <span class="k-status-tag k-status-tag--released"><span class="k-icon" data-icon="circle-minus" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M8 12h8" /></svg></span>Released</span>
             }
             @case ('pending') {
               <span class="k-status-tag k-status-tag--pending">Pending</span>
@@ -280,6 +285,7 @@
       </section>
     }
 
+    @if (state() !== 'released') {
     <section class="s-stack-tight" data-region="cancel" data-req="BOOK-4 UX-2" [attr.aria-label]="isAsking() ? 'Cancel this booking' : null"
       [attr.aria-labelledby]="isAsking() ? null : 'cnl-title'">
       @if (state() === 'cancelled') {
@@ -346,6 +352,27 @@
         </div>
       }
     </section>
+    }
+
+    @if (hasInvite()) {
+      <div class="s-stack-tight" data-region="calendar-invite" data-req="BOOK-8">
+        <div class="s-cluster">
+          <a class="k-link" [href]="inviteHref(current)" download data-comp="link · primitive · default" (click)="downloadInvite($event, current)"><span class="k-icon" data-icon="calendar" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /></svg></span>Download the calendar invite (.ics)</a>
+        </div>
+        @if (inviteProblem(); as problem) {
+          <div class="k-inline-alert k-inline-alert--error" role="alert" data-comp="inline-alert · pattern · error">
+            <ng-container *ngTemplateOutlet="alertIcon" />
+            <div class="k-inline-alert__body">
+              <p class="k-inline-alert__title">The calendar invite didn’t download.</p>
+              <p class="k-inline-alert__text">{{ problem.detail ?? problem.title }}</p>
+              @if (problem.traceId) {
+                <p class="k-inline-alert__trace">Trace ID <span class="k-num">{{ problem.traceId }}</span></p>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
 
     <div class="s-cluster" data-region="history-link" data-req="AUDIT-2">
       <a class="k-link" routerLink="/activity" [queryParams]="{ entityId: current.id }" data-comp="link · primitive · default"><span class="k-icon" data-icon="file-text" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span>See this booking’s history</a>

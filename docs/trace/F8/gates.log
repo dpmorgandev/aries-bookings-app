@@ -29,3 +29,7 @@
 2026-11-22T00:58:22Z · green-web (kit) · roles check designer (whole tree) · exit 0 · HEAD 6f2f3b9
 2026-11-22T00:58:22Z · green-web (kit) · npm ci (.claude/scripts/design, its lockfile) · exit 0 · HEAD 6f2f3b9
 2026-11-22T00:58:22Z · green-web (kit) · node .claude/scripts/design/audit-kit.mjs ( 11/11 pass; its rewrites equal HEAD ignoring line endings, restored ) · exit 0 · HEAD 6f2f3b9
+2026-11-22T01:04:00Z · green-web · roles check web-builder (whole tree) · exit 0 · HEAD 771cfc2
+2026-11-22T01:04:00Z · green-web · npm run build · exit 0 · HEAD 771cfc2
+2026-11-22T01:04:00Z · green-web · npm run lint · exit 0 · HEAD 771cfc2
+2026-11-22T01:04:00Z · green-web · npm test ( 615/616; 1 fail: booking.invite 'moving from 820 to its cancelled read', a test defect: setInput with the same id fires no re-read; to the web-tester, B1 ) · exit 1 · HEAD 771cfc2

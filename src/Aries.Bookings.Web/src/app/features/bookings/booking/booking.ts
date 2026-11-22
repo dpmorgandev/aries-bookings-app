@@ -5,6 +5,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Booking, BookingChange, BookingsService } from '../../../core/api/bookings.service';
 import { SessionStore } from '../../../core/auth/session.store';
+import { saveTextFile } from '../../../core/download/save-text-file';
 import { FieldEntry, resolveInstant } from '../../../core/forms/field-entry';
 import { Alternative, ApiProblem } from '../../../core/problem/problem';
 import { fieldIssues, isBookingClash } from '../../../core/problem/problem-issues';
@@ -16,7 +17,7 @@ const NO_PEOPLE = 'Enter the number of people, 1 or more';
 const NO_REASON = 'Enter a reason';
 
 /** What the booking card looks like: the sink's `booking-card` states a single booking can be in. */
-type CardState = 'upcoming' | 'cancelled' | 'pending' | 'block';
+type CardState = 'upcoming' | 'cancelled' | 'released' | 'pending' | 'block';
 
 /** A line the page shows above the booking after a write or a stale read: the API's own words or the screen's signed
  * words for the outcome. */
@@ -94,17 +95,22 @@ export class BookingDetail {
 
   protected readonly state = computed<CardState>(() => {
     const current = this.booking();
+    if (current?.releasedAt) return 'released';
     if (current?.status === 'Cancelled') return 'cancelled';
     if (current?.kind === 'Block') return 'block';
     return current?.status === 'Pending' ? 'pending' : 'upcoming';
   });
-  protected readonly isActive = computed(() => this.booking() !== null && this.state() !== 'cancelled');
+  protected readonly isActive = computed(() => this.booking() !== null && this.state() !== 'cancelled' && this.state() !== 'released');
+  /** BOOK-8: the invite is for a Booking that is not cancelled or released; a Block has no invitee (api-contract C8.6.2). */
+  protected readonly hasInvite = computed(
+    () => this.isActive() && this.booking()?.kind !== 'Block' && !this.isLoading() && this.loadProblem() === null);
   /** BOOK-5: a maintenance block (RES-5) is cancelled, never changed. */
   protected readonly isChangeable = computed(() => this.isActive() && this.booking()?.kind !== 'Block');
   protected readonly cateringCancelled = computed(() => this.booking()?.catering?.status === 'Cancelled');
 
   protected readonly save = writeAction(() => this.bookings.change(this.id(), this.pendingChange));
   protected readonly cancellation = writeAction(() => this.bookings.cancel(this.id(), this.needsReason() ? this.reason().trim() : undefined));
+  protected readonly inviteProblem = signal<ApiProblem | null>(null);
   private pendingChange: BookingChange = { start: '', end: '', attendees: 0, title: '' };
 
   constructor() {
@@ -142,6 +148,11 @@ export class BookingDetail {
     const bookedBy = current.bookedBy && current.bookedBy.id !== current.bookedFor?.id ? `booked by ${current.bookedBy.name}` : null;
     const parts = [current.bookedFor ? `For ${current.bookedFor.name}` : null, bookedBy, current.resource.plate];
     return parts.filter((part) => part).join(' · ');
+  }
+
+  /** "Released 10:30: not checked in.", the release time in London (BOOK-7, UX-1). */
+  protected releasedNote(current: Booking): string {
+    return `Released ${formatTime(current.releasedAt ?? '')}: not checked in.`;
   }
 
   /** "Cancelled 23/11/2026 10:00 by Jordan Lee: reason", in London time. */
@@ -308,6 +319,23 @@ export class BookingDetail {
     this.cancelProblem.set(problem);
   }
 
+  // --- calendar invite (BOOK-8) -----------------------------------------------------------------------------------------
+
+  protected inviteHref(current: Booking): string {
+    return this.bookings.inviteHref(current.id);
+  }
+
+  /** The route needs the bearer token, which only the app's own client sends (web-architecture C6): fetch the `.ics`
+   * through it and save it, instead of letting the browser navigate to the link. */
+  protected downloadInvite(event: Event, current: Booking): void {
+    event.preventDefault();
+    this.inviteProblem.set(null);
+    this.bookings.invite(current.id).subscribe({
+      next: (calendar) => saveTextFile(calendar, `aries-booking-${current.id}.ics`, 'text/calendar'),
+      error: (problem: ApiProblem) => this.inviteProblem.set(problem),
+    });
+  }
+
   // --- reading ---------------------------------------------------------------------------------------------------------
 
   /** What the server says the booking is: the card and the change form both follow it. */
@@ -323,6 +351,7 @@ export class BookingDetail {
     this.people.set(current.attendees === null ? '' : String(current.attendees));
     this.peopleError.set(null);
     this.changeProblem.set(null);
+    this.inviteProblem.set(null);
   }
 
   /** Reads the booking again after a refusal that says it changed under us, keeping the notice on screen. */

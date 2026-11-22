@@ -5,7 +5,7 @@ import { IDEMPOTENCY_KEY } from '../write/idempotency.interceptor';
 import { Page } from './page';
 import type { ResourceType } from './resources.service';
 
-// api-contract C8.6, C9 (BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6), C11 (API-5). Bookings are never cached (UX-3).
+// api-contract C8.6, C8.6.1, C8.6.2, C9 (BOOK-1, BOOK-2, BOOK-4, BOOK-5, BOOK-6, BOOK-7, BOOK-8), C11 (API-5). Bookings are never cached (UX-3).
 
 export type BookingKind = 'Booking' | 'Block';
 export type BookingStatus = 'Active' | 'Pending' | 'Cancelled';
@@ -51,6 +51,10 @@ export interface Booking {
   cancelledBy: Person | null;
   cancelReason: string | null;
   createdAt: string;
+  /** BOOK-7: set by the check-in, null otherwise (api-contract C9). */
+  checkedInAt: string | null;
+  /** BOOK-7: the instant the auto-release job released it, null otherwise. A released row's `status` is `Cancelled` (C8.6.1.4). */
+  releasedAt: string | null;
 }
 
 /** `catering` of the create and change bodies (api-contract C8.6, RES-4): an add-on to a room booking. */
@@ -136,5 +140,20 @@ export class BookingsService {
   /** `POST /api/bookings/{id}/rejection` `{reason}` (CON-9, Admin). */
   reject(id: string, reason: string): Observable<Booking> {
     return this.http.post<Booking>(`/api/bookings/${id}/rejection`, { reason });
+  }
+
+  /** `POST /api/bookings/{id}/check-in`, no body (BOOK-7; not a C11 route, so no Idempotency-Key). */
+  checkIn(id: string): Observable<Booking> {
+    return this.http.post<Booking>(`/api/bookings/${id}/check-in`, null);
+  }
+
+  /** The route of the booking's calendar invite (api-contract C8.6.2); it needs the bearer token, so `invite` fetches it. */
+  inviteHref(id: string): string {
+    return `/api/bookings/${id}/calendar-invite`;
+  }
+
+  /** `GET /api/bookings/{id}/calendar-invite` (BOOK-8): the `.ics` text, through the app's client so the token rides. */
+  invite(id: string): Observable<string> {
+    return this.http.get(this.inviteHref(id), { responseType: 'text' });
   }
 }
