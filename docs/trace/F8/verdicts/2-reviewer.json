@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F8",
+  "round": 2,
+  "head_sha": "73ea768e3fbbdee8eb5ef8cddec625c277e95bdd",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "BOOK-7",
+    "BOOK-8"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-7",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Api/Background/BookingReleaseService.cs",
+      "line": 36,
+      "what": "The per-run catch passes the raw exception to LogError without SecretRedactor, so any sink prints the driver's message unredacted. The F8-2.2 secret check reads only the fixed template.",
+      "why": "architecture C10 (Redaction) says no code logs a raw SDK exception message, and UnexpectedExceptionHandler.cs:24 redacts exception.ToString() before logging. A failed release run will be an Npgsql or EF Core exception, and this is the first code path that logs one raw. Finding F8/2's proposed_fix asked for '(architecture redaction)'. The test at ReleaseRunFailureTests.cs:131-134 checks error.Message, which is the constant template and cannot hold a secret, so 'nothing secret' is checked vacuously. CapturedLogEntry.Exception and CapturingLoggerProvider.Lines (which include the exception text) are never checked for secrets. F8-2.2's wording 'carrying the thrown exception' pulls against C10; the investigator should settle which one the test pins."
+    }
+  ],
+  "notes": [
+    "head_sha is HEAD at my start (73ea768, review prompts round 2). The code reviewed is the packet commit 3ae59f5. Between 3ae59f5 and HEAD only the trace prompts changed, per the packet log.",
+    "I had no git tools. I read Step trailers and commit order from the packet log: red 2f7c0e1, work ba0f95d, green 7a448de, no refactor this round. Red carries Rule BOOK-7 and BOOK-8 and Finding F8/2, F8/3, F8/4. Green carries F8/2 and F8/4 (F8/3 needed no production change). I could not check that 2f7c0e1 touched only tests. gates.log records the api-tester roles check as ok at red r2.",
+    "No weakening. I compared CheckInEndpointTests in packet-1 with HEAD. Every round-1 assertion is still there, and each 422, 409 and 403 now also compares exact words. AutoReleaseEndpointTests, BookingServiceReleaseTests, SeededCheckInAndReleaseTests, the Domain tests and OpenApiCheckInAndInviteTests have the same line counts in both packets' diff stats.",
+    "Round-1 R1 (F8/2) is fixed apart from R1 above. BookingReleaseService.RunAsync isolates each run. Its filter `when (!ct.IsCancellationRequested)` lets shutdown end the loop, and timer cancellation sits outside the try. The BOOK-7 Conflict warning is unchanged. F8-2.1, 2.2 and 2.4 are tested in ReleaseRunFailureTests, F8-2.3 in BookingServiceReleaseStaleSaveTests (stale save commits nothing; the next run releases both, audits them on System and cancels the order), and F8-2.5 in ReleaseJobShutdownTests. code-quality bans catch-all handlers, but finding F8/2 asked for this catch-all and the doc comment names why, so I did not count it as a finding.",
+    "ReleaseRunFactories looks sound. The wrapper swaps only the last IBookingService registration, resolves the real one per scope and gates only ReleaseDueAsync. Completed is counted in finally, so a run that throws still counts. Each StepOneMinuteAsync moves the clock one minute from the host's whole-minute start and waits up to 10 s for a run, so a dead job fails on an assertion. PeriodicTimer keeps a tick that arrives while the loop is still logging, so no step is lost. Where the log write lags the run's end, the tests wait for it with AwaitJobEntryAsync. Each test re-arms the gate, so test order does not matter.",
+    "Round-1 R2 (F8/3) is fixed. All C2.8 check-in rows are now compared word for word: Problem.AssertSingleViolation for the 422s (title, top-level detail, violations[] ids and detail) and AssertWords for the 409, both 403s and the invite's 403 with 'download the invite for'. I checked them against api-contract.md lines 66 and 83-88. The rejected row and the block row are added. CheckInSummerTimeEndpointTests runs on its own factory at 2027-06-15T08:00Z (BST) and pins 09:15, 08:45 and 08:50 London against the UTC 08:15, 07:45 and 07:50.",
+    "Round-1 R3 (F8/4) is fixed. GetForInviteAsync now loads the booking, answers an unknown id with 404 BOOK-4, answers a Block with 404 BOOK-8, and only then checks MayAct or NotYoursToAct. ReadAsync is untouched, so GET /api/bookings/{id} is unchanged. Tests cover the maker, another admin and a member (each 404 BOOK-8), plus another member's booking (403 BOOK-4) and an unknown id as a member (404 BOOK-4).",
+    "Lessons F8/1, F8/2, F8/3 and F8/4 are applied: new list and audit assertions find rows by their own ids, and every F8/2-F8/4 criterion has a test. F6/10 and F4/9 are unchanged since round 1. No NotImplementedException is left in src/. No new migration or package.",
+    "gates.log records that F8-2.3, 2.4, 2.5, 3.1-3.10 and 4.2-4.4 passed at red because production was already right; the orchestrator ruled on this. Each of those tests would fail on a wrong word, a wrong London time or a wrong order, so they are not vacuous."
+  ]
+}
