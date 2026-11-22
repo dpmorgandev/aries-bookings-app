@@ -6,7 +6,7 @@
   "rules": [
     "BOOK-7"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1,S1",
   "what_failed": "Expected: when a BOOK-7 release run throws, the job logs one Error that holds no secret and no raw exception text (architecture C10 Redaction, C15). What happened: the per-run catch passes the raw exception object to LogError without SecretRedactor, so every sink prints the exception's ToString() unredacted. The F8-2.2 test checks only the fixed message template, which cannot hold a secret, so its secret check proves nothing.",
