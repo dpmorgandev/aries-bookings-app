@@ -17,7 +17,23 @@ internal sealed class BookingReleaseService(IServiceScopeFactory scopes, TimePro
         using var timer = new PeriodicTimer(Interval, clock);
         while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            await ReleaseDueAsync(stoppingToken);
+            await RunAsync(stoppingToken);
+        }
+    }
+
+    /// <summary>
+    /// One run, isolated: whatever it throws is logged and the loop goes on to the next tick, so one failure (a dropped
+    /// connection) never stops the job or the host. Shutdown is not a failure and is left to end the loop.
+    /// </summary>
+    private async Task RunAsync(CancellationToken ct)
+    {
+        try
+        {
+            await ReleaseDueAsync(ct);
+        }
+        catch (Exception exception) when (!ct.IsCancellationRequested)
+        {
+            logger.LogError(exception, "Release run failed: nothing was released, the next run tries again");
         }
     }
 

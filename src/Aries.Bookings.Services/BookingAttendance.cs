@@ -82,13 +82,23 @@ internal sealed class BookingAttendance(
 
     public async Task<Result<BookingView>> GetForInviteAsync(Actor actor, Guid id, CancellationToken ct)
     {
-        var read = await writes.ReadAsync(actor, id, "download the invite for", ct);
-        return read.IsSuccess && read.Value.Booking.Kind == BookingKind.Block
-            ? Result<BookingView>.Failure(new RuleViolation(
+        var view = await bookings.GetByIdAsync(id, ct);
+        if (view is null)
+        {
+            return BookingWrites.UnknownBooking<BookingView>(id);
+        }
+
+        if (view.Booking.Kind == BookingKind.Block)
+        {
+            return Result<BookingView>.Failure(new RuleViolation(
                 RuleIds.Book8,
                 ViolationKind.NotFound,
-                $"Booking {id} is a block, and a block has no invite. Download the invite for a booking instead."))
-            : read;
+                $"Booking {id} is a block, and a block has no invite. Download the invite for a booking instead."));
+        }
+
+        return BookingWrites.MayAct(actor, view.Booking)
+            ? Result<BookingView>.Success(view)
+            : Result<BookingView>.Failure(BookingWrites.NotYoursToAct("download the invite for"));
     }
 
     /// <summary>BOOK-7: only the booking's for user or its booker checks in; an admin who is neither is not the owner.</summary>

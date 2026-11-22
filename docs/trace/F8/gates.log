@@ -77,3 +77,5 @@
 2026-11-22T02:16:31Z · red r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 12871eb
 2026-11-22T02:16:31Z · red r2 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class ReleaseRunThatThrowsTests --filter-class CalendarInviteEndpointTests ( failed 3: both ReleaseRunThatThrows facts, A_member_asking_for_a_blocks_invite_is_404_BOOK_8_not_403_BOOK_4; succeeded 26 ) · exit 2 · HEAD 12871eb
 2026-11-22T02:16:31Z · red r2 · ruling: F8-2.3, 2.4, 2.5, 3.1-3.10, 4.2-4.4 pass on HEAD (production already right; the tests now pin it; 2.5 is a shutdown guard) · exit 0 · HEAD 12871eb
+2026-11-22T02:19:29Z · green r2 · roles.mjs check api-builder ( ok ) · exit 0 · HEAD ba0f95d
+2026-11-22T02:19:29Z · green r2 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-trait Rule=BOOK-7 ( 42/42 ) and Rule=BOOK-8 ( 28/28 ) · exit 0 · HEAD ba0f95d
