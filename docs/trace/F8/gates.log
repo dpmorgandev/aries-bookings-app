@@ -73,3 +73,7 @@
 2026-11-22T01:47:38Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 15574dc
 2026-11-22T01:57:01Z · review r1 · verdicts/1-reviewer.json FAIL (P1 R1 R2 R3), verdicts/1-security.json PASS (P2 S1 S2); head_sha = HEAD · exit 1 · HEAD ae76ac8
 2026-11-22T01:57:01Z · review r1 · git diff main...HEAD | git patch-id --stable ( f74ed5c8a3b47ce9de59cf7d15f61a9b9e1fefaf ) · exit 0 · HEAD ae76ac8
+2026-11-22T02:16:31Z · red r2 · roles.mjs check api-tester ( ok ) · exit 0 · HEAD 12871eb
+2026-11-22T02:16:31Z · red r2 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 12871eb
+2026-11-22T02:16:31Z · red r2 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --filter-class ReleaseRunThatThrowsTests --filter-class CalendarInviteEndpointTests ( failed 3: both ReleaseRunThatThrows facts, A_member_asking_for_a_blocks_invite_is_404_BOOK_8_not_403_BOOK_4; succeeded 26 ) · exit 2 · HEAD 12871eb
+2026-11-22T02:16:31Z · red r2 · ruling: F8-2.3, 2.4, 2.5, 3.1-3.10, 4.2-4.4 pass on HEAD (production already right; the tests now pin it; 2.5 is a shutdown guard) · exit 0 · HEAD 12871eb

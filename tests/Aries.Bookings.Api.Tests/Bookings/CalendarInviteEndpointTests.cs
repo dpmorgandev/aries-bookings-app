@@ -260,7 +260,11 @@ public sealed class CalendarInviteEndpointTests(ApiFactory factory) : IClassFixt
 
         var response = await InviteAsync(member.Client, booking.Id);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(
+            problem,
+            "Not allowed",
+            "This booking belongs to someone else, so only its booker or an admin can download the invite for it. Sign in as the booker, or as an Admin.");
     }
 
     [Fact]
@@ -295,6 +299,58 @@ public sealed class CalendarInviteEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertAsync(response, HttpStatusCode.NotFound, Ct);
         Assert.False(string.IsNullOrWhiteSpace(Json.String(problem, "ruleId")), "The 404 names its rule (C2.4).");
+        Assert.Equal("BOOK-8", Json.String(problem, "ruleId"));
+        Assert.Equal("/problems/book-8", Json.String(problem, "type"));
+    }
+
+    /// <summary>F8/4: Admin <paramref name="maker"/>'s Block on a room of the test's own, tomorrow 10:00–13:00 London.</summary>
+    private async Task<TestBooking> BlockAsync(int n, string roomName, Guid maker)
+    {
+        var room = await BookingApi.InsertRoomAsync(factory, Id(n), roomName, 6, null, Ct);
+        var block = new TestBookingBuilder().WithId(Id(n)).OnResource(room.Id).From(Tomorrow10, Tomorrow10.AddHours(3))
+            .AsBlock(maker, "Refit: new carpet").Build();
+        await BookingRows.InsertAsync(factory, block, Ct);
+        return block;
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-8")]
+    [Trait("Rule", "RES-5")]
+    public async Task A_member_asking_for_a_blocks_invite_is_404_BOOK_8_not_403_BOOK_4()
+    {
+        var admin = await factory.SharedAdminAsync();
+        var member = await factory.SharedMemberAsync();
+        var block = await BlockAsync(23, "Totara Court", admin.User.Id);
+
+        var response = await InviteAsync(member.Client, block.Id);
+
+        await Problem.AssertRuleAsync(response, HttpStatusCode.NotFound, "BOOK-8", Ct);
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-8")]
+    [Trait("Rule", "RES-5")]
+    public async Task An_admin_who_did_not_make_the_block_asking_for_its_invite_is_404_BOOK_8()
+    {
+        var maker = await factory.SharedAdminAsync();
+        var otherAdmin = await factory.SignInAs(Domain.Users.Role.Admin);
+        var block = await BlockAsync(24, "Tanekaha Court", maker.User.Id);
+
+        var response = await InviteAsync(otherAdmin.Client, block.Id);
+
+        await Problem.AssertRuleAsync(response, HttpStatusCode.NotFound, "BOOK-8", Ct);
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-8")]
+    [Trait("Rule", "BOOK-4")]
+    public async Task A_member_asking_for_an_unknown_bookings_invite_is_404_BOOK_4()
+    {
+        var member = await factory.SharedMemberAsync();
+
+        var response = await InviteAsync(member.Client, Id(97));
+
+        await Problem.AssertRuleAsync(response, HttpStatusCode.NotFound, "BOOK-4", Ct);
     }
 
     [Fact]
@@ -307,6 +363,7 @@ public sealed class CalendarInviteEndpointTests(ApiFactory factory) : IClassFixt
 
         var problem = await Problem.AssertAsync(response, HttpStatusCode.NotFound, Ct);
         Assert.False(string.IsNullOrWhiteSpace(Json.String(problem, "ruleId")), "The 404 names its rule (C2.4).");
+        Assert.Equal("BOOK-4", Json.String(problem, "ruleId"));
     }
 
     [Fact]

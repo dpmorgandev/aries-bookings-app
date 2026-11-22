@@ -16,12 +16,18 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 {
     private const int Class = 85;
     private const string NowText = "2026-11-24T09:00:00Z";
+    private const string NotYoursTitle = "Not allowed";
+    private const string NotYoursDetail = "This booking belongs to someone else, so only its booker can check in to it.";
 
     private static readonly DateTimeOffset QuarterPast = TestClock.Now.AddMinutes(15);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static Guid Id(int n) => BookingApi.Id(Class, n);
+
+    /// <summary>Api-contract C2.8's 422 BOOK-7 row for a booking that is not Confirmed (or a block).</summary>
+    private static string NotConfirmedDetail(string status) =>
+        $"This booking is {status}, so it can't be checked in. Only a confirmed booking can.";
 
     private static Task<HttpResponseMessage> CheckInAsync(HttpClient client, Guid id, bool fromWebApp = false)
     {
@@ -47,15 +53,17 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
     }
 
     /// <summary>
-    /// A 422 BOOK-7 with BOOK-7 alone in <c>violations[]</c>, and the booking left as it was: not checked in, no
-    /// <c>booking.checked_in</c> entry. (Only that action is looked for: a row already past its start + 15 min may also
-    /// meet the release job, which writes its own entry.)
+    /// A 422 BOOK-7 with BOOK-7 alone in <c>violations[]</c>, its title, top-level detail and violation detail exactly
+    /// api-contract C2.8's words (F8/3), and the booking left as it was: not checked in, no <c>booking.checked_in</c>
+    /// entry. (Only that action is looked for: a row already past its start + 15 min may also meet the release job,
+    /// which writes its own entry.)
     /// </summary>
-    private async Task<string?> AssertRefused422Async(HttpResponseMessage response, Guid bookingId)
+    private async Task<string?> AssertRefused422Async(HttpResponseMessage response, Guid bookingId, string title, string detail)
     {
         var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.UnprocessableEntity, "BOOK-7", Ct);
         Assert.Equal(["BOOK-7"], Problem.ViolationRuleIds(problem));
         Assert.False(string.IsNullOrWhiteSpace(Json.String(problem, "detail")), "A BOOK-7 refusal says which rule in plain words (C8.6.1.2).");
+        Problem.AssertSingleViolation(problem, "BOOK-7", title, detail);
         Assert.Null(await BookingRows.CheckedInAtAsync(factory, bookingId, Ct));
         Assert.DoesNotContain(await AuditRows.ForEntityAsync(factory, bookingId, Ct), entry => entry.Action == "booking.checked_in");
         return Json.String(problem, "detail");
@@ -126,7 +134,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(problem, NotYoursTitle, NotYoursDetail);
         Assert.Null(await BookingRows.CheckedInAtAsync(factory, booking.Id, Ct));
         Assert.Empty(await AuditRows.ForEntityAsync(factory, booking.Id, Ct));
     }
@@ -142,7 +151,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(admin.Client, booking.Id);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Forbidden, "BOOK-4", Ct);
+        Problem.AssertWords(problem, NotYoursTitle, NotYoursDetail);
         Assert.Null(await BookingRows.CheckedInAtAsync(factory, booking.Id, Ct));
     }
 
@@ -169,7 +179,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-7", Ct);
+        var problem = await Problem.AssertRuleAsync(response, HttpStatusCode.Conflict, "BOOK-7", Ct);
+        Problem.AssertWords(problem, "Already checked in", "You checked in to Fir at 08:50, so nothing changed.");
         Assert.Equal(first, await BookingRows.CheckedInAtAsync(factory, booking.Id, Ct));
         Assert.Empty(await AuditRows.ForEntityAsync(factory, booking.Id, Ct));
     }
@@ -183,7 +194,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(
+            response, booking.Id, "Check-in not open yet", "Check-in for Ginkgo opens at 09:15, 15 min before the start. Check in from then.");
     }
 
     [Fact]
@@ -195,7 +207,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(
+            response, booking.Id, "Check-in closed", "Check-in for Hawthorn closed at 08:45, 15 min after the start. Book it again if you still need it.");
     }
 
     [Fact]
@@ -211,7 +224,8 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(
+            response, booking.Id, "Rule not met", "Test Runabout is a car, and only room bookings are checked in. Nothing to do.");
     }
 
     [Fact]
@@ -223,7 +237,7 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(response, booking.Id, "Rule not met", NotConfirmedDetail("pending"));
     }
 
     [Fact]
@@ -236,7 +250,7 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(response, booking.Id, "Rule not met", NotConfirmedDetail("cancelled"));
     }
 
     [Fact]
@@ -248,7 +262,20 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(member.Client, booking.Id);
 
-        await AssertRefused422Async(response, booking.Id);
+        await AssertRefused422Async(response, booking.Id, "Rule not met", NotConfirmedDetail("released"));
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-7")]
+    [Trait("Rule", "CON-9")]
+    public async Task Checking_in_a_rejected_booking_is_422_BOOK_7_in_C2_8s_words()
+    {
+        var member = await factory.SharedMemberAsync();
+        var (_, booking) = await BookedAsync(18, "Puriri", member.User.Id, QuarterPast, builder => builder.WithStatus("Rejected"));
+
+        var response = await CheckInAsync(member.Client, booking.Id);
+
+        await AssertRefused422Async(response, booking.Id, "Rule not met", NotConfirmedDetail("rejected"));
     }
 
     [Fact]
@@ -264,7 +291,7 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         var response = await CheckInAsync(admin.Client, block.Id);
 
-        await AssertRefused422Async(response, block.Id);
+        await AssertRefused422Async(response, block.Id, "Rule not met", NotConfirmedDetail("a block"));
     }
 
     [Fact]
@@ -283,10 +310,16 @@ public sealed class CheckInEndpointTests(ApiFactory factory) : IClassFixture<Api
 
         string?[] details =
         [
-            await AssertRefused422Async(await CheckInAsync(member.Client, early.Id), early.Id),
-            await AssertRefused422Async(await CheckInAsync(member.Client, late.Id), late.Id),
-            await AssertRefused422Async(await CheckInAsync(member.Client, pending.Id), pending.Id),
-            await AssertRefused422Async(await CheckInAsync(member.Client, carTrip.Id), carTrip.Id),
+            await AssertRefused422Async(
+                await CheckInAsync(member.Client, early.Id), early.Id, "Check-in not open yet",
+                "Check-in for Nutmeg opens at 09:15, 15 min before the start. Check in from then."),
+            await AssertRefused422Async(
+                await CheckInAsync(member.Client, late.Id), late.Id, "Check-in closed",
+                "Check-in for Olive closed at 08:45, 15 min after the start. Book it again if you still need it."),
+            await AssertRefused422Async(await CheckInAsync(member.Client, pending.Id), pending.Id, "Rule not met", NotConfirmedDetail("pending")),
+            await AssertRefused422Async(
+                await CheckInAsync(member.Client, carTrip.Id), carTrip.Id, "Rule not met",
+                "Test Shuttle is a car, and only room bookings are checked in. Nothing to do."),
         ];
 
         Assert.Equal(4, details.Distinct(StringComparer.Ordinal).Count());

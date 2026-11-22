@@ -48,3 +48,21 @@ public sealed class SeedDayClockApiFactory(PostgresFixture postgres) : ApiFactor
         services.AddSingleton<TimeProvider>(DayClock);
     }
 }
+
+/// <summary>
+/// F8/3: the app's clock at Tue 15/06/2027 08:00Z, 09:00 London in British Summer Time, so a London HH:mm in a problem's
+/// words differs from the UTC one by an hour. <see cref="SummerClock"/> is the app's <see cref="TimeProvider"/> here, not
+/// the base class's <see cref="ApiFactory.Clock"/>.
+/// </summary>
+public sealed class SummerTimeClockApiFactory(PostgresFixture postgres) : ApiFactory(postgres)
+{
+    public static readonly DateTimeOffset SummerNow = new(2027, 6, 15, 8, 0, 0, TimeSpan.Zero);
+
+    public FakeTimeProvider SummerClock { get; } = new(SummerNow);
+
+    protected override void ConfigureExtraTestServices(IServiceCollection services)
+    {
+        services.RemoveAll<TimeProvider>();
+        services.AddSingleton<TimeProvider>(SummerClock);
+    }
+}
