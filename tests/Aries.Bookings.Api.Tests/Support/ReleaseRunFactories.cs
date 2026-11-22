@@ -20,10 +20,16 @@ public enum ReleaseRunFailure
 /// Counts the release job's runs (each call of <see cref="IBookingService.ReleaseDueAsync"/>) and fails the first one
 /// at or after an armed instant on the app's clock; every other run goes to the real service.
 /// </summary>
-public sealed class ReleaseRunGate(TimeProvider clock, ReleaseRunFailure failure)
+public sealed class ReleaseRunGate(TimeProvider clock, ReleaseRunFailure failure, string thrownMessage)
 {
-    /// <summary>What the throwing run throws: no connection string, key or token in it.</summary>
-    public const string ThrownMessage = "Test stand-in: the database connection dropped during the release run.";
+    /// <summary>The plain marker text at the start of the throwing run's message (F8-5.2).</summary>
+    public const string ProbeMarker = "Release run probe failure";
+
+    /// <summary>
+    /// What the throwing run throws, made at run time by the factory (F8/5, architecture C10): <see cref="ProbeMarker"/>,
+    /// then secrets the job's Error entry must never show.
+    /// </summary>
+    public string ThrownMessage => thrownMessage;
 
     private readonly Lock gate = new();
     private DateTimeOffset failFrom = DateTimeOffset.MaxValue;
@@ -142,7 +148,34 @@ public abstract class ReleaseRunApiFactory(PostgresFixture postgres, ReleaseRunF
 
     public CapturingLoggerProvider Logs { get; } = new();
 
-    public ReleaseRunGate Gate => gate ??= new ReleaseRunGate(Clock, failure);
+    public ReleaseRunGate Gate => gate ??= new ReleaseRunGate(Clock, failure, ProbeMessage());
+
+    /// <summary>
+    /// A secret-shaped value made at run time (<c>sk-</c> and 16 hex characters from a new Guid), never a literal, so
+    /// SecretRedactor's <c>sk-</c> pattern is what must hide it (architecture C10). It is only ever asserted absent.
+    /// </summary>
+    public string ProbeApiKey { get; } = "sk-" + Guid.NewGuid().ToString("N")[..16];
+
+    /// <summary>
+    /// The class's whole <c>ConnectionStrings:Migrations</c> value, one of SecretRedactor's configured secret values
+    /// (architecture C10; the orchestrator's ruling on F8-5.1, option b: the whole value, not its bare password).
+    /// </summary>
+    public string ProbeConnectionString
+    {
+        get
+        {
+            Assert.False(string.IsNullOrEmpty(DatabaseConnectionString), "The class's Migrations connection string is not set yet.");
+            return DatabaseConnectionString;
+        }
+    }
+
+    /// <summary>The secrets the throwing run's message holds; no captured log text may show any of them.</summary>
+    public IReadOnlyList<string> ProbeSecrets => [ProbeConnectionString, TestSigningKey, ProbeApiKey];
+
+    /// <summary>Every captured line written since line number <paramref name="from"/>.</summary>
+    public IReadOnlyList<string> LinesSince(int from) => [.. Logs.Lines.Skip(from)];
+
+    private string ProbeMessage() => $"{ReleaseRunGate.ProbeMarker}: {ProbeConnectionString} {TestSigningKey} {ProbeApiKey}";
 
     /// <summary>The release job's entries at <paramref name="level"/> written since entry number <paramref name="from"/>.</summary>
     public IReadOnlyList<CapturedLogEntry> JobEntries(LogLevel level, int from = 0) =>

@@ -67,6 +67,9 @@ internal static class ReleaseRunSteps
 /// or the job). The app's <see cref="Aries.Bookings.Services.IBookingService"/> is wrapped so the first release run at the booking's
 /// start + 16 min throws <see cref="InvalidOperationException"/> (a dropped connection); every other run is the real one.
 /// The clock moves a minute at a time, one run per tick, so the next run is at start + 17 min and releases there.
+/// F8-5.1, F8-5.2 (architecture C10 Redaction): the thrown message holds the whole Migrations connection string, the signing key and an
+/// <c>sk-</c> value made at run time; the job's one Error entry attaches no exception object, carries the exception text
+/// through SecretRedactor, and no captured line, message or exception text shows any of those secrets.
 /// </summary>
 public sealed class ReleaseRunThatThrowsTests(ThrowingReleaseRunApiFactory factory) : IClassFixture<ThrowingReleaseRunApiFactory>
 {
@@ -125,13 +128,68 @@ public sealed class ReleaseRunThatThrowsTests(ThrowingReleaseRunApiFactory facto
 
         Assert.Equal("Released", await BookingRows.StatusAsync(factory, booking.Id, Ct));
         var error = Assert.Single(factory.JobEntries(LogLevel.Error, logsFrom));
-        var thrown = Assert.IsType<InvalidOperationException>(error.Exception);
-        Assert.Equal(ReleaseRunGate.ThrownMessage, thrown.Message);
+        Assert.Null(error.Exception);
         Assert.False(string.IsNullOrWhiteSpace(error.Message));
-        foreach (var secret in ReleaseRunSteps.Secrets(factory, member))
+        foreach (var secret in ReleaseRunSteps.Secrets(factory, member).Concat(factory.ProbeSecrets))
         {
             Assert.DoesNotContain(secret, error.Message, StringComparison.Ordinal);
         }
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-7")]
+    public async Task A_release_run_that_throws_leaves_no_secret_in_any_captured_line_or_exception_text()
+    {
+        var member = await factory.SharedMemberAsync();
+        var start = ReleaseRunSteps.NextQuarter(factory);
+        await ReleaseRunSteps.BookedAsync(factory, Id(3), "Akepiro", member.User.Id, start, "Redacted-run check");
+        var linesFrom = factory.Logs.Lines.Count;
+        var entriesFrom = factory.Logs.Entries.Count;
+        factory.Gate.FailFirstRunFrom(start.AddMinutes(16));
+
+        await factory.StepToAsync(start.AddMinutes(16), Ct);
+
+        Assert.Equal(start.AddMinutes(16), factory.Gate.FailedAt);
+        Assert.True(
+            await factory.AwaitJobEntryAsync(LogLevel.Error, entriesFrom, Ct),
+            $"The release run that threw logged no Error entry under {ReleaseRunApiFactory.ReleaseJobCategory} within 10 s (F8/2).");
+        var lines = factory.LinesSince(linesFrom);
+        var entries = factory.Logs.Entries.Skip(entriesFrom).ToList();
+        Assert.NotEmpty(lines);
+        foreach (var secret in factory.ProbeSecrets)
+        {
+            Assert.DoesNotContain(lines, line => line.Contains(secret, StringComparison.Ordinal));
+            Assert.DoesNotContain(entries, entry => entry.Message.Contains(secret, StringComparison.Ordinal));
+            Assert.DoesNotContain(entries, entry => entry.Exception?.ToString().Contains(secret, StringComparison.Ordinal) == true);
+        }
+    }
+
+    [Fact]
+    [Trait("Rule", "BOOK-7")]
+    public async Task A_release_run_that_throws_logs_one_Error_with_no_exception_attached_and_the_redacted_exception_text()
+    {
+        var member = await factory.SharedMemberAsync();
+        var start = ReleaseRunSteps.NextQuarter(factory);
+        var (_, booking) = await ReleaseRunSteps.BookedAsync(factory, Id(4), "Akatea", member.User.Id, start, "Diagnosable-run check");
+        var entriesFrom = factory.Logs.Entries.Count;
+        factory.Gate.FailFirstRunFrom(start.AddMinutes(16));
+
+        await factory.StepToAsync(start.AddMinutes(16), Ct);
+
+        Assert.Equal(start.AddMinutes(16), factory.Gate.FailedAt);
+        Assert.True(
+            await factory.AwaitJobEntryAsync(LogLevel.Error, entriesFrom, Ct),
+            $"The release run that threw logged no Error entry under {ReleaseRunApiFactory.ReleaseJobCategory} within 10 s (F8/2).");
+        Assert.Equal("Confirmed", await BookingRows.StatusAsync(factory, booking.Id, Ct));
+
+        await factory.StepToAsync(start.AddMinutes(17), Ct);
+
+        Assert.Equal("Released", await BookingRows.StatusAsync(factory, booking.Id, Ct));
+        var error = Assert.Single(factory.JobEntries(LogLevel.Error, entriesFrom));
+        Assert.Null(error.Exception);
+        Assert.Contains(ReleaseRunGate.ProbeMarker, error.Message, StringComparison.Ordinal);
+        Assert.Contains(nameof(InvalidOperationException), error.Message, StringComparison.Ordinal);
+        Assert.Contains("[redacted]", error.Message, StringComparison.Ordinal);
     }
 }
 
