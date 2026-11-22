@@ -13,7 +13,8 @@ export const SESSION_KEY = 'aries.session';
 export const WIDTHS = [1440, 390] as const;
 export type Width = (typeof WIDTHS)[number];
 
-const contextOptions = {
+/** The browser every test runs (e2e C1); support/accounts.ts signs seed users in with it too. */
+export const contextOptions = {
   baseURL: process.env['BASE_URL'],
   locale: 'en-US',
   timezoneId: 'America/New_York',
