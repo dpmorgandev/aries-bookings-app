@@ -25,3 +25,6 @@ src/Aries.Bookings.Api/wwwroot/
 
 # Local compose values (docker-compose.yml reads them); never committed
 .env
+
+# The product demo film: its own project, never shipped with the app (David, 2026-11-22)
+/motion/

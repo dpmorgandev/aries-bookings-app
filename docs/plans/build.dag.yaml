@@ -402,6 +402,6 @@ nodes:
   signed_off: null
   cut: []
   acceptance: ['README: benefits per extra feature, how AI was used, time from docs/trace/time.md, cuts, two logins, the key
-      not included', 'live link with demo credentials; walkthrough video (live screen recording, voiced by ElevenLabs from
-      Claude''s script after David''s yes) linked; reviewers invited by David', HAND-5 intro only if the buffer survived;
-      made outside the repo]
+      not included', 'live link with demo credentials; the product demo film (HAND-3 as changed 2026-11-22: one chapter
+      per user flow from scripted browser captures, voiced by ElevenLabs from Claude''s script after David''s yes, built
+      in the git-ignored motion/ project) linked; reviewers invited by David', HAND-5 absorbed into HAND-3]
