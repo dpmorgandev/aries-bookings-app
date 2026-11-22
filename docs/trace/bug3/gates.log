@@ -98,3 +98,7 @@
 2026-11-22T15:22:48Z · gD · node .claude/scripts/design/audit-kit.mjs · exit 0 · HEAD 5e9986b
 2026-11-22T15:27:27Z · gD · node .claude/scripts/design/audit-screens.mjs --shots · exit 0 · HEAD 5e9986b
 2026-11-22T15:57:56Z · review r1 · reviewer FAIL (P1 R1, R2; P2 R3-R12) · security FAIL (P1 S1, S2; P2 S3-S5) · patch-id 7c9d0bf80a9bd33e366f283d8f633dc7234c0796 · exit 1 · HEAD d18a45b
+2026-11-22T16:20:09Z · red-api (bug3/4, bug3/6) · roles check api-tester (whole tree) · exit 0 · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/4, bug3/6) · dotnet build -warnaserror · exit 0 · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/4) · --filter-class AssistantExtremeDateToolTests · 3 failed, 5 guards passed · HEAD b285170
+2026-11-22T16:20:09Z · red-api (bug3/6) · --filter-class AssistantConfirmationWriteFailureTests · 4 failed · HEAD b285170
