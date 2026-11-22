@@ -197,6 +197,11 @@ David, 2026-11-21: "add to backlog any bugs that can be added so we have a short
 - 2026-11-22 · from bug3 review round 1 (P2, security S5) · Escape's line-break set omits U+001C to U+001E, which some readers (for example Python's splitlines) treat as line boundaries. Other control characters also pass through raw.
 - 2026-11-22 · from bug3 green api (out of scope as briefed) · a NUL in free text (a booking title) answers 500 (Postgres 22021) instead of a 400.
 
+- 2026-11-22 · from bug3 review round 2 (P2, reviewer R1) · RollbackAfterFailureAsync catches Exception and drops it with no log and no rethrow, so a failed rollback leaves no trace at all.
+- 2026-11-22 · from bug3 review round 2 (P2, reviewer R2) · The claim release uses a bare catch { ReleaseClaim(); throw; }. UnderUserLockAsync (BookingService.cs:255) uses the same catch-all-and-rethrow shape.
+- 2026-11-22 · from bug3 review round 2 (P2, reviewer R3) · The summary says the rethrown exception is 'the one architecture C10 answers 500 for'. C10 is configuration and secrets. The 500 path is architecture C5 item 5.
+- 2026-11-22 · from bug3 review round 2 (P2, security S1) · ReplaceAsync takes over an abandoned key row with no check that it is still the abandoned one, so two simultaneous retries can both get Reserved and both write.
+
 ## bug3
 
 2026-11-22. The Backlog bundle. David, 2026-11-21: "if we can bundle the bugs into a single node that we can run when

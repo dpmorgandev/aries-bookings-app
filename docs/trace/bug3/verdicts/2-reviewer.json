@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug3",
+  "round": 2,
+  "head_sha": "160f168a79efe5fa48d959cc9f9b87f76d9495e5",
+  "verdict": "PASS",
+  "rules_checked": [
+    "AGENT-1",
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-6",
+    "AUDIT-2",
+    "AUDIT-4",
+    "API-3",
+    "API-4",
+    "UX-1",
+    "UTIL-4",
+    "BOOK-6",
+    "BOOK-7",
+    "BOOK-8",
+    "A11Y-1",
+    "API-5"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "API-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingService.cs",
+      "line": 279,
+      "what": "RollbackAfterFailureAsync catches Exception and drops it with no log and no rethrow, so a failed rollback leaves no trace at all.",
+      "why": "Breaks the code-quality catch rule: no catch (Exception), catch only the specific exception you can handle, never swallow. Rated P2 because it hides no bug today: UnitOfWork.RollbackAsync now clears and disposes the transaction in a finally, the original exception is rethrown, and UnexpectedExceptionHandler logs it. Services cannot name Npgsql types (A2), so the tolerance for a dead connection belongs in Persistence, where the exact exception types are known and can be logged."
+    },
+    {
+      "id": "R2",
+      "rule_id": "AGENT-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs",
+      "line": 87,
+      "what": "The claim release uses a bare catch { ReleaseClaim(); throw; }. UnderUserLockAsync (BookingService.cs:255) uses the same catch-all-and-rethrow shape.",
+      "why": "Code-quality slop item 5 bans catch-all handlers in feature code. Both blocks rethrow unchanged, so nothing is swallowed and behaviour is correct (bug3-6.x and 8.x pin it). A finally with a completion flag gives the same cleanup without a catch-all."
+    },
+    {
+      "id": "R3",
+      "rule_id": "API-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingService.cs",
+      "line": 271,
+      "what": "The summary says the rethrown exception is 'the one architecture C10 answers 500 for'. C10 is configuration and secrets. The 500 path is architecture C5 item 5.",
+      "why": "Code-quality comments rule: a why-comment that cites a contract item must cite the right one. Finding bug3/8's proposed fix carries the same wrong citation, and the builder copied it."
+    }
+  ],
+  "notes": [
+    "head_sha is from .git/refs/heads/feature/bug3 via the worktree's gitdir (160f168a79efe5fa48d959cc9f9b87f76d9495e5), which matches the packet commit. I had no shell, so I could not run git rev-parse, diff one commit, or compare red commit 2245ca0's AssistantConfirmationWriteFailureTests with HEAD line by line. Instead I checked each bug3-6.x test at HEAD against its acceptance (6.1 to 6.4): every then-clause is asserted (generic 500, no booking row and no booking.created entry, retry 200 Confirmed with no replay, exactly one booking read back in full, Assistant channel with the origin message id, [200] completed key row, Rejected then 409 AGENT-3 NoLongerOpen, only a confirmed note and no failed note). 6.2 goes further than its acceptance: it waits for the key to be freed while the lock is still held. The helpers moved into LockWaits.cs keep the assertions they need (single waiter, pg_terminate_backend true, OperationCanceledException, no waiter left). The gates log shows the 6.x class still 4 failed after the move (b062e5a), before green.",
+    "bug3/4: BookingRepository.ListAsync:66 drops the upper bound when To is DateOnly.MaxValue, as ActivityRepository:25 does. AssistantExtremeDateToolTests pins list_my_bookings through the scripted model (one item: Room 3, 2026-12-01T10:00-11:00, truncated false), IBookingService.ListAsync called directly (MinValue..MaxValue and null..MaxValue, no exception, one booking, totalCount 1), and guards for search_activity, get_utilisation (UTIL-1), get_utilisation_insights (UTIL-3, detail equal to the REST route's errors.to message) and search_availability at both calendar edges. Those are all five date tools in ToolArguments.cs. propose_booking/propose_change alternatives at extreme instants (BookingConflicts.cs:74) is the security Backlog item S3, outside this finding.",
+    "bug3/6: ReleaseClaim has exactly one caller (AssistantProposals.cs:89), inside the guarded write. TryClaim is still CompareExchange 0 to 1. A Result failure still closes as Failed, success as Confirmed. Both race tests are unchanged and pass. The Claim and TryClaim summaries now say the claim is released when the write throws.",
+    "bug3/8: every IdempotencyStore method now runs on its own context from IDbContextFactory (await using), so it is autocommit on its own pooled connection. The filter's Complete and Release pass CancellationToken.None (IdempotencyFilter.cs:77, :82), so a cancelled request still frees its key. UnderUserLockAsync rolls back on every exception with CancellationToken.None, and on a Result failure as before. UnitOfWork.RollbackAsync clears the field first and disposes in a finally. bug3-8.1/8.2/8.3 assert 500 then 201 with the same key (Location, no replay, full read-back, [201] row), the key freed while the lock is still held, and the 409 BOOK-1 then 201 afresh with the same key. No new package: AddDbContextFactory is in the EF Core package already referenced.",
+    "AddDbContextFactory(ConfigureApp, Scoped) after AddDbContext registers the options configuration twice. That is harmless (the same UseNpgsql and naming convention applied twice), and g3 is green at 57232d1.",
+    "AssistantConfirmationRaceTests still keeps its own private HoldUserRowAsync and LockWaitersAsync. They duplicate LockWaits.HoldUserRowAsync and WaiterPidsAsync. That is two copies, under the rule of three, so this is not a finding.",
+    "Round 1 R4 is fixed. recordChip names a resource 'Resource: <name>' from the cached list. Any other record falls back to 'Record <first entry's entityLabel>', or 'Record one record' when the page is empty, which is main's booking behaviour. activity.booking-chip.spec.ts pins both texts and the accessible name exactly, with the entries query asserted through queryOf (lesson F6/9). The red commit (8777c71) comes before the green (57232d1). They carry no Finding trailer because R4 was a P2 fixed in-node with no finding k.",
+    "bug3/7 (David: no age limit, owner only) needs no code. my-bookings.check-in-owner.spec.ts pins the owner check in both admin cases.",
+    "TDD order this round: red 2245ca0 (4, 6), then red 5b44115 (8), then green 31c777f (4, 6, 8); red 8777c71 (R4), then green 57232d1. All carry Node, Step and Rule, and the API ones carry Finding. No refactor commit this round. No NotImplementedException in src/. No Skip in Api.Tests. No migration or package change this round.",
+    "Lessons: F6/9 applied (queryOf in the chip spec). F8/5 does not apply, since no criterion asked for the rollback failure to be logged, though R1 is related. F8/2, F7/1, F7/2, F6/8 and F6/10 do not apply to this round's changes. F6/7 was handled through David's bug3/7 ruling."
+  ]
+}

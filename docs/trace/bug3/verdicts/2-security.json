@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "bug3",
+  "round": 2,
+  "head_sha": "160f168a79efe5fa48d959cc9f9b87f76d9495e5",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API4:2023",
+    "API6:2023",
+    "API8:2023",
+    "API10:2023",
+    "LLM01:2025",
+    "LLM06:2025"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API6:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Repositories/IdempotencyStore.cs",
+      "line": 45,
+      "what": "ReplaceAsync takes over an abandoned key row with no check that it is still the abandoned one, so two simultaneous retries can both get Reserved and both write.",
+      "why": "API-5 and C16.2. Pre-existing (round 2 only moved it to its own context). It needs a first request that died holding the key for over 2 minutes. The BOOK-1 exclusion constraint, unique indexes and the proposal claim bound the harm. Hardening: make the takeover conditional."
+    }
+  ],
+  "notes": [
+    "bug3/4 met: every date or instant tool was walked at the calendar's first and last day. list_my_bookings: the repository drops the upper bound when 'to' is 9999-12-31 instead of adding a day (BookingRepository.cs:66), so Services and the tool path no longer throw. search_activity: same guard in ActivityRepository.cs:25. get_utilisation and get_utilisation_insights: Services refuses a range ending 9999-12-31 or over the max days with UTIL-1/UTIL-3 before any date arithmetic (UtilisationService.cs:51). search_availability: the day-end and open-window maths use StartOfNextDay and day numbers. The propose_* tools: instants are read by a strict yyyy-MM-ddTHH:mm converter, and OfficeTime.ToLocal clamps inside the calendar. The REST bookings route still answers 400 for a 'to' of 9999-12-31. Round 1's open P2s (BookingConflicts AddDays, Booking.cs buffer sums) are in the Backlog and not raised again.",
+    "bug3/6 met: AssistantProposals.Claim finds the proposal only through store.FindProposal(id, caller.UserId), so another user's gets 404. Then IsOpen && TryClaim (Interlocked compare-exchange) lets exactly one confirm or dismiss win before any write; a second press or a dismissal during the write gets 409 AGENT-3. RunAsync releases the claim only when the write throws, and rethrows. BookingService.UnderUserLockAsync rolls the transaction back (token ignored, a failed rollback swallowed) before the exception leaves, so the user-row lock is free before the claim is given back. A failed result or a failure in Close keeps the claim, which is the safe direction. The write is one SaveChanges per use case, so nothing is half stored.",
+    "Residual, not a finding: if the request is cancelled while the commit is in flight and the commit had already landed, the claim and key are released and a retry runs again. A create then hits the BOOK-1 exclusion constraint and answers 409, never a second booking. A change repeats the same values and adds one more audit entry. A cancel answers a conflict.",
+    "bug3/8 met: IdempotencyStore opens a short-lived context from IDbContextFactory per statement, so it runs on its own connection in autocommit. Every statement filters on (user_id, key), so a key stays bound to its user. A replay needs the same request hash and returns the stored status, location and body; a different hash gives KeyReused. The insert is parameterised (ExecuteSqlInterpolated with ON CONFLICT DO NOTHING), so a concurrent first insert gets InProgress. IdempotencyFilter completes or releases with CancellationToken.None, so a dropped request does not strand the key. A key is held only for a user's own requests, and the proposal confirmation route is [Idempotent].",
+    "Trail met: docs/trace/bug3 (prompts, gates.log, findings and evidence logs, packets) and docs/context were searched for drive-letter roots, user-profile folders, AppData, WSL or /c/ forms, a user name, a machine name, keys, tokens, PEM headers and long base64. The e2e logs now carry the repo placeholder. The only hits are finding 5's description of the patterns it searched, with no actual name. gates.log and the prompts carry only repo-relative worktree text. The Windows e2e content-root line reads as the repo placeholder.",
+    "Always checks: no secret pattern in src (the only long base64 is package-lock integrity hashes). No FromSqlRaw or ExecuteSqlRaw. The one migration SQL is a constant backfill. No innerHTML, bypassSecurityTrust, localStorage, eval or off-site absolute URL in the Web app (only the SVG namespace and the font licence text). Round 2's Web change (Activity's resource chip) reads the cached resources list and renders names with interpolation only. No new package or project reference in the diff. No CORS added. Problem responses carry no exception text. The untracked prompt files and the modified rule-counts file are not in the packet commit.",
+    "API1:2023 In: the proposal owner lookup and the per-user idempotency key. API4:2023 In: extreme date ranges and page caps (PageLimits constants unchanged in round 2). API6:2023 In: claim and idempotency. API8:2023 In: unhandled-exception path and the committed trail. API10:2023 In: tool date arguments from the model. LLM01:2025 In: confirmation runs as the caller's own claims on the assistant channel with the origin message id. LLM06:2025 In: a write only through the owner's confirmation, one claim, every rule re-run.",
+    "Out: API2:2023, no auth, token or Program.cs auth change in round 2. API3:2023, no request or response shape added in round 2, and the round 1 DTO changes were checked then. API5:2023, no admin capability added; the confirmation route is owner-scoped and the toolset by role is unchanged. API7:2023, no outbound call or URL handling added. API9:2023, no route added or removed. LLM02:2025, the key and options code are untouched in round 2 (round 1 checked AssistantOptions.ToString). LLM05:2025, no reply rendering or uiAction change in round 2. LLM07:2025, instructions.md changed only by round 1's last-week wording and holds no secret."
+  ]
+}
