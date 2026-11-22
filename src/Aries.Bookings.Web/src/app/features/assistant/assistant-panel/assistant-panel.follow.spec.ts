@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { booking, bookings, ids, people } from '../../../../testing/f4-bookings';
 import { sessionOf, users } from '../../../../testing/f5-constraints';
 import {
-  ASK_FOR_A_CAR, ASK_FOR_THAMES, ASK_TO_MOVE, CONVERSATIONS_PATH, DESIGN_NOW, SAMS_HAMPSTEAD, STATUS_ON, STATUS_PATH, changeTurn,
-  confirmationPath, conversation, conversationIds, driversOnlyAtConfirmation, messagesPath, misunderstoodTurn, poolCarProposal, poolCarTurn, thamesProposal,
+  ASK_FOR_A_CAR, ASK_FOR_A_ROOM, ASK_FOR_THAMES, ASK_TO_MOVE, CONVERSATIONS_PATH, DESIGN_NOW, SAMS_HAMPSTEAD, STATUS_ON, STATUS_PATH, changeTurn,
+  confirmationPath, conversation, conversationIds, driversOnlyAtConfirmation, kewProposal, messagesPath, misunderstoodTurn, poolCarProposal, poolCarTurn, proposalTurn, thamesProposal,
   thamesTurn,
 } from '../../../../testing/f7-assistant';
 import { isGet, isPost } from '../../../../testing/requests';
@@ -199,6 +199,28 @@ describe('AssistantPanel · the UI follows the agent (bug3)', () => {
     expect(backend.match(isPost(confirmationPath(thamesProposal.id))).length, 'Thames confirmations').toBe(0);
     one(backend.match(isPost(confirmationPath(poolCarProposal.id))), 'the Pool Car 2 confirmation')
       .flush(driversOnlyAtConfirmation, { status: 422, statusText: 'Unprocessable Entity' });
+  });
+
+  // David's ruling, 2026-11-22: "Cards under replies; signed states unchanged (Recommended)". Each card sits directly
+  // after the reply that made it, inside the chat log, and keeps its `data-region="proposal"` wrapper; every signed
+  // state has one proposal and keeps its parity. Here the signed proposal state's data: Sam on /find asks variant
+  // proposal's message and the turn proposes Kew.
+  it('AGENT-4 · in the signed proposal state’s data, exactly one [data-region="proposal"] exists, inside the chat log, directly after its reply', async () => {
+    await openAt('/find');
+    await say(ASK_FOR_A_ROOM, proposalTurn);
+
+    const wrappers = [...(panel()?.querySelectorAll<HTMLElement>('[data-region="proposal"]') ?? [])];
+    expect(wrappers.length, '[data-region="proposal"] elements in the panel').toBe(1);
+    const wrapper = wrappers[0];
+    const log = s.mustFind(region('chat-log'), 'the chat-log region');
+    expect(log.contains(wrapper), 'the proposal region is inside the chat-log region').toBe(true);
+    expect(words(wrapper.querySelector('.k-proposal-card__summary')), 'the card in the proposal region').toBe(kewProposal.summary);
+    const reply = messageSaying('assistant', proposalTurn.reply);
+    expect((reply.compareDocumentPosition(wrapper) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0, 'the proposal region after its reply').toBe(true);
+    const between = [...log.querySelectorAll<HTMLElement>('[data-comp^="chat-message"]')]
+      .filter((m) => (reply.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        && (m.compareDocumentPosition(wrapper) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0);
+    expect(between.map((m) => words(m)), 'chat messages between the reply and its proposal').toStrictEqual([]);
   });
 
   // --- item 3: the booking page behind the panel ------------------------------------------------------------------

@@ -95,4 +95,52 @@ describe('Activity · bug3 · the filter chip for a resource (AUDIT-2)', () => {
 
     expectNoChipNamesABooking(boardMeetingEntry, supplierEntry);
   });
+
+  // David's ruling, 2026-11-22: "\"Resource: Board Room\" (Recommended)". Opened with a resource's id as `entityId`,
+  // the one filter chip reads exactly "Resource: <the resource's name>", in the chip style of the User and Channel chips
+  // (`.k-filter-bar__chip`). The page makes no resources read of its own, so the name comes from the reference data
+  // cache (UX-3, web-architecture C5a key `resources`): ResourcesService.list(), `GET /api/resources` with exactly
+  // `includeRetired=true&pageSize=100`, read once (a retired resource's history still names it), and no read of the one
+  // resource. The chip's accessible name is its aria-label when it has one, else its text; both must be the words.
+  describe('David’s ruling: the chip reads Resource: Board Room', () => {
+    const resourceReads = () => backend.match((r) => r.method === 'GET' && r.url.startsWith('/api/resources'));
+
+    /** Opens for the Board Room, answers the entries with `body`, and answers the reads of resources, which it returns. */
+    async function openAndAnswer(body: object) {
+      ({ backend, s } = await openRouted('activity', Activity, `/activity?entityId=${ids.boardRoom}`, sessionOf(users.priya)));
+      const read: { url: string; query: Record<string, string> }[] = [];
+      for (let round = 0; round < 3; round++) {
+        const entryReads = backend.match(isGet(LIST));
+        for (const r of entryReads) r.flush(body);
+        for (const r of backend.match(isGet('/api/users'))) r.flush(pageOf(allUsers));
+        const resourcesAsked = resourceReads();
+        for (const r of resourcesAsked) {
+          read.push({ url: r.request.url, query: queryOf(r.request) });
+          r.flush(r.request.url === '/api/resources' ? page([resources.boardRoom, resources.thames, resources.kew]) : resources.boardRoom);
+        }
+        await s.settle();
+        if (entryReads.length === 0 && resourcesAsked.length === 0) break;
+      }
+      return read;
+    }
+
+    const chipElements = () => [...(s.region('filters')?.querySelectorAll<HTMLElement>('.k-filter-bar__chip') ?? [])];
+
+    it('AUDIT-2 · opened for the Board Room, the one filter chip’s text and accessible name are exactly Resource: Board Room', async () => {
+      await openAndAnswer(pageOf([boardMeetingEntry, supplierEntry]));
+
+      const all = chipElements();
+      expect(all.map((chip) => words(chip)), 'the filter chips').toStrictEqual(['Resource: Board Room']);
+      const chip = all[0];
+      expect(chip.getAttribute('aria-label') ?? words(chip), 'the chip’s accessible name').toBe('Resource: Board Room');
+      expectNoChipNamesABooking(boardMeetingEntry, supplierEntry);
+    });
+
+    it('AUDIT-2 · the Resource chip’s name comes from the cached resources list: one GET /api/resources?includeRetired=true&pageSize=100, no read of the one resource', async () => {
+      const read = await openAndAnswer(pageOf([boardMeetingEntry, supplierEntry, boardRoomEntry]));
+
+      expect(read, 'the reads of resources').toStrictEqual([{ url: '/api/resources', query: { includeRetired: 'true', pageSize: '100' } }]);
+      expect(chipElements().map((chip) => words(chip)), 'the filter chips').toStrictEqual(['Resource: Board Room']);
+    });
+  });
 });
