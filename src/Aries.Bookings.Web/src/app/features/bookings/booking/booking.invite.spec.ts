@@ -2,9 +2,10 @@ import { HttpRequest, provideHttpClient, withInterceptors } from '@angular/commo
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ids, people } from '../../../../testing/f4-bookings';
+import { ids, people, serverError } from '../../../../testing/f4-bookings';
 import { sessionOf, users } from '../../../../testing/f5-constraints';
 import { f8, inviteUrl } from '../../../../testing/f8-check-in';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, screenOf, words } from '../../../../testing/screen-harness';
 import { authInterceptor } from '../../../core/auth/auth.interceptor';
 import { SessionStore } from '../../../core/auth/session.store';
@@ -148,5 +149,129 @@ describe('BookingDetail · F8 calendar invite (BOOK-8) and released (BOOK-7)', (
     expect(invite(), 'the calendar-invite region').toBeNull();
     expect(inviteLinks().length, 'invite links').toBe(0);
     expect(s.region('history-link'), 'the history-link region').toBeTruthy();
+  });
+
+  // --- David's ruling, 2026-11-22, "Data decides": the invite link shows on every loaded Booking page (ready, busy,
+  // confirm, clash, success, pending, violation) and never for a Block, cancelled, released, loading, error or
+  // forbidden. The states are reached as the signed pages draw them: 828 (Ben Carter's, read by the admin) for busy,
+  // clash, success and violation; 820 for confirm; 821 (Aisha Rahman's, Pending) for pending. -------------------------
+
+  const changeForm = () => s.region('change-form');
+  const cancelRegion = () => s.region('cancel');
+  const putsOf = (id: string) => backend.match((r) => r.method === 'PUT' && r.url === `/api/bookings/${id}`);
+
+  /** The invite link of booking `id` is drawn, inside the calendar-invite region, to its C8.6.2 route. */
+  function expectInviteFor(id: string, state: string) {
+    const links = inviteLinks();
+    expect(links.length, `invite links in ${state}`).toBe(1);
+    expect(invite()?.contains(links[0] ?? null), `the ${state} invite link is inside the calendar-invite region`).toBe(true);
+    expect(links[0]?.getAttribute('href'), `the ${state} invite link`).toBe(inviteUrl(id));
+  }
+
+  /** As the admin, 828 moved to Tue 24/11/2026 `start`–`end` with Save change pressed; the PUT is left in flight. */
+  async function moveBen(start: string, end: string) {
+    await openAs(users.priya, f8.thamesSupplier);
+    s.type(s.control(changeForm(), 'Date'), '24/11/2026');
+    s.type(s.control(changeForm(), 'Start'), start);
+    s.type(s.control(changeForm(), 'End'), end);
+    await s.settle();
+    s.button(changeForm(), /^Save change$/).click();
+    await s.settle();
+  }
+
+  it('BOOK-8 · data decides: busy (828’s Save change in flight) still shows the invite link', async () => {
+    await moveBen('13:00', '14:00');
+    expect(putsOf(f8.thamesSupplier.id).length, 'the PUT in flight').toBe(1);
+
+    expectInviteFor(f8.thamesSupplier.id, 'busy');
+  });
+
+  it('BOOK-8 · data decides: confirm (820’s cancel dialog open) still shows the invite link', async () => {
+    await openAs(users.priya, f8.boardMeeting);
+    s.button(cancelRegion(), /^Cancel booking$/).click();
+    await s.settle();
+    expect(cancelRegion()?.querySelector('[data-comp^="confirm-dialog"]'), 'the confirm dialog').toBeTruthy();
+
+    expectInviteFor(f8.boardMeeting.id, 'confirm');
+  });
+
+  it('BOOK-8 · data decides: clash (828’s PUT refused with 409 BOOK-1) still shows the invite link', async () => {
+    await moveBen('14:00', '15:00');
+    s.mustFind(putsOf(f8.thamesSupplier.id)[0], 'the PUT')
+      .flush({ ...PINNED.bookingClash, instance: `/api/bookings/${f8.thamesSupplier.id}` }, { status: 409, statusText: 'Conflict' });
+    await s.settle();
+    expect(changeForm()?.querySelector('[data-comp^="clash-panel"]'), 'the clash panel').toBeTruthy();
+
+    expectInviteFor(f8.thamesSupplier.id, 'clash');
+  });
+
+  it('BOOK-8 · data decides: success (828 moved, Booking changed) still shows the invite link', async () => {
+    await moveBen('13:00', '14:00');
+    s.mustFind(putsOf(f8.thamesSupplier.id)[0], 'the PUT').flush(f8.thamesSupplierMoved);
+    await s.settle();
+    for (const read of backend.match(readOf(f8.thamesSupplier.id))) read.flush(f8.thamesSupplierMoved);
+    await s.settle();
+    expect(words(s.region('booking-detail')?.querySelector('.k-inline-alert__title'))).toBe('Booking changed');
+
+    expectInviteFor(f8.thamesSupplier.id, 'success');
+  });
+
+  it('BOOK-8 · data decides: violation (828’s PUT refused with 422 CON-1 and CON-4) still shows the invite link', async () => {
+    await moveBen('16:00', '21:00');
+    s.mustFind(putsOf(f8.thamesSupplier.id)[0], 'the PUT')
+      .flush({ ...PINNED.twoRulesBroken, instance: `/api/bookings/${f8.thamesSupplier.id}` }, { status: 422, statusText: 'Unprocessable Entity' });
+    await s.settle();
+    expect(words(changeForm())).toContain('CON-4');
+
+    expectInviteFor(f8.thamesSupplier.id, 'violation');
+  });
+
+  it('BOOK-8 · data decides: pending (Aisha Rahman’s 821, Pending) shows the invite link', async () => {
+    await openAs(users.aisha, f8.aishaPending);
+    expect(words(s.region('booking-detail'))).toContain('Pending');
+
+    expectInviteFor(f8.aishaPending.id, 'pending');
+  });
+
+  it('BOOK-8 · data decides: moving from 820 to another booking still loading takes the invite link away', async () => {
+    await openAs(users.priya, f8.boardMeeting);
+    expect(inviteLinks().length, 'invite links on 820').toBe(1);
+
+    fixture.componentRef.setInput('id', f8.thamesSupplier.id);
+    await s.settle();
+    expect(backend.match(readOf(f8.thamesSupplier.id)).length, 'the read of 828 in flight').toBe(1);
+
+    expect(inviteLinks().length, 'invite links while 828 loads').toBe(0);
+    expect(invite(), 'the calendar-invite region while 828 loads').toBeNull();
+  });
+
+  it('BOOK-8 · data decides: moving from 820 to a booking whose read fails (500) shows no invite link', async () => {
+    await openAs(users.priya, f8.boardMeeting);
+    expect(inviteLinks().length, 'invite links on 820').toBe(1);
+
+    fixture.componentRef.setInput('id', f8.thamesSupplier.id);
+    await s.settle();
+    for (const read of backend.match(readOf(f8.thamesSupplier.id))) read.flush(serverError('00-f8-invite-500'), { status: 500, statusText: 'Server Error' });
+    await s.settle();
+
+    expect(words(s.region('booking-detail'))).toContain('The booking didn’t load.');
+    expect(inviteLinks().length, 'invite links after a failed read').toBe(0);
+    expect(invite(), 'the calendar-invite region after a failed read').toBeNull();
+  });
+
+  it('BOOK-8 · data decides: moving from 820 to a booking that isn’t yours (403 BOOK-4) shows no invite link', async () => {
+    await openAs(users.priya, f8.boardMeeting);
+    expect(inviteLinks().length, 'invite links on 820').toBe(1);
+
+    fixture.componentRef.setInput('id', f8.thamesSupplier.id);
+    await s.settle();
+    for (const read of backend.match(readOf(f8.thamesSupplier.id))) {
+      read.flush({ ...PINNED.notYours, instance: `/api/bookings/${f8.thamesSupplier.id}` }, { status: 403, statusText: 'Forbidden' });
+    }
+    await s.settle();
+
+    expect(words(s.region('booking-detail'))).toContain('This booking isn’t yours.');
+    expect(inviteLinks().length, 'invite links on a forbidden booking').toBe(0);
+    expect(invite(), 'the calendar-invite region on a forbidden booking').toBeNull();
   });
 });

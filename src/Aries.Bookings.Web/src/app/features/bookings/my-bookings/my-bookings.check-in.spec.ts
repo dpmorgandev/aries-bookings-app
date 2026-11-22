@@ -4,7 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { page } from '../../../../testing/f4-bookings';
 import { sessionOf, users } from '../../../../testing/f5-constraints';
-import { checkInProblems, checkInUrl, f8 } from '../../../../testing/f8-check-in';
+import { checkInUrl, f8 } from '../../../../testing/f8-check-in';
+import { PINNED_PROBLEMS as PINNED } from '../../../../testing/pinned-problems';
 import { asAnEnUsBrowserInNewYork, screenOf, words } from '../../../../testing/screen-harness';
 import { SessionStore } from '../../../core/auth/session.store';
 import { cacheInterceptor } from '../../../core/cache/cache.interceptor';
@@ -28,7 +29,8 @@ describe('MyBookings · F8 check-in (BOOK-7)', () => {
   let backend: HttpTestingController;
   let s: ReturnType<typeof screenOf<MyBookings>>;
 
-  async function open(who: (typeof users)[keyof typeof users]) {
+  /** Opens My bookings as `who`; `pastPage` is the query parameter the past list's pager sets (page 1 unless given). */
+  async function open(who: (typeof users)[keyof typeof users], pastPage?: number) {
     sessionStorage.clear();
     TestBed.configureTestingModule({
       imports: [MyBookings],
@@ -41,6 +43,7 @@ describe('MyBookings · F8 check-in (BOOK-7)', () => {
     TestBed.inject(SessionStore).set(sessionOf(who));
     backend = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(MyBookings);
+    if (pastPage !== undefined) fixture.componentRef.setInput('pastPage', pastPage);
     s = screenOf(fixture);
     await s.settle();
   }
@@ -162,6 +165,20 @@ describe('MyBookings · F8 check-in (BOOK-7)', () => {
     expect(words(s.host())).toContain('Checked in');
   });
 
+  // David's ruling, 2026-11-22, "Data decides": the region shows for every qualifying row in every state, the signed
+  // cancelled state included (Sam's past list on page 2, with 740 cancelled; his upcoming list still holds 838).
+  it('BOOK-7 · data decides: on the cancelled state (past page 2, 740 cancelled) Sam’s 838 in Upcoming still offers Check in to Focus Pod 1', async () => {
+    await open(users.sam, 2);
+    const pastReads = backend.match(isPast);
+    expect(pastReads.map((r) => r.request.params.get('page')), 'the past read asks for page 2').toStrictEqual(['2']);
+    for (const r of pastReads) r.flush({ items: [f8.cancelledRetro], page: 2, pageSize: 5, totalCount: 6 });
+    await answer([f8.interviewPrep]);
+
+    expect(words(cardOf('Retrospective'))).toContain('Cancelled 17/11/2026 23:15 by Sam Okafor: Meeting moved online');
+    expect(offered(), 'Check in to … buttons').toStrictEqual(['Check in to Focus Pod 1']);
+    expect(words(checkIn())).toContain('Focus Pod 1 · Mon 23/11/2026 · 10:15–11:15. Not checked in yet.');
+  });
+
   // A guard (it holds before green too): with no booking to check in and none released, the region is not drawn.
   it('BOOK-7 · F6/10 · with only rows outside the window, a car, a Pending and a cancelled booking, no check-in region is drawn', async () => {
     await open(users.sam);
@@ -253,18 +270,24 @@ describe('MyBookings · F8 check-in (BOOK-7)', () => {
 
   // --- refusals (C7, F3/11: show the error, keep the list) ---------------------------------------------------------
 
+  /** Whether one line (a p or li) of the check-in region shows a 422's violation `detail`, word for word, with its rule
+   * ID BOOK-7 (C2.8; web-architecture C7: "detail · RULE-ID"). */
+  const oneLineWith = (detail: string) => [...(checkIn()?.querySelectorAll('p, li') ?? [])]
+    .some((line) => words(line).includes(detail) && words(line).includes('BOOK-7'));
+
   it('BOOK-7 · a 409 BOOK-7 (already checked in) shows the API’s detail with BOOK-7 in the check-in region and keeps the list', async () => {
     await open(users.sam);
     await answer([f8.interviewPrep, f8.oneToOneTooEarly]);
 
     checkInButton('Focus Pod 1').click();
     await s.settle();
-    s.mustFind(checkIns()[0], 'the check-in POST').flush(checkInProblems.alreadyCheckedIn, { status: 409, statusText: 'Conflict' });
+    s.mustFind(checkIns()[0], 'the check-in POST').flush(PINNED.alreadyCheckedIn, { status: 409, statusText: 'Conflict' });
     await s.settle();
     await answer([f8.interviewPrep, f8.oneToOneTooEarly]);
 
     const region = words(s.mustFind(checkIn(), 'the check-in region'));
-    expect(region).toContain(checkInProblems.alreadyCheckedIn.detail);
+    expect(region).toContain(PINNED.alreadyCheckedIn.title);
+    expect(region).toContain(PINNED.alreadyCheckedIn.detail);
     expect(region).toContain('BOOK-7');
     expect(cards().length, 'booking cards').toBe(2);
     expect(words(list())).not.toContain('The bookings didn’t load.');
@@ -276,12 +299,12 @@ describe('MyBookings · F8 check-in (BOOK-7)', () => {
 
     checkInButton('Focus Pod 1').click();
     await s.settle();
-    s.mustFind(checkIns()[0], 'the check-in POST').flush(checkInProblems.tooLate, { status: 422, statusText: 'Unprocessable Entity' });
+    s.mustFind(checkIns()[0], 'the check-in POST').flush(PINNED.checkInClosed, { status: 422, statusText: 'Unprocessable Entity' });
     await s.settle();
     await answer([f8.interviewPrep, f8.oneToOneTooEarly]);
 
     const region = words(s.mustFind(checkIn(), 'the check-in region'));
-    expect(region).toContain(checkInProblems.tooLate.violations[0].detail);
+    expect(oneLineWith(PINNED.checkInClosed.violations[0].detail), 'one line of the region shows the C2.8 detail with BOOK-7').toBe(true);
     expect(region).toContain('BOOK-7');
     expect(cards().length, 'booking cards').toBe(2);
     expect(words(list())).not.toContain('The bookings didn’t load.');

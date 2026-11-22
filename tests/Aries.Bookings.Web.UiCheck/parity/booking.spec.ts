@@ -226,6 +226,37 @@ test('BOOK-8 · booking · 820’s link Download the calendar invite (.ics) goes
   await expect(inviteLink(page)).toHaveAttribute('download');
 });
 
+// David's ruling, 2026-11-22, "Data decides": the invite link shows on every loaded Booking page and never for a
+// cancelled or released one, nor while loading, after a failed read or when forbidden. Each state this spec already
+// reaches is reached again on a page of its own (pending and violation are not reached here; the Vitest covers them).
+const INVITE_SHOWN: Record<string, string> = { busy: ben.id, confirm: board.id, clash: ben.id, success: ben.id };
+const INVITE_HIDDEN = ['loading', 'error', 'forbidden', 'cancelled', 'already-cancelled', 'released'] as const;
+
+test('BOOK-8 · booking · data decides: the invite link shows in busy, confirm, clash and success, and not in loading, error, forbidden, cancelled, already-cancelled or released', async ({ context }) => {
+  test.setTimeout((Object.keys(INVITE_SHOWN).length + INVITE_HIDDEN.length) * 30_000);
+  for (const [state, id] of Object.entries(INVITE_SHOWN)) {
+    const page = await context.newPage();
+    try {
+      await preparePage(page);
+      await states[state](page);
+      await expect(inviteLink(page), `the invite link in ${state}`).toHaveAttribute('href', `/api/bookings/${id}/calendar-invite`);
+      await expect(inviteLink(page), `the invite link in ${state}`).toHaveAttribute('download');
+    } finally {
+      await page.close();
+    }
+  }
+  for (const state of INVITE_HIDDEN) {
+    const page = await context.newPage();
+    try {
+      await preparePage(page);
+      await states[state](page);
+      await expect(invite(page), `the calendar-invite region in ${state}`).toHaveCount(0);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 // BOOK-7 auto-release against the real API: 770 reads as api-contract C8.6.1.4 puts it (Cancelled, releasedAt the seed's
 // release instant, no cancellation fields), the card says so in the signed words, and the released page draws only
 // page-header, booking-detail and history-link (screen.json): nothing to change, cancel or download.

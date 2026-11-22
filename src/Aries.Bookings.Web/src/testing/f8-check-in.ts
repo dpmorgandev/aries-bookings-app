@@ -6,13 +6,11 @@
 // from 15 min before a booking's start to 15 min after it, both inclusive. The rows that are not seed rows carry ids
 // shaped like the seed's booking ids (…4000000f8xxx) and are seed rows moved in time or status, each said below.
 //
-// Problem words: api-contract C2.8 has no row for BOOK-7's 409 (already checked in) or 422 (outside the window, not a
-// room, not Confirmed), and the red Api.Tests at f1e5972 pin only that each 422 kind has its own `detail`. So the
-// bodies below have C2.4's shape (status, type, title, ruleId, violations[], traceId) and test-chosen `detail` words;
-// the specs check that the screen shows whatever `detail` the API sent, word for word, with BOOK-7. When C2.8 gains
-// the rows, these words become those rows and move to pinned-problems.ts.
+// Problem words: BOOK-7's check-in problems and the invite's 403 are api-contract C2.8 rows (commit 3b9f505), in
+// pinned-problems.ts with the other pinned rows; web specs mock only those.
 
 import { bookings, ids, people } from './f4-bookings';
+import { bookingRows } from './f6-utilisation';
 
 /** api-contract C9 `Booking` with F8's two fields: `checkedInAt` and `releasedAt` null unless given. */
 const wire = <T extends object>(row: T, extra: Record<string, unknown> = {}) => ({ ...row, checkedInAt: null, releasedAt: null, ...extra });
@@ -79,27 +77,15 @@ export const f8 = {
   boardMeeting: wire(bookings.boardMeeting),
   /** 820 cancelled by Jordan Lee at the design now (signed booking cancelled state). */
   boardMeetingCancelled: wire(bookings.boardMeetingCancelled),
+  /** Seed 828: Thames, Wed 25/11/2026 15:00–17:00, Ben Carter's Supplier meeting for 6 (signed busy, clash, success). */
+  thamesSupplier: wire(bookings.thamesSupplier),
+  /** 828 moved to Tue 24/11/2026 13:00–14:00, as the PUT's 200 returns it (signed success state). */
+  thamesSupplierMoved: wire(bookings.thamesSupplierMoved),
+  /** Seed 821: Board Room, Thu 26/11/2026 14:00–16:00, Aisha Rahman's Design review for 9, Pending (signed pending). */
+  aishaPending: wire(bookingRows.aishaPending),
 };
 
 /** The check-in route of booking `id` (api-contract C8.6). */
 export const checkInUrl = (id: string) => `/api/bookings/${id}/check-in`;
 /** The calendar-invite route of booking `id` (api-contract C8.6, C8.6.2). */
 export const inviteUrl = (id: string) => `/api/bookings/${id}/calendar-invite`;
-
-/** C2.4 problems for BOOK-7 (see the note at the top: no C2.8 row yet, so the `detail` words are the test's). */
-export const checkInProblems = {
-  /** 409 BOOK-7: 838 checked in a second time (C5.2). */
-  alreadyCheckedIn: {
-    type: '/problems/book-7', title: 'Conflict', status: 409,
-    detail: 'This booking is already checked in, so nothing changed.',
-    instance: checkInUrl(bookings.interviewPrep.id), ruleId: 'BOOK-7', traceId: '00-f8-book-7-409',
-  },
-  /** 422 BOOK-7: 838 checked in too late (one violation, at the top level and in `violations[]`, C2.4). */
-  tooLate: {
-    type: '/problems/book-7', title: 'Rule not met', status: 422,
-    detail: 'Check-in for Focus Pod 1 closed at 10:30, 15 min after the start. Book the room again if you still need it.',
-    instance: checkInUrl(bookings.interviewPrep.id), ruleId: 'BOOK-7',
-    violations: [{ ruleId: 'BOOK-7', detail: 'Check-in for Focus Pod 1 closed at 10:30, 15 min after the start. Book the room again if you still need it.' }],
-    traceId: '00-f8-book-7-422',
-  },
-};

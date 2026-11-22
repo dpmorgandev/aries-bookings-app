@@ -207,6 +207,21 @@ test('BOOK-7 · my-bookings · at 10:00 Sam’s 838 is the one booking offered c
     'Focus Pod 1 · Mon 23/11/2026 · 10:15–11:15. Not checked in yet. If you don’t check in within 15 min of the start, the booking is released.');
 });
 
+// David's ruling, 2026-11-22, "Data decides": the check-in region shows for every qualifying row in every state. The
+// cancelled state (F4's reach, unchanged: Sam's past page 2) still lists 838 in Upcoming, so it is offered check-in
+// there too. expectParity does not check the region in cancelled (screen.json does not list it there), so this does.
+test('BOOK-7 · my-bookings · data decides: on the cancelled state Sam’s 838 still offers Check in to Focus Pod 1, with the signed check-in line', async ({ page }) => {
+  await preparePage(page);
+  await states.cancelled(page);
+
+  const region = checkInRegion(page);
+  await expect(region).toHaveCount(1);
+  await expect(region).toHaveAttribute('data-req', 'BOOK-7');
+  await expect(region.getByRole('button', { name: /^Check in to / })).toHaveCount(1);
+  await expect(region.getByRole('button', { name: 'Check in to Focus Pod 1', exact: true })).toBeEnabled();
+  await expect(region).toContainText('Focus Pod 1 · Mon 23/11/2026 · 10:15–11:15. Not checked in yet.');
+});
+
 // UX-2 and BOOK-7: a double click sends one check-in, held at the sink so the seeded 838 is never checked in (bug1).
 // api-contract C8.6 gives the route no body and C11 does not list it, so no Idempotency-Key. No optimistic change: the
 // line still says Not checked in yet. while the POST is in flight.

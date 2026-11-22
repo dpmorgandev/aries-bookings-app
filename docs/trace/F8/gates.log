@@ -15,3 +15,7 @@
 2026-11-22T00:19:21Z · red-web · npm run lint · exit 0 · HEAD 052223c
 2026-11-22T00:19:21Z · red-web · npm test ( 606 tests, 24 failed: the new my-bookings.check-in and booking.invite specs; 1 new absence guard passes ) · exit 1 · HEAD 052223c
 2026-11-22T00:19:21Z · red-web · UiCheck not run (web guard); playwright --list loads 367 tests · n/a · HEAD 052223c
+2026-11-22T00:38:28Z · red-web r2 · roles check web-tester (whole tree) · exit 0 · HEAD 5d347b9
+2026-11-22T00:38:28Z · red-web r2 · npm run build · exit 0 · HEAD 5d347b9
+2026-11-22T00:38:28Z · red-web r2 · npm run lint · exit 0 · HEAD 5d347b9
+2026-11-22T00:38:28Z · red-web r2 · npm test ( 616 tests, 34 failed: the two F8 specs; 1 F6/10 guard passes ) · exit 1 · HEAD 5d347b9
