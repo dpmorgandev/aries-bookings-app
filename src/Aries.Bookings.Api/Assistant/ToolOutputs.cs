@@ -40,9 +40,10 @@ public static class ToolOutputs
 
     /// <summary>
     /// <c>{ok: true, items, truncated}</c>: at most 20 items and 8 KB, cut from the end. With <paramref name="nextRef"/>
-    /// each kept item gets a <c>ref</c> first, numbered in order from the ones kept.
+    /// each kept item gets a <c>ref</c> first, numbered in order from the ones kept. A <paramref name="note"/> tells the
+    /// model something about how the list was made.
     /// </summary>
-    public static ToolListing Listing(IReadOnlyList<JsonObject> items, int total, Func<string>? nextRef = null)
+    public static ToolListing Listing(IReadOnlyList<JsonObject> items, int total, Func<string>? nextRef = null, string? note = null)
     {
         var kept = Math.Min(items.Count, MaxItems);
         var sizes = items.Select(item => item.ToJsonString().Length + (nextRef is null ? 0 : RefChars)).ToList();
@@ -57,9 +58,13 @@ public static class ToolOutputs
             shown.ForEach(item => item.Insert(0, "ref", nextRef()));
         }
 
-        return new ToolListing(
-            Write(new JsonObject { ["ok"] = true, ["items"] = new JsonArray([.. shown]), ["truncated"] = total > kept }),
-            kept);
+        var output = new JsonObject { ["ok"] = true, ["items"] = new JsonArray([.. shown]), ["truncated"] = total > kept };
+        if (note is not null)
+        {
+            output["note"] = note;
+        }
+
+        return new ToolListing(Write(output), kept);
     }
 
     /// <summary>

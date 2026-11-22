@@ -18,6 +18,9 @@ public sealed class ResourcesController(IResourceService resources, HttpActorAcc
     private const int DefaultPageSize = 25;
     private const int MaxPageSize = 100;
 
+    /// <summary>The last page whose offset, (page - 1) × pageSize, still fits an int (API-4).</summary>
+    private const int MaxPage = int.MaxValue / MaxPageSize;
+
     [HttpGet]
     [ProducesResponseType<PageResponse<ResourceResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest, ProblemCatalog.MediaType)]
@@ -26,7 +29,7 @@ public sealed class ResourcesController(IResourceService resources, HttpActorAcc
         [FromQuery, AllowedValues(ResourceTypeCodes.Room, ResourceTypeCodes.Car, null)] string? type,
         [FromQuery] string? location,
         [FromQuery] bool includeRetired = false,
-        [FromQuery, Range(1, int.MaxValue)] int page = 1,
+        [FromQuery, Range(1, MaxPage)] int page = 1,
         [FromQuery, Range(1, MaxPageSize)] int pageSize = DefaultPageSize,
         CancellationToken ct = default)
     {

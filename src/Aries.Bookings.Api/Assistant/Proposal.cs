@@ -43,6 +43,14 @@ public sealed class Proposal
 
     public ProposalStatus Status { get; set; } = ProposalStatus.Pending;
 
+    private int claimed;
+
+    /// <summary>
+    /// AGENT-3: the one atomic step from open to being acted on. Exactly one confirmation or dismissal gets true, before
+    /// anything is written, so a second press, or a dismissal during the write, finds the proposal taken.
+    /// </summary>
+    public bool TryClaim() => Interlocked.CompareExchange(ref claimed, 1, 0) == 0;
+
     /// <summary>Assistant C9: a proposal can be confirmed or dismissed only while pending and for 10 minutes.</summary>
     public bool IsOpen(DateTimeOffset now) => Status == ProposalStatus.Pending && now < ExpiresAt;
 }

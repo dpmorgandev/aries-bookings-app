@@ -16,7 +16,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 {
     public async Task<Result<ConfirmationResponse>> ConfirmAsync(Actor caller, Guid proposalId, CancellationToken ct)
     {
-        var opened = Open(caller, proposalId);
+        var opened = Claim(caller, proposalId);
         if (!opened.IsSuccess)
         {
             return Result<ConfirmationResponse>.Failure([.. opened.Violations]);
@@ -40,7 +40,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 
     public Result<RejectionResponse> Reject(Actor caller, Guid proposalId)
     {
-        var opened = Open(caller, proposalId);
+        var opened = Claim(caller, proposalId);
         if (!opened.IsSuccess)
         {
             return Result<RejectionResponse>.Failure([.. opened.Violations]);
@@ -51,8 +51,11 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
         return Result<RejectionResponse>.Success(new RejectionResponse(AssistantContractMapper.ToResponse(proposal)));
     }
 
-    /// <summary>The owner's proposal if it is still open: another user's is not found (404), a closed or expired one is AGENT-3 (409).</summary>
-    private Result<Proposal> Open(Actor caller, Guid proposalId)
+    /// <summary>
+    /// The owner's proposal, claimed for this one confirmation or dismissal: another user's is not found (404); one that is closed,
+    /// expired or already claimed (a confirmation still writing, or a second press) is AGENT-3 (409), so exactly one caller wins.
+    /// </summary>
+    private Result<Proposal> Claim(Actor caller, Guid proposalId)
     {
         if (store.FindProposal(proposalId, caller.UserId) is not { } proposal)
         {
@@ -62,7 +65,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
                 $"No proposal {proposalId} exists for you. It may have expired or the assistant may have restarted; ask the assistant again."));
         }
 
-        return proposal.IsOpen(clock.GetUtcNow())
+        return proposal.IsOpen(clock.GetUtcNow()) && proposal.TryClaim()
             ? Result<Proposal>.Success(proposal)
             : Result<Proposal>.Failure(new RuleViolation(
                 RuleIds.Agent3,

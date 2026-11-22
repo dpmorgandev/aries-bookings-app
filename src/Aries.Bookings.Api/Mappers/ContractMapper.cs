@@ -58,6 +58,7 @@ internal static partial class ContractMapper
 
     private static bool IsDriver(User user) => user.Flags.Contains(User.DriverFlag);
 
-    private static IReadOnlyList<string>? FeaturesOf(Resource resource) =>
+    /// <summary>A room's features as the resources route lists them (sorted); a car has none (api-contract C9).</summary>
+    internal static IReadOnlyList<string>? FeaturesOf(Resource resource) =>
         resource.TypeCode == ResourceTypeCodes.Room ? [.. resource.Features.Order().Select(feature => feature.ToString())] : null;
 }

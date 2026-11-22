@@ -16,7 +16,7 @@ public sealed record ListMyBookingsArguments(DateOnly FromDate, DateOnly ToDate,
 public sealed record CateringArguments(Guid ItemId, int Headcount, string? Notes);
 
 public sealed record ProposeBookingArguments(
-    Guid ResourceId, OfficeInstant StartLocal, OfficeInstant EndLocal, int Attendees, string Title, CateringArguments? Catering);
+    string Resource, OfficeInstant StartLocal, OfficeInstant EndLocal, int Attendees, string Title, CateringArguments? Catering);
 
 public sealed record ProposeBookingChangeArguments(
     Guid BookingId, OfficeInstant StartLocal, OfficeInstant EndLocal, int Attendees, string Title);

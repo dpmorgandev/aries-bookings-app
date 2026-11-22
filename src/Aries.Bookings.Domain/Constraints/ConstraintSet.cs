@@ -11,6 +11,9 @@ namespace Aries.Bookings.Domain.Constraints;
 /// </summary>
 public sealed class ConstraintSet
 {
+    /// <summary>CON-3: a horizon past the calendar's own length can never refuse a start, and an int of days would overflow a date.</summary>
+    private static readonly int MaxHorizonDays = DateOnly.MaxValue.DayNumber;
+
     private ConstraintSet(IReadOnlyList<Constraint> items) => Items = items;
 
     /// <summary>No constraint of any kind.</summary>
@@ -30,21 +33,26 @@ public sealed class ConstraintSet
     /// day, or that does not open before it closes; a who-may-book with neither roles nor flag) is its own
     /// business-rule violation under that kind's rule, all returned together (api-contract C8.5's 422).
     /// </summary>
-    public static Result<ConstraintSet> Create(IEnumerable<Constraint> constraints)
+    public static Result<ConstraintSet> Create(IEnumerable<Constraint> constraints) => Build(constraints, InvalidValue);
+
+    /// <summary>
+    /// The write path's set (a PUT or its preview): as <see cref="Create"/>, with CON-6's value made canonical first
+    /// (F5/5) and a horizon capped at the calendar's length (CON-3). Reads use <see cref="Create"/>, so a stored value
+    /// is never normalised or refused on read.
+    /// </summary>
+    public static Result<ConstraintSet> Proposed(IEnumerable<Constraint> constraints) =>
+        Build(
+            constraints.Select(constraint => constraint is WhoMayBook who ? who.Canonical() : constraint),
+            constraint => InvalidValue(constraint) ?? HorizonBeyondCalendar(constraint));
+
+    private static Result<ConstraintSet> Build(IEnumerable<Constraint> constraints, Func<Constraint, RuleViolation?> invalidValue)
     {
         var onePerKind = constraints.GroupBy(constraint => constraint.GetType()).Select(kind => kind.Last()).ToList();
-        var violations = onePerKind.Select(InvalidValue).OfType<RuleViolation>().ToArray();
+        var violations = onePerKind.Select(invalidValue).OfType<RuleViolation>().ToArray();
         return violations.Length > 0
             ? Result<ConstraintSet>.Failure(violations)
             : Result<ConstraintSet>.Success(new ConstraintSet(InRuleOrder(onePerKind)));
     }
-
-    /// <summary>
-    /// The write path's set (a PUT or its preview): as <see cref="Create"/>, with CON-6's value made canonical first
-    /// (F5/5). Reads use <see cref="Create"/>, so a stored value is never normalised on read.
-    /// </summary>
-    public static Result<ConstraintSet> Proposed(IEnumerable<Constraint> constraints) =>
-        Create(constraints.Select(constraint => constraint is WhoMayBook who ? who.Canonical() : constraint));
 
     /// <summary>Data-model C3: per kind, the resource's own constraint if it has one, else the type's default, else none.</summary>
     public static ConstraintSet Effective(ConstraintSet resourceOwn, ConstraintSet typeDefaults) =>
@@ -129,6 +137,10 @@ public sealed class ConstraintSet
             NotAllowed(who, "A who-may-book rule needs at least one allowed role or a required flag."),
         _ => null,
     };
+
+    private static RuleViolation? HorizonBeyondCalendar(Constraint constraint) => constraint is Horizon { Days: var days } horizon && days > MaxHorizonDays
+        ? NotAllowed(horizon, $"A booking horizon can reach at most {MaxHorizonDays} days ahead, as far as the calendar goes. Choose fewer days.")
+        : null;
 
     private static RuleViolation NotAllowed(Constraint constraint, string message) =>
         new(constraint.RuleId, ViolationKind.BusinessRule, message);

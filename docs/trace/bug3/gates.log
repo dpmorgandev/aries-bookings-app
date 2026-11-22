@@ -26,3 +26,22 @@
 2026-11-22T13:52:48Z · red-web r2 · roles check web-tester (whole tree) · exit 0 · HEAD 92a5e82
 2026-11-22T13:52:48Z · red-web r2 · npm run build (node@24) · exit 0 · HEAD 92a5e82
 2026-11-22T13:52:48Z · red-web r2 · npm run lint (node@24) · exit 0 · HEAD 92a5e82
+2026-11-22T14:10:48Z · green-api · roles check api-builder (whole tree) · exit 0 · HEAD 1a35483
+2026-11-22T14:10:52Z · green-api · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 1a35483
+2026-11-22T14:10:53Z · green-api · Aries.Bookings.Services.Tests --filter-class Aries.Bookings.Services.Tests.Bookings.BookingServiceReleaseActorTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:11Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Errors.OutOfRangeQueryTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:29Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.BookingsQueryDateFormatTests (  total: 6  failed: 0  succeeded: 6 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:11:46Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.ExtremeInstantBookingTests (  total: 4  failed: 2  succeeded: 2 ) · exit 2 · HEAD 1a35483
+2026-11-22T14:12:05Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Constraints.OverflowingConstraintValueTests (  total: 4  failed: 0  succeeded: 4 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:12:23Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantConfirmationRaceTests (  total: 2  failed: 0  succeeded: 2 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:12:39Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Platform.AssistantMessageForeignKeyMigrationTests (  total: 1  failed: 1  succeeded: 0 ) · exit 2 · HEAD 1a35483
+2026-11-22T14:12:59Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantWordsTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:20Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantLastWeekAtLondonMidnightTests (  total: 1  failed: 0  succeeded: 1 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:39Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Bookings.CalendarInviteEndpointTests (  total: 39  failed: 0  succeeded: 39 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:13:57Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantOptionsKeyTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:14:15Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantResourceRefsTests (  total: 7  failed: 0  succeeded: 7 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:14:34Z · green-api · Aries.Bookings.Api.Tests --filter-class Aries.Bookings.Api.Tests.Assistant.AssistantToolSchemaTests (  total: 3  failed: 0  succeeded: 3 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · roles check api-tester (whole tree) · exit 1 · HEAD 1a35483 · the one flagged path is the orchestrator's own migration edit (REQUEST applied with David's yes); the tester's files are the two test files
+2026-11-22T14:18:36Z · red-api r2 · dotnet format Aries.Bookings.sln --verify-no-changes · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class ExtremeInstantBookingTests ( total 4 failed 0 succeeded 4 ) · exit 0 · HEAD 1a35483
+2026-11-22T14:18:36Z · red-api r2 · Api.Tests --filter-class AssistantMessageForeignKeyMigrationTests ( total 1 failed 0 succeeded 1 ) · exit 0 · HEAD 1a35483

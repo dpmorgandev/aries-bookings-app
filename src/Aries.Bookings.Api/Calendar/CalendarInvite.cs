@@ -17,6 +17,8 @@ internal static class CalendarInvite
     private const string LineEnd = "\r\n";
     private const string InstantFormat = "yyyyMMdd'T'HHmmss'Z'";
 
+    private static readonly char[] LineBreaks = ['\n', '\r', '\u000B', '\u000C', '\u0085', (char)0x2028, (char)0x2029];
+
     public static string FileName(Guid bookingId) => $"aries-booking-{bookingId}.ics";
 
     public static string Write(BookingView view, DateTimeOffset now)
@@ -52,14 +54,18 @@ internal static class CalendarInvite
         _ => "CANCELLED",
     };
 
-    /// <summary>RFC 5545 3.3.11: backslash, semicolon and comma are escaped, a line break becomes <c>\n</c>.</summary>
-    private static string Escape(string text) => text
-        .Replace("\\", "\\\\", StringComparison.Ordinal)
-        .Replace(";", "\\;", StringComparison.Ordinal)
-        .Replace(",", "\\,", StringComparison.Ordinal)
-        .Replace("\r\n", "\\n", StringComparison.Ordinal)
-        .Replace("\n", "\\n", StringComparison.Ordinal)
-        .Replace("\r", "\\n", StringComparison.Ordinal);
+    /// <summary>
+    /// RFC 5545 3.3.11: backslash, semicolon and comma are escaped, a line break becomes <c>\n</c>. Besides CR and LF,
+    /// VT, FF, NEL, U+2028 and U+2029 are line breaks to a reader, so they become <c>\n</c> too and never appear raw.
+    /// </summary>
+    private static string Escape(string text) => string.Join(
+        "\\n",
+        text
+            .Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace(";", "\\;", StringComparison.Ordinal)
+            .Replace(",", "\\,", StringComparison.Ordinal)
+            .Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Split(LineBreaks));
 
     /// <summary>RFC 5545 3.1: a line over 75 octets continues on the next line after a space, never inside a UTF-8 character.</summary>
     private static string Fold(string line)

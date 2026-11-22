@@ -144,9 +144,9 @@ public static class ToolCatalog
             {
               "type": "object",
               "properties": {
-                "resourceId": {
+                "resource": {
                   "type": "string",
-                  "description": "The room's or car's id, from search_availability or find_resources."
+                  "description": "The room or car: a ref from find_resources in this conversation (R1, R2, …), or its id from search_availability."
                 },
                 "startLocal": {
                   "type": "string",
@@ -196,7 +196,7 @@ public static class ToolCatalog
                 }
               },
               "required": [
-                "resourceId",
+                "resource",
                 "startLocal",
                 "endLocal",
                 "attendees",

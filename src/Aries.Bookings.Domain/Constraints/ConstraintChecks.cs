@@ -68,11 +68,15 @@ internal static class ConstraintChecks
     }
 
     private static RuleViolation? TooFarAhead(Horizon horizon, BookingRequest request) =>
-        request.Start > request.Now.AddDays(horizon.Days)
+        IsBeyondHorizon(horizon, request)
             ? Violation(
                 horizon.RuleId,
                 $"{request.Resource.Name} can be booked up to {horizon.Days} days ahead; {ConstraintWords.Date(request.Start)} is further. Pick an earlier date.")
             : null;
+
+    /// <summary>A horizon reaching past the calendar's end (a stored row written before CON-3 capped it) lets every start through.</summary>
+    private static bool IsBeyondHorizon(Horizon horizon, BookingRequest request) =>
+        horizon.Days <= (DateTimeOffset.MaxValue - request.Now).Days && request.Start > request.Now.AddDays(horizon.Days);
 
     private static RuleViolation? OutsideWindow(AvailabilityWindow window, BookingRequest request) =>
         IsInsideOpenHours(window, request.Start, request.End)
@@ -139,15 +143,18 @@ internal static class ConstraintChecks
         }
 
         var runs = new List<(DateTimeOffset Opens, DateTimeOffset Closes)>();
-        for (var day = startDate.AddDays(-1); day <= last; day = day.AddDays(1))
+        // Day numbers, not DateOnly.AddDays: the calendar's first and last days have no day before or after them.
+        var firstDayNumber = Math.Max(startDate.DayNumber - 1, DateOnly.MinValue.DayNumber);
+        for (var dayNumber = firstDayNumber; dayNumber <= last.DayNumber; dayNumber++)
         {
+            var day = DateOnly.FromDayNumber(dayNumber);
             if (!window.Days.Contains(day.DayOfWeek))
             {
                 continue;
             }
 
             var opens = OfficeTime.ToUtc(day, window.Opens);
-            var closes = window.Closes == TimeOnly.MinValue ? OfficeTime.StartOfDay(day.AddDays(1)) : OfficeTime.ToUtc(day, window.Closes);
+            var closes = window.Closes == TimeOnly.MinValue ? OfficeTime.StartOfNextDay(day) : OfficeTime.ToUtc(day, window.Closes);
             if (runs.Count > 0 && opens <= runs[^1].Closes)
             {
                 runs[^1] = (runs[^1].Opens, closes);

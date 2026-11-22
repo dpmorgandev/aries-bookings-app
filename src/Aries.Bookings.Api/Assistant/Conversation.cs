@@ -7,7 +7,11 @@ namespace Aries.Bookings.Api.Assistant;
 public sealed class Conversation(Guid id, Guid ownerUserId, DateTimeOffset expiresAt)
 {
     private readonly Lock gate = new();
+    private const string ResourceRefPrefix = "R";
+
     private readonly List<string> notes = [];
+    private readonly Dictionary<Guid, string> refByResource = [];
+    private readonly Dictionary<string, Guid> resourceByRef = new(StringComparer.OrdinalIgnoreCase);
     private int userTurns;
 
     public Guid Id { get; } = id;
@@ -52,6 +56,34 @@ public sealed class Conversation(Guid id, Guid ownerUserId, DateTimeOffset expir
         lock (gate)
         {
             userTurns--;
+        }
+    }
+
+    /// <summary>
+    /// The ref (<c>R1</c>, <c>R2</c>…) this conversation gave the resource, the same one every time it is listed; a new
+    /// resource takes the next number.
+    /// </summary>
+    public string RefFor(Guid resourceId)
+    {
+        lock (gate)
+        {
+            if (!refByResource.TryGetValue(resourceId, out var reference))
+            {
+                reference = $"{ResourceRefPrefix}{refByResource.Count + 1}";
+                refByResource[resourceId] = reference;
+                resourceByRef[reference] = resourceId;
+            }
+
+            return reference;
+        }
+    }
+
+    /// <summary>The resource a ref of this conversation names; null for a ref it never gave (another conversation's, or made up).</summary>
+    public Guid? ResourceOf(string reference)
+    {
+        lock (gate)
+        {
+            return resourceByRef.TryGetValue(reference, out var resourceId) ? resourceId : null;
         }
     }
 

@@ -55,6 +55,11 @@ internal sealed class BookingAttendance(
 
     public async Task<Result<IReadOnlyList<Guid>>> ReleaseDueAsync(Actor actor, CancellationToken ct)
     {
+        if (!actor.IsSystem)
+        {
+            return Result<IReadOnlyList<Guid>>.Failure(new RuleViolation(RuleIds.User2, ViolationKind.Forbidden, SignedDetails.SystemOnly));
+        }
+
         var now = clock.GetUtcNow();
         var released = new List<Guid>();
         foreach (var due in await bookings.ListDueForReleaseAsync(now, ct))

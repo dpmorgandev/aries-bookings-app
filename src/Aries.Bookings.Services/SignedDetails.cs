@@ -6,6 +6,9 @@ namespace Aries.Bookings.Services;
 /// </summary>
 internal static class SignedDetails
 {
+    /// <summary>403 USER-2, the release run (BOOK-7) by anyone but the system's own job.</summary>
+    public const string SystemOnly = "Only the system's release job can run this. Nobody can release bookings by hand.";
+
     /// <summary>403 USER-3, a write by a deactivated user (C3.5).</summary>
     public const string DeactivatedActor =
         "Your account is deactivated, so it can't make changes. Sign in with an active account to continue.";
