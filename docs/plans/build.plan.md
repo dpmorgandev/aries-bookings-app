@@ -183,6 +183,20 @@ David, 2026-11-21: "add to backlog any bugs that can be added so we have a short
 - 2026-11-22 · from F8 review round 2 (P2, security S2, repeat of round 1 S2) · ReleaseDueAsync still never checks actor.IsSystem.
 - 2026-11-22 · from F8 review round 3 (P2, reviewer R1) · ReleaseRunFailureTests' test named '..._logs_one_Error_with_its_exception_and_no_secret_...' now asserts Exception is null: rename it to say the redacted text.
 
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R3) · A new, unsigned inline alert in the filters region says 'The resource’s name didn’t load.'. No spec covers it, and it also shows when entityId is a booking, where no resource was asked for.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R5) · Backfilled messages hold '(this message was not recorded)', and Activity shows that as Asked: “(this message was not recorded)”. The words are unsigned, and the migration test never reads them.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R6) · The panel height assumes a one-row bar of 3rem + 1px, but the bar can wrap (flex-wrap, :181). If it wraps (narrow desktop, Admin nav, zoom), Send drops below the window. Untested.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R7) · The panel's height is driven by a scroll-linked CSS animation. C6 doesn't list this use of animation, and reduced motion (tokens.css) doesn't reach it. No visible motion results.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R8) · The narrowing note says 'a Member can read only your own activity' while it talks about 'the person'. The wording mixes 'you' and 'the person' so that it contains the test's substring.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R9) · The CON-3 cap says 'at most 3652058 days ahead, as far as the calendar goes', but only about 2.9M days remain from today, and the number has no separator.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R10) · The resources-problem alert moved out of the proposal region into a bare section with no data-region, so it now sits outside every signed region of the panel.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R11) · A NUL in a booking title still gets a 500 (Postgres 22021) on create. Brief 05 says it 'goes to the Backlog', but no Backlog line at HEAD records it.
+- 2026-11-22 · from bug3 review round 1 (P2, reviewer R12) · IsSystem uses record value equality, so any Actor with the same values as System (empty user id, Member, System channel, no message) counts. The doc says 'System itself'.
+- 2026-11-22 · from bug3 review round 1 (P2, security S3) · AlternativesAsync does day.AddDays(1) on the asked start's date. A start on 31/12/9999 with a clash or only CON-4..7 refusals throws a 500. BookingAlternatives was fixed; this was not.
+- 2026-11-22 · from bug3 review round 1 (P2, security S4) · End.AddMinutes(buffer) in Opened (and line 570 in Rescheduled) overflows for an end at the calendar's last quarter hour with a buffer of 15+ minutes: an unhandled exception, so a 500.
+- 2026-11-22 · from bug3 review round 1 (P2, security S5) · Escape's line-break set omits U+001C to U+001E, which some readers (for example Python's splitlines) treat as line boundaries. Other control characters also pass through raw.
+- 2026-11-22 · from bug3 green api (out of scope as briefed) · a NUL in free text (a booking title) answers 500 (Postgres 22021) instead of a 400.
+
 ## bug3
 
 2026-11-22. The Backlog bundle. David, 2026-11-21: "if we can bundle the bugs into a single node that we can run when

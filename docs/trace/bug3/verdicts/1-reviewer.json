@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "bug3",
+  "round": 1,
+  "head_sha": "d18a45b012e4654eb7fc06f651e59617ecd8c6ad",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "AGENT-1",
+    "AGENT-3",
+    "AGENT-4",
+    "AGENT-5",
+    "AGENT-6",
+    "AUDIT-2",
+    "AUDIT-4",
+    "API-3",
+    "API-4",
+    "UX-1",
+    "UTIL-4",
+    "BOOK-6",
+    "BOOK-7",
+    "BOOK-8",
+    "A11Y-1"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "AGENT-3",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs",
+      "line": 68,
+      "what": "A confirmation whose write throws (a 500, or the request is cancelled) keeps its claim. The status stays Pending, and the UI's retry gets 409 AGENT-3 saying it was confirmed, dismissed or expired.",
+      "why": "Assistant C5.4 says a Pending, unexpired proposal runs, and 409 AGENT-3 is only for one that is not Pending or has expired. IdempotencyFilter.cs:82 frees the key after a failed first request (api-contract C11.7). So the resend with the kept key (web-architecture C5a, after 0/502/503/504) runs again and is refused with untrue words, although nothing was written. Only the Result-failure path closes the proposal (Failed). The exception path leaves it claimed with nothing to show for it. No test covers a write that throws after TryClaim."
+    },
+    {
+      "id": "R2",
+      "rule_id": "BOOK-7",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts",
+      "line": 51,
+      "what": "The check-in region lists the caller's released bookings of any age. The acceptance's 'released or open in the last day' limit has no test and no code. Only the owner check is pinned.",
+      "why": "Node acceptance (build.dag.yaml:404): 'the check-in region lists only the caller's own room bookings released or open in the last day'. Brief 03 let the tester pin only the owner check because the screen and api-contract C8.6.1 say nothing. No ruling from David is recorded, so the limit is unpinned (lesson F6/7; review-checklist 1: each acceptance criterion has a test)."
+    },
+    {
+      "id": "R3",
+      "rule_id": "AUDIT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.html",
+      "line": 57,
+      "what": "A new, unsigned inline alert in the filters region says 'The resource’s name didn’t load.'. No spec covers it, and it also shows when entityId is a booking, where no resource was asked for.",
+      "why": "Lesson F6/10: activity screen.json lists only filter-bar in the filters region for every state, and these words are not signed. No spec reaches resourceProblem. It is the third copy of the same inline-alert markup in this template (slop 6)."
+    },
+    {
+      "id": "R4",
+      "rule_id": "AUDIT-2",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/activity/activity/activity.ts",
+      "line": 246,
+      "what": "Opened from a booking's history link, the chip now reads 'Record one record'. Before, it named the booking, which was right because every entry is that booking's. The booking case lost its name.",
+      "why": "AUDIT-2: 'A booking or resource page links to its own history.' The resource-chip fix dropped the booking label with no ruling, and no test covers the booking case."
+    },
+    {
+      "id": "R5",
+      "rule_id": "AUDIT-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Persistence/Migrations/20261121181046_AssistantMessages.cs",
+      "line": 54,
+      "what": "Backfilled messages hold '(this message was not recorded)', and Activity shows that as Asked: “(this message was not recorded)”. The words are unsigned, and the migration test never reads them.",
+      "why": "Under AUDIT-4 the 'Asked' quote is the user's own message, so a placeholder there reads as something the user typed. AssistantMessageForeignKeyMigrationTests checks channel and action only, not assistantPrompt (review-checklist 1, read-back)."
+    },
+    {
+      "id": "R6",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css",
+      "line": 330,
+      "what": "The panel height assumes a one-row bar of 3rem + 1px, but the bar can wrap (flex-wrap, :181). If it wraps (narrow desktop, Admin nav, zoom), Send drops below the window. Untested.",
+      "why": "Finding bug3/3's acceptance (Send in view at scrollY 0) and A11Y-1: the journeys measure only a Member's bar at 1440 wide. No width between 48rem and about 1100 px, and no Admin nav, is checked."
+    },
+    {
+      "id": "R7",
+      "rule_id": "A11Y-1",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/kit/css/data-assistant.css",
+      "line": 334,
+      "what": "The panel's height is driven by a scroll-linked CSS animation. C6 doesn't list this use of animation, and reduced motion (tokens.css) doesn't reach it. No visible motion results.",
+      "why": "design-system C6: motion only marks a change of state, and durations come from --dur-* tokens that reduced motion sets to 0 ms. Audit-kit item 7 cannot see a scroll timeline. This needs a C6 note or a ruling; it is not a defect today."
+    },
+    {
+      "id": "R8",
+      "rule_id": "AGENT-5",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Assistant/OversightTools.cs",
+      "line": 24,
+      "what": "The narrowing note says 'a Member can read only your own activity' while it talks about 'the person'. The wording mixes 'you' and 'the person' so that it contains the test's substring.",
+      "why": "Code quality and voice: AssistantWordsTests pins the fragment 'only your own activity' rather than what the note means, and the model gets a sentence that doesn't read correctly."
+    },
+    {
+      "id": "R9",
+      "rule_id": "API-3",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Constraints/ConstraintSet.cs",
+      "line": 141,
+      "what": "The CON-3 cap says 'at most 3652058 days ahead, as far as the calendar goes', but only about 2.9M days remain from today, and the number has no separator.",
+      "why": "api-contract C2.4: a violation's detail states what went wrong and how to fix it, with true values. The IsBeyondHorizon comment (ConstraintChecks.cs:78) is also wrong: it says only rows written before the cap pass, but a PUT of 3,000,000 days is accepted now and lets every start through."
+    },
+    {
+      "id": "R10",
+      "rule_id": "AGENT-4",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/assistant/assistant-panel/assistant-panel.html",
+      "line": 168,
+      "what": "The resources-problem alert moved out of the proposal region into a bare section with no data-region, so it now sits outside every signed region of the panel.",
+      "why": "angular-web and screens: the built DOM carries data-region exactly as the signed pages do. An element outside every region is not covered by any parity check."
+    },
+    {
+      "id": "R11",
+      "rule_id": "API-3",
+      "severity": "P2",
+      "file": "docs/plans/build.plan.md",
+      "line": 184,
+      "what": "A NUL in a booking title still gets a 500 (Postgres 22021) on create. Brief 05 says it 'goes to the Backlog', but no Backlog line at HEAD records it.",
+      "why": "Node item 12 names NUL, and acceptance item 6 says input never gets a 500. The .ics clause is met only because Postgres refuses to store a NUL. A scope cut with no Backlog line is lost at handover."
+    },
+    {
+      "id": "R12",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/Actor.cs",
+      "line": 12,
+      "what": "IsSystem uses record value equality, so any Actor with the same values as System (empty user id, Member, System channel, no message) counts. The doc says 'System itself'.",
+      "why": "Code quality: the comment and the behaviour differ. Only reference equality would match 'System itself'. It can't be reached from a signed-in user's token today."
+    }
+  ],
+  "notes": [
+    "head_sha is from .git/refs/heads/feature/bug3 (d18a45b012e4654eb7fc06f651e59617ecd8c6ad), which matches the packet commit. I had no shell, so I could not run git rev-parse or diff a single commit.",
+    "816d1c9's two test changes do not weaken anything. The violation order changed from [BOOK-2, CON-4] to [CON-4, BOOK-2], which matches api-contract C2.4 and the existing pins, and is still exact ordered equality. The history query uses migration_id and still asserts exactly 1. The test method names still say BOOK_2_and_CON_4 (cosmetic).",
+    "Proposal.TryClaim: IsOpen && TryClaim lets exactly one confirmation or dismissal win, and both race tests are deterministic, holding the users row FOR NO KEY UPDATE. A Result failure closes the proposal as Failed. Only the exception path stays claimed (R1).",
+    "The edit to 20261121181046 changes a migration that exists on main. That breaks checklist 5, but David approved it ('Yes: backfill in that migration (Recommended)', gates.log 13:04:28Z). The SQL is joined with \\n only, so no CR (lesson F7/1). The NOT EXISTS is redundant on a table just created. Rows with an assistant_message_id and a null actor_user_id would still break the FK. I can't tell whether the edit landed in red commit 816d1c9 or green 7fe1b82.",
+    "OfficeTime.ToLocal: adding the offset ticks and clamping is sound. The clamp is reached only on Linux (London LMT -00:01:15 at year 1), and Windows' GMT Standard Time never reaches it. So the BOOK-2 words at 0001-01-01 are unproven on this host. ExtremeInstantBookingTests should run once on Linux (the Docker or Render image) before release.",
+    "CON-3 split: reads use Create (no cap), and writes use Proposed (capped at DateOnly.MaxValue.DayNumber). Stored horizons past the calendar's end are treated as no limit. The behaviour is consistent; the words and a comment are wrong (R9).",
+    "CitationMarkers.Only keeps an [A#] or [U#] marker only when this turn's citations hold it. A ref cited from an earlier turn is stripped too, and \\s* also removes a newline before a marker. R refs are per conversation and the same each time a resource is listed. A foreign or invented ref gets {ok:false} RES-1, which is tested.",
+    "Web checks that pass: the cards stay inside the chat log in their data-region=\"proposal\" wrapper (David's ruling), the Resource chip reads from the cached resources list (UX-3), isNudgeState covers busy, invalid, 422, 409 and success with the nudge's data, forgetBooking clears the old booking on a new id, and isOwn filters released rows by owner.",
+    "The acceptance wording 'a short resource ref or a name' was superseded by the SPEC FIX ('a ref or the resource id', David: 'Yes proceed agree'). By-name resolution is not built, which I take as intended.",
+    "Plan item 7 says 'check live before release'. Brief 05 says live already applied this migration, so the backfill only helps older databases.",
+    "No NotImplementedException is left in src/. I found no new package or project reference. I could not check per commit that the refactor commits 14c34c4 and 33f0564 touch no test, because the packet holds only main...HEAD."
+  ]
+}

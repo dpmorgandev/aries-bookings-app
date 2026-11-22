@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "bug3/6",
+  "node": "bug3",
+  "k": 6,
+  "rules": [
+    "AGENT-3"
+  ],
+  "status": "open",
+  "source": "reviewer",
+  "source_ref": "R1",
+  "what_failed": "Expected: the proposal stays open after a confirmation whose booking write throws (a 500, or the client hangs up so the request is cancelled), so a retry runs the write again. After a status 0 the retry reuses the same Idempotency-Key. After a 500 the next click sends a new key. assistant C5.4 and api-contract C11.7 require both retries to run. What happens: the proposal is still Pending and unexpired, but it stays claimed. Every later confirmation or dismissal gets 409 AGENT-3, 'This proposal is no longer open: it was already confirmed or dismissed, or it expired after 10 minutes.' Those words are untrue, because nothing was written.",
+  "root_cause": "AssistantProposals.ConfirmAsync claims the proposal at src/Aries.Bookings.Api/Assistant/AssistantProposals.cs:19 through Claim. Claim sets a separate one-way flag with proposal.TryClaim() (AssistantProposals.cs:68; Proposal.cs:46 and :52, Interlocked.CompareExchange from 0 to 1). Nothing ever sets the flag back to 0. ConfirmAsync then awaits the write at AssistantProposals.cs:27, with the request's CancellationToken passed from AssistantController.cs:100. It handles only a Result failure (Failed, :28-33) and a success (Confirmed, :35-38). There is no try/finally or catch around :27. So when CreateAsync, ChangeAsync or CancelAsync throws (a dropped connection, a timeout, or an OperationCanceledException from a cancelled request), the exception leaves with Status still Pending and the flag still 1. Proposal.IsOpen (Proposal.cs:55) still says open, but the `&& proposal.TryClaim()` at AssistantProposals.cs:68 returns false, and Claim answers 409 AGENT-3 with the text at :73. That breaks assistant C5.4 (docs/contracts/assistant.md:97-98), where 409 AGENT-3 is only for a proposal that is not Pending or has expired. It also breaks api-contract C11.7 (docs/contracts/api-contract.md:350): IdempotencyFilter.cs:82 rightly frees the key after the failed first request so it 'is checked afresh', but the proposal's own claim refuses the rerun. The write threw before its single save committed (BookingWrites.cs:160 and :169, BookingService.cs:101 are the last awaited steps), so nothing was stored. Even if a commit was made and its acknowledgement lost, a rerun goes through every rule again (C5.4) and cannot book twice. The briefs explain why no test caught this. The red brief (docs/trace/bug3/prompts/01-api-tester.md:55-59) and the green brief (prompts/05-api-builder.md:58-59) asked only for the confirm-versus-confirm and confirm-versus-dismiss race, never for a write that throws. The review brief (prompts/15-reviewer.md:36) even described 'stays claimed until it expires' as the expected behaviour. The contracts say otherwise, so the cause is the code. The only test class, AssistantConfirmationRaceTests (tests/Aries.Bookings.Api.Tests/Assistant/AssistantConfirmationRaceTests.cs:18), has no case where the write throws.",
+  "root_cause_kind": "code",
+  "root_cause_key": "proposal-claim-kept-when-confirm-write-throws",
+  "layer": "api",
+  "files": [
+    "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs:19",
+    "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs:27",
+    "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs:68",
+    "src/Aries.Bookings.Api/Assistant/AssistantProposals.cs:73",
+    "src/Aries.Bookings.Api/Assistant/Proposal.cs:46",
+    "src/Aries.Bookings.Api/Assistant/Proposal.cs:52",
+    "src/Aries.Bookings.Api/Assistant/Proposal.cs:55",
+    "src/Aries.Bookings.Api/Assistant/AssistantController.cs:100",
+    "src/Aries.Bookings.Api/Filters/IdempotencyFilter.cs:82",
+    "src/Aries.Bookings.Services/BookingWrites.cs:160",
+    "src/Aries.Bookings.Services/BookingService.cs:101",
+    "docs/contracts/assistant.md:97",
+    "docs/contracts/api-contract.md:350",
+    "docs/contracts/web-architecture.md:122",
+    "docs/trace/bug3/prompts/01-api-tester.md:55",
+    "docs/trace/bug3/prompts/05-api-builder.md:58",
+    "docs/trace/bug3/prompts/15-reviewer.md:36",
+    "tests/Aries.Bookings.Api.Tests/Assistant/AssistantConfirmationRaceTests.cs:18"
+  ],
+  "proposed_fix": "In Proposal (src/Aries.Bookings.Api/Assistant/Proposal.cs), add a release step that sets the claim flag back to unclaimed. It must only be used by the confirmation that holds the claim. In AssistantProposals.ConfirmAsync, wrap the awaited write (line 27) so that any exception, OperationCanceledException included, releases the claim and leaves Status at Pending before the exception goes on unchanged. The exception still reaches the existing 500 path (generic problem, traceId, log per architecture C10), and IdempotencyFilter still frees the key (C11.7). Do not mark the proposal Failed on an exception. Failed stays only for a rule failure returned as a Result (C5.4), because Failed would make the retry a true 409 for a write that never happened. Do not queue a developer note for the attempt that threw (C5.6 notes are for outcomes: confirmed, declined, failed on a rule). Keep the existing behaviour: a Result failure still closes as Failed, a success as Confirmed, and while a confirmation is still writing a second press or a dismissal still gets 409 AGENT-3, so both race tests stay green. Correct the Claim summary (AssistantProposals.cs:55-56) and the TryClaim summary (Proposal.cs:48-51) so they say the claim is released when the write throws. Tester: add cases to the API tests that make the write fail for real. Hold the owner's users row FOR NO KEY UPDATE as the race tests do, wait until the confirmation is a lock waiter, then either end that waiting backend (pg_terminate_backend) for the 500 case, or cancel the client's request for the cancelled case. Then release the hold and retry.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-6.1",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "Sam Okafor (Member) has a Pending, unexpired proposal to book a 6-seat room on Friday 27/11/2026 11:00-12:30 London time (GMT) for 4 people, titled 'Vendor demo'. The test holds Sam's users row with SELECT ... FOR NO KEY UPDATE in an open transaction",
+      "when": "Sam sends POST /api/assistant/proposals/{id}/confirmation with Idempotency-Key k1. Once that request is waiting on the lock, the test ends its backend with pg_terminate_backend and commits the hold. Sam then sends the same confirmation again with the same key k1",
+      "then": "The first answer is 500 with the generic problem details, a traceId and no ruleId, and after it there is no booking row and no booking.created audit entry for that room on that date. The second answer is 200 with proposal.status 'Confirmed' and no Idempotent-Replayed header. Exactly one booking row exists for that room 11:00-12:30 on 27/11/2026, with one booking.created audit entry on channel Assistant carrying the proposal's origin message id",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-6.2",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "The same Pending proposal for Sam, with Sam's users row held FOR NO KEY UPDATE by the test",
+      "when": "Sam's confirmation with Idempotency-Key k2 is cancelled by the client (its CancellationToken fires) while it waits on the lock. The test commits the hold, and Sam sends the confirmation again with the same key k2",
+      "then": "The retry answers 200 with proposal.status 'Confirmed', not 409 AGENT-3. Exactly one booking row exists for the slot, and the idempotency table holds one completed row for k2",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-6.3",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "Sam's proposal whose first confirmation (Idempotency-Key k3) answered 500 as in bug3-6.1, so the proposal is still Pending and inside its 10 minutes",
+      "when": "Sam sends POST /api/assistant/proposals/{id}/rejection",
+      "then": "200 with proposal.status 'Rejected', not 409 AGENT-3, and no booking row exists for the slot. Then, when Sam sends a confirmation with a new key k4, the answer is 409 AGENT-3, 'This proposal is no longer open', because it is now Rejected",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "bug3-6.4",
+      "rule_id": "AGENT-3",
+      "effect": "tightens",
+      "given": "Sam's proposal whose first confirmation (Idempotency-Key k5) answered 500 as in bug3-6.1. The web drops the key after a 500 (web-architecture C5a)",
+      "when": "Sam sends the confirmation again with a new key k6",
+      "then": "200 with proposal.status 'Confirmed' and exactly one booking row for the slot. The next messages turn's developer notes hold one 'confirmed' note for this proposal and no 'failed' note",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "api",
+    "assistant",
+    "agent-3",
+    "api-5",
+    "idempotency",
+    "proposal-claim",
+    "exception-path",
+    "cancellation",
+    "concurrency",
+    "retry"
+  ],
+  "lesson": "When code claims something before a write, release the claim when the write throws, and in every red brief for a claim ask the tester for a write that throws or is cancelled, followed by a retry with the same key that runs."
+}
