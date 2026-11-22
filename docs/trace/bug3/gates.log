@@ -79,3 +79,5 @@
 2026-11-22T15:00:09Z · g4 · npm run e2e -- --ignore-snapshots (node@24), finding bug3/2 rerun (  1 failed  371 passed (3.5m) · ENOSPC lines 0 · run folder 5.5M · C: free after 27.31 GB ) · exit 1 · HEAD 88e769c
 2026-11-22T15:09:06Z · red-web r2 (bug3/3) · roles check web-tester (whole tree) · exit 0 · HEAD 5a7cbb9
 2026-11-22T15:09:06Z · red-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 3 failed 2 passed; bottoms 573, 589, 949 ) · exit 1 · HEAD 5a7cbb9
+2026-11-22T15:16:12Z · green-web r2 (bug3/3) · roles check designer (whole tree) · exit 0 · HEAD 52a7063
+2026-11-22T15:16:12Z · green-web r2 (bug3/3) · npm run e2e -- --ignore-snapshots --project journeys --no-deps journeys/assistant-composer.spec.ts ( 5 passed ) · exit 0 · HEAD 52a7063

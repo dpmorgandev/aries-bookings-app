@@ -140,6 +140,9 @@ body > app-root > .k-app-shell {
 }
 
 .k-app-shell {
+  /* The bar's own measure: its min-height and its bottom rule. The side panel reads both (bug3/3). */
+  --k-app-shell-bar-h: 3rem;
+  --k-app-shell-bar-rule: 1px;
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -178,9 +181,9 @@ body > app-root > .k-app-shell {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2) var(--sp-5);
-  min-height: 3rem;
+  min-height: var(--k-app-shell-bar-h);
   padding: var(--sp-2) var(--sp-5);
-  border-bottom: 1px solid var(--c-border);
+  border-bottom: var(--k-app-shell-bar-rule) solid var(--c-border);
   background: var(--c-surface-sunken);
 }
 
@@ -312,13 +315,34 @@ body > app-root > .k-app-shell {
   .k-app-shell {
     grid-template-columns: minmax(0, 1fr) auto;
   }
+  /* The side panel is the window less the part of the bar still in view (David, 2026-11-22: "Panel = window minus
+     bar"). At scrollY 0 it runs from the bar's foot to the window's foot. Where scroll-linked animation exists, it
+     grows by each pixel of bar that scrolls away, so once top: 0 pins it there is no gap below it either; a negative
+     bottom margin of the same amount keeps its share of the grid row fixed, so the growth never lengthens the page.
+     The animation has no duration: it tracks the page's scroll position, not time. */
   .k-app-shell > .k-assistant-panel {
+    --k-app-shell-bar: calc(var(--k-app-shell-bar-h) + var(--k-app-shell-bar-rule));
     grid-column: 2;
     grid-row: 2;
     position: sticky;
     top: 0;
     width: 24rem;
+    height: calc(100vh - var(--k-app-shell-bar));
+  }
+  @supports (animation-timeline: scroll()) {
+    .k-app-shell > .k-assistant-panel {
+      animation: k-app-shell-panel-below-bar linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--k-app-shell-bar);
+    }
+  }
+}
+
+@keyframes k-app-shell-panel-below-bar {
+  to {
     height: 100vh;
+    margin-bottom: calc(-1 * var(--k-app-shell-bar));
   }
 }
 
