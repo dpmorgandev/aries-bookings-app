@@ -6,7 +6,7 @@
   "rules": [
     "BOOK-8"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R3",
   "what_failed": "Expected: GET /api/bookings/{id}/calendar-invite on a Block returns 404 for every caller (api-contract C8.6.2.3: 'A Block is 404 (it has no invitee)'). Actual: a Member gets 403 BOOK-4 'This booking belongs to someone else'. Only the admin who made the Block is tested, and that path gets 404.",

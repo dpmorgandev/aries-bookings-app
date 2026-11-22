@@ -7,7 +7,7 @@
     "BOOK-7",
     "BOOK-8"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R2",
   "what_failed": "api-contract C2.8 pins exact words for each BOOK-7 check-in problem and for the invite's 403 BOOK-4 {verb}. The expected .NET tests would assert each title and detail exactly. Instead, no .NET test compares any of those words. The 422 helper only checks that the detail is not empty. One test only checks that four details differ. The 403 and 409 tests only check status, ruleId, type and that some title exists. A wrong title, a UTC HH:mm instead of a London one, or a wrong {verb} would pass all gates. Only the web mocks hold these words.",

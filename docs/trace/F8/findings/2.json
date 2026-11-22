@@ -6,7 +6,7 @@
   "rules": [
     "BOOK-7"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected: the BOOK-7 auto-release job runs once a minute and each run decides again (api-contract C8.6.1.3), so one failed run is followed by the next. What happened: an exception thrown during a release run escapes BookingReleaseService.ExecuteAsync. The host's default BackgroundServiceExceptionBehavior.StopHost then stops the whole API, and the job never runs again. No test covers a run that throws, the stale-xmin branch of BookingAttendance.ReleaseDueAsync, or the job's warning log.",
