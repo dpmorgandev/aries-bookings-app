@@ -58,3 +58,7 @@
 2026-11-22T14:30:40Z · refactor-api · Api.Tests --filter-class Errors.OutOfRangeQueryTests (  total: 5  failed: 0  succeeded: 5 ) · exit 0 · HEAD 81d8d87
 2026-11-22T14:30:49Z · refactor-api · Api.Tests --filter-class Assistant.AssistantResourceRefsTests (  total: 7  failed: 0  succeeded: 7 ) · exit 0 · HEAD 81d8d87
 2026-11-22T14:30:57Z · refactor-api · Api.Tests --filter-class Utilisation.UtilisationEndpointTests (  total: 25  failed: 0  succeeded: 25 ) · exit 0 · HEAD 81d8d87
+2026-11-22T14:32:52Z · refactor-web · roles check web-builder (whole tree) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:01Z · refactor-web · npm run build (node@24) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:09Z · refactor-web · npm run lint (node@24) · exit 0 · HEAD 14c34c4
+2026-11-22T14:33:33Z · refactor-web · npm test (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 14c34c4

@@ -33,7 +33,8 @@ export class AssistantChat implements ProposalOutcomes {
   readonly status = signal<AssistantStatus | null>(null);
   readonly statusProblem = signal<ApiProblem | null>(null);
   readonly log = signal<readonly LogItem[]>([]);
-  readonly proposals = signal<readonly ProposalEntry[]>([]);
+  /** The proposals the log already shows a card for: a proposal the server repeats gets none. */
+  private readonly shownProposals = new Set<string>();
   readonly citations = signal<readonly CitationLink[]>([]);
   /** The last message the server refused. */
   readonly refusedMessage = signal<ApiProblem | null>(null);
@@ -72,7 +73,7 @@ export class AssistantChat implements ProposalOutcomes {
     this.conversationId = null;
     this.lastText = '';
     this.log.set([]);
-    this.proposals.set([]);
+    this.shownProposals.clear();
     this.citations.set([]);
     this.refusedMessage.set(null);
     this.attempt.set(null);
@@ -145,10 +146,10 @@ export class AssistantChat implements ProposalOutcomes {
 
   /** The cards of the proposals this turn brought, which the log keeps under its reply (AGENT-4). */
   private addProposals(arrived: readonly Proposal[]): readonly ProposalEntry[] {
-    const fresh = arrived.filter((proposal) => !this.proposals().some((entry) => entry.proposal().id === proposal.id));
+    const fresh = arrived.filter((proposal) => !this.shownProposals.has(proposal.id));
     if (fresh.length === 0) return [];
     const added = fresh.map((proposal) => new ProposalEntry(proposal, this.api, this));
-    this.proposals.update((entries) => [...entries, ...added]);
+    for (const proposal of fresh) this.shownProposals.add(proposal.id);
     this.readResources();
     return added;
   }
