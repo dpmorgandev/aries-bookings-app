@@ -181,3 +181,4 @@ David, 2026-11-21: "add to backlog any bugs that can be added so we have a short
 - 2026-11-22 · from F8 green web (P2) · the booking page keeps the previous booking's change, cancel and history regions on screen while the next id loads or fails.
 - 2026-11-22 · from F8 green web (P2) · the check-in window is read only when the lists load; a window that opens while the page is open shows after the next read (a once-a-minute tick would fix it).
 - 2026-11-22 · from F8 review round 2 (P2, security S2, repeat of round 1 S2) · ReleaseDueAsync still never checks actor.IsSystem.
+- 2026-11-22 · from F8 review round 3 (P2, reviewer R1) · ReleaseRunFailureTests' test named '..._logs_one_Error_with_its_exception_and_no_secret_...' now asserts Exception is null: rename it to say the redacted text.
