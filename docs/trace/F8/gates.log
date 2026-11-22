@@ -95,3 +95,4 @@
 2026-11-22T02:31:58Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 7a448de
 2026-11-22T02:38:02Z · review r2 · verdicts/2-reviewer.json FAIL (P1 R1: release run logs the raw exception, no SecretRedactor), verdicts/2-security.json PASS (P2 S1 same point, S2 repeat); head_sha = HEAD · exit 1 · HEAD 73ea768
 2026-11-22T02:38:02Z · review r2 · git diff main...HEAD | git patch-id --stable ( 59ef1a4b7c02f8a275b786bb3bc642c144e71b52 ) · exit 0 · HEAD 73ea768
+2026-11-22T02:41:48Z · fail-1 F8/5 · ruling: ReleaseRunFailureTests' assertions that the raw InvalidOperationException is attached give way to F8-5.2 (Exception null, redacted text in the message); they pinned what architecture C10 forbids, so the change tightens · exit 0 · HEAD ffe530a
