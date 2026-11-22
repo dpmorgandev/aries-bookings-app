@@ -62,3 +62,11 @@
 2026-11-22T14:33:01Z · refactor-web · npm run build (node@24) · exit 0 · HEAD 14c34c4
 2026-11-22T14:33:09Z · refactor-web · npm run lint (node@24) · exit 0 · HEAD 14c34c4
 2026-11-22T14:33:33Z · refactor-web · npm test (node@24) ( Tests  647 passed (647) ) · exit 0 · HEAD 14c34c4
+2026-11-22T14:34:11Z · g1 · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 33f0564
+2026-11-22T14:34:28Z · g1 · dotnet format --verify-no-changes · exit 0 · HEAD 33f0564
+2026-11-22T14:34:37Z · g1 · npm run lint (node@24) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:46Z · g1 · npm run build (node@24) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:50Z · g2 · dotnet test --project tests/Aries.Bookings.Domain.Tests (  total: 302  failed: 0  succeeded: 302 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:53Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:34:57Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 33f0564
+2026-11-22T14:35:23Z · g2 · npm test -- --reporters=json (node@24) ( Tests  7 failed | 640 passed (647) ) · exit 1 · HEAD 33f0564
