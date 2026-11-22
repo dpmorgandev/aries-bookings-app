@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "F8/1",
+  "node": "F8",
+  "k": 1,
+  "rules": [
+    "RES-3",
+    "CON-4"
+  ],
+  "status": "open",
+  "source": "gate",
+  "source_ref": "g3",
+  "what_failed": "At g3 (HEAD 8a626b2), FarFutureEndEndpointTests.F5_2_5_A_Room_search_ending_in_year_9999_is_200_with_an_empty_array_in_under_2_s expected its warm-up Room search (Wed 25/11/2026 10:00-11:00 UTC) to return 6 rooms. It returned 7 (Assert.Equal at FarFutureEndEndpointTests.cs:86). The class also fails 2 tests, 1 failed, when run alone with --filter-class. The method passes when run alone. 722 of 724 succeeded.",
+  "root_cause": "This is a test defect from F5. F8 only exposed it. Both tests in the class share one database, because the fixture is per class (tests/Aries.Bookings.Api.Tests/Constraints/FarFutureEndEndpointTests.cs:16 IClassFixture<ApiFactory>, and tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs:20 'one database per test class'). F5_2_4 inserts a free 6-seat room, 'Test Aspen 70', into that database (FarFutureEndEndpointTests.cs:51). Its warm-up POST is a 422, so the room keeps no booking (lines 52-54). F5_2_5 then inserts its own six rooms (lines 79-82) and asserts the warm-up search returns exactly Rooms.Length = 6 rooms (line 86). That count is only right if F5_2_5 runs before F5_2_4. Nothing else in the database can change the count: the seed is off (ApiFactory.cs:65 Seed:Enabled false), the clock is fixed (ApiFactory.cs:30 FakeTimeProvider at TestClock.Now), and no hosted service or F8 code adds a Room to this class's database. The run's XML confirms the order: F5_2_4 started at 01:07:54.81, and F5_2_5 started at 01:07:58.67, after it had finished, and counted 7. The project sets no test orderer: there is no xunit.runner.json, and no TestCaseOrderer attribute appears under tests/Aries.Bookings.Api.Tests. So xunit v3's default orderer sets the order within the class. That orderer does not follow source order. The defect predates F8: the class at HEAD matches the lines F5 added (docs/trace/F5/packet-2.md:14443-14523), and the xunit.v3 version is 4.0.3 both in F7 (docs/trace/F7/packet-2.md:720) and at HEAD (Directory.Packages.props:18). The repository does not show what flipped the order between F7's g3 and F8's. The likeliest input is that each node builds and runs in its own worktree. I have not verified this. No F8 room, search or availability change is involved.",
+  "root_cause_kind": "test",
+  "root_cause_key": "api-test-counts-shared-class-db-list-against-own-insert-total",
+  "layer": "tests",
+  "files": [
+    "tests/Aries.Bookings.Api.Tests/Constraints/FarFutureEndEndpointTests.cs:16",
+    "tests/Aries.Bookings.Api.Tests/Constraints/FarFutureEndEndpointTests.cs:51",
+    "tests/Aries.Bookings.Api.Tests/Constraints/FarFutureEndEndpointTests.cs:86",
+    "tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs:20",
+    "tests/Aries.Bookings.Api.Tests/Support/ApiFactory.cs:65"
+  ],
+  "proposed_fix": "In FarFutureEndEndpointTests.F5_2_5, stop asserting that the warm-up search over the shared class database returns exactly Rooms.Length rooms. Instead, assert that the 200 response contains each of the six rooms this test inserted, found by the ids it used (Id(10) to Id(15)). Ignore rows another test in the class may have written, such as F5_2_4's Test Aspen 70. Keep the timed year-9999 search assertion as it is: 200 with an empty array in under 2 s. It is already independent of order, because every Room in the class takes the same type defaults and fails CON-4. Do not touch F5_2_4, ApiFactory or production code. Prove the fix with the class run (--filter-class Aries.Bookings.Api.Tests.Constraints.FarFutureEndEndpointTests), where F5_2_4 currently runs first, and with the method run alone. Both must pass.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "F8-1.1",
+      "rule_id": "RES-3",
+      "effect": "tightens",
+      "given": "The FarFutureEndEndpointTests class database, where F5_2_4 has already inserted the free 6-seat room 'Test Aspen 70' (Id(1)) and the Room type defaults (4 h, 60 days, Mon-Fri 08:00-19:00)",
+      "when": "F5_2_5 inserts its six rooms (Id(10) to Id(15)) and a Member searches GET /api/availability?type=Room for Wed 25/11/2026 10:00-11:00 UTC, which is 10:00-11:00 London time (GMT)",
+      "then": "F5_2_5 passes: the warm-up is 200 and contains all six of its own room ids, wherever Test Aspen 70 appears in the response. The search from 25/11/2026 09:00Z to 30/12/9999 00:00Z is 200 with an empty array in under 2 s. Running the whole class with --filter-class reports 2 passed, 0 failed.",
+      "testable": true,
+      "untestable_reason": null
+    },
+    {
+      "id": "F8-1.2",
+      "rule_id": "CON-4",
+      "effect": "tightens",
+      "given": "A fresh FarFutureEndEndpointTests class database where F5_2_4 has not run",
+      "when": "F5_2_5 is run alone with --filter-method",
+      "then": "It still passes: the warm-up is 200 and contains its six room ids, and the year-9999 search is 200 with an empty array in under 2 s. The test passes in either order.",
+      "testable": true,
+      "untestable_reason": null
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "api-tests",
+    "shared-db",
+    "class-fixture",
+    "test-order",
+    "xunit-v3",
+    "availability",
+    "con-4",
+    "res-3"
+  ],
+  "lesson": "In an IClassFixture<ApiFactory> class, assert a list response contains the ids this test inserted, never a total row count, because another test in the class may run first and write to the same database."
+}
