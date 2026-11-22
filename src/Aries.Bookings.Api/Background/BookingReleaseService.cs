@@ -1,3 +1,4 @@
+using Aries.Bookings.Api.Errors;
 using Aries.Bookings.Services;
 
 namespace Aries.Bookings.Api.Background;
@@ -7,7 +8,8 @@ namespace Aries.Bookings.Api.Background;
 /// interval after the host starts and never at start-up, each run in a scope of its own releasing what is due as the
 /// <see cref="Actor.System"/>.
 /// </summary>
-internal sealed class BookingReleaseService(IServiceScopeFactory scopes, TimeProvider clock, ILogger<BookingReleaseService> logger)
+internal sealed class BookingReleaseService(
+    IServiceScopeFactory scopes, TimeProvider clock, SecretRedactor redactor, ILogger<BookingReleaseService> logger)
     : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
@@ -33,7 +35,8 @@ internal sealed class BookingReleaseService(IServiceScopeFactory scopes, TimePro
         }
         catch (Exception exception) when (!ct.IsCancellationRequested)
         {
-            logger.LogError(exception, "Release run failed: nothing was released, the next run tries again");
+            // Architecture C10: the redacted text only, never the exception object, whose message could carry a secret.
+            logger.LogError("Release run failed: nothing was released, the next run tries again. {Details}", redactor.Redact(exception.ToString()));
         }
     }
 
