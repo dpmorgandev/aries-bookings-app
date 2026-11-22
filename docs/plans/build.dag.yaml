@@ -419,9 +419,9 @@ nodes:
   parallel_safe: false
   migrations: false
   budget: 2h
-  status: pending
+  status: done
   attempts: 0
-  signed_off: null
+  signed_off: {on: 2026-11-22T22:57:45Z, words: "sign off"}
   cut: []
   acceptance: ['README: benefits per extra feature, how AI was used, time from docs/trace/time.md, cuts, two logins, the key
       not included', 'live link with demo credentials; the product demo film (HAND-3 as changed 2026-11-22: one chapter

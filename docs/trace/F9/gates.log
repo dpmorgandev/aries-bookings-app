@@ -1,0 +1,29 @@
+2026-11-22T22:32:55Z · qa g1-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5d4eb45
+2026-11-22T22:33:20Z · qa g1-format · dotnet format --verify-no-changes · exit 0 · HEAD 5d4eb45
+2026-11-22T22:33:23Z · qa g1-lint · npm run lint · exit 3 · HEAD 5d4eb45
+2026-11-22T22:33:46Z · qa g1-lint · npx -y -p node@24 npm run lint · exit 0 · HEAD 5d4eb45
+2026-11-22T22:34:01Z · qa g1-webbuild · npx -y -p node@24 npm run build · exit 0 · HEAD 5d4eb45
+2026-11-22T22:34:11Z · qa g2-Domain · dotnet test --project tests/Aries.Bookings.Domain.Tests -- --report-xunit --report-xunit-filename Aries.Bookings.Domain.Tests.xml --results-directory artifacts/test-results · exit 5 · HEAD 5d4eb45
+2026-11-22T22:35:32Z · qa g2-Domain · dotnet test --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Domain.Tests.xml --results-directory <repo>/artifacts/test-results · exit 35 · HEAD 5d4eb45
+2026-11-22T22:35:46Z · qa g2-Domain · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Domain.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 5d4eb45
+2026-11-22T22:35:50Z · qa g2-Services · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Services.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 5d4eb45
+2026-11-22T22:35:55Z · qa g2-Architecture · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Architecture.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 5d4eb45
+2026-11-22T22:36:17Z · qa g2-web · npx -y -p node@24 npm test -- --reporters=default --reporters=json --output-file=../../artifacts/test-results/web.json · exit 0 · HEAD 5d4eb45
+2026-11-22T22:36:51Z · qa g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Api.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 5d4eb45
+2026-11-22T22:40:59Z · qa g1-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 5b1771f
+2026-11-22T22:41:16Z · qa g1-format · dotnet format --verify-no-changes · exit 0 · HEAD 5b1771f
+2026-11-22T22:41:25Z · qa g1-lint · npx -y -p node@24 npm run lint · exit 0 · HEAD 5b1771f
+2026-11-22T22:41:32Z · qa g1-webbuild · npx -y -p node@24 npm run build · exit 0 · HEAD 5b1771f
+2026-11-22T22:41:35Z · qa g2-Domain · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Domain.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 5b1771f
+2026-11-22T22:41:38Z · qa g2-Services · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Services.Tests.xml --results-directory <repo>/artifacts/test-results · exit 127 · HEAD 5b1771f
+2026-11-22T22:45:43Z · qa g1-build · dotnet build Aries.Bookings.sln -warnaserror · exit 0 · HEAD 0b78bb4
+2026-11-22T22:45:59Z · qa g1-format · dotnet format --verify-no-changes · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:05Z · qa g1-lint · npx -y -p node@24 npm run lint · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:12Z · qa g1-webbuild · npx -y -p node@24 npm run build · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:16Z · qa g2-Domain · dotnet run --project tests/Aries.Bookings.Domain.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Domain.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:19Z · qa g2-Services · dotnet run --project tests/Aries.Bookings.Services.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Services.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:24Z · qa g2-Architecture · dotnet run --project tests/Aries.Bookings.Architecture.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Architecture.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 0b78bb4
+2026-11-22T22:46:38Z · qa g2-web · npx -y -p node@24 npm test -- --reporters=default --reporters=json --output-file=../../artifacts/test-results/web.json · exit 0 · HEAD 0b78bb4
+2026-11-22T22:47:06Z · qa g3 · dotnet run --project tests/Aries.Bookings.Api.Tests -- --report-xunit-xml --report-xunit-xml-filename Aries.Bookings.Api.Tests.xml --results-directory <repo>/artifacts/test-results · exit 0 · HEAD 0b78bb4
+2026-11-22T22:51:11Z · qa g4 · npx -y -p node@24 npm run e2e -- --ignore-snapshots · exit 0 · HEAD 0b78bb4
+2026-11-22T22:51:12Z · qa g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 0b78bb4
