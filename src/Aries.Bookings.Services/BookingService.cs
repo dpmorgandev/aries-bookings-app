@@ -32,6 +32,8 @@ public sealed class BookingService(
         new BookingCatering(cateringItems, cateringOrders, constraints, auditLog),
         new BookingConflicts(bookings, resources, constraints));
 
+    private BookingAttendance attendance => new(bookings, users, auditLog, unitOfWork, clock, writes);
+
     private BookingCatering catering => writes.Catering;
 
     private BookingConflicts conflicts => writes.Conflicts;
@@ -56,7 +58,7 @@ public sealed class BookingService(
     {
         if (actor.Role != Role.Admin && query.UserId is { } userId && userId != actor.UserId)
         {
-            return Result<Page<BookingView>>.Failure(NotYours("Only an admin can list another user's bookings. Remove userId, or sign in as an Admin."));
+            return Result<Page<BookingView>>.Failure(BookingWrites.NotYours("Only an admin can list another user's bookings. Remove userId, or sign in as an Admin."));
         }
 
         var now = clock.GetUtcNow();
@@ -64,18 +66,9 @@ public sealed class BookingService(
         return Result<Page<BookingView>>.Success(await bookings.ListAsync(allowed, ct));
     }
 
-    public Task<Result<BookingView>> GetAsync(Actor actor, Guid id, CancellationToken ct) => ReadAsync(actor, id, "view", ct);
+    public Task<Result<BookingView>> GetAsync(Actor actor, Guid id, CancellationToken ct) => writes.ReadAsync(actor, id, "view", ct);
 
-    public async Task<Result<BookingView>> GetForInviteAsync(Actor actor, Guid id, CancellationToken ct)
-    {
-        var read = await ReadAsync(actor, id, "download the invite for", ct);
-        return read.IsSuccess && read.Value.Booking.Kind == BookingKind.Block
-            ? Result<BookingView>.Failure(new RuleViolation(
-                RuleIds.Book8,
-                ViolationKind.NotFound,
-                $"Booking {id} is a block, and a block has no invite. Download the invite for a booking instead."))
-            : read;
-    }
+    public Task<Result<BookingView>> GetForInviteAsync(Actor actor, Guid id, CancellationToken ct) => attendance.GetForInviteAsync(actor, id, ct);
 
     public async Task<Result<BookingView>> CreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
     {
@@ -115,66 +108,9 @@ public sealed class BookingService(
     public Task<Result<BookingView>> RejectAsync(Actor actor, Guid id, string reason, CancellationToken ct) =>
         writes.DecideAsync(actor, id, "rejected", (booking, now) => booking.Reject(actor.UserId, now), reason, ct);
 
-    public async Task<Result<BookingView>> CheckInAsync(Actor actor, Guid id, CancellationToken ct)
-    {
-        var now = clock.GetUtcNow();
-        if (await users.ForbiddenWriteAsync(actor, ct) is { } forbidden)
-        {
-            return Result<BookingView>.Failure(forbidden);
-        }
+    public Task<Result<BookingView>> CheckInAsync(Actor actor, Guid id, CancellationToken ct) => attendance.CheckInAsync(actor, id, ct);
 
-        var current = await bookings.GetByIdAsync(id, ct);
-        if (current is null)
-        {
-            return BookingWrites.UnknownBooking<BookingView>(id);
-        }
-
-        if (!IsOwner(actor, current.Booking))
-        {
-            return Result<BookingView>.Failure(new RuleViolation(
-                RuleIds.Book4,
-                ViolationKind.Forbidden,
-                "This booking belongs to someone else, so only its booker can check in to it."));
-        }
-
-        var checkedIn = current.Booking.CheckIn(current.Resource, now);
-        if (!checkedIn.IsSuccess)
-        {
-            return Result<BookingView>.Failure([.. checkedIn.Violations]);
-        }
-
-        bookings.Update(checkedIn.Value);
-        auditLog.Add(AuditEntries.For(actor, now, BookingAudit.Target("checked_in", checkedIn.Value), BookingAudit.Changed(current.Booking, checkedIn.Value)));
-        await unitOfWork.SaveChangesAsync(ct);
-        return Result<BookingView>.Success(current with { Booking = checkedIn.Value });
-    }
-
-    public async Task<Result<IReadOnlyList<Guid>>> ReleaseDueAsync(Actor actor, CancellationToken ct)
-    {
-        var now = clock.GetUtcNow();
-        var released = new List<Guid>();
-        foreach (var due in await bookings.ListDueForReleaseAsync(now, ct))
-        {
-            var freed = due.Booking.Release(due.Resource, now);
-            if (!freed.IsSuccess)
-            {
-                return Result<IReadOnlyList<Guid>>.Failure([.. freed.Violations]);
-            }
-
-            bookings.Update(freed.Value);
-            auditLog.Add(AuditEntries.For(
-                actor, now, BookingAudit.Target("released", freed.Value), BookingAudit.Changed(due.Booking, freed.Value), NotCheckedInReason));
-            await catering.CancelWithBookingAsync(actor, due.Booking.Id, due.Booking.ResourceId, NotCheckedInReason, now, ct);
-            released.Add(due.Booking.Id);
-        }
-
-        return released.Count == 0 || await TrySaveReleasesAsync(ct)
-            ? Result<IReadOnlyList<Guid>>.Success(released)
-            : Result<IReadOnlyList<Guid>>.Failure(new RuleViolation(
-                RuleIds.Book7,
-                ViolationKind.Conflict,
-                "A booking changed while the release ran, so nothing was released. The next run tries again."));
-    }
+    public Task<Result<IReadOnlyList<Guid>>> ReleaseDueAsync(Actor actor, CancellationToken ct) => attendance.ReleaseDueAsync(actor, ct);
 
     public async Task<Result<BookingView>> PreviewCreateAsync(Actor actor, Guid resourceId, BookingDetails details, CancellationToken ct)
     {
@@ -282,44 +218,6 @@ public sealed class BookingService(
     private static DateTimeOffset EndPlusBuffer(DateTimeOffset end, int bufferMinutes) =>
         end > DateTimeOffset.MaxValue.AddMinutes(-bufferMinutes) ? DateTimeOffset.MaxValue : end.AddMinutes(bufferMinutes);
 
-    /// <summary>A booking for its owner or an admin; <paramref name="verb"/> completes BOOK-4's refusal (api-contract C2.8's <c>{verb}</c>).</summary>
-    private async Task<Result<BookingView>> ReadAsync(Actor actor, Guid id, string verb, CancellationToken ct)
-    {
-        var view = await bookings.GetByIdAsync(id, ct);
-        if (view is null)
-        {
-            return BookingWrites.UnknownBooking<BookingView>(id);
-        }
-
-        return MayAct(actor, view.Booking) ? Result<BookingView>.Success(view) : Result<BookingView>.Failure(NotYoursToAct(verb));
-    }
-
-    private const string NotCheckedInReason = "Not checked in within 15 min";
-
-    /// <summary>BOOK-7: only the booking's for user or its booker checks in; an admin who is neither is not the owner.</summary>
-    private static bool IsOwner(Actor actor, Booking booking) => booking.ForUserId == actor.UserId || booking.MadeByUserId == actor.UserId;
-
-    /// <summary>The release run's one save; false when a booking changed under it (a stale xmin), so the next run decides again.</summary>
-    private async Task<bool> TrySaveReleasesAsync(CancellationToken ct)
-    {
-        try
-        {
-            await unitOfWork.SaveChangesAsync(ct);
-            return true;
-        }
-        catch (PersistenceConflictException conflict) when (conflict.Reason == ConflictReason.Concurrency)
-        {
-            return false;
-        }
-    }
-
-    private static bool MayAct(Actor actor, Booking booking) => actor.Role == Role.Admin || booking.ForUserId == actor.UserId;
-
-    private static RuleViolation NotYours(string message) => new(RuleIds.Book4, ViolationKind.Forbidden, message);
-
-    private static RuleViolation NotYoursToAct(string verb) => NotYours(
-        $"This booking belongs to someone else, so only its booker or an admin can {verb} it. Sign in as the booker, or as an Admin.");
-
     private static Result<T> UnknownResource<T>(Guid id) => Result<T>.Failure(new RuleViolation(
         RuleIds.Res1,
         ViolationKind.NotFound,
@@ -404,9 +302,9 @@ public sealed class BookingService(
             return BookingWrites.UnknownBooking<Writing>(id);
         }
 
-        if (!MayAct(actor, current.Booking))
+        if (!BookingWrites.MayAct(actor, current.Booking))
         {
-            return Result<Writing>.Failure(NotYoursToAct("change"));
+            return Result<Writing>.Failure(BookingWrites.NotYoursToAct("change"));
         }
 
         var item = await catering.FindItemAsync(details.Catering, ct);
