@@ -24,7 +24,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
 
         var proposal = opened.Value;
         var actor = caller with { Channel = Channel.Assistant, AssistantMessageId = proposal.OriginMessageId };
-        var made = await RunAsync(actor, proposal.Command, ct);
+        var made = await RunAsync(actor, proposal, ct);
         if (!made.IsSuccess)
         {
             var broken = string.Join("; ", made.Violations.Select(violation => $"{violation.RuleId} {violation.Message}"));
@@ -54,6 +54,7 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
     /// <summary>
     /// The owner's proposal, claimed for this one confirmation or dismissal: another user's is not found (404); one that is closed,
     /// expired or already claimed (a confirmation still writing, or a second press) is AGENT-3 (409), so exactly one caller wins.
+    /// The claim is held until the confirmation ends, and released if its write throws.
     /// </summary>
     private Result<Proposal> Claim(Actor caller, Guid proposalId)
     {
@@ -71,6 +72,23 @@ public sealed class AssistantProposals(AssistantStore store, IBookingService boo
                 RuleIds.Agent3,
                 ViolationKind.Conflict,
                 "This proposal is no longer open: it was already confirmed or dismissed, or it expired after 10 minutes. Ask the assistant again."));
+    }
+
+    /// <summary>
+    /// The write. When it throws (a dropped connection, a cancelled request), nothing was stored, so the claim is released and
+    /// the proposal stays Pending for a retry (assistant C5.4); the exception goes on unchanged to the 500 path. No note is queued.
+    /// </summary>
+    private async Task<Result<BookingView>> RunAsync(Actor actor, Proposal proposal, CancellationToken ct)
+    {
+        try
+        {
+            return await RunAsync(actor, proposal.Command, ct);
+        }
+        catch
+        {
+            proposal.ReleaseClaim();
+            throw;
+        }
     }
 
     private Task<Result<BookingView>> RunAsync(Actor actor, ProposedAction command, CancellationToken ct) => command switch

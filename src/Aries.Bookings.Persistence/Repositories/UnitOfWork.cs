@@ -54,9 +54,16 @@ internal sealed class UnitOfWork(BookingsDbContext db) : IUnitOfWork
             return;
         }
 
-        await transaction.RollbackAsync(ct);
-        await transaction.DisposeAsync();
+        var dying = transaction;
         transaction = null;
+        try
+        {
+            await dying.RollbackAsync(ct);
+        }
+        finally
+        {
+            await dying.DisposeAsync();
+        }
     }
 
     private static ConflictReason? UniqueConflictOf(DbUpdateException exception) => exception.InnerException switch

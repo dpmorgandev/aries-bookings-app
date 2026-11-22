@@ -7,7 +7,7 @@
     "AGENT-3",
     "API-5"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "gate",
   "source_ref": "red step for bug3/6 (HEAD 2245ca0), gates.log --filter-class AssistantConfirmationWriteFailureTests, 4 failed; api-tester STOP BEFORE GREEN note",
   "what_failed": "Expected (api-contract C11.7, architecture C16.3): a first request that fails with a 5xx, or is cancelled by the client, stores nothing. Its Idempotency-Key row is deleted, so the same key can be sent again and is checked afresh. What happens: after a booking write throws while it holds or waits on the unit of work's transaction, the key row stays in progress (status_code null). bug3-6.1's retry with the same key gets 409 /problems/idempotency-key-in-progress. In bug3-6.2 the key row is still there after 10 s. The server log shows IdempotencyStore.DeleteAsync throwing 'InvalidOperationException: Transaction is already completed' after pg_terminate_backend, and 'PostgresException 25P02: current transaction is aborted' after the client cancels.",

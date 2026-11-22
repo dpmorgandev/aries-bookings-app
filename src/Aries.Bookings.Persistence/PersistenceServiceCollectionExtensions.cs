@@ -13,8 +13,11 @@ public static class PersistenceServiceCollectionExtensions
     /// <summary>Registers the context on app traffic (<c>ConnectionStrings:Bookings</c>), the repositories and the readiness check.</summary>
     public static IServiceCollection AddPersistence(this IServiceCollection services)
     {
-        services.AddDbContext<BookingsDbContext>((provider, options) =>
-            Configure(options, ConnectionString(provider.GetRequiredService<IConfiguration>(), "Bookings")));
+        void ConfigureApp(IServiceProvider provider, DbContextOptionsBuilder options) =>
+            Configure(options, ConnectionString(provider.GetRequiredService<IConfiguration>(), "Bookings"));
+        services.AddDbContext<BookingsDbContext>(ConfigureApp);
+        // The idempotency store runs each statement on its own short-lived context, never the request's (architecture C16).
+        services.AddDbContextFactory<BookingsDbContext>(ConfigureApp, ServiceLifetime.Scoped);
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IDemoAccountRepository, DemoAccountRepository>();
         services.AddScoped<IResourceRepository, ResourceRepository>();

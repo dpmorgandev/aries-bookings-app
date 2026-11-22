@@ -7,7 +7,7 @@
     "AGENT-1",
     "API-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "security",
   "source_ref": "S1",
   "what_failed": "Expected: a list_my_bookings tool call with toDate 9999-12-31 gets the same safe answer as any other date: a listing, or a refusal the model can read, and never a 500. Got: the assistant turn ends in a 500. The REST route GET /api/bookings?to=9999-12-31 is guarded and answers 400 keyed 'to'. The tool path that reaches the same repository query has no guard (security verdict 1, S1, P1, API10:2023).",

@@ -6,7 +6,7 @@
   "rules": [
     "AGENT-3"
   ],
-  "status": "open",
+  "status": "fixed",
   "source": "reviewer",
   "source_ref": "R1",
   "what_failed": "Expected: the proposal stays open after a confirmation whose booking write throws (a 500, or the client hangs up so the request is cancelled), so a retry runs the write again. After a status 0 the retry reuses the same Idempotency-Key. After a 500 the next click sends a new key. assistant C5.4 and api-contract C11.7 require both retries to run. What happens: the proposal is still Pending and unexpired, but it stays claimed. Every later confirmation or dismissal gets 409 AGENT-3, 'This proposal is no longer open: it was already confirmed or dismissed, or it expired after 10 minutes.' Those words are untrue, because nothing was written.",

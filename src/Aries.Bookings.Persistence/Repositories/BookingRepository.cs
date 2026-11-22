@@ -63,7 +63,7 @@ internal sealed class BookingRepository(BookingsDbContext db) : IBookingReposito
         var kind = query.Kind?.ToString();
         var statuses = query.Statuses?.Select(status => status.ToString()).ToArray();
         var from = query.From is { } fromDate ? OfficeTime.StartOfDay(fromDate) : (DateTimeOffset?)null;
-        var before = query.To is { } toDate ? OfficeTime.StartOfDay(toDate.AddDays(1)) : (DateTimeOffset?)null;
+        var before = query.To is { } toDate && toDate < DateOnly.MaxValue ? OfficeTime.StartOfDay(toDate.AddDays(1)) : (DateTimeOffset?)null;
         var after = query.StartsAfterNow ? query.Now : null;
         var matching = Rows()
             .AsNoTracking()
