@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "id": "bug3/2",
+  "node": "bug3",
+  "k": 2,
+  "rules": [
+    "A11Y-1",
+    "AGENT-4"
+  ],
+  "status": "fixed",
+  "source": "gate",
+  "source_ref": "g4 (gates.log:77, 2026-11-22T14:47:31Z, HEAD 88e769c), findings/2-evidence.md, 2-evidence/e2e.log",
+  "what_failed": "Expected g4 (npx -y -p node@24 npm run e2e -- --ignore-snapshots, in tests/Aries.Bookings.Web.UiCheck) to pass every parity, axe and journey test. Instead 3 failed, 56 did not run and 313 passed (e2e.log:404-409). Each failure was a write error. A11Y-1 admin-users axe and A11Y-1 sign-in axe failed with 'browserContext.close: ENOSPC: no space left on device, write' (e2e.log:364, :392). assistant member-own 1440 failed with the same error and with 'ENOSPC ... mkdir' on its own test-results folder under artifacts/e2e-runs/2026-11-22T14-43-31-947Z (e2e.log:378, :380).",
+  "root_cause": "The cause is the machine's disk, not bug3's code or the tests. Drive C: was full. Right after the run it had 0.5 GB free of about 950 GB (2-evidence.md:18), so Playwright could not write when it closed a browser context or made a trace folder. This is the only error in the three failures. The probe shows no stall: the longest gap was 517 ms for both targets, and 1 of 434 asks had no answer (e2e.log:410-411). The 56 tests that did not run follow from the 3 failures. The journeys project depends on the 1440 and 390 projects (tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61), the 3 failures were all in 1440, and the log has no [journeys] line. A search of journeys/ finds 59 test-call lines, close to 56, but I did not count the exact titles. The repo's e2e run did not fill the disk. (1) It keeps little. Each run gets a new folder, and none is ever cleared (scripts/e2e.mjs:110-123). But this worktree has only one, 2026-11-22T14-43-31-947Z. The main checkout has none, and no other worktree has any. Its test-results hold only the three failed tests' trace.zip files and two error-context.md files. The whole artifacts/ folder is 28 MB and the worktree is 790 MB (2-evidence.md:19). (2) The config records little. Traces are 'retain-on-failure' (playwright.config.ts:49), so a passing test's trace is deleted. Nothing sets video or screenshot, so neither is kept. (3) The build output is rebuilt, not piled up. artifacts/e2e-app is deleted before each publish (e2e.mjs:161). The Postgres container is started with --rm (e2e.mjs:94). The Playwright Docker image is not used with --ignore-snapshots (e2e.mjs:44). What freed the space was npm's download cache. It held 26.74 GB, and 'npm cache clean --force' took C: from 0.5 GB to 27.32 GB free (2-evidence.md:20, :25). Clearing Docker's build cache freed 2.658 GB inside Docker's disk but nothing on C: (2-evidence.md:23). That cache is shared by every project on the host. Its files are stored by content, so running the same 'npx -p node@24' gate again stores no second copy, and I have no evidence that this repo's gates grew it. What is still unknown: what holds the other ~920 GB of C:, and how much was free before g4. No reading exists before 14:47. Finding 1 does not share this cause on the evidence. Its late timers were at 14:35 (gates.log:72). But the three reruns of g2 at 14:42:20 to 14:42:51 passed 647/647 (gates.log:73-75). That was before any space was cleared, on a disk that was almost certainly still nearly full. A full disk also gives write errors, not late in-memory timers. So I keep the keys apart.",
+  "root_cause_kind": "environment",
+  "root_cause_key": "host-drive-full-enospc-not-repo-e2e-writes",
+  "layer": "tests",
+  "files": [
+    "docs/trace/bug3/findings/2-evidence/e2e.log:364",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:378",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:380",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:392",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:404",
+    "docs/trace/bug3/findings/2-evidence/e2e.log:410",
+    "docs/trace/bug3/findings/2-evidence.md:18",
+    "docs/trace/bug3/findings/2-evidence.md:19",
+    "docs/trace/bug3/findings/2-evidence.md:20",
+    "docs/trace/bug3/findings/2-evidence.md:25",
+    "docs/trace/bug3/gates.log:72",
+    "docs/trace/bug3/gates.log:73",
+    "docs/trace/bug3/gates.log:77",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:49",
+    "tests/Aries.Bookings.Web.UiCheck/playwright.config.ts:61",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:44",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:94",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:110",
+    "tests/Aries.Bookings.Web.UiCheck/scripts/e2e.mjs:161"
+  ],
+  "proposed_fix": "Change nothing in bug3's code, the specs, playwright.config.ts or scripts/e2e.mjs. The trace setting and the per-run folders wrote about 28 MB in all and did not cause this. Step 1 (orchestrator, done in part): C: now has 27.32 GB free. Before the rerun, read C: free space again and write it to gates.log. Step 2: rerun g4 unchanged at HEAD, with nothing else heavy running. Read C: free space after the run too, and log the size of the new artifacts/e2e-runs/<run> folder. Step 3 (for David, outside this node): find what holds the other roughly 920 GB of C:. npm's cache refilling is one candidate, and so are Docker's or WSL's virtual disk and other projects. This repo cannot fix it. Step 4: if later e2e runs fail again with ENOSPC, consider a free-space check at the start of scripts/e2e.mjs that stops the run with a clear message. That would add behaviour to the harness's test runner, so it needs its own finding and David's yes. It is not part of this fix. Keep finding 1 separate: its key stays as it is.",
+  "different_approach": null,
+  "acceptance": [
+    {
+      "id": "bug3-2.1",
+      "rule_id": "A11Y-1",
+      "effect": "tightens",
+      "given": "HEAD 88e769c on the host with at least 20 GB free on C:, read and logged before the run, and no other heavy process running",
+      "when": "g4 runs unchanged: npx -y -p node@24 npm run e2e -- --ignore-snapshots in tests/Aries.Bookings.Web.UiCheck",
+      "then": "0 failed and 0 did not run. 'A11Y-1 · admin-users · axe', 'A11Y-1 · sign-in · axe' and 'assistant · member-own · 1440' pass. The journeys project runs. No line in the log contains ENOSPC. The new artifacts/e2e-runs/<run> folder is under 100 MB, and C: free space after the run is within 1 GB of the reading before it",
+      "testable": false,
+      "untestable_reason": "The cause is a full host disk, outside the repo. Only a rerun of the gate on David's machine, with disk readings before and after, can show it is gone. A tester cannot write a failing test against HEAD for it."
+    }
+  ],
+  "brief_fix": null,
+  "spec_fix": null,
+  "tags": [
+    "tests",
+    "e2e",
+    "playwright",
+    "environment",
+    "windows-host",
+    "disk-full",
+    "enospc",
+    "npm-cache",
+    "evidence"
+  ],
+  "lesson": "When an e2e failure says ENOSPC, read the host's free disk space and the run folder's size before you touch traces or retention, and log free space before and after every e2e gate."
+}

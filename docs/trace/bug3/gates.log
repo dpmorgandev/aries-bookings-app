@@ -70,3 +70,10 @@
 2026-11-22T14:34:53Z · g2 · dotnet test --project tests/Aries.Bookings.Services.Tests (  total: 279  failed: 0  succeeded: 279 ) · exit 0 · HEAD 33f0564
 2026-11-22T14:34:57Z · g2 · dotnet test --project tests/Aries.Bookings.Architecture.Tests (  total: 43  failed: 0  succeeded: 43 ) · exit 0 · HEAD 33f0564
 2026-11-22T14:35:23Z · g2 · npm test -- --reporters=json (node@24) ( Tests  7 failed | 640 passed (647) ) · exit 1 · HEAD 33f0564
+2026-11-22T14:42:20Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 1 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:42:38Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 2 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:42:51Z · g2 · npm test -- --reporters=json (node@24), finding bug3/1 rerun 3 of 3 ( Tests  647 passed (647) · slowest test  ms ) · exit 0 · HEAD 88e769c
+2026-11-22T14:43:18Z · g3 · dotnet test --project tests/Aries.Bookings.Api.Tests (  total: 787  failed: 0  succeeded: 786  skipped: 1 ) · exit 0 · HEAD 88e769c
+2026-11-22T14:47:31Z · g4 · npm run e2e -- --ignore-snapshots (node@24) (  3 failed  313 passed (3.6m) ) · exit 1 · HEAD 88e769c
+2026-11-22T14:56:09Z · g4 · C: free before the run · 27.31 GB · HEAD 88e769c
+2026-11-22T15:00:09Z · g4 · npm run e2e -- --ignore-snapshots (node@24), finding bug3/2 rerun (  1 failed  371 passed (3.5m) · ENOSPC lines 0 · run folder 5.5M · C: free after 27.31 GB ) · exit 1 · HEAD 88e769c
