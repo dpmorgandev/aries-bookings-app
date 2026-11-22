@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "agent": "security",
+  "node": "F8",
+  "round": 1,
+  "head_sha": "ae76ac80e96711660eced2b75dea1478f985e64f",
+  "verdict": "PASS",
+  "rules_checked": [
+    "API1:2023",
+    "API3:2023",
+    "API4:2023",
+    "API5:2023",
+    "API6:2023",
+    "API8:2023",
+    "API9:2023"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "S1",
+      "rule_id": "API8:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Calendar/CalendarInvite.cs",
+      "line": 56,
+      "what": "Escape handles backslash, semicolon, comma, CR and LF only. Other control characters in a title or location (VT, FF, NEL, U+2028/2029, NUL) pass into the .ics unchanged.",
+      "why": "Hardening for C8.6.2.2. Strict CRLF-only parsers are safe, but a lenient parser that splits lines on those characters could read a stored title as extra calendar properties. Booking titles have no control-character check."
+    },
+    {
+      "id": "S2",
+      "rule_id": "API5:2023",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingAttendance.cs",
+      "line": 56,
+      "what": "ReleaseDueAsync releases every due booking for any actor passed in and never checks that the actor is the System actor. Only the hosted service calls it today.",
+      "why": "Hardening for C8.6.1.3. The job is meant to act only as the System actor. Today only BookingReleaseService calls it, and no controller or assistant tool exposes it. A later caller with a user or assistant actor would reach every user's bookings with no check."
+    }
+  ],
+  "notes": [
+    "Check-in (API1): the service loads the booking and compares the actor to the booking's for-user or booker. An admin who is neither is refused 403 BOOK-4. A deactivated user is refused first. A Block cannot be checked in: it is refused 422 by the domain, or 403 when the actor is not its maker. The system actor's empty user id cannot match a booking's null for-user.",
+    "Invite (API1): reads go through the shared owner-or-admin read, so another member gets 403 BOOK-4 and an unknown id gets 404. A Block gets 404 for the owner or an admin. A member who is not the owner and asks for a Block gets 403 instead of the contract's 404; that leaks nothing the existing GET route does not, so it is not a finding.",
+    "Auto-release job (API6): it runs in its own scope as the System actor, whose audit entries carry no user id and channel System. It reads only Confirmed room bookings that are unchecked and still running, so it has no wider reach than the contract. It logs a rule id and a count only. Release stays tracked and uses the concurrency check on save.",
+    "The .ics body (C8.6.2): title, resource name and location are escaped for backslash, semicolon, comma, CR, LF and CRLF. Lines are folded at 75 octets without splitting a UTF-8 character, and every line ends in CRLF. The API tests cover escaping and folding. The only gap is S1.",
+    "Content-Disposition: the file name is built from the route's Guid alone via CalendarInvite.FileName, so no stored text reaches the header. The media type is fixed.",
+    "Web (web-security): saveTextFile writes the text into a Blob with type text/calendar and downloads it through a detached anchor, so no HTML is injected. The invite is fetched with the app's HttpClient on the relative /api path, so the bearer token goes through auth.interceptor only and nowhere else. The saved file name uses the booking id from the API. The href is a relative /api path. Searches of src/app found no innerHTML, bypassSecurityTrust, localStorage, cookie, eval or absolute URL. The session store uses only the single aries.session sessionStorage key.",
+    "Wire (API3): BookingContractMapper returns a null cancelledAt for a Released row. Release sets no cancelled-by user and no cancel reason, so those are null too. The release instant is exposed only as releasedAt. The check-in and invite routes bind no request body, so there is nothing to mass-assign.",
+    "Committed trail: the prompts, gates.log, packet, findings/1.json, findings/1-evidence.md and the F8 context file contain no local path, OS user name, machine name, key, token or connection string (searched). In the copied evidence, Api.log shows repo paths as a placeholder, and Aries.Bookings.Api.Tests.xml shows the machine and user attributes as placeholders. Api.log lines 1-17 print Docker host details only (pipe address, server and kernel versions, memory), with no personal names.",
+    "Secrets and SQL: no sk-, ghp_, github_pat_, PEM header, JWT literal or signing-key value in the src, test or docs additions searched. The new repository query is LINQ with parameters and has no raw SQL. No new package or project reference appears in the diff.",
+    "API4:2023: ListDueForReleaseAsync is unpaged, but it is bounded to Confirmed unchecked room bookings that are running right now, so the result stays small.",
+    "API8:2023: Program.cs only registers the hosted service. No CORS was added and the Cache-Control no-store middleware is untouched. Problem bodies use fixed contract text.",
+    "API9:2023: the two new routes sit under /api/bookings with ProducesResponseType lists, and the OpenAPI tests cover them. There are no debug or test-only routes.",
+    "Out API2:2023: no auth, token, session or sign-in code changed. The routes use the fallback authorize policy and there are no AllowAnonymous additions.",
+    "Out API7:2023: there is no outbound HTTP call and no URL is taken from a client. The invite is generated locally and nothing is sent anywhere.",
+    "Out API10:2023: the assistant adapter and tool handlers are not touched, and no model output reaches the new code. The LLM Top 10 list does not apply because F8 is not the assistant node."
+  ]
+}

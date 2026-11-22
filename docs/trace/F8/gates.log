@@ -71,3 +71,5 @@
 2026-11-22T01:45:52Z · g4 · rule traits and titles in artifacts/test-results, none Fail ( missing: none · Fail results 0 ) · exit 0 · HEAD 15574dc
 2026-11-22T01:45:52Z · g5 · node scripts/test-ratchet.mjs artifacts/test-results · exit 0 · HEAD 15574dc
 2026-11-22T01:47:38Z · g6 · node --test --test-concurrency=1 scripts/*.test.mjs in tests/Aries.Bookings.Web.UiCheck (orchestrator extra; no /feature gate runs these) ( ℹ fail 0 ) · exit 0 · HEAD 15574dc
+2026-11-22T01:57:01Z · review r1 · verdicts/1-reviewer.json FAIL (P1 R1 R2 R3), verdicts/1-security.json PASS (P2 S1 S2); head_sha = HEAD · exit 1 · HEAD ae76ac8
+2026-11-22T01:57:01Z · review r1 · git diff main...HEAD | git patch-id --stable ( f74ed5c8a3b47ce9de59cf7d15f61a9b9e1fefaf ) · exit 0 · HEAD ae76ac8

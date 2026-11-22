@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "agent": "reviewer",
+  "node": "F8",
+  "round": 1,
+  "head_sha": "ae76ac80e96711660eced2b75dea1478f985e64f",
+  "verdict": "FAIL",
+  "rules_checked": [
+    "BOOK-7",
+    "BOOK-8"
+  ],
+  "rules_missing": [],
+  "findings": [
+    {
+      "id": "R1",
+      "rule_id": "BOOK-7",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Api/Background/BookingReleaseService.cs",
+      "line": 18,
+      "what": "Any exception in a release run escapes ExecuteAsync. The default StopHost then stops the whole API, and the job never runs again. No test covers this.",
+      "why": "api-contract C8.6.1.3 says the job runs once a minute and each run decides again. No HostOptions are set, so BackgroundServiceExceptionBehavior is StopHost, and one transient failure (a dropped DB connection, a save error that is not a concurrency error) stops the host. No test covers a run that throws, the stale-xmin branch of BookingAttendance.ReleaseDueAsync (TrySaveReleasesAsync returning false) or the warning log. That failure path has no failing-path test (review-checklist 1)."
+    },
+    {
+      "id": "R2",
+      "rule_id": "BOOK-7",
+      "severity": "P1",
+      "file": "tests/Aries.Bookings.Api.Tests/Bookings/CheckInEndpointTests.cs",
+      "line": 54,
+      "what": "No .NET test pins the C2.8 check-in rows: the titles (Already checked in, Check-in not open yet, Check-in closed, Rule not met, Not allowed), the details with London HH:mm, or the invite 403's verb.",
+      "why": "This breaks the api-contract C2.8 rows added in this node (David 2026-11-22) and C8.6.1.2. AssertRefused422Async only checks that the detail is not empty. Each_kind_of_BOOK_7_refusal only checks that four details differ. The 403 and 409 tests check status, ruleId and that a title exists. Problem.AssertWords and AssertSingleViolation are not used in any F8 test. A wrong title, a UTC {at}/{opens}/{closes} (no BST case) or a wrong {verb} would all pass. Only the web mocks hold these words."
+    },
+    {
+      "id": "R3",
+      "rule_id": "BOOK-8",
+      "severity": "P1",
+      "file": "src/Aries.Bookings.Services/BookingAttendance.cs",
+      "line": 85,
+      "what": "A member asking for a block's invite gets 403 BOOK-4 ('belongs to someone else') instead of 404. ReadAsync's ownership check runs before the block check. Only the admin who made the block is tested.",
+      "why": "api-contract C8.6.2.3 says a Block is 404 because it has no invitee. architecture C4 puts 404 before 403 ownership. Lesson F4/8 asks for each route to be answered and tested for each kind. CalendarInviteEndpointTests.A_block_has_no_invite_404 signs in only as the block's admin, so the member path is never exercised."
+    },
+    {
+      "id": "R4",
+      "rule_id": "BOOK-8",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Bookings/CalendarInviteEndpointTests.cs",
+      "line": 241,
+      "what": "The fold tests use ASCII text plus one 2-octet '·' far from octet 75, so a writer folding at 75 UTF-16 chars would also pass. Fold counts octets correctly by rune, but no test proves it.",
+      "why": "api-contract C8.6.2.2 says lines are folded at 75 octets. Boundary rule (review-checklist 1): the edge needs a test where a multi-octet character sits at octet 74-76."
+    },
+    {
+      "id": "R5",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "tests/Aries.Bookings.Api.Tests/Bookings/SeededCheckInAndReleaseTests.cs",
+      "line": 120,
+      "what": "The host-start test checks only ended bookings, which a run never releases anyway, so a run at host start-up would still pass. No test pins 'first run one interval after start'.",
+      "why": "api-contract C8.6.1.3 says the job starts one interval after the host starts and never at start-up. PeriodicTimer in BookingReleaseService meets this, but no test does."
+    },
+    {
+      "id": "R6",
+      "rule_id": "BOOK-8",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/BookingsController.cs",
+      "line": 137,
+      "what": "The invite's DTSTAMP is read from TimeProvider in the controller, not in the use case. The controller gains a clock dependency and does more than call the service and map the result.",
+      "why": "architecture C6 says each Services use case reads now once. dotnet-api says controllers hold one line of logic."
+    },
+    {
+      "id": "R7",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Domain/Common/RuleViolation.cs",
+      "line": 8,
+      "what": "RuleViolation gains a Title parameter, so the domain now holds C2.8 problem titles. ProblemCatalog's doc ('the one place a rule ID gets its title') is no longer true.",
+      "why": "The architecture C3 RuleViolation signature lists four members. Title mapping belongs to ProblemCatalog (architecture C5.3)."
+    },
+    {
+      "id": "R8",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Services/BookingAttendance.cs",
+      "line": 71,
+      "what": "The release loop calls Catering.CancelWithBookingAsync once per due booking. That is a catering query per row inside a loop over results.",
+      "why": "dotnet-api 'No N+1': never a query inside a loop over results. Low volume per minute, so polish."
+    },
+    {
+      "id": "R9",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts",
+      "line": 46,
+      "what": "The component decides the check-in window, ownership, room type and Confirmed status (checkInRowOf, isOwnConfirmedRoom). This repeats BOOK-7's rule on the client.",
+      "why": "This conflicts with web-architecture C4.3 (no business logic in components). The brief and the 'Data decides' ruling asked for it, and the API exposes no field for it. Logged for the backlog: an API-computed flag."
+    },
+    {
+      "id": "R10",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.ts",
+      "line": 47,
+      "what": "Every listed booking with releasedAt gets a check-in-region row, with no owner or age check. An admin's list or old past pages fill the region with Released lines.",
+      "why": "David's 'Data decides' ruling names only qualifying rows (owner, Confirmed room, inside the window). An admin's My bookings list includes other users' bookings. Lesson F6/10: a conditional region shows only where its data and signed states call for it."
+    },
+    {
+      "id": "R11",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/features/bookings/my-bookings/my-bookings.html",
+      "line": 118,
+      "what": "A 422 BOOK-7 on check-in shows as an inline alert with the top-level title and detail, not as ab-violation-list over violations[].",
+      "why": "web-architecture C7: a 422 is shown with ab-violation-list ('detail · RULE-ID'). It matches today only because BOOK-7 returns a single violation."
+    },
+    {
+      "id": "R12",
+      "rule_id": "BOOK-8",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Api/Controllers/BookingsController.cs",
+      "line": 140,
+      "what": "File(..., fileDownloadName) writes the filename as an unquoted token (plus filename*). C8.6.2 gives filename=\"aries-booking-<id>.ics\". The test strips quotes, so it accepts either form.",
+      "why": "api-contract C8.6.2.1 Content-Disposition wording."
+    },
+    {
+      "id": "R13",
+      "rule_id": "BOOK-7",
+      "severity": "P2",
+      "file": "src/Aries.Bookings.Web/src/app/kit/api-shapes.ts",
+      "line": 52,
+      "what": "checkedInAt and releasedAt are still optional, with a comment saying 'Optional only until core/api's Booking carries it'. core/api now carries both, so the comment and the optional marks are stale.",
+      "why": "code-quality: no dead code, and comments must stay true. The designer brief said to set them once core/api had them."
+    }
+  ],
+  "notes": [
+    "I had no git tools, so I read the per-commit facts (Step trailers, the red, green and refactor order) from the packet's log. I could not check that red commits touched only tests and stubs, or that the refactor commit 15574dc touched no test. Gate counts are identical before and after the refactor (302, 274, 43, 723, 616).",
+    "TDD order: red api f1e5972 comes before green api db0531e; red web ecacaa0 and ffd6371 come before green web 33c38dc. 8a626b2 (B1) and 245f0b5 (Finding: F8/1) are later red test fixes with trailers. No NotImplementedException is left in src/.",
+    "F5_2_5 (finding F8/1) replaces an exact total count with 'is an array and contains each of the test's own six room ids', as finding F8-1.1/1.2 asked. I don't count this as weakening the test. The B1 change reaches the cancelled 820 through the real cancel flow and keeps its three assertions.",
+    "Refactor: Booking.With reproduces Cancel, Decided and Rescheduled field for field, including OccupiedUntil = End + buffer. BookingAttendance moves the code without changing behaviour. ReadAsync is the old GetAsync body.",
+    "The release instant kept in cancelled_at is hidden from the wire (BookingContractMapper returns null cancelledAt for Released rows) and from audit changes (BookingAudit). Release sets neither cancelledBy nor the cancellation reason.",
+    "In the .ics writer: escaping order (backslash first), CRLF, UTC instants, the status mapping and the octet-based rune folding (continuation lines count the leading space) are correct.",
+    "Web: the check-in window is computed only when the lists load (no timer). All check-in buttons are disabled while one is in flight, and a spec clicks a second row's button (F4/9). The invite is fetched through HttpClient with the bearer token and saved; the e2e journey checks the downloaded file. The invite link shows per the 'Data decides' ruling, with absence tests for block, cancelled, released, loading, error and forbidden (F6/10).",
+    "Lessons applied: F8/1 (the new list assertions find rows by id), F7/2 (OpenApiCheckInAndInviteTests pins the exact status sets and media types), F7/1 (no migration added), F4/9, F6/10. F4/8 is partly applied (see R3).",
+    "Domain BOOK-7 boundaries are tested at, just inside and just outside both window edges and the release edge, but only on a GMT date."
+  ]
+}
