@@ -32,7 +32,7 @@ public sealed class AssistantSameRulesTests(AssistantApiFactory factory) : IClas
         factory.Model.Script(
             Turn.Call($"resp_{id}_1", $"call_{id}", "propose_booking", new
             {
-                resourceId,
+                resource = resourceId,
                 startLocal,
                 endLocal,
                 attendees = 2,
@@ -153,7 +153,7 @@ public sealed class AssistantSameRulesTests(AssistantApiFactory factory) : IClas
     {
         var member = await factory.SharedMemberAsync();
         factory.Model.Script(
-            Turn.RawCall("resp_80_8", "call_80_8", "propose_booking", """{"resourceId": 5, "startLocal": "tomorrow afternoon"}"""),
+            Turn.RawCall("resp_80_8", "call_80_8", "propose_booking", """{"resource": 5, "startLocal": "tomorrow afternoon"}"""),
             Turn.Text("resp_80_9", "Which room did you mean?"));
 
         var turn = await AssistantApi.AskAsync(member.Client, "Book something", Ct);

@@ -22,7 +22,7 @@ public sealed class AssistantExpiryTests(AssistantApiFactory factory) : IClassFi
         factory.Model.Script(
             Turn.Call($"resp_77_{n}_1", $"call_77_{n}_1", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2026-11-27T10:00",
                 endLocal = "2026-11-27T11:00",
                 attendees = 4,

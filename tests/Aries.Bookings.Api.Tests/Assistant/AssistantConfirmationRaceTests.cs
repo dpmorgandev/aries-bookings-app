@@ -29,7 +29,7 @@ public sealed class AssistantConfirmationRaceTests(AssistantApiFactory factory) 
         factory.Model.Script(
             Turn.Call($"resp_94_{n}_1", $"call_94_{n}_1", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2026-11-27T11:00",
                 endLocal = "2026-11-27T12:30",
                 attendees = 4,

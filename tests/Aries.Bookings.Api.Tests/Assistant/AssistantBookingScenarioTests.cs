@@ -25,7 +25,7 @@ public sealed class AssistantBookingScenarioTests(AssistantApiFactory factory) :
 
     private static object ProposeArguments(Guid resourceId, string title = "Vendor demo", int attendees = 6) => new
     {
-        resourceId,
+        resource = resourceId,
         startLocal = "2026-11-25T14:00",
         endLocal = "2026-11-25T15:00",
         attendees,
@@ -116,7 +116,7 @@ public sealed class AssistantBookingScenarioTests(AssistantApiFactory factory) :
         factory.Model.Script(
             Turn.Call("resp_76_4", "call_76_4", "propose_booking", new
             {
-                resourceId = room.Id,
+                resource = room.Id,
                 startLocal = "2026-11-25T14:00",
                 endLocal = "2026-11-25T15:00",
                 attendees = 6,
